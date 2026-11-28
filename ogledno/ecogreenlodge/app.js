@@ -494,6 +494,7 @@
     return { reply: txt, criteria: hits.map(function (c) { return c.id; }), local: true };
   }
   function md(s) {
+    s = String(s || '').replace(/\[\[[^\]]*\]\]?/g, '').trim();
     var lines = esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').split('\n');
     var out = '', inUl = false;
     lines.forEach(function (ln) {

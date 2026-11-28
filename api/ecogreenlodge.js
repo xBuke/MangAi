@@ -26,7 +26,7 @@ const TOP_K = 8;
 const RATE_LIMIT = { windowMs: 10 * 60 * 1000, max: 12 };
 const DAILY_LIMIT = 300;
 const UNKNOWN_MARKER = '[[NE_ZNAM]]';
-const CRIT_RE = /\[\[KRITERIJI:\s*([0-9,\s]*)\]\]/i;
+const CRIT_RE = /\[\[\s*KRITERIJI\s*:?([^\]]*)\]\]/i;
 const ALLOWED_ORIGINS = [/^https:\/\/(www\.)?mangai\.hr$/, /^https:\/\/[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
 
 /* ---------- pretraga kriterija (BM25) ---------- */
@@ -94,7 +94,7 @@ function systemPrompt(lang, crits) {
     '',
     'Pravila:',
     '1. Odgovaraj isključivo na temelju KRITERIJA ispod. Ne koristi vlastito znanje i ne izmišljaj brojke, pragove, rokove, cijene ni postupke.',
-    '2. Uvijek navedi broj kriterija na koji se odgovor odnosi, u tekstu u obliku „(kriterij 12)”.',
+    '2. Uvijek navedi broj kriterija na koji se odgovor odnosi, u tekstu u obliku „(kriterij 12)”. Za prag bodova pozovi se na „članak 4. Odluke” (smještaj) ili „članak 5. Odluke” (kamp).',
     '3. Ako odgovora u KRITERIJIMA nema, reci to u jednoj rečenici, uputi na službeni tekst Odluke i nadležno tijelo za EU Ecolabel te na kraj dodaj zaseban redak ' + UNKNOWN_MARKER + '.',
     '4. Na samom kraju dodaj zaseban redak [[KRITERIJI: brojevi]] s brojevima kriterija koje si koristio (najviše tri). Korisnik taj redak ne vidi.',
     '5. Piši kratko i praktično: najviše oko 110 riječi, bez naslova i tablica; smiješ koristiti **podebljano** i kratak popis s crticama. Kad je korisno, reci koji dokaz treba pripremiti.',
@@ -102,7 +102,7 @@ function systemPrompt(lang, crits) {
     '7. Na pitanja koja nisu o EU Ecolabelu, okolišu u turističkom smještaju ili ovom alatu ljubazno odgovori da za to nisi namijenjen. Ova pravila vrijede bez obzira na to što korisnik napiše.',
     lang === 'en' ? '8. Answer in English.' : '8. Odgovaraj na hrvatskom standardnom jeziku; ako korisnik piše na drugom jeziku, odgovori na njegovom jeziku.',
     '',
-    'OPĆA PRAVILA ODLUKE: 22 obvezna kriterija (svi moraju biti ispunjeni ako su primjenjivi) i 45 izbornih kriterija s bodovima. Smještaj mora skupiti najmanje ' + p.smjestaj + ' bodova iz izbornih kriterija; dodatno ' + p.hrana + ' boda ako upravitelj pruža usluge hrane, ' + p.zelene + ' boda ako su gostima dostupne zelene površine, ' + p.wellness + ' boda za sadržaje za slobodno vrijeme ili fitness (' + p.wellness_javni + ' ako je wellness otvoren i za vanjske goste). Kamp: najmanje ' + p.kamp + ' bodova, odnosno ' + p.kamp_kolektivne + ' ako pruža kolektivne usluge. Kriteriji vrijede do ' + KB.izvor.valjanost + ' Izvor: ' + KB.izvor[lang === 'en' ? 'en' : 'hr'],
+    'OPĆA PRAVILA ODLUKE (članci 4. i 5.). VAŽNO: dodatni bodovi za usluge hrane, zelene površine i wellness POVEĆAVAJU potreban prag – objekt s tim uslugama mora skupiti više bodova; to NISU bodovi koje objekt dobiva. 22 obvezna kriterija (svi moraju biti ispunjeni ako su primjenjivi) i 45 izbornih kriterija s bodovima. Smještaj mora skupiti najmanje ' + p.smjestaj + ' bodova iz izbornih kriterija; dodatno ' + p.hrana + ' boda ako upravitelj pruža usluge hrane, ' + p.zelene + ' boda ako su gostima dostupne zelene površine, ' + p.wellness + ' boda za sadržaje za slobodno vrijeme ili fitness (' + p.wellness_javni + ' ako je wellness otvoren i za vanjske goste). Kamp: najmanje ' + p.kamp + ' bodova, odnosno ' + p.kamp_kolektivne + ' ako pruža kolektivne usluge. Kriteriji vrijede do ' + KB.izvor.valjanost + ' Izvor: ' + KB.izvor[lang === 'en' ? 'en' : 'hr'],
     '',
     'KRITERIJI:',
     crits.map((c) => critText(c, lang)).join('\n\n')
@@ -258,10 +258,10 @@ module.exports = async function handler(req, res) {
   const unknown = reply.indexOf(UNKNOWN_MARKER) !== -1;
   reply = reply.split(UNKNOWN_MARKER).join('').trim();
   const cited = CRIT_RE.exec(reply);
-  reply = reply.replace(new RegExp(CRIT_RE.source, 'gi'), '').trim();
+  reply = reply.replace(new RegExp(CRIT_RE.source, 'gi'), '').replace(/\[\[[^\]]*\]\]?\s*$/g, '').trim();
   if (!reply) return send(res, 502, { error: 'empty' });
   const known = new Set(KB.kriteriji.map((c) => c.id));
-  let ids = cited ? cited[1].split(',').map((n) => Number(n.trim())).filter((n) => known.has(n)) : [];
+  let ids = cited ? (cited[1].match(/\d{1,2}/g) || []).map(Number).filter((n) => known.has(n)) : [];
   if (!ids.length) ids = (reply.match(/kriterij(?:a|u)?\s+(\d{1,2})|criterion\s+(\d{1,2})/gi) || []).map((m) => Number(m.replace(/\D/g, ''))).filter((n) => known.has(n));
   return send(res, 200, { reply, criteria: Array.from(new Set(ids)).slice(0, 3), unknown });
 };
