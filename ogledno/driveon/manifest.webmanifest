@@ -1,0 +1,23 @@
+{
+  "name": "DriveON – ogledni primjer (MangAI)",
+  "short_name": "DriveON",
+  "description": "Ogledni primjer koji je izradio MangAI za projekt DriveON: aplikacija za kandidate i instruktore i administracija autoškole. Nije službeni proizvod Autoškole Kajzerica.",
+  "lang": "hr",
+  "start_url": "/ogledno/driveon/#/kandidat/napredak",
+  "scope": "/ogledno/driveon/",
+  "id": "/ogledno/driveon/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F6F5",
+  "theme_color": "#0D1514",
+  "icons": [
+    { "src": "/ogledno/driveon/ikone/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ogledno/driveon/ikone/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ogledno/driveon/ikone/ikona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Teorija", "url": "/ogledno/driveon/#/kandidat/teorija" },
+    { "name": "Instruktor", "url": "/ogledno/driveon/#/instruktor" },
+    { "name": "Administracija", "url": "/ogledno/driveon/#/admin/pregled" }
+  ]
+}
