@@ -1,0 +1,1338 @@
+{
+ "izvor": {
+  "hr": "Odluka Komisije (EU) 2017/175 o utvrđivanju kriterija za dodjelu znaka za okoliš EU-a za turistički smještaj (SL L 28, 2.2.2017.), pročišćeni tekst 20.12.2024.",
+  "en": "Commission Decision (EU) 2017/175 establishing EU Ecolabel criteria for tourist accommodation (OJ L 28, 2.2.2017), consolidated text of 20.12.2024.",
+  "url": "https://eur-lex.europa.eu/eli/dec/2017/175/2024-12-20",
+  "valjanost": "31.12.2027."
+ },
+ "prag": {
+  "smjestaj": 20,
+  "kamp": 20,
+  "kamp_kolektivne": 24,
+  "hrana": 3,
+  "zelene": 3,
+  "wellness": 3,
+  "wellness_javni": 5
+ },
+ "podrucja": {
+  "upravljanje": {
+   "hr": "Upravljanje",
+   "en": "Management"
+  },
+  "energija": {
+   "hr": "Energija",
+   "en": "Energy"
+  },
+  "voda": {
+   "hr": "Voda",
+   "en": "Water"
+  },
+  "otpad": {
+   "hr": "Otpad",
+   "en": "Waste"
+  },
+  "kemikalije": {
+   "hr": "Kemikalije",
+   "en": "Chemicals"
+  },
+  "ostalo": {
+   "hr": "Ostalo",
+   "en": "Other"
+  }
+ },
+ "kriteriji": [
+  {
+   "id": 1,
+   "obv": true,
+   "pod": "upravljanje",
+   "na": false,
+   "tez": 2,
+   "tro": 1,
+   "naziv": {
+    "hr": "Osnove sustava upravljanja okolišem",
+    "en": "Basis of an environmental management system"
+   },
+   "zahtjev": {
+    "hr": "Politika zaštite okoliša koja pokriva energiju, vodu i otpad; program djelovanja s ciljevima najmanje svake 2 godine i godišnja interna evaluacija s korektivnim mjerama. Dostupno gostima i osoblju, uz povratne informacije gostiju. Objekti s EMAS-om ili ISO 14001 smatraju se usklađenima.",
+    "en": "Environmental policy covering energy, water and waste; an action programme with targets at least every 2 years and a yearly internal evaluation with corrective actions, available to guests and staff. EMAS or ISO 14001 holders comply."
+   },
+   "dokaz": {
+    "hr": "Izjava, politika, program djelovanja i izvješće o evaluaciji (u roku od 2 godine od prijave, zatim svake 2 godine) ili dokaz o EMAS-u / ISO 14001.",
+    "en": "Declaration, the policy, the action programme and the evaluation report, or EMAS/ISO 14001 proof."
+   },
+   "korak": {
+    "hr": "Napišite politiku zaštite okoliša i program djelovanja (predložak je u ovom demu).",
+    "en": "Write the environmental policy and action programme (template in this demo)."
+   }
+  },
+  {
+   "id": 2,
+   "obv": true,
+   "pod": "upravljanje",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Osposobljavanje osoblja",
+    "en": "Staff training"
+   },
+   "zahtjev": {
+    "hr": "Svo osoblje (i podugovaratelji) osposobljeno o politici okoliša, EU Ecolabelu i mjerama za energiju, vodu, kemikalije, otpad, prijevoz i informiranje gostiju. Novo osoblje u roku od 4 tjedna od početka rada, svi najmanje jednom godišnje.",
+    "en": "All staff, including subcontracted workers, trained on the environmental policy, EU Ecolabel and energy, water, chemicals, waste, transport and guest-information measures; new staff within 4 weeks, everyone updated yearly."
+   },
+   "dokaz": {
+    "hr": "Izjava, program i sadržaj osposobljavanja te evidencija tko je, o čemu i kada osposobljen.",
+    "en": "Declaration, training programme and content, and records of who was trained, on what and when."
+   },
+   "korak": {
+    "hr": "Održite kratku obuku osoblja i vodite evidenciju (tko, kada, teme).",
+    "en": "Run a short staff training and keep records (who, when, topics)."
+   }
+  },
+  {
+   "id": 3,
+   "obv": true,
+   "pod": "upravljanje",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Informiranje gostiju",
+    "en": "Information to guests"
+   },
+   "zahtjev": {
+    "hr": "Gosti se aktivno informiraju (na recepciji ili u sobi) o politici okoliša, štednji energije i vode, odvajanju otpada i održivom prijevozu; savjeti o otpadu od hrane u blagovaonici; informacije o lokalnim znamenitostima, vodičima, tržnicama. Upitnik za goste i postupak za pritužbe.",
+    "en": "Actively inform guests about the environmental policy, energy and water saving, waste separation and sustainable transport; food-waste advice in dining areas; local information; a guest questionnaire and a complaints procedure."
+   },
+   "dokaz": {
+    "hr": "Izjava, primjerci materijala za goste i opis kako se informacije i upitnici dijele, prikupljaju i koriste.",
+    "en": "Declaration, copies of guest materials and a description of how information and questionnaires are handled."
+   },
+   "korak": {
+    "hr": "Pripremite letak za goste i kratki upitnik (može biti online).",
+    "en": "Prepare a guest leaflet and a short questionnaire (can be online)."
+   }
+  },
+  {
+   "id": 4,
+   "obv": true,
+   "pod": "upravljanje",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Opće održavanje",
+    "en": "General maintenance"
+   },
+   "zahtjev": {
+    "hr": "Preventivno održavanje uređaja najmanje jednom godišnje (provjera curenja i rada energetske i vodne opreme); pregledi rashladne opreme prema količini rashladnog sredstva (npr. svakih 12 mjeseci za 5 do <50 t CO2e). Registar održavanja s procjenom curenja vode.",
+    "en": "Preventive maintenance at least yearly, including leak checks; refrigerant equipment inspected by tCO2e band (e.g. every 12 months for 5 to <50 tCO2e); a maintenance register with approximate water leakage."
+   },
+   "dokaz": {
+    "hr": "Izjava, sažetak programa održavanja, podaci o izvođačima i registar održavanja.",
+    "en": "Declaration, maintenance programme summary, provider details and the maintenance register."
+   },
+   "korak": {
+    "hr": "Uvedite registar održavanja (datum, uređaj, nalaz, curenje).",
+    "en": "Start a maintenance register (date, appliance, finding, leakage)."
+   }
+  },
+  {
+   "id": 5,
+   "obv": true,
+   "pod": "upravljanje",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Praćenje potrošnje",
+    "en": "Consumption monitoring"
+   },
+   "zahtjev": {
+    "hr": "Prikupljanje podataka mjesečno ili barem godišnje: energija (kWh po noćenju i/ili kWh/m² godišnje), udio energije iz vlastitih obnovljivih izvora, voda po noćenju (uključujući navodnjavanje), otpad po noćenju (otpad od hrane zasebno), potrošnja kemikalija.",
+    "en": "Collect data monthly or at least yearly: energy (kWh per guest-night and/or kWh/m²/year), share of on-site renewables, water per guest-night, waste per guest-night (food waste separately), chemicals."
+   },
+   "dokaz": {
+    "hr": "Izjava, opis postupka praćenja i sažetak podataka uz izvješće o internoj evaluaciji.",
+    "en": "Declaration, description of monitoring procedures and a data summary with the evaluation report."
+   },
+   "korak": {
+    "hr": "Počnite bilježiti mjesečnu potrošnju (modul „Praćenje” u ovom demu).",
+    "en": "Start recording monthly consumption (the Monitoring module in this demo)."
+   }
+  },
+  {
+   "id": 6,
+   "obv": true,
+   "pod": "energija",
+   "na": true,
+   "tez": 3,
+   "tro": 3,
+   "naziv": {
+    "hr": "Energetski učinkoviti uređaji za grijanje prostora i vode",
+    "en": "Energy-efficient space and water heating"
+   },
+   "zahtjev": {
+    "hr": "Novi uređaji moraju ispuniti minimalnu sezonsku učinkovitost (npr. kotlovi na vodu ηs ≥ 98 %, na krutu biomasu ≥ 79 %; dizalice topline ηs ≥ 107 % do 130 % ovisno o GWP-u rashladnog sredstva); grijači vode razred A. Postojeći kotlovi najmanje „tri zvjezdice” ili 88 %.",
+    "en": "New appliances must meet minimum seasonal efficiency (e.g. water-based boilers ηs ≥ 98%, solid biomass ≥ 79%; heat pumps ηs ≥ 107–130% by refrigerant GWP); water heaters class A. Existing boilers at least three-star or 88%."
+   },
+   "dokaz": {
+    "hr": "Obavijest nadležnom tijelu o novim uređajima s tehničkim specifikacijama proizvođača ili servisera.",
+    "en": "Notify the competent body of new installations with manufacturer or technician specifications."
+   },
+   "korak": {
+    "hr": "Provjerite energetski razred grijača vode i kotla; plan zamjene neučinkovitih.",
+    "en": "Check the energy class of boilers and water heaters; plan replacement."
+   }
+  },
+  {
+   "id": 7,
+   "obv": true,
+   "pod": "energija",
+   "na": true,
+   "tez": 3,
+   "tro": 3,
+   "naziv": {
+    "hr": "Energetski učinkoviti klima-uređaji i dizalice topline zrak",
+    "en": "Energy-efficient air conditioning and air-based heat pumps"
+   },
+   "zahtjev": {
+    "hr": "Kućanski klima-uređaji do 12 kW moraju imati minimalne energetske razrede hlađenja/grijanja (npr. monosplit < 3 kW: A+++/A+++; 6–8 kW: A++/A+; multisplit: A++/A+).",
+    "en": "Household units up to 12 kW must meet minimum cooling/heating classes (e.g. monosplit < 3 kW: A+++/A+++; 6–8 kW: A++/A+; multi-split: A++/A+)."
+   },
+   "dokaz": {
+    "hr": "Obavijest o novim uređajima i tehničke specifikacije proizvođača ili servisera.",
+    "en": "Notify new installations and provide technical specifications."
+   },
+   "korak": {
+    "hr": "Popišite klima-uređaje i njihove razrede; zamijenite one ispod praga.",
+    "en": "List AC units and their classes; replace those below the threshold."
+   }
+  },
+  {
+   "id": 8,
+   "obv": true,
+   "pod": "energija",
+   "na": false,
+   "tez": 1,
+   "tro": 2,
+   "naziv": {
+    "hr": "Energetski učinkovita rasvjeta",
+    "en": "Energy-efficient lighting"
+   },
+   "zahtjev": {
+    "hr": "Pri dodjeli: najmanje 40 % sve rasvjete razreda A ili bolje i 50 % rasvjete koja radi više od 5 sati dnevno. U roku od 2 godine: 80 % sve rasvjete i 100 % rasvjete koja radi više od 5 sati dnevno.",
+    "en": "At award: at least 40% of all lighting class A or better and 50% of lighting used over 5 h/day. Within 2 years: 80% of all lighting and 100% of lighting used over 5 h/day."
+   },
+   "dokaz": {
+    "hr": "Pisano izvješće o ukupnom broju rasvjetnih tijela, satima rada i usklađenoj rasvjeti, uz prijavu i u roku od 2 godine.",
+    "en": "Written report on fittings, operating hours and compliant lighting, at application and within 2 years."
+   },
+   "korak": {
+    "hr": "Zamijenite žarulje koje gore duže od 5 h dnevno LED-om razreda A.",
+    "en": "Replace lamps used over 5 h/day with class A LEDs."
+   }
+  },
+  {
+   "id": 9,
+   "obv": true,
+   "pod": "energija",
+   "na": true,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Termoregulacija zajedničkih prostora",
+    "en": "Thermoregulation of common areas"
+   },
+   "zahtjev": {
+    "hr": "Svaki zajednički prostor (restoran, salon, dvorana) ima zasebnu regulaciju: hlađenje na 22 °C ili više ljeti, grijanje na 22 °C ili manje zimi (±2 °C na zahtjev gosta).",
+    "en": "Each common area individually controlled: cooling at or above 22 °C in summer, heating at or below 22 °C in winter (±2 °C on guest request)."
+   },
+   "dokaz": {
+    "hr": "Izjava i dokumentacija o sustavu ili postupku regulacije.",
+    "en": "Declaration and documentation of the thermoregulation systems or procedures."
+   },
+   "korak": {
+    "hr": "Postavite termostate zajedničkih prostora na 22 °C i zapišite postupak.",
+    "en": "Set common-area thermostats to 22 °C and document the procedure."
+   }
+  },
+  {
+   "id": 10,
+   "obv": true,
+   "pod": "energija",
+   "na": true,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Automatsko isključivanje klimatizacije i rasvjete",
+    "en": "Automatic switch-off of HVAC and lighting"
+   },
+   "zahtjev": {
+    "hr": "Klimatizacija se automatski isključuje kad se otvori prozor i kad gost napusti sobu. Nove ili obnovljene sobe imaju automatsko gašenje rasvjete. Objekti do 5 soba izuzeti su od zahtjeva za rasvjetu.",
+    "en": "HVAC switches off automatically when windows open and guests leave; new or renovated rooms get automatic lighting shut-off. Up to five rooms: exempt from the lighting part."
+   },
+   "dokaz": {
+    "hr": "Obavijest o novim instalacijama i tehničke specifikacije instalatera.",
+    "en": "Notify new installations and provide installer specifications."
+   },
+   "korak": {
+    "hr": "Ugradite prozorske kontakte ili kartični prekidač za klimu.",
+    "en": "Install window contacts or a key-card switch for HVAC."
+   }
+  },
+  {
+   "id": 11,
+   "obv": true,
+   "pod": "energija",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Bez vanjskog grijanja i klimatizacije",
+    "en": "No outdoor heating or air conditioning"
+   },
+   "zahtjev": {
+    "hr": "Objekt ne smije koristiti uređaje za grijanje ili klimatizaciju na otvorenom.",
+    "en": "The accommodation must not use outdoor heating or air-conditioning appliances."
+   },
+   "dokaz": {
+    "hr": "Izjava, provjera pri posjetu.",
+    "en": "Declaration, checked on site."
+   },
+   "korak": {
+    "hr": "Uklonite plinske grijalice s terase.",
+    "en": "Remove outdoor patio heaters."
+   }
+  },
+  {
+   "id": 12,
+   "obv": true,
+   "pod": "energija",
+   "na": true,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Nabava električne energije iz obnovljivih izvora",
+    "en": "Renewable electricity procurement"
+   },
+   "zahtjev": {
+    "hr": "Ako 1–4 opskrbljivača nude zelenu tarifu ili jamstva podrijetla s najmanje 50 % obnovljive energije, ugovara se najmanje 50 %. Ako najmanje 5 opskrbljivača nudi 100 % obnovljivu tarifu, ugovara se 100 %. Ako takvih opskrbljivača nema, objekt je izuzet.",
+    "en": "Where 1–4 suppliers offer green tariffs or guarantees of origin with at least 50% renewables, contract at least 50%; where at least 5 suppliers offer 100% renewable tariffs, contract 100%. Otherwise exempt."
+   },
+   "dokaz": {
+    "hr": "Izjava ili ugovor opskrbljivača s udjelom obnovljive energije i popis opskrbljivača zelene tarife; za jamstva podrijetla izjave izdavatelja.",
+    "en": "Supplier declaration or contract showing the renewable share, plus a list of green-tariff suppliers; GO declarations where used."
+   },
+   "korak": {
+    "hr": "Zatražite od opskrbljivača zelenu tarifu ili jamstva podrijetla.",
+    "en": "Ask your supplier for a green tariff or guarantees of origin."
+   }
+  },
+  {
+   "id": 13,
+   "obv": true,
+   "pod": "energija",
+   "na": true,
+   "tez": 1,
+   "tro": 2,
+   "naziv": {
+    "hr": "Ugljen i lož-ulje",
+    "en": "Coal and heating oil"
+   },
+   "zahtjev": {
+    "hr": "Ne smiju se koristiti ugljen ni lož-ulje sa sadržajem sumpora iznad 0,1 %. Odnosi se samo na objekte s vlastitim sustavom grijanja.",
+    "en": "Coal and heating oil with sulphur above 0.1% must not be used; applies only with an independent heating system."
+   },
+   "dokaz": {
+    "hr": "Izjava o izvorima energije, provjera pri posjetu.",
+    "en": "Declaration of energy sources, checked on site."
+   },
+   "korak": {
+    "hr": "Prijeđite na drugi energent grijanja.",
+    "en": "Switch to another heating fuel."
+   }
+  },
+  {
+   "id": 14,
+   "obv": true,
+   "pod": "voda",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Učinkovite slavine i tuševi",
+    "en": "Efficient bathroom taps and showers"
+   },
+   "zahtjev": {
+    "hr": "Prosječni protok slavina i tuševa u kupaonicama najviše 8,5 l/min (kade, kišni i masažni tuševi izuzeti). Lokalni ili nacionalni propisi imaju prednost.",
+    "en": "Average flow of bathroom taps and showers at most 8.5 l/min (bathtubs, rain and massage showers exempt)."
+   },
+   "dokaz": {
+    "hr": "Izjava i dokaz mjerenja (mjerač protoka ili kanta i štoperica); prihvaća se armatura s EU Ecolabelom.",
+    "en": "Declaration and test documentation (flow meter, or bucket and timer); ecolabelled tapware accepted."
+   },
+   "korak": {
+    "hr": "Izmjerite protok (kanta + štoperica) i ugradite perlatore gdje treba.",
+    "en": "Measure flow (bucket and timer) and fit aerators where needed."
+   }
+  },
+  {
+   "id": 15,
+   "obv": true,
+   "pod": "voda",
+   "na": true,
+   "tez": 1,
+   "tro": 2,
+   "naziv": {
+    "hr": "Učinkoviti WC-i i pisoari",
+    "en": "Efficient toilets and urinals"
+   },
+   "zahtjev": {
+    "hr": "Pisoari bez stalnog ispiranja; WC-i ugrađeni tijekom valjanosti licence imaju efektivno ispiranje od najviše 4,5 l.",
+    "en": "No continuous flushing in urinals; toilets installed during the licence have an effective flush of 4.5 l or less."
+   },
+   "dokaz": {
+    "hr": "Detaljno objašnjenje s dokazima; obavijest o novim WC-ima.",
+    "en": "Detailed explanation with documents; notify new toilets."
+   },
+   "korak": {
+    "hr": "Pri zamjeni WC-a birajte ispiranje do 4,5 l.",
+    "en": "When replacing toilets, choose a flush of 4.5 l or less."
+   }
+  },
+  {
+   "id": 16,
+   "obv": true,
+   "pod": "voda",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Manje pranja rublja (ponovna uporaba ručnika i posteljine)",
+    "en": "Reduced laundry (reuse of towels and bedclothes)"
+   },
+   "zahtjev": {
+    "hr": "Posteljina i ručnici mijenjaju se zadano rjeđe od svakodnevno (učestalost određena programom djelovanja), osim ako propis ili certifikacija traže drukčije; češće samo na zahtjev gosta.",
+    "en": "Sheets and towels changed by default less than daily (frequency set in the action programme); more often only on guest request."
+   },
+   "dokaz": {
+    "hr": "Izjava i dokumentacija o učestalosti promjene.",
+    "en": "Declaration and documentation of the change frequency."
+   },
+   "korak": {
+    "hr": "Odredite učestalost promjene (npr. svaka 3 dana) i stavite obavijest u kupaonicu.",
+    "en": "Set the change frequency (e.g. every 3 days) and add a bathroom notice."
+   }
+  },
+  {
+   "id": 17,
+   "obv": true,
+   "pod": "otpad",
+   "na": true,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Sprječavanje otpada od hrane",
+    "en": "Food service waste reduction"
+   },
+   "zahtjev": {
+    "hr": "Bez jednokratnih pakiranja neprehrambenih kvarljivih namirnica (kava, šećer, kakao; čaj u vrećicama izuzet). Kvarljiva hrana prema dokumentiranom postupku koji usklađuje količine s brojem gostiju. Odnosi se na objekte s uslugom hrane.",
+    "en": "No single-dose packs of non-perishable foods (coffee, sugar, cocoa; tea bags excluded); perishable food per a documented procedure balancing quantities with guest numbers. Applies where food is served."
+   },
+   "dokaz": {
+    "hr": "Izjava i dokumentirani postupak, provjera pri posjetu.",
+    "en": "Declaration and the documented procedure, checked on site."
+   },
+   "korak": {
+    "hr": "Zamijenite porcijska pakiranja dozatorima i zapišite postupak za doručak.",
+    "en": "Replace single-dose packs with dispensers and document the breakfast procedure."
+   }
+  },
+  {
+   "id": 18,
+   "obv": true,
+   "pod": "otpad",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Jednokratni predmeti",
+    "en": "Disposable items"
+   },
+   "zahtjev": {
+    "hr": "Bez jednokratne kozmetike u sobama (osim na zahtjev gosta ili po propisu); bez jednokratnog posuđa i pribora u sobama i ugostiteljstvu (osim uz ugovor s reciklerom); bez jednokratnih ručnika i plahti.",
+    "en": "No single-use toiletries in rooms unless requested or required; no disposable crockery or cutlery unless recycled under an agreement; no disposable towels or sheets."
+   },
+   "dokaz": {
+    "hr": "Izjava i dokumentacija, provjera pri posjetu.",
+    "en": "Declaration and documentation, checked on site."
+   },
+   "korak": {
+    "hr": "Uvedite dozatore za sapun i šampon umjesto bočica.",
+    "en": "Use soap and shampoo dispensers instead of bottles."
+   }
+  },
+  {
+   "id": 19,
+   "obv": true,
+   "pod": "otpad",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Odvajanje otpada i recikliranje",
+    "en": "Waste sorting and recycling"
+   },
+   "zahtjev": {
+    "hr": "Spremnici za odvojeno prikupljanje za goste (u sobi, na katu ili na središnjem mjestu); otpad se odvaja prema lokalnim kategorijama, posebno opasni otpad (baterije, toneri, žarulje, lijekovi, ulja i masti).",
+    "en": "Separate containers for guests (in rooms, per floor or centrally); waste separated into local categories, with care for hazardous waste (batteries, toners, bulbs, medicines, oils and fats)."
+   },
+   "dokaz": {
+    "hr": "Izjava, popis lokalnih kategorija otpada i/ili ugovori o recikliranju.",
+    "en": "Declaration, local waste categories and/or recycling contracts."
+   },
+   "korak": {
+    "hr": "Postavite spremnike za odvajanje i oznake na hrvatskom i engleskom.",
+    "en": "Place sorting bins with bilingual labels."
+   }
+  },
+  {
+   "id": 20,
+   "obv": true,
+   "pod": "ostalo",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Zabrana pušenja",
+    "en": "No smoking"
+   },
+   "zahtjev": {
+    "hr": "Pušenje zabranjeno u svim zatvorenim zajedničkim prostorima i u najmanje 80 % soba ili smještajnih jedinica.",
+    "en": "Smoking prohibited in all indoor common areas and in at least 80% of rooms or units."
+   },
+   "dokaz": {
+    "hr": "Izjava, fotografije oznaka i broj nepušačkih jedinica.",
+    "en": "Declaration, photos of signs and number of non-smoking units."
+   },
+   "korak": {
+    "hr": "Označite nepušačke jedinice (najmanje 80 %).",
+    "en": "Designate non-smoking units (at least 80%)."
+   }
+  },
+  {
+   "id": 21,
+   "obv": true,
+   "pod": "ostalo",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Promicanje ekološki prihvatljivijeg prijevoza",
+    "en": "Promotion of environmentally preferable transport"
+   },
+   "zahtjev": {
+    "hr": "Gosti i osoblje informiraju se na webu (ako postoji) i u objektu o održivom prijevozu u okolici (javni prijevoz, bicikli), o održivom dolasku i odlasku te o posebnim ponudama prijevoznika.",
+    "en": "Inform guests and staff, on the website and on site, about sustainable local transport, sustainable arrival and departure, and any special transport offers."
+   },
+   "dokaz": {
+    "hr": "Izjava i primjerci materijala (web stranica, letci).",
+    "en": "Declaration and copies of the materials (web pages, leaflets)."
+   },
+   "korak": {
+    "hr": "Dodajte na web i u letak linije autobusa, trajekta i najam bicikala.",
+    "en": "Add bus and ferry lines and bike rental to your website and leaflet."
+   }
+  },
+  {
+   "id": 22,
+   "obv": true,
+   "pod": "ostalo",
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Informacije uz EU Ecolabel",
+    "en": "Information appearing on the EU Ecolabel"
+   },
+   "zahtjev": {
+    "hr": "Ako se koristi oznaka s tekstnim okvirom, ona nosi propisanu izjavu da objekt aktivno poduzima mjere za smanjenje utjecaja na okoliš (obnovljiva energija, štednja energije i vode, manje otpada).",
+    "en": "If the label with text box is used, it carries the prescribed statement on measures to reduce environmental impact."
+   },
+   "dokaz": {
+    "hr": "Izjava gdje će se oznaka prikazivati.",
+    "en": "Declaration of where the label will be displayed."
+   },
+   "korak": {
+    "hr": "Odredite gdje ćete prikazivati oznaku (web, recepcija).",
+    "en": "Decide where the label will be displayed (website, reception)."
+   }
+  },
+  {
+   "id": 23,
+   "obv": false,
+   "pod": "upravljanje",
+   "bod": 5,
+   "na": false,
+   "tez": 3,
+   "tro": 3,
+   "naziv": {
+    "hr": "EMAS registracija, ISO certifikacija objekta",
+    "en": "EMAS registration, ISO certification of the accommodation"
+   },
+   "zahtjev": {
+    "hr": "EMAS 5 bodova, ISO 14001 3 boda, ISO 50001 2 boda (najviše 5).",
+    "en": "EMAS 5 points, ISO 14001 3, ISO 50001 2 (up to 5)."
+   }
+  },
+  {
+   "id": 24,
+   "obv": false,
+   "pod": "upravljanje",
+   "bod": 5,
+   "na": false,
+   "tez": 3,
+   "tro": 2,
+   "naziv": {
+    "hr": "EMAS ili ISO certifikacija dobavljača",
+    "en": "EMAS or ISO certification of suppliers"
+   },
+   "zahtjev": {
+    "hr": "Najmanje dva glavna lokalna dobavljača (do 160 km) s EMAS-om (5), ISO 14001 (2) ili ISO 50001 (1,5).",
+    "en": "At least two local main suppliers (within 160 km) with EMAS (5), ISO 14001 (2) or ISO 50001 (1.5)."
+   }
+  },
+  {
+   "id": 25,
+   "obv": false,
+   "pod": "upravljanje",
+   "bod": 4,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Usluge s oznakom za okoliš",
+    "en": "Ecolabelled services"
+   },
+   "zahtjev": {
+    "hr": "Vanjsko pranje rublja ili čišćenje od pružatelja s oznakom ISO tipa I: 2 boda po usluzi (najviše 4).",
+    "en": "Outsourced laundry or cleaning from an ISO Type I labelled provider: 2 points per service (up to 4)."
+   }
+  },
+  {
+   "id": 26,
+   "obv": false,
+   "pod": "upravljanje",
+   "bod": 2,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Komunikacija i edukacija o okolišu i društvu",
+    "en": "Environmental and social communication and education"
+   },
+   "zahtjev": {
+    "hr": "Obavijesti o lokalnoj bioraznolikosti 1 bod; zabavni sadržaj za goste s edukacijom o okolišu 1 bod.",
+    "en": "Notices on local biodiversity 1 point; guest entertainment with environmental education 1 point."
+   }
+  },
+  {
+   "id": 27,
+   "obv": false,
+   "pod": "upravljanje",
+   "bod": 2,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Zasebna mjerila energije i vode",
+    "en": "Energy and water sub-metering"
+   },
+   "zahtjev": {
+    "hr": "Zasebno mjerenje za sobe, parcele, praonicu, kuhinju ili pojedine uređaje: 1 bod po kategoriji (najviše 2).",
+    "en": "Sub-metering for rooms, pitches, laundry, kitchen or specific machines: 1 point each (up to 2)."
+   }
+  },
+  {
+   "id": 28,
+   "obv": false,
+   "pod": "energija",
+   "bod": 3,
+   "na": false,
+   "tez": 2,
+   "tro": 3,
+   "naziv": {
+    "hr": "Učinkovito grijanje prostora i vode (viša razina)",
+    "en": "Energy-efficient space and water heating (higher level)"
+   },
+   "zahtjev": {
+    "hr": "Po 1 bod za usklađeni grijač na vodu, lokalni grijač razreda A i usklađeni grijač vode (najviše 3).",
+    "en": "1 point each for a compliant water-based heater, a class A local heater and a compliant water heater (up to 3)."
+   }
+  },
+  {
+   "id": 29,
+   "obv": false,
+   "pod": "energija",
+   "bod": 3.5,
+   "na": false,
+   "tez": 2,
+   "tro": 3,
+   "naziv": {
+    "hr": "Učinkovitiji klima-uređaji i dizalice topline",
+    "en": "More efficient air conditioning and heat pumps"
+   },
+   "zahtjev": {
+    "hr": "Polovica uređaja najmanje 15 % iznad praga kriterija 7: 1,5 bod; najmanje 30 % iznad: 3,5 boda.",
+    "en": "Half of units at least 15% above the criterion 7 threshold: 1.5 points; 30% above: 3.5."
+   }
+  },
+  {
+   "id": 30,
+   "obv": false,
+   "pod": "energija",
+   "bod": 3,
+   "na": false,
+   "tez": 2,
+   "tro": 3,
+   "naziv": {
+    "hr": "Dizalice topline zrak do 100 kW",
+    "en": "Air-based heat pumps up to 100 kW"
+   },
+   "zahtjev": {
+    "hr": "Dizalica topline s EU Ecolabelom ili drugom oznakom tipa I: 3 boda.",
+    "en": "Heat pump with EU Ecolabel or other Type I label: 3 points."
+   }
+  },
+  {
+   "id": 31,
+   "obv": false,
+   "pod": "energija",
+   "bod": 4,
+   "na": false,
+   "tez": 1,
+   "tro": 2,
+   "naziv": {
+    "hr": "Energetski učinkoviti kućanski uređaji i rasvjeta",
+    "en": "Energy-efficient household appliances and lighting"
+   },
+   "zahtjev": {
+    "hr": "Udio najviših energetskih razreda po kategoriji: 50 % = 0,5 boda, 90 % = 1 bod (najviše 4).",
+    "en": "Share in top classes per category: 50% = 0.5, 90% = 1 point (up to 4)."
+   }
+  },
+  {
+   "id": 32,
+   "obv": false,
+   "pod": "energija",
+   "bod": 3,
+   "na": false,
+   "tez": 2,
+   "tro": 3,
+   "naziv": {
+    "hr": "Povrat topline",
+    "en": "Heat recovery"
+   },
+   "zahtjev": {
+    "hr": "Sustav povrata topline u jednoj kategoriji 1,5 bod, u dvije 3 boda.",
+    "en": "Heat recovery in one category 1.5 points, in two 3 points."
+   }
+  },
+  {
+   "id": 33,
+   "obv": false,
+   "pod": "energija",
+   "bod": 4,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Termoregulacija i izolacija prozora",
+    "en": "Thermoregulation and window insulation"
+   },
+   "zahtjev": {
+    "hr": "Regulacija temperature u sobama (22 °C) 2 boda; najmanje 90 % dvostrukog stakla 2 boda.",
+    "en": "Guest room control (22 °C) 2 points; at least 90% double glazing 2 points."
+   }
+  },
+  {
+   "id": 34,
+   "obv": false,
+   "pod": "energija",
+   "bod": 4.5,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Automatsko isključivanje uređaja",
+    "en": "Automatic switch-off of appliances"
+   },
+   "zahtjev": {
+    "hr": "Automatsko gašenje klimatizacije, rasvjete u sobama i vanjske rasvjete u 90 % soba/prostora: po 1,5 bod.",
+    "en": "Automatic HVAC, room lighting and outdoor lighting switch-off in 90% of rooms/areas: 1.5 points each."
+   }
+  },
+  {
+   "id": 35,
+   "obv": false,
+   "pod": "energija",
+   "bod": 4,
+   "na": false,
+   "tez": 2,
+   "tro": 3,
+   "naziv": {
+    "hr": "Daljinsko grijanje/hlađenje i hlađenje iz kogeneracije",
+    "en": "District heating/cooling and cogeneration cooling"
+   },
+   "zahtjev": {
+    "hr": "Učinkovito daljinsko grijanje ili hlađenje 2 boda; hlađenje iz visokoučinkovite kogeneracije 2 boda.",
+    "en": "Efficient district heating or cooling 2 points; cooling from high-efficiency cogeneration 2 points."
+   }
+  },
+  {
+   "id": 36,
+   "obv": false,
+   "pod": "energija",
+   "bod": 1,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Električna sušila za ruke sa senzorom",
+    "en": "Electric hand driers with proximity sensor"
+   },
+   "zahtjev": {
+    "hr": "Sva sušila sa senzorom blizine ili oznakom tipa I: 1 bod.",
+    "en": "All hand driers with proximity sensors or a Type I label: 1 point."
+   }
+  },
+  {
+   "id": 37,
+   "obv": false,
+   "pod": "energija",
+   "bod": 1.5,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Emisije grijača prostora",
+    "en": "Space heater emissions"
+   },
+   "zahtjev": {
+    "hr": "Emisije NOx grijača prostora unutar propisanih granica: 1,5 bod.",
+    "en": "Space heater NOx emissions within the limits: 1.5 points."
+   }
+  },
+  {
+   "id": 38,
+   "obv": false,
+   "pod": "energija",
+   "bod": 4,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Električna energija iz obnovljivih izvora (izborni)",
+    "en": "Renewable electricity (optional)"
+   },
+   "zahtjev": {
+    "hr": "100 % obnovljiva pojedinačna tarifa 3 boda, odnosno 4 uz certificiranu ekološku oznaku električne energije; ili 3 boda za zasebna jamstva podrijetla.",
+    "en": "100% renewable individual tariff 3 points, or 4 with an environmental electricity label; or 3 for unbundled guarantees of origin."
+   }
+  },
+  {
+   "id": 39,
+   "obv": false,
+   "pod": "energija",
+   "bod": 5,
+   "na": false,
+   "tez": 3,
+   "tro": 3,
+   "naziv": {
+    "hr": "Vlastita proizvodnja električne energije iz obnovljivih izvora",
+    "en": "On-site renewable electricity generation"
+   },
+   "zahtjev": {
+    "hr": "Vlastita proizvodnja (npr. sunčana elektrana) od najmanje 10 %, 20 % ili 50 % godišnje potrošnje: 1, 3 ili 5 bodova.",
+    "en": "On-site generation of at least 10%, 20% or 50% of annual consumption: 1, 3 or 5 points."
+   }
+  },
+  {
+   "id": 40,
+   "obv": false,
+   "pod": "energija",
+   "bod": 3.5,
+   "na": false,
+   "tez": 2,
+   "tro": 3,
+   "naziv": {
+    "hr": "Toplinska energija iz obnovljivih izvora",
+    "en": "Heating energy from renewable sources"
+   },
+   "zahtjev": {
+    "hr": "Najmanje 70 % obnovljivog grijanja/hlađenja 1,5 bod i 70 % obnovljivog grijanja vode 1 bod; 100 % grijanja/hlađenja 2 boda i 100 % grijanja vode 1,5 bod (najviše 3,5).",
+    "en": "At least 70% renewable heating/cooling 1.5 and 70% renewable water heating 1; 100%: 2 and 1.5 (up to 3.5)."
+   }
+  },
+  {
+   "id": 41,
+   "obv": false,
+   "pod": "energija",
+   "bod": 1.5,
+   "na": false,
+   "tez": 2,
+   "tro": 3,
+   "naziv": {
+    "hr": "Grijanje bazena",
+    "en": "Swimming pool heating"
+   },
+   "zahtjev": {
+    "hr": "Najmanje 50 % grijanja bazena iz obnovljivih izvora 1 bod, najmanje 95 % 1,5 bod.",
+    "en": "At least 50% renewable pool heating 1 point, 95% 1.5."
+   }
+  },
+  {
+   "id": 42,
+   "obv": false,
+   "pod": "voda",
+   "bod": 4,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Štedljive slavine i tuševi (viša razina)",
+    "en": "Efficient taps and showers (higher level)"
+   },
+   "zahtjev": {
+    "hr": "Tuševi do 7 l/min i slavine do 6 l/min 2 boda; najmanje 50 % armature s oznakom za okoliš 2 boda.",
+    "en": "Showers ≤ 7 l/min and taps ≤ 6 l/min 2 points; at least 50% ecolabelled fittings 2 points."
+   }
+  },
+  {
+   "id": 43,
+   "obv": false,
+   "pod": "voda",
+   "bod": 4.5,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Štedljivi WC-i i pisoari (viša razina)",
+    "en": "Efficient toilets and urinals (higher level)"
+   },
+   "zahtjev": {
+    "hr": "Pisoari bez vode 1,5 bod; najmanje 50 % pisoara ili WC-a s oznakom za okoliš po 1,5 bod.",
+    "en": "Waterless urinals 1.5; at least 50% ecolabelled urinals or toilets 1.5 each."
+   }
+  },
+  {
+   "id": 44,
+   "obv": false,
+   "pod": "voda",
+   "bod": 2.5,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Potrošnja vode perilice posuđa",
+    "en": "Dishwasher water consumption"
+   },
+   "zahtjev": {
+    "hr": "Perilice unutar granica po ciklusu (npr. 10 l za 12–15 kompleta): 2,5 boda.",
+    "en": "Dishwashers within per-cycle limits (e.g. 10 l for 12–15 settings): 2.5 points."
+   }
+  },
+  {
+   "id": 45,
+   "obv": false,
+   "pod": "voda",
+   "bod": 3,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Potrošnja vode perilice rublja",
+    "en": "Washing machine water consumption"
+   },
+   "zahtjev": {
+    "hr": "Kućanske perilice 37–56 l po ciklusu prema kapacitetu ili profesionalne do 7 l/kg: 3 boda.",
+    "en": "Household machines 37–56 l per cycle by capacity, or commercial ≤ 7 l/kg: 3 points."
+   }
+  },
+  {
+   "id": 46,
+   "obv": false,
+   "pod": "voda",
+   "bod": 1.5,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Podaci o tvrdoći vode",
+    "en": "Indications on water hardness"
+   },
+   "zahtjev": {
+    "hr": "Istaknuta tvrdoća lokalne vode 0,5 boda; automatsko doziranje deterdženta 1,5 bod (najviše 1,5).",
+    "en": "Local water hardness displayed 0.5; automatic detergent dosing 1.5 (up to 1.5)."
+   }
+  },
+  {
+   "id": 47,
+   "obv": false,
+   "pod": "voda",
+   "bod": 2.5,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Optimizirano upravljanje bazenom",
+    "en": "Optimised pool management"
+   },
+   "zahtjev": {
+    "hr": "Pokrivanje grijanog bazena noću 1 bod; automatska optimizacija klora 0,5 ili prirodna filtracija 1,5 bod.",
+    "en": "Covering heated pools at night 1; automatic chlorine optimisation 0.5 or natural filtration 1.5."
+   }
+  },
+  {
+   "id": 48,
+   "obv": false,
+   "pod": "voda",
+   "bod": 3,
+   "na": false,
+   "tez": 3,
+   "tro": 3,
+   "naziv": {
+    "hr": "Recikliranje kišnice i sive vode",
+    "en": "Rainwater and grey water recycling"
+   },
+   "zahtjev": {
+    "hr": "Ponovna uporaba sive vode, kišnice s krovova ili kondenzata za nesanitarne namjene: 1 bod po vrsti (najviše 3).",
+    "en": "Reuse of grey water, roof rainwater or HVAC condensate for non-sanitary purposes: 1 point each (up to 3)."
+   }
+  },
+  {
+   "id": 49,
+   "obv": false,
+   "pod": "voda",
+   "bod": 1.5,
+   "na": false,
+   "tez": 1,
+   "tro": 2,
+   "naziv": {
+    "hr": "Učinkovito navodnjavanje",
+    "en": "Efficient irrigation"
+   },
+   "zahtjev": {
+    "hr": "Dokumentirani postupak navodnjavanja ili automatski optimizirani sustav: 1,5 bod.",
+    "en": "Documented irrigation procedure or automatic optimised system: 1.5 points."
+   }
+  },
+  {
+   "id": 50,
+   "obv": false,
+   "pod": "voda",
+   "bod": 2,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Autohtone ili neinvazivne vrste u okolišu",
+    "en": "Native or non-invasive species in outdoor planting"
+   },
+   "zahtjev": {
+    "hr": "Od 0,5 boda (bez invazivnih vrsta) do 2 boda (samo autohtone vrste).",
+    "en": "From 0.5 (no invasive species of EU concern) to 2 points (native species only)."
+   }
+  },
+  {
+   "id": 51,
+   "obv": false,
+   "pod": "otpad",
+   "bod": 2,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Papirnati proizvodi",
+    "en": "Paper products"
+   },
+   "zahtjev": {
+    "hr": "Najmanje 90 % papira s oznakom za okoliš u svakoj od pet kategorija: 0,5 boda po kategoriji (najviše 2).",
+    "en": "At least 90% ecolabelled paper per category: 0.5 points each (up to 2)."
+   }
+  },
+  {
+   "id": 52,
+   "obv": false,
+   "pod": "otpad",
+   "bod": 4,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Trajna dobra",
+    "en": "Durable goods"
+   },
+   "zahtjev": {
+    "hr": "Najmanje 40 % trajnih dobara s oznakom za okoliš u kategoriji: 1 bod po kategoriji (najviše 4).",
+    "en": "At least 40% ecolabelled durable goods per category: 1 point each (up to 4)."
+   }
+  },
+  {
+   "id": 53,
+   "obv": false,
+   "pod": "otpad",
+   "bod": 2,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Ponuda pića",
+    "en": "Beverages provision"
+   },
+   "zahtjev": {
+    "hr": "Najmanje 50 % pića u povratnoj ambalaži 1 bod, najmanje 70 % 2 boda.",
+    "en": "At least 50% of beverages in returnable containers 1 point, 70% 2 points."
+   }
+  },
+  {
+   "id": 54,
+   "obv": false,
+   "pod": "kemikalije",
+   "bod": 2,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Nabava deterdženata i kozmetike",
+    "en": "Detergents and toiletries procurement"
+   },
+   "zahtjev": {
+    "hr": "U svakoj od sedam kategorija najmanje 80 % s EU Ecolabelom ili oznakom tipa I: 0,5 boda po kategoriji (najviše 2).",
+    "en": "Per category, at least 80% with EU Ecolabel or Type I label: 0.5 points each (up to 2)."
+   }
+  },
+  {
+   "id": 55,
+   "obv": false,
+   "pod": "kemikalije",
+   "bod": 1.5,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Manje sredstava za čišćenje",
+    "en": "Minimisation of cleaning products"
+   },
+   "zahtjev": {
+    "hr": "Utvrđeni postupci za učinkovitu uporabu sredstava za čišćenje (npr. krpe od mikrovlakana): 1,5 bod.",
+    "en": "Procedures for efficient use of cleaning products (e.g. microfibre cloths): 1.5 points."
+   }
+  },
+  {
+   "id": 56,
+   "obv": false,
+   "pod": "kemikalije",
+   "bod": 1,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Odleđivanje",
+    "en": "De-icing"
+   },
+   "zahtjev": {
+    "hr": "Odleđivanje mehanički, pijeskom ili šljunkom ili sredstvima s oznakom tipa I: 1 bod.",
+    "en": "De-icing mechanically, with sand or gravel, or with Type I labelled products: 1 point."
+   }
+  },
+  {
+   "id": 57,
+   "obv": false,
+   "pod": "otpad",
+   "bod": 2,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Rabljeni tekstil i namještaj",
+    "en": "Used textiles and furniture"
+   },
+   "zahtjev": {
+    "hr": "Postupak doniranja upotrebljivog namještaja i tekstila 1 bod; nabava rabljenog namještaja 1 bod.",
+    "en": "Donation procedure for usable furniture and textiles 1 point; procurement of second-hand furniture 1 point."
+   }
+  },
+  {
+   "id": 58,
+   "obv": false,
+   "pod": "otpad",
+   "bod": 2,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Kompostiranje",
+    "en": "Composting"
+   },
+   "zahtjev": {
+    "hr": "Zasebno kompostiranje ili bioplin za najmanje jednu od četiri kategorije biootpada: 1 bod po kategoriji (najviše 2).",
+    "en": "Separate composting or biogas for one of four biowaste categories: 1 point each (up to 2)."
+   }
+  },
+  {
+   "id": 59,
+   "obv": false,
+   "pod": "otpad",
+   "bod": 3,
+   "na": false,
+   "tez": 3,
+   "tro": 3,
+   "naziv": {
+    "hr": "Pročišćavanje otpadnih voda",
+    "en": "Waste water treatment"
+   },
+   "zahtjev": {
+    "hr": "Pranje vozila uz odvod u kanalizaciju 1 bod; vlastito pročišćavanje (> 95 % BPK, > 90 % nitrifikacije) 2 boda.",
+    "en": "Car-washing area draining to sewers 1 point; on-site treatment (> 95% BOD removal, > 90% nitrification) 2 points."
+   }
+  },
+  {
+   "id": 60,
+   "obv": false,
+   "pod": "ostalo",
+   "bod": 1,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Zabrana pušenja u sobama",
+    "en": "No smoking in rooms"
+   },
+   "zahtjev": {
+    "hr": "Pušenje zabranjeno u svim sobama i smještajnim jedinicama: 1 bod.",
+    "en": "Smoking banned in all rooms and units: 1 point."
+   }
+  },
+  {
+   "id": 61,
+   "obv": false,
+   "pod": "ostalo",
+   "bod": 2,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Socijalna politika",
+    "en": "Social policy"
+   },
+   "zahtjev": {
+    "hr": "Pisana socijalna politika, godišnje ažurirana i potpisana od osoblja, s najmanje jednom od šest pogodnosti: 0,5 boda po pogodnosti (najviše 2).",
+    "en": "Written yearly social policy signed by staff with listed benefits: 0.5 points each (up to 2)."
+   }
+  },
+  {
+   "id": 62,
+   "obv": false,
+   "pod": "ostalo",
+   "bod": 1,
+   "na": false,
+   "tez": 2,
+   "tro": 3,
+   "naziv": {
+    "hr": "Vozila za održavanje",
+    "en": "Maintenance vehicles"
+   },
+   "zahtjev": {
+    "hr": "Za održavanje se ne koriste vozila s motorom s unutarnjim izgaranjem: 1 bod.",
+    "en": "No combustion-engine vehicles used for maintenance: 1 point."
+   }
+  },
+  {
+   "id": 63,
+   "obv": false,
+   "pod": "ostalo",
+   "bod": 2.5,
+   "na": false,
+   "tez": 1,
+   "tro": 2,
+   "naziv": {
+    "hr": "Ponuda ekološki prihvatljivijeg prijevoza",
+    "en": "Environmentally preferable transport offer"
+   },
+   "zahtjev": {
+    "hr": "Električna vozila, punjači ili najmanje jedan bicikl na pet jedinica: po 1 bod (najviše 2); partnerstvo s najmom bicikala ili e-vozila 0,5 boda.",
+    "en": "EVs, charging points or one bike per five units: 1 point each (up to 2); partnership with bike or EV hire 0.5."
+   }
+  },
+  {
+   "id": 64,
+   "obv": false,
+   "pod": "ostalo",
+   "bod": 1,
+   "na": false,
+   "tez": 2,
+   "tro": 2,
+   "naziv": {
+    "hr": "Propusne (nezapečaćene) površine",
+    "en": "Unsealed surfaces"
+   },
+   "zahtjev": {
+    "hr": "Najmanje 90 % vanjske površine propusno, prikupljena voda pročišćena i upijena u tlo: 1 bod.",
+    "en": "At least 90% of outdoor area unsealed, collected water treated and infiltrated: 1 point."
+   }
+  },
+  {
+   "id": 65,
+   "obv": false,
+   "pod": "ostalo",
+   "bod": 4,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Lokalni i ekološki proizvodi",
+    "en": "Local and organic products"
+   },
+   "zahtjev": {
+    "hr": "Dva sezonska lokalna proizvoda (do 160 km) u svakom obroku 1 bod, lokalni dobavljači 1 bod, dva ili četiri ekološka proizvoda 1 ili 2 boda.",
+    "en": "Two seasonal local products (within 160 km) at every meal 1, local suppliers 1, two or four organic products 1 or 2."
+   }
+  },
+  {
+   "id": 66,
+   "obv": false,
+   "pod": "kemikalije",
+   "bod": 2,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Bez pesticida",
+    "en": "Pesticide avoidance"
+   },
+   "zahtjev": {
+    "hr": "Vanjske površine održavaju se bez ikakvih pesticida: 2 boda.",
+    "en": "Outdoor areas managed without pesticides: 2 points."
+   }
+  },
+  {
+   "id": 67,
+   "obv": false,
+   "pod": "ostalo",
+   "bod": 3,
+   "na": false,
+   "tez": 1,
+   "tro": 1,
+   "naziv": {
+    "hr": "Dodatne mjere za okoliš i društvo",
+    "en": "Additional environmental and social actions"
+   },
+   "zahtjev": {
+    "hr": "Dodatne mjere za okoliš do 0,5 boda svaka (najviše 2) i društvene mjere do 0,5 boda svaka (najviše 1).",
+    "en": "Additional environmental actions up to 0.5 each (max 2) and social actions up to 0.5 each (max 1)."
+   }
+  }
+ ]
+}

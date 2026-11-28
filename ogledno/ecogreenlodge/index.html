@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EcoGreenLodge – AI asistent za EU Ecolabel u turističkom smještaju (ogledni primjer)</title>
+<meta name="description" content="Ogledni primjer koji je izradio MangAI: samoprocjena po kriterijima EU Ecolabela za turistički smještaj, rezultat, plan što nedostaje, AI asistent, generator dokumenata i praćenje potrošnje.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12332a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232d5b4f'/%3E%3Cpath d='M9 22c0-8 6-13 15-13-1 9-6 15-13 15' fill='%238FD16A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="sr-only" href="#sadrzaj">Preskoči na sadržaj</a>
+
+<div class="disclaimer" role="note">
+  <div class="wrap"><b aria-hidden="true">Mang<span>AI</span></b><span data-t="disclaimer">Ogledni primjer koji je izradio MangAI za projekt EcoGreenLodge – nije službeni proizvod Altus savjetovanja ni Europske komisije.</span></div>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top__row">
+      <a class="brand" href="#" data-go="uvod">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2d5b4f"/><path d="M8.5 23.5c0-8.5 6.5-14 16-14-1 9.5-6.5 15.5-14 15.5" fill="#8FD16A"/><path d="M10 24c3-5 6.5-8 11-10.5" stroke="#12332a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        <span>EcoGreenLodge<small data-t="brandSub">AI asistent za EU Ecolabel</small></span>
+      </a>
+      <span class="top__spacer"></span>
+      <div class="lang" role="group" aria-label="Jezik / Language">
+        <button type="button" data-lang="hr" aria-pressed="true">HR</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Koraci" id="tabs"></nav>
+  </div>
+</header>
+
+<main id="sadrzaj" class="wrap" tabindex="-1">
+  <section id="p-uvod" class="hero" data-panel="uvod">
+    <div class="hero__grid">
+      <div>
+        <span class="eyebrow" data-t="heroEyebrow">EU Ecolabel · turistički smještaj</span>
+        <h1 data-t-html="heroTitle">Koliko ste daleko od <em>EU Ecolabela</em>?</h1>
+        <p class="lead" data-t="heroLead">Hotel, kamp ili apartmani: odgovorite na kriterije, odmah vidite što ispunjavate, što fali i koliko bodova nedostaje, te preuzmite plan i dokumente.</p>
+        <div class="hero__cta">
+          <button class="mk-btn mk-btn--primary" type="button" id="btn-primjer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg><span data-t="ctaExample">Isprobaj na primjeru apartmana</span></button>
+          <button class="mk-btn" type="button" data-go="profil" data-t="ctaStart">Počni sa svojim objektom</button>
+        </div>
+        <div class="facts" id="facts"></div>
+        <p class="src" id="src-line"></p>
+      </div>
+      <aside class="hero__card" aria-labelledby="kako">
+        <h2 id="kako" data-t="howTitle">Kako radi</h2>
+        <ol id="how"></ol>
+        <p class="time"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="howTime">Podaci ostaju samo u vašem pregledniku. Bez prijave.</span></p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="p-profil" class="panel" data-panel="profil" hidden></section>
+  <section id="p-procjena" class="panel" data-panel="procjena" hidden></section>
+  <section id="p-rezultat" class="panel" data-panel="rezultat" hidden></section>
+  <section id="p-fali" class="panel" data-panel="fali" hidden></section>
+  <section id="p-ai" class="panel" data-panel="ai" hidden></section>
+  <section id="p-dokumenti" class="panel" data-panel="dokumenti" hidden></section>
+  <section id="p-pracenje" class="panel" data-panel="pracenje" hidden></section>
+
+  <aside class="next" aria-labelledby="next-h">
+    <div>
+      <h2 id="next-h" data-t="nextTitle">Isti sustav proširuje se na EcoGreenFurn (namještaj) i EcoGreenScreen (zasloni).</h2>
+      <p data-t="nextText">Kriteriji, samoprocjena, AI asistent i dokumenti rade na isti način za svaku skupinu proizvoda EU Ecolabela.</p>
+    </div>
+    <div class="prods">
+      <span class="prod is-on">EcoGreenLodge<small data-t="prodLodge">turistički smještaj</small></span>
+      <span class="prod">EcoGreenFurn<small data-t="prodFurn">namještaj</small></span>
+      <span class="prod">EcoGreenScreen<small data-t="prodScreen">elektronički zasloni</small></span>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><strong data-t="disclaimer">Ogledni primjer koji je izradio MangAI za projekt EcoGreenLodge – nije službeni proizvod Altus savjetovanja ni Europske komisije.</strong></p>
+    <p id="foot-src"></p>
+    <div class="row">
+      <span data-t="footData">Svi podaci su demo podaci i spremaju se samo u vašem pregledniku (localStorage). Nema prijave ni baze podataka.</span>
+      <button class="mk-btn mk-btn--sm" type="button" id="btn-reset" data-t="reset">Obriši moje podatke</button>
+    </div>
+    <div class="row"><span>© 2026 MangAI · <a href="https://mangai.hr">mangai.hr</a></span><span data-t="footLabel">„EU Ecolabel” ovdje je samo naziv programa; demo ne koristi službeni logotip.</span></div>
+  </div>
+</footer>
+
+<dialog class="mk-dialog" id="dlg-crit" aria-labelledby="dlg-crit-h">
+  <div class="mk-dialog__body" id="dlg-crit-body"></div>
+  <div class="mk-dialog__foot"><button class="mk-btn" type="button" value="close" id="dlg-crit-close" data-t="close">Zatvori</button></div>
+</dialog>
+<div class="mk-toasts" aria-live="polite" id="toasts"></div>
+<div class="sr-only" aria-live="polite" id="announce"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
