@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin – savjetnik | MangAI</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+<link rel="preload" href="/assets/v2/fonts/jersey-10-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/v2/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: 'Geist'; src: url('/assets/v2/fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Jersey 10'; src: url('/assets/v2/fonts/jersey-10-latin-ext-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: 'Jersey 10'; src: url('/assets/v2/fonts/jersey-10-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+  :root {
+    --ink: #0F1D1B; --dark: #0D1514; --ink-soft: #55635F; --gray: #74817D;
+    --line: #DDE3E0; --accent: #FFC93C; --accent-deep: #E8A91E;
+    --paper: #FFFFFF; --mist: #F4F6F5; --ok: #1F7A4D; --bad: #B3261E;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 400 15px/1.5 'Geist', system-ui, sans-serif; color: var(--ink); background: var(--mist); -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
+  .px { font-family: 'Jersey 10', 'Geist', sans-serif; font-weight: 400; letter-spacing: .02em; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
+
+  /* prijava */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    background: var(--dark);
+    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 48px 48px; }
+  .login-card { width: min(380px, 100%); background: var(--paper); padding: 28px; box-shadow: 8px 8px 0 var(--accent); }
+  .login-card h1 { margin: 0 0 4px; font-size: 40px; line-height: 1; }
+  .login-card p { margin: 0 0 20px; color: var(--ink-soft); }
+  .login-card label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  .login-card input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); background: #fff; }
+  .login-card input:focus { outline: none; border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: 0; background: var(--accent); color: var(--ink); font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--ink); color: #fff; }
+  .btn:disabled { opacity: .5; cursor: default; background: var(--accent); color: var(--ink); }
+  .btn-ghost { background: transparent; border: 1px solid var(--line); }
+  .btn-ghost:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .login-card .btn { width: 100%; margin-top: 16px; padding: 12px; }
+  .err { color: var(--bad); font-size: 13px; margin: 10px 0 0; }
+
+  /* nadzorna ploča */
+  .top { position: sticky; top: 0; z-index: 5; background: var(--dark); color: #fff; }
+  .top-in { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  .top h1 { margin: 0; font-size: 30px; line-height: 1; flex: 1 1 auto; }
+  .top h1 span { color: var(--accent); }
+  .seg { display: inline-flex; border: 1px solid #2A3634; }
+  .seg button { background: transparent; border: 0; color: #C9D2CF; padding: 7px 12px; cursor: pointer; font-size: 13px; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--ink); font-weight: 600; }
+  .top .btn-ghost { border-color: #2A3634; color: #fff; padding: 7px 12px; font-size: 13px; }
+  .top .btn-ghost:hover { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; display: grid; gap: 20px; }
+  .lead { margin: 0; font-size: 17px; color: var(--ink-soft); max-width: 75ch; }
+  .lead b { color: var(--ink); }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .card { background: var(--paper); border: 1px solid var(--line); padding: 16px 18px; }
+  .card h2 { margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--gray); }
+  .card .num { display: block; font-size: 52px; line-height: 1; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+  .card p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+  .up { color: var(--ok); font-weight: 600; } .down { color: var(--bad); font-weight: 600; }
+
+  .panel { background: var(--paper); border: 1px solid var(--line); padding: 18px; min-width: 0; }
+  .panel > h2 { margin: 0 0 2px; font-size: 28px; line-height: 1.1; }
+  .panel > .sub { margin: 0 0 14px; font-size: 13px; color: var(--gray); }
+  .two { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart text { fill: var(--gray); font-size: 11px; font-family: 'Geist', sans-serif; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 4px 8px; white-space: nowrap; transform: translate(-50%, -100%); }
+
+  .bars { display: grid; gap: 9px; }
+  .bar { display: grid; grid-template-columns: minmax(110px, 34%) 1fr 3em; gap: 10px; align-items: center; font-size: 14px; }
+  .bar button { all: unset; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar button:hover, .bar button:focus-visible { text-decoration: underline; text-decoration-color: var(--accent-deep); text-decoration-thickness: 2px; }
+  .track { height: 12px; background: var(--mist); }
+  .fill { height: 100%; background: var(--accent); min-width: 2px; }
+  .bar .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .list li:last-child { border-bottom: 0; }
+  .list a { color: var(--ink); word-break: break-all; }
+  .list .n { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tools input, .tools select { padding: 8px 10px; border: 1px solid var(--line); background: #fff; min-width: 0; }
+  .tools input { flex: 1 1 220px; }
+  .tools .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); padding: 6px 10px; font-size: 13px; font-weight: 600; border: 0; cursor: pointer; }
+  .count { font-size: 13px; color: var(--gray); margin: 0 0 8px; }
+
+  .qs { display: grid; gap: 8px; }
+  .q { border: 1px solid var(--line); padding: 12px 14px; background: #fff; }
+  .q.err-row { border-left: 3px solid var(--bad); }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12px; color: var(--gray); margin-bottom: 6px; }
+  .tag { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); font-size: 12px; color: var(--ink); background: var(--mist); }
+  .tag.kontakt { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .tag.greska { background: #FBE9E7; border-color: #F3C4BF; color: var(--bad); }
+  .linkish { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); }
+  .linkish:hover { color: var(--ink); text-decoration-color: var(--accent-deep); }
+  .q-text { margin: 0; font-weight: 600; font-size: 15px; }
+  .q details { margin-top: 6px; }
+  .q summary { cursor: pointer; font-size: 13px; color: var(--ink-soft); }
+  .q .ans { margin: 6px 0 0; white-space: pre-wrap; font-size: 14px; color: var(--ink-soft); background: var(--mist); padding: 10px 12px; }
+  .empty { color: var(--gray); padding: 12px 0; margin: 0; }
+  .more { margin-top: 10px; }
+  .state { text-align: center; color: var(--gray); padding: 40px 0; }
+  .foot { font-size: 12px; color: var(--gray); }
+</style>
+</head>
+<body>
+
+<section class="login" id="login" hidden>
+  <form class="login-card" id="login-form" novalidate>
+    <h1 class="px">MangAI admin</h1>
+    <p>Pregled pitanja savjetniku na mangai.hr.</p>
+    <label for="lozinka">Lozinka</label>
+    <input type="password" id="lozinka" autocomplete="current-password" required>
+    <button class="btn" type="submit" id="login-btn">Prijava</button>
+    <p class="err" id="login-err" role="alert" hidden></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-in">
+      <h1 class="px">Savjetnik <span>·</span> upiti</h1>
+      <div class="seg" role="group" aria-label="Razdoblje">
+        <button type="button" data-dana="7" aria-pressed="false">7 dana</button>
+        <button type="button" data-dana="30" aria-pressed="true">30 dana</button>
+        <button type="button" data-dana="90" aria-pressed="false">90 dana</button>
+        <button type="button" data-dana="365" aria-pressed="false">Godina</button>
+      </div>
+      <button type="button" class="btn btn-ghost" id="refresh">Osvježi</button>
+      <button type="button" class="btn btn-ghost" id="logout">Odjava</button>
+    </div>
+  </header>
+
+  <main>
+    <p class="state" id="state">Učitavam…</p>
+
+    <div id="content" hidden>
+      <p class="lead" id="lead"></p>
+
+      <section class="cards" aria-label="Brojke" style="margin-top:20px">
+        <div class="card"><h2>Pitanja</h2><span class="num px" id="k-pitanja">–</span><p id="k-promjena"></p></div>
+        <div class="card"><h2>Razgovori</h2><span class="num px" id="k-razgovori">–</span><p>Posjetitelji s barem jednim pitanjem</p></div>
+        <div class="card"><h2>Ponuđen kontakt</h2><span class="num px" id="k-ponuden">–</span><p>Odgovori s gumbom za kontakt</p></div>
+        <div class="card"><h2>Poslan kontakt</h2><span class="num px" id="k-poslan">–</span><p id="k-poslan-sub">Obrasci poslani iz savjetnika</p></div>
+        <div class="card"><h2>Kvaliteta</h2><span class="num px" id="k-greske">–</span><p id="k-greske-sub">neuspjelih odgovora</p></div>
+      </section>
+
+      <section class="panel" style="margin-top:20px">
+        <h2 class="px">Pitanja po danu</h2>
+        <p class="sub">Po hrvatskom vremenu</p>
+        <div class="chart" id="chart-dani"></div>
+      </section>
+
+      <div class="two" style="margin-top:20px">
+        <section class="panel">
+          <h2 class="px">Za što pitaju</h2>
+          <p class="sub">Temu određuje savjetnik dok odgovara. Klik na temu filtrira pitanja ispod.</p>
+          <div class="bars" id="teme"></div>
+        </section>
+        <section class="panel">
+          <h2 class="px">S kojih stranica</h2>
+          <p class="sub">Stranica na kojoj je posjetitelj postavio pitanje</p>
+          <ul class="list" id="stranice"></ul>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-top:20px" id="pitanja-panel">
+        <h2 class="px">Pitanja</h2>
+        <p class="sub">E-adrese i brojevi koje posjetitelji upišu zamijenjeni su oznakom. Klik na oznaku razgovora prikazuje cijeli razgovor.</p>
+        <div class="tools">
+          <input type="search" id="trazi" placeholder="Traži u pitanjima i odgovorima…" aria-label="Traži">
+          <select id="filter-tema" aria-label="Tema"><option value="">Sve teme</option></select>
+          <select id="filter-vrsta" aria-label="Prikaz">
+            <option value="">Sva pitanja</option>
+            <option value="kontakt">Samo s ponuđenim kontaktom</option>
+            <option value="greska">Samo neuspjela</option>
+          </select>
+          <button type="button" class="chip" id="filter-sesija" hidden></button>
+        </div>
+        <p class="count" id="count"></p>
+        <div class="qs" id="qs"></div>
+        <button type="button" class="btn btn-ghost more" id="more" hidden>Prikaži još</button>
+      </section>
+
+      <p class="foot" id="foot"></p>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TEME = {
+    web_stranica: 'Web stranica', ai_chatbot: 'AI chatbot', automatizacija: 'Automatizacija',
+    aplikacija: 'Aplikacija po mjeri', odrzavanje: 'Održavanje', javna_nabava: 'Javna nabava',
+    pristupacnost: 'Pristupačnost', cijena: 'Cijena', rok_i_suradnja: 'Rok i suradnja',
+    o_mangaiju: 'O MangAI-ju', kontakt: 'Kontakt', nevezano: 'Nevezano', ostalo: 'Ostalo'
+  };
+  var PAGE = 40;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { dana: 30, data: null, tema: '', vrsta: '', sesija: '', trazi: '', shown: PAGE };
+
+  function tema(k) { return TEME[k] || k || 'Ostalo'; }
+  function num(v) { var n = Number(v); return isFinite(n) ? n.toLocaleString('hr-HR') : '–'; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function plural(n, one, few, many) {
+    var a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return one;
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+    return many;
+  }
+
+  /* ---------- prijava ---------- */
+
+  function showLogin(msg) {
+    $('app').hidden = true;
+    $('login').hidden = false;
+    $('login-err').hidden = !msg;
+    $('login-err').textContent = msg || '';
+    setTimeout(function () { $('lozinka').focus(); }, 50);
+  }
+
+  $('login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pw = $('lozinka').value;
+    if (!pw) return;
+    $('login-btn').disabled = true;
+    fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ akcija: 'prijava', lozinka: pw })
+    }).then(function (r) {
+      $('login-btn').disabled = false;
+      if (r.ok) { $('lozinka').value = ''; load(); return; }
+      if (r.status === 429) showLogin('Previše pokušaja. Pričekaj 15 minuta.');
+      else if (r.status === 503) showLogin('Prijava još nije postavljena na serveru.');
+      else showLogin('Pogrešna lozinka.');
+    }).catch(function () {
+      $('login-btn').disabled = false;
+      showLogin('Nema veze sa serverom.');
+    });
+  });
+
+  $('logout').addEventListener('click', function () {
+    fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ akcija: 'odjava' }) })
+      .then(function () { state.data = null; showLogin(''); });
+  });
+
+  /* ---------- učitavanje ---------- */
+
+  function load() {
+    $('login').hidden = true;
+    $('app').hidden = false;
+    $('state').hidden = false;
+    $('state').textContent = 'Učitavam…';
+    $('refresh').disabled = true;
+    fetch('/api/admin?dana=' + state.dana, { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; }); })
+      .then(function (res) {
+        $('refresh').disabled = false;
+        if (res.status === 401) { showLogin(''); return; }
+        if (res.status !== 200) {
+          $('content').hidden = true;
+          $('state').textContent = res.d && res.d.error === 'funkcija_nedostaje'
+            ? 'Baza još nema funkciju za pregled (pregled_chat_upita). Pokreni SQL iz scripts/sql/pregled_chat_upita.sql.'
+            : 'Podaci se nisu učitali. Pokušaj ponovno.';
+          return;
+        }
+        state.data = res.d;
+        state.shown = PAGE;
+        $('state').hidden = true;
+        $('content').hidden = false;
+        render();
+      })
+      .catch(function () {
+        $('refresh').disabled = false;
+        $('state').textContent = 'Nema veze sa serverom.';
+      });
+  }
+
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.dana = Number(b.getAttribute('data-dana'));
+      document.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      load();
+    });
+  });
+  $('refresh').addEventListener('click', load);
+
+  /* ---------- prikaz ---------- */
+
+  function periodText() {
+    return state.dana === 365 ? 'zadnjih godinu dana' : 'zadnjih ' + state.dana + ' dana';
+  }
+
+  function render() {
+    var d = state.data;
+    var k = d.kpi || {};
+    var teme = d.teme || [];
+    var pit = Number(k.pitanja) || 0;
+
+    var lead = $('lead');
+    lead.replaceChildren();
+    if (!pit) {
+      lead.textContent = 'U ' + periodText() + ' nitko nije postavio pitanje savjetniku.';
+    } else {
+      lead.append('U ' + periodText() + ' posjetitelji su postavili ');
+      lead.append(el('b', null, num(pit)));
+      lead.append(' ' + plural(pit, 'pitanje', 'pitanja', 'pitanja') + ' u ');
+      lead.append(el('b', null, num(k.razgovori)));
+      lead.append(' ' + plural(Number(k.razgovori) || 0, 'razgovoru', 'razgovora', 'razgovora') + '.');
+      if (teme[0]) { lead.append(' Najčešće pitaju o temi '); lead.append(el('b', null, tema(teme[0].tema))); lead.append('.'); }
+    }
+
+    $('k-pitanja').textContent = num(k.pitanja);
+    var diff = (Number(k.pitanja) || 0) - (Number(k.pitanja_prije) || 0);
+    var pr = $('k-promjena');
+    pr.replaceChildren();
+    var s = el('span', diff > 0 ? 'up' : diff < 0 ? 'down' : null, (diff > 0 ? '+' : diff < 0 ? '−' : '±') + num(Math.abs(diff)));
+    pr.append(s, ' prema prethodnom razdoblju');
+    $('k-razgovori').textContent = num(k.razgovori);
+    $('k-ponuden').textContent = num(k.kontakt_ponuden);
+    $('k-poslan').textContent = num(k.kontakt_poslan);
+    $('k-greske').textContent = num(k.greske);
+    $('k-greske-sub').textContent = 'neuspjelih odgovora' + (k.prosjek_ms ? ' · prosječan odgovor ' + (Number(k.prosjek_ms) / 1000).toLocaleString('hr-HR', { maximumFractionDigits: 1 }) + ' s' : '');
+
+    drawDays(d.po_danu || []);
+    drawTeme(teme);
+    drawStranice(d.stranice || []);
+    fillTemaFilter(teme);
+    drawQuestions();
+
+    var gen = d.generirano ? new Date(d.generirano) : new Date();
+    $('foot').textContent = 'Podaci učitani ' + gen.toLocaleString('hr-HR') + '. Pitanja se čuvaju 12 mjeseci.';
+  }
+
+  function drawDays(rows) {
+    var box = $('chart-dani');
+    box.replaceChildren();
+    var W = Math.max(300, box.clientWidth || 800), H = 200, L = 30, B = 24, T = 10;
+    var max = Math.max(1, Math.max.apply(null, rows.map(function (r) { return Number(r.pitanja) || 0; })));
+    var step = Math.pow(10, Math.floor(Math.log10(max)));
+    var top = Math.ceil(max / step) * step;
+    if (top < 4) top = Math.max(top, max <= 2 ? 2 : 4);
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Broj pitanja po danu, ' + periodText());
+    var plotH = H - B - T, bw = (W - L) / Math.max(rows.length, 1);
+    var y = function (v) { return T + plotH - (v / top) * plotH; };
+    [0, top / 2, top].forEach(function (v) {
+      var ln = document.createElementNS(ns, 'line');
+      ln.setAttribute('x1', L); ln.setAttribute('x2', W); ln.setAttribute('y1', y(v)); ln.setAttribute('y2', y(v));
+      ln.setAttribute('stroke', '#DDE3E0');
+      svg.appendChild(ln);
+      var tx = document.createElementNS(ns, 'text');
+      tx.setAttribute('x', 0); tx.setAttribute('y', y(v) + 4); tx.textContent = Number.isInteger(v) ? v : v.toFixed(1);
+      svg.appendChild(tx);
+    });
+    var tip = el('div', 'tip'); tip.hidden = true;
+    var labelEvery = Math.max(1, Math.ceil(rows.length / Math.floor((W - L) / 56)));
+    rows.forEach(function (r, i) {
+      var n = Number(r.pitanja) || 0;
+      var x = L + i * bw;
+      var hit = document.createElementNS(ns, 'rect');
+      hit.setAttribute('x', x); hit.setAttribute('y', T); hit.setAttribute('width', bw); hit.setAttribute('height', plotH);
+      hit.setAttribute('fill', 'transparent');
+      var bar = document.createElementNS(ns, 'rect');
+      var gap = Math.min(4, bw * .25);
+      bar.setAttribute('x', x + gap / 2); bar.setAttribute('width', Math.max(1, bw - gap));
+      bar.setAttribute('y', y(n)); bar.setAttribute('height', Math.max(0, y(0) - y(n)));
+      bar.setAttribute('fill', n ? '#FFC93C' : 'transparent');
+      var parts = r.dan.split('-');
+      var label = Number(parts[2]) + '. ' + Number(parts[1]) + '.';
+      [hit, bar].forEach(function (node) {
+        node.addEventListener('pointerenter', function () {
+          tip.textContent = label + ' ' + parts[0] + '.: ' + (n ? n + ' ' + plural(n, 'pitanje', 'pitanja', 'pitanja') : 'bez pitanja');
+          tip.hidden = false;
+          tip.style.left = ((x + bw / 2) / W * 100) + '%';
+          tip.style.top = (y(n) / H * box.clientHeight - 6) + 'px';
+        });
+        node.addEventListener('pointerleave', function () { tip.hidden = true; });
+      });
+      svg.appendChild(bar); svg.appendChild(hit);
+      if ((rows.length - 1 - i) % labelEvery === 0) {
+        var tx = document.createElementNS(ns, 'text');
+        tx.setAttribute('x', x + bw / 2); tx.setAttribute('y', H - 6); tx.setAttribute('text-anchor', 'middle');
+        tx.textContent = label;
+        svg.appendChild(tx);
+      }
+    });
+    box.append(svg, tip);
+  }
+
+  function drawTeme(rows) {
+    var box = $('teme');
+    box.replaceChildren();
+    if (!rows.length) { box.append(el('p', 'empty', 'Još nema pitanja u ovom razdoblju.')); return; }
+    var max = Math.max.apply(null, rows.map(function (r) { return Number(r.broj) || 0; })) || 1;
+    rows.forEach(function (r) {
+      var row = el('div', 'bar');
+      var b = el('button', null, tema(r.tema));
+      b.type = 'button';
+      b.title = 'Prikaži pitanja o temi ' + tema(r.tema);
+      b.addEventListener('click', function () {
+        state.tema = r.tema; $('filter-tema').value = r.tema; state.shown = PAGE; drawQuestions();
+        $('pitanja-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      var track = el('span', 'track'); var fill = el('span', 'fill');
+      fill.style.display = 'block'; fill.style.width = (Number(r.broj) / max * 100) + '%';
+      track.append(fill);
+      row.append(b, track, el('span', 'n', num(r.broj)));
+      box.append(row);
+    });
+  }
+
+  function drawStranice(rows) {
+    var box = $('stranice');
+    box.replaceChildren();
+    if (!rows.length) { box.append(el('li', 'empty', 'Još nema pitanja u ovom razdoblju.')); return; }
+    rows.forEach(function (r) {
+      var li = el('li');
+      var path = String(r.stranica || '');
+      if (/^\/[^\s]*$/.test(path)) {
+        var a = el('a', null, path); a.href = path; a.target = '_blank'; a.rel = 'noopener';
+        li.append(a);
+      } else {
+        li.append(el('span', null, path));
+      }
+      li.append(el('span', 'n', num(r.broj)));
+      box.append(li);
+    });
+  }
+
+  function fillTemaFilter(teme) {
+    var sel = $('filter-tema');
+    var keep = state.tema;
+    sel.replaceChildren(new Option('Sve teme', ''));
+    var keys = teme.map(function (t) { return t.tema; });
+    if (keep && keys.indexOf(keep) === -1) keys.push(keep);
+    keys.forEach(function (k) { sel.append(new Option(tema(k), k)); });
+    sel.value = keep;
+  }
+
+  function filtered() {
+    var q = state.trazi.toLowerCase();
+    return (state.data.zadnja || []).filter(function (r) {
+      if (state.sesija && r.sesija !== state.sesija) return false;
+      if (state.tema && (r.tema || 'ostalo') !== state.tema) return false;
+      if (state.vrsta === 'kontakt' && !r.kontakt) return false;
+      if (state.vrsta === 'greska' && !r.greska) return false;
+      if (q && ((r.pitanje || '') + ' ' + (r.odgovor || '')).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+
+  function drawQuestions() {
+    var list = filtered();
+    if (state.sesija) list = list.slice().reverse(); // razgovor kronološki
+    var box = $('qs');
+    box.replaceChildren();
+    var total = (state.data.zadnja || []).length;
+    $('count').textContent = list.length === total
+      ? 'Prikazano ' + Math.min(list.length, state.shown) + ' od ' + total + (total >= 200 ? ' najnovijih' : '') + ' pitanja'
+      : 'Pronađeno ' + list.length + ' od ' + total + ' pitanja';
+    var fs = $('filter-sesija');
+    fs.hidden = !state.sesija;
+    fs.textContent = state.sesija ? 'Razgovor ' + state.sesija.slice(0, 6) + ' ✕' : '';
+
+    if (!list.length) { box.append(el('p', 'empty', total ? 'Nema pitanja za odabrane filtre.' : 'Još nema pitanja u ovom razdoblju.')); }
+    list.slice(0, state.shown).forEach(function (r) {
+      var card = el('article', 'q' + (r.greska ? ' err-row' : ''));
+      var meta = el('div', 'q-meta');
+      meta.append(el('span', null, r.vrijeme || ''));
+      if (r.stranica) meta.append(el('span', null, r.stranica));
+      if (r.jezik && r.jezik !== 'hr') meta.append(el('span', 'tag', r.jezik.toUpperCase()));
+      if (r.greska) meta.append(el('span', 'tag greska', 'Greška: ' + r.greska));
+      else meta.append(el('span', 'tag', tema(r.tema)));
+      if (r.kontakt) meta.append(el('span', 'tag kontakt', 'Ponuđen kontakt'));
+      if (r.sesija && !state.sesija) {
+        var sb = el('button', 'linkish', 'razgovor ' + r.sesija.slice(0, 6));
+        sb.type = 'button';
+        sb.addEventListener('click', function () { state.sesija = r.sesija; state.shown = 200; drawQuestions(); });
+        meta.append(sb);
+      }
+      card.append(meta, el('p', 'q-text', r.pitanje || ''));
+      if (r.odgovor) {
+        var det = el('details'); det.append(el('summary', null, 'Odgovor savjetnika'), el('div', 'ans', r.odgovor));
+        if (state.sesija) det.open = true;
+        card.append(det);
+      }
+      box.append(card);
+    });
+    $('more').hidden = list.length <= state.shown;
+  }
+
+  $('more').addEventListener('click', function () { state.shown += PAGE; drawQuestions(); });
+  $('filter-sesija').addEventListener('click', function () { state.sesija = ''; state.shown = PAGE; drawQuestions(); });
+  $('filter-tema').addEventListener('change', function (e) { state.tema = e.target.value; state.shown = PAGE; drawQuestions(); });
+  $('filter-vrsta').addEventListener('change', function (e) { state.vrsta = e.target.value; state.shown = PAGE; drawQuestions(); });
+  var t;
+  $('trazi').addEventListener('input', function (e) {
+    clearTimeout(t);
+    t = setTimeout(function () { state.trazi = e.target.value.trim(); state.shown = PAGE; drawQuestions(); }, 150);
+  });
+  var rt;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { if (state.data) drawDays(state.data.po_danu || []); }, 200);
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

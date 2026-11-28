@@ -203,6 +203,32 @@
           "value": "SAMEORIGIN"
         }
       ]
+    },
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "images": {
@@ -264,6 +290,9 @@
     },
     "api/muo-pitaj.js": {
       "maxDuration": 30
+    },
+    "api/admin.js": {
+      "maxDuration": 20
     }
   }
 }
