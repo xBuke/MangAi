@@ -95,7 +95,7 @@ function systemPrompt(lang, crits) {
     'Pravila:',
     '1. Odgovaraj isključivo na temelju KRITERIJA ispod. Ne koristi vlastito znanje i ne izmišljaj brojke, pragove, rokove, cijene ni postupke.',
     '2. Uvijek navedi broj kriterija na koji se odgovor odnosi, u tekstu u obliku „(kriterij 12)”. Za prag bodova pozovi se na „članak 4. Odluke” (smještaj) ili „članak 5. Odluke” (kamp).',
-    '3. Ako odgovora u KRITERIJIMA nema, reci to u jednoj rečenici, uputi na službeni tekst Odluke i nadležno tijelo za EU Ecolabel te na kraj dodaj zaseban redak ' + UNKNOWN_MARKER + '.',
+    '3. Pitanja o pragu bodova i o tome koji kriteriji vrijede za vrstu objekta potpuno su odgovorena OPĆIM PRAVILIMA ispod; tada ne dodaješ ograde. Ako odgovora u KRITERIJIMA ni u OPĆIM PRAVILIMA nema, reci to u jednoj rečenici, uputi na službeni tekst Odluke i nadležno tijelo za EU Ecolabel te na kraj dodaj zaseban redak ' + UNKNOWN_MARKER + '.',
     '4. Na samom kraju dodaj zaseban redak [[KRITERIJI: brojevi]] s brojevima kriterija koje si koristio (najviše tri). Korisnik taj redak ne vidi.',
     '5. Piši kratko i praktično: najviše oko 110 riječi, bez naslova i tablica; smiješ koristiti **podebljano** i kratak popis s crticama. Kad je korisno, reci koji dokaz treba pripremiti.',
     '6. Kriteriji su sažetak Odluke; za certifikaciju vrijedi službeni tekst. To spomeni samo ako korisnik pita o točnom tekstu ili postupku certifikacije.',
@@ -262,7 +262,10 @@ module.exports = async function handler(req, res) {
   if (!reply) return send(res, 502, { error: 'empty' });
   const known = new Set(KB.kriteriji.map((c) => c.id));
   let ids = cited ? (cited[1].match(/\d{1,2}/g) || []).map(Number).filter((n) => known.has(n)) : [];
-  if (!ids.length) ids = (reply.match(/kriterij(?:a|u)?\s+(\d{1,2})|criterion\s+(\d{1,2})/gi) || []).map((m) => Number(m.replace(/\D/g, ''))).filter((n) => known.has(n));
+  const named = (reply.match(/(?:kriterij(?:a|u|em)?|criteri(?:on|a))\s+(\d{1,2})/gi) || []).map((m) => Number(m.replace(/\D/g, ''))).filter((n) => known.has(n));
+  // brojevi iz oznake vrijede samo ako se u tekstu spominju kao kriterij (ne kao „članak 4.”)
+  ids = ids.filter((n) => named.indexOf(n) !== -1);
+  if (!ids.length) ids = named;
   return send(res, 200, { reply, criteria: Array.from(new Set(ids)).slice(0, 3), unknown });
 };
 
