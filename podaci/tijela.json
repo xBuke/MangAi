@@ -1,0 +1,4666 @@
+[
+ {
+  "qid": "Q740324",
+  "naziv": "Bakar",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.bakar.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q397645",
+  "naziv": "Beli Manastir",
+  "vrsta": "grad",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.beli-manastir.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q399038",
+  "naziv": "Belišće",
+  "vrsta": "grad",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://belisce.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q397443",
+  "naziv": "Benkovac",
+  "vrsta": "grad",
+  "zupanija": "Zadarska županija",
+  "url": "https://benkovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q399139",
+  "naziv": "Biograd na Moru",
+  "vrsta": "grad",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.biogradnamoru.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q5707",
+  "naziv": "Bjelovar",
+  "vrsta": "grad",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.bjelovar.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q397724",
+  "naziv": "Buje",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": "https://buje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q695767",
+  "naziv": "Buzet",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": "https://www.buzet.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q13282",
+  "naziv": "Cres",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.cres.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q397626",
+  "naziv": "Crikvenica",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.crikvenica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q337394",
+  "naziv": "Čabar",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.cabar.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q167839",
+  "naziv": "Čakovec",
+  "vrsta": "grad",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.cakovec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q25298945",
+  "naziv": "Čakovec",
+  "vrsta": "grad",
+  "zupanija": null,
+  "url": "https://www.cakovec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q337888",
+  "naziv": "Čazma",
+  "vrsta": "grad",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.cazma.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q399430",
+  "naziv": "Daruvar",
+  "vrsta": "grad",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://daruvar.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q397508",
+  "naziv": "Delnice",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://delnice.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q745088",
+  "naziv": "Donja Stubica",
+  "vrsta": "grad",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.donjastubica.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q399261",
+  "naziv": "Donji Miholjac",
+  "vrsta": "grad",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.donjimiholjac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q398131",
+  "naziv": "Drniš",
+  "vrsta": "grad",
+  "zupanija": "Grad Drniš",
+  "url": "https://www.drnis.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1722",
+  "naziv": "Dubrovnik",
+  "vrsta": "grad",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.dubrovnik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q396482",
+  "naziv": "Duga Resa",
+  "vrsta": "grad",
+  "zupanija": "Karlovačka županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q400041",
+  "naziv": "Dugo Selo",
+  "vrsta": "grad",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://dugoselo.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q318961",
+  "naziv": "Đakovo",
+  "vrsta": "grad",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.djakovo.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q399127",
+  "naziv": "Garešnica",
+  "vrsta": "grad",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q396566",
+  "naziv": "Glina",
+  "vrsta": "grad",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.grad-glina.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q319276",
+  "naziv": "Gospić",
+  "vrsta": "grad",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://gospic.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q25299126",
+  "naziv": "Grad Drniš",
+  "vrsta": "grad",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.drnis.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q25297134",
+  "naziv": "Grad Đurđevac",
+  "vrsta": "grad",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://djurdjevac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q81654574",
+  "naziv": "Grad Nin",
+  "vrsta": "grad",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.nin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q81654595",
+  "naziv": "Grad Omiš",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://omis.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q81654666",
+  "naziv": "Grad Skradin",
+  "vrsta": "grad",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.skradin.hr/hr/naslovnica/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q81654688",
+  "naziv": "Grad Sveta Nedelja",
+  "vrsta": "grad",
+  "zupanija": null,
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q679801",
+  "naziv": "Grubišno Polje",
+  "vrsta": "grad",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://grubisnopolje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q396575",
+  "naziv": "Hrvatska Kostajnica",
+  "vrsta": "grad",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://hrvatska-kostajnica.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q6031",
+  "naziv": "Hvar",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q5882",
+  "naziv": "Ilok",
+  "vrsta": "grad",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.ilok.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q397656",
+  "naziv": "Imotski",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://imotski.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q326970",
+  "naziv": "Ivanec",
+  "vrsta": "grad",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.ivanec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q385706",
+  "naziv": "Ivanić-Grad",
+  "vrsta": "grad",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://ivanic-grad.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396491",
+  "naziv": "Jastrebarsko",
+  "vrsta": "grad",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.jastrebarsko.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q3617",
+  "naziv": "Karlovac",
+  "vrsta": "grad",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.karlovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q399425",
+  "naziv": "Kastav",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://kastav.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q396579",
+  "naziv": "Kaštela",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://kastela.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q769880",
+  "naziv": "Klanjec",
+  "vrsta": "grad",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.klanjec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q208514",
+  "naziv": "Knin",
+  "vrsta": "grad",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://knin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396590",
+  "naziv": "Komiža",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.komiza.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q5640",
+  "naziv": "Koprivnica",
+  "vrsta": "grad",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://koprivnica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q13289",
+  "naziv": "Korčula",
+  "vrsta": "grad",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.korcula.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q396555",
+  "naziv": "Kraljevica",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.kraljevica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q221189",
+  "naziv": "Krapina",
+  "vrsta": "grad",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://krapina.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q5718",
+  "naziv": "Križevci",
+  "vrsta": "grad",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://krizevci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q13274",
+  "naziv": "Krk",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.grad-krk.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q396536",
+  "naziv": "Kutina",
+  "vrsta": "grad",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.kutina.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q398139",
+  "naziv": "Kutjevo",
+  "vrsta": "grad",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://www.kutjevo.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q375582",
+  "naziv": "Labin",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": "https://labin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q326949",
+  "naziv": "Lepoglava",
+  "vrsta": "grad",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.lepoglava.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396595",
+  "naziv": "Lipik",
+  "vrsta": "grad",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://lipik.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396474",
+  "naziv": "Ludbreg",
+  "vrsta": "grad",
+  "zupanija": "Varaždinska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q272009",
+  "naziv": "Makarska",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.makarska.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q397720",
+  "naziv": "Mali Lošinj",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://mali-losinj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q390588",
+  "naziv": "Metković",
+  "vrsta": "grad",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://grad-metkovic.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q326952",
+  "naziv": "Mursko Središće",
+  "vrsta": "grad",
+  "zupanija": "Međimurska županija",
+  "url": "https://mursko-sredisce.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q397652",
+  "naziv": "Našice",
+  "vrsta": "grad",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://nasice.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396372",
+  "naziv": "Nin",
+  "vrsta": "grad",
+  "zupanija": "Grad Nin",
+  "url": "https://grad-nin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q58342",
+  "naziv": "Nova Gradiška",
+  "vrsta": "grad",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://novagradiska.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396613",
+  "naziv": "Novalja",
+  "vrsta": "grad",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://www.novalja.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q741239",
+  "naziv": "Novi Marof",
+  "vrsta": "grad",
+  "zupanija": "Varaždinska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q397927",
+  "naziv": "Novi Vinodolski",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://novi-vinodolski.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q5395",
+  "naziv": "Novigrad",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": "https://novigrad.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q397639",
+  "naziv": "Novska",
+  "vrsta": "grad",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.novska.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q988388",
+  "naziv": "Obrovac",
+  "vrsta": "grad",
+  "zupanija": "Zadarska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q397372",
+  "naziv": "Ogulin",
+  "vrsta": "grad",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.ogulin.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q223353",
+  "naziv": "Opatija",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://opatija.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q396465",
+  "naziv": "Opuzen",
+  "vrsta": "grad",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.opuzen.hr/grad/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q397692",
+  "naziv": "Orahovica",
+  "vrsta": "grad",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.orahovica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q126365",
+  "naziv": "Oroslavje",
+  "vrsta": "grad",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://oroslavje.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1640",
+  "naziv": "Osijek",
+  "vrsta": "grad",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.osijek.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q399109",
+  "naziv": "Otočac",
+  "vrsta": "grad",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://otocac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q994223",
+  "naziv": "Otok",
+  "vrsta": "grad",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.otok.hr/hr",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396518",
+  "naziv": "Ozalj",
+  "vrsta": "grad",
+  "zupanija": "Karlovačka županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q837468",
+  "naziv": "Pag",
+  "vrsta": "grad",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.pag.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q398115",
+  "naziv": "Pakrac",
+  "vrsta": "grad",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://pakrac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q211968",
+  "naziv": "Pazin",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q396512",
+  "naziv": "Petrinja",
+  "vrsta": "grad",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://petrinja.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q397633",
+  "naziv": "Pleternica",
+  "vrsta": "grad",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://pleternica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q115117",
+  "naziv": "Ploče",
+  "vrsta": "grad",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://ploce.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q2056085",
+  "naziv": "Popovača",
+  "vrsta": "grad",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.popovaca.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q5323",
+  "naziv": "Poreč",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": "https://www.porec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q273114",
+  "naziv": "Požega",
+  "vrsta": "grad",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://www.pozega.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q844312",
+  "naziv": "Pregrada",
+  "vrsta": "grad",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.pregrada.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q839783",
+  "naziv": "Prelog",
+  "vrsta": "grad",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.prelog.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q4656",
+  "naziv": "Pula",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": "https://www.pula.hr/hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q13279",
+  "naziv": "Rab",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.rab.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q1647",
+  "naziv": "Rijeka",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.rijeka.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q5316",
+  "naziv": "Rovinj",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": "https://www.rovinj-rovigno.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q390587",
+  "naziv": "Samobor",
+  "vrsta": "grad",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.samobor.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q259466",
+  "naziv": "Senj",
+  "vrsta": "grad",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://www.senj.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q216978",
+  "naziv": "Sinj",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.sinj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q192119",
+  "naziv": "Sisak",
+  "vrsta": "grad",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://sisak.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q400036",
+  "naziv": "Skradin",
+  "vrsta": "grad",
+  "zupanija": "Grad Skradin",
+  "url": "https://www.grad-skradin.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q991263",
+  "naziv": "Slatina",
+  "vrsta": "grad",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.slatina.hr/portal/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q4686",
+  "naziv": "Slavonski Brod",
+  "vrsta": "grad",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://slavonski-brod.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q397733",
+  "naziv": "Slunj",
+  "vrsta": "grad",
+  "zupanija": "Karlovačka županija",
+  "url": "https://slunj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q642828",
+  "naziv": "Solin",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.solin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1663",
+  "naziv": "Split",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://split.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q220383",
+  "naziv": "Stari Grad",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://stari-grad.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q768",
+  "naziv": "Supetar",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.gradsupetar.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q856385",
+  "naziv": "Sveta Nedelja",
+  "vrsta": "grad",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://grad-svetanedelja.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q253435",
+  "naziv": "Sveti Ivan Zelina",
+  "vrsta": "grad",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.zelina.hr/portal/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q3549",
+  "naziv": "Šibenik",
+  "vrsta": "grad",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.sibenik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q396526",
+  "naziv": "Trilj",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://trilj.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q189161",
+  "naziv": "Trogir",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://trogir.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q221184",
+  "naziv": "Umag",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": "https://umag.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q830300",
+  "naziv": "Valpovo",
+  "vrsta": "grad",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://valpovo.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q5420",
+  "naziv": "Varaždin",
+  "vrsta": "grad",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.varazdin.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q326962",
+  "naziv": "Varaždinske Toplice",
+  "vrsta": "grad",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.varazdinske-toplice.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q331141",
+  "naziv": "Velika Gorica",
+  "vrsta": "grad",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://gorica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q221495",
+  "naziv": "Vinkovci",
+  "vrsta": "grad",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.grad-vinkovci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q266168",
+  "naziv": "Virovitica",
+  "vrsta": "grad",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.virovitica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q924442",
+  "naziv": "Vis",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.gradvis.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q750427",
+  "naziv": "Vodice",
+  "vrsta": "grad",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.grad-vodice.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396683",
+  "naziv": "Vodnjan",
+  "vrsta": "grad",
+  "zupanija": "Istarska županija",
+  "url": "https://www.vodnjan-dignano.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q754781",
+  "naziv": "Vrbovec",
+  "vrsta": "grad",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://vrbovec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396637",
+  "naziv": "Vrbovsko",
+  "vrsta": "grad",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.vrbovsko.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q398436",
+  "naziv": "Vrgorac",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.vrgorac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396545",
+  "naziv": "Vrlika",
+  "vrsta": "grad",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://vrlika.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q5867",
+  "naziv": "Vukovar",
+  "vrsta": "grad",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.vukovar.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q139018",
+  "naziv": "Zabok",
+  "vrsta": "grad",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.zabok.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q3370",
+  "naziv": "Zadar",
+  "vrsta": "grad",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.grad-zadar.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1435",
+  "naziv": "Zagreb",
+  "vrsta": "grad",
+  "zupanija": null,
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q5408",
+  "naziv": "Zaprešić",
+  "vrsta": "grad",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://zapresic.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q25287127",
+  "naziv": "Zaprešić",
+  "vrsta": "grad",
+  "zupanija": null,
+  "url": "https://zapresic.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q396550",
+  "naziv": "Zlatar",
+  "vrsta": "grad",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://zlatar.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q394310",
+  "naziv": "Županja",
+  "vrsta": "grad",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://zupanja.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277314",
+  "naziv": "Andrijaševci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://andrijasevci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277283",
+  "naziv": "Antunovac",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.opcina-antunovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q797704",
+  "naziv": "Babina Greda",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://babinagreda.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q519226",
+  "naziv": "Bale",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.opcina.bale-valle.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q807316",
+  "naziv": "Barban",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://barban.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q338035",
+  "naziv": "Barilović",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://opcina-barilovic.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q791614",
+  "naziv": "Baška",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.baska.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q812769",
+  "naziv": "Baška Voda",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://opcinabaskavoda.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284427",
+  "naziv": "Bebrina",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.bebrina.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q791827",
+  "naziv": "Bedekovčina",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.bedekovcina.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q791830",
+  "naziv": "Bedenica",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q776771",
+  "naziv": "Bednja",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.bednja.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q578190",
+  "naziv": "Belica",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.belica.hr/wp/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q793317",
+  "naziv": "Berek",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.berek.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q651934",
+  "naziv": "Beretinec",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q856311",
+  "naziv": "Bibinje",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q2175713",
+  "naziv": "Bilice",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://opcina-bilice.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q792496",
+  "naziv": "Bilje",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://bilje.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q804058",
+  "naziv": "Bistra",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://bistra.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1293830",
+  "naziv": "Bizovac",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.opcina-bizovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q882155",
+  "naziv": "Blato",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.blato.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q287586",
+  "naziv": "Bogdanovci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.opcina-bogdanovci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q833865",
+  "naziv": "Bol",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://bol.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q894114",
+  "naziv": "Borovo",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://opcina-borovo.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1070458",
+  "naziv": "Bosiljevo",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://bosiljevo.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q896330",
+  "naziv": "Bošnjaci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.bosnjaci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q849234",
+  "naziv": "Brckovljani",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.brckovljani.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q748841",
+  "naziv": "Brdovec",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://brdovec.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q582946",
+  "naziv": "Brela",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://opcina-brela.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q910430",
+  "naziv": "Brestovac",
+  "vrsta": "opcina",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://www.brestovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q849540",
+  "naziv": "Breznica",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.breznica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q326957",
+  "naziv": "Breznički Hum",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.breznicki-hum.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q283566",
+  "naziv": "Brinje",
+  "vrsta": "opcina",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://www.brinje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q924110",
+  "naziv": "Brod Moravice",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.brodmoravice.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q925524",
+  "naziv": "Brodski Stupnik",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.brodski-stupnik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q991426",
+  "naziv": "Brtonigla",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.brtonigla-verteneglio.hr/hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q851448",
+  "naziv": "Budinščina",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.budinscina.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1284357",
+  "naziv": "Bukovlje",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://bukovlje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q523570",
+  "naziv": "Cerna",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://cerna.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1285573",
+  "naziv": "Cernik",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.cernik.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1055648",
+  "naziv": "Cerovlje",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.cerovlje.hr/hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q859784",
+  "naziv": "Cestica",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.cestica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q262362",
+  "naziv": "Cetingrad",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.cetingrad.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1020883",
+  "naziv": "Cista Provo",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.opcina-cista-provo.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277287",
+  "naziv": "Civljane",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q660906",
+  "naziv": "Crnac",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.opcina-crnac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q2288126",
+  "naziv": "Čačinci",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://cacinci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q337931",
+  "naziv": "Čađavica",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://opcina-cadjavica.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q337471",
+  "naziv": "Čaglin",
+  "vrsta": "opcina",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://www.opcina-caglin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q337798",
+  "naziv": "Čavle",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://cavle.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q537594",
+  "naziv": "Čeminac",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.ceminac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q338684",
+  "naziv": "Čepin",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.cepin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q912592",
+  "naziv": "Darda",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://darda.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q670956",
+  "naziv": "Davor",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://davor.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q912794",
+  "naziv": "Dekanovec",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.dekanovec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q904320",
+  "naziv": "Desinić",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://desinic.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1284363",
+  "naziv": "Dežanovac",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.dezanovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1210282",
+  "naziv": "Dicmo",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.dicmo.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1233444",
+  "naziv": "Dobrinj",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.dobrinj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q202586",
+  "naziv": "Domašinec",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.domasinec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q664100",
+  "naziv": "Donja Dubrava",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://donjadubrava.hr/Default.asp",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q636429",
+  "naziv": "Donja Motičina",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://donja-moticina.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q908731",
+  "naziv": "Donja Voća",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.voca.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1241594",
+  "naziv": "Donji Andrijevci",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://donjiandrijevci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q746303",
+  "naziv": "Donji Kraljevec",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.donjikraljevec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1293924",
+  "naziv": "Donji Kukuruzari",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.donji-kukuruzari.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1018626",
+  "naziv": "Donji Lapac",
+  "vrsta": "opcina",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://donjilapac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q248725",
+  "naziv": "Donji Vidovec",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.donjividovec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1026591",
+  "naziv": "Dragalić",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://dragalic.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q83000",
+  "naziv": "Draganić",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.draganic.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q902360",
+  "naziv": "Draž",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q304742",
+  "naziv": "Drenovci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.opcina-drenovci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1293909",
+  "naziv": "Drenje",
+  "vrsta": "opcina",
+  "zupanija": "Trnava",
+  "url": "https://drenje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q987249",
+  "naziv": "Drnje",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://drnje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q910605",
+  "naziv": "Dubrava",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.opcina-dubrava.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q910650",
+  "naziv": "Dubravica",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "http://dubravica.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q1018647",
+  "naziv": "Dubrovačko primorje",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q775571",
+  "naziv": "Dugi Rat",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://dugirat.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1021802",
+  "naziv": "Dugopolje",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://dugopolje.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1018619",
+  "naziv": "Dvor",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://dvor.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q764340",
+  "naziv": "Đelekovec",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.delekovec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277251",
+  "naziv": "Đulovac",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://djulovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1284447",
+  "naziv": "Đurđenovac",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.djurdjenovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q667637",
+  "naziv": "Đurmanec",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.djurmanec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q220669",
+  "naziv": "Erdut",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://opcina-erdut.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q978701",
+  "naziv": "Ernestinovo",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q518822",
+  "naziv": "Ervenik",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.ervenik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q943639",
+  "naziv": "Farkaševac",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://opcina-farkasevac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1024726",
+  "naziv": "Fažana",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://fazana.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q912736",
+  "naziv": "Ferdinandovac",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.ferdinandovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q654011",
+  "naziv": "Feričanci",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://opcina-fericanci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1027250",
+  "naziv": "Funtana",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.funtana.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q915795",
+  "naziv": "Fužine",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.fuzine.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277243",
+  "naziv": "Galovac",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.galovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277306",
+  "naziv": "Garčin",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://opcina-garcin.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q221086",
+  "naziv": "Generalski Stol",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://generalski-stol.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q376316",
+  "naziv": "Gola",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://gola.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q248701",
+  "naziv": "Goričan",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.gorican.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1008108",
+  "naziv": "Gorjani",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.gorjani.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1012291",
+  "naziv": "Gornja Rijeka",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://gornja-rijeka.hr/kategorija/novosti/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q943801",
+  "naziv": "Gornja Stubica",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.gornjastubica.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284418",
+  "naziv": "Gornja Vrba",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.gornja-vrba.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1272370",
+  "naziv": "Gornji Bogićevci",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q1027625",
+  "naziv": "Gornji Kneginec",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q765144",
+  "naziv": "Gornji Mihaljevec",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.gornjimihaljevec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q995077",
+  "naziv": "Gračac",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.gracac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1269859",
+  "naziv": "Gračišće",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://gracisce.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q981300",
+  "naziv": "Gradac",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://opcinagradac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q10993628",
+  "naziv": "Gradec",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q1277444",
+  "naziv": "Gradina",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.gradina.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q427898",
+  "naziv": "Gradište",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.gradiste.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1013183",
+  "naziv": "Grožnjan",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://groznjan-grisignana.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1272553",
+  "naziv": "Gundinci",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://gundinci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277200",
+  "naziv": "Gunja",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.gunja.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q4550",
+  "naziv": "Gvozd",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.gvozd.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q589758",
+  "naziv": "Hercegovac",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://opcinahercegovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q257842",
+  "naziv": "Hlebine",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.hlebine.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q221526",
+  "naziv": "Hrašćina",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.opcina-hrascina.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277192",
+  "naziv": "Hrvace",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.opcina-hrvace.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1632538",
+  "naziv": "Hrvatska Dubica",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.hrvatska-dubica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q935492",
+  "naziv": "Hum na Sutli",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.humnasutli.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1271809",
+  "naziv": "Ivankovo",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://opcina-ivankovo.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284343",
+  "naziv": "Ivanska",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://ivanska.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q379488",
+  "naziv": "Jagodnjak",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://jagodnjak.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q947769",
+  "naziv": "Jakovlje",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://jakovlje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1272324",
+  "naziv": "Jakšić",
+  "vrsta": "opcina",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://www.jaksic.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q610221",
+  "naziv": "Jalžabet",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.jalzabet.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1002260",
+  "naziv": "Janjina",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://janjina.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277225",
+  "naziv": "Jarmina",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.jarmina.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1027073",
+  "naziv": "Jasenice",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://jasenice.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q605889",
+  "naziv": "Jasenovac",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.opcina-jasenovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284813",
+  "naziv": "Jelenje",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.jelenje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q239903",
+  "naziv": "Jelsa",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://jelsa.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1100672",
+  "naziv": "Jesenje",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://jesenje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1173323",
+  "naziv": "Josipdol",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://josipdol.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269894",
+  "naziv": "Kali",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://opcina-kali.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1103518",
+  "naziv": "Kalinovac",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.kalinovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1096087",
+  "naziv": "Kalnik",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://kalnik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q390277",
+  "naziv": "Kamanje",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.kamanje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q174235",
+  "naziv": "Kanfanar",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.kanfanar.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1286015",
+  "naziv": "Kapela",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://opcina-kapela.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284387",
+  "naziv": "Kaptol",
+  "vrsta": "opcina",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://www.opcina-kaptol.com/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q775393",
+  "naziv": "Karlobag",
+  "vrsta": "opcina",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://www.karlobag.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269908",
+  "naziv": "Karojba",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.karojba.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q543690",
+  "naziv": "Kaštelir-Labinci",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.kastelir-labinci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1013142",
+  "naziv": "Kijevo",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://kijevo.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269951",
+  "naziv": "Kistanje",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.kistanje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1269866",
+  "naziv": "Klakar",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://opcinaklakar.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284790",
+  "naziv": "Klana",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.klana.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q581711",
+  "naziv": "Klenovnik",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://klenovnik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q943667",
+  "naziv": "Klinča Sela",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://klinca-sela.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q738630",
+  "naziv": "Klis",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.klis.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q686069",
+  "naziv": "Kloštar Ivanić",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://klostar-ivanic.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1012094",
+  "naziv": "Kloštar Podravski",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://klostarpodravski.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q733966",
+  "naziv": "Kneževi Vinogradi",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://knezevi-vinogradi.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1285637",
+  "naziv": "Kolan",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.kolan.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1781214",
+  "naziv": "Konavle",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.opcinakonavle.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1293873",
+  "naziv": "Končanica",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.koncanica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1092467",
+  "naziv": "Konjščina",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q654948",
+  "naziv": "Koprivnički Bregi",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://koprivnicki-bregi.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q775578",
+  "naziv": "Koprivnički Ivanec",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://koprivnicki-ivanec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q2296605",
+  "naziv": "Kostrena",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://kostrena.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1284843",
+  "naziv": "Koška",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.koska.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1088573",
+  "naziv": "Kotoriba",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.kotoriba.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1067896",
+  "naziv": "Kraljevec na Sutli",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://kraljevecnasutli.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q943679",
+  "naziv": "Krapinske Toplice",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.krapinske-toplice.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q589882",
+  "naziv": "Krašić",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.krasic.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q535270",
+  "naziv": "Kravarsko",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://kravarsko.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q263195",
+  "naziv": "Križ",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://opcina-kriz.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q559446",
+  "naziv": "Krnjak",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q598400",
+  "naziv": "Kršan",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://krsan.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269835",
+  "naziv": "Kukljica",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q665635",
+  "naziv": "Kula Norinska",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q696051",
+  "naziv": "Kumrovec",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://kumrovec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277422",
+  "naziv": "Lanišće",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://lanisce.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q20107555",
+  "naziv": "Lastovo",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q1284456",
+  "naziv": "Lećevica",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.lecevica.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1014822",
+  "naziv": "Legrad",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.opcinalegrad.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1269884",
+  "naziv": "Lekenik",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://lekenik.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q519837",
+  "naziv": "Levanjska Varoš",
+  "vrsta": "opcina",
+  "zupanija": "Trnava",
+  "url": "https://www.opcina-levanjska-varos.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q2455431",
+  "naziv": "Lipovljani",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://lipovljani.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q660107",
+  "naziv": "Lišane Ostrovičke",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.lisane-ostrovicke.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q1077824",
+  "naziv": "Ližnjan",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.liznjan.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q597978",
+  "naziv": "Lobor",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://lobor.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1257203",
+  "naziv": "Lokve",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://lokve.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277297",
+  "naziv": "Lokvičići",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.lokvicici.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1013185",
+  "naziv": "Lopar",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.opcina-lopar.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q512717",
+  "naziv": "Lovas",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "http://www.lovas.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q1018629",
+  "naziv": "Lovinac",
+  "vrsta": "opcina",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://www.lovinac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q757311",
+  "naziv": "Lovran",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q1284350",
+  "naziv": "Lovreć",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "http://www.lovrec.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q1068221",
+  "naziv": "Luka",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://opcina-luka.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277714",
+  "naziv": "Lukač",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.opcina-lukac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1018611",
+  "naziv": "Lumbarda",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://lumbarda.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269916",
+  "naziv": "Lupoglav",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.lupoglav.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1027907",
+  "naziv": "Ljubešćica",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q613948",
+  "naziv": "Mače",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://opcina-mace.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1293896",
+  "naziv": "Magadenovac",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q2575783",
+  "naziv": "Majur",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://opcina-majur.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q774000",
+  "naziv": "Mala Subotica",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://opcina-mala-subotica.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q1164238",
+  "naziv": "Mali Bukovec",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.mali-bukovec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269925",
+  "naziv": "Malinska – Dubašnica",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.malinska.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q941197",
+  "naziv": "Marčana",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://marcana.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q921910",
+  "naziv": "Marija Bistrica",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://marija-bistrica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1068205",
+  "naziv": "Marija Gorica",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.marija-gorica.hr/index.php/hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1293857",
+  "naziv": "Marijanci",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.marijanci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1027927",
+  "naziv": "Marina",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.marina.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1281139",
+  "naziv": "Markušica",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.markusica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1165887",
+  "naziv": "Martijanec",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://opcina-martijanec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1112991",
+  "naziv": "Martinska Ves",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://martinskaves.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1194799",
+  "naziv": "Maruševec",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.marusevec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q518871",
+  "naziv": "Matulji",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://matulji.hr/portal/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1007517",
+  "naziv": "Medulin",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.medulin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q587990",
+  "naziv": "Mihovljan",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.mihovljan.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277222",
+  "naziv": "Mikleuš",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://mikleus.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q911309",
+  "naziv": "Milna",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.opcinamilna.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1275429",
+  "naziv": "Mljet",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://opcinamljet.com.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q954214",
+  "naziv": "Molve",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.molve.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q518951",
+  "naziv": "Mošćenička Draga",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://moscenicka-draga.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q998826",
+  "naziv": "Motovun",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://motovun.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1027260",
+  "naziv": "Mrkopalj",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://mrkopalj.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284402",
+  "naziv": "Muć",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.muc.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1151485",
+  "naziv": "Murter-Kornati",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://murter.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q386276",
+  "naziv": "Nedelišće",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.nedelisce.hr/hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q967133",
+  "naziv": "Negoslavci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://opcina-negoslavci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1071657",
+  "naziv": "Nerežišća",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.nerezisca.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q969794",
+  "naziv": "Netretić",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://netretic.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1027916",
+  "naziv": "Nijemci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://nijemci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277435",
+  "naziv": "Nova Bukovica",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://novabukovica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q367223",
+  "naziv": "Nova Kapela",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.novakapela.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1293763",
+  "naziv": "Nova Rača",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://nova-raca.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1194692",
+  "naziv": "Novi Golubovec",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.novi-golubovec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q943811",
+  "naziv": "Novigrad",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcina-novigrad.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q927041",
+  "naziv": "Novigrad Podravski",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.novigrad-podravski.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1088590",
+  "naziv": "Novo Virje",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.novo-virje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q568433",
+  "naziv": "Nuštar",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://nustar.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284434",
+  "naziv": "Okrug",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.okrug.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q73123",
+  "naziv": "Okučani",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "http://www.okucani.hr/1/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q382602",
+  "naziv": "Omišalj",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.omisalj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1293881",
+  "naziv": "Općina Biskupija",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q428227",
+  "naziv": "Općina Ston",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://opcinaston.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q97375879",
+  "naziv": "Općina Veliki Grđevac",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q97375458",
+  "naziv": "Općina Viškovo",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.opcina-viskovo.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q738062",
+  "naziv": "Oprisavci",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.opcina-oprisavci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1013171",
+  "naziv": "Oprtalj",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://oprtalj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q994320",
+  "naziv": "Orebić",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.orebic.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q910218",
+  "naziv": "Orehovica",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://orehovica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1272312",
+  "naziv": "Oriovac",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.oriovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q530052",
+  "naziv": "Orle",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.opcina-orle.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q786883",
+  "naziv": "Otok",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.opcina-otok.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1021806",
+  "naziv": "Pakoštane",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcina-pakostane.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1285647",
+  "naziv": "Pašman",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcinapasman.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1008121",
+  "naziv": "Perušić",
+  "vrsta": "opcina",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://perusic.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q601788",
+  "naziv": "Peteranec",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://peteranec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284335",
+  "naziv": "Petlovac",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q668056",
+  "naziv": "Petrijanec",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://petrijanec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1280634",
+  "naziv": "Petrijevci",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.petrijevci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1194702",
+  "naziv": "Petrovsko",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://petrovsko.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1247238",
+  "naziv": "Pićan",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.pican.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q600410",
+  "naziv": "Pirovac",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.pirovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q909274",
+  "naziv": "Pisarovina",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://pisarovina.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1027699",
+  "naziv": "Pitomača",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.pitomaca.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1852675",
+  "naziv": "Plaški",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.plaski.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277540",
+  "naziv": "Plitvička Jezera",
+  "vrsta": "opcina",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://plitvicka-jezera.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q37616",
+  "naziv": "Podbablje",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.podbablje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284394",
+  "naziv": "Podcrkavlje",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.podcrkavlje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q837148",
+  "naziv": "Podgora",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.podgora.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1982685",
+  "naziv": "Podgorač",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.podgorac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q285593",
+  "naziv": "Podravska Moslavina",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.podravskamoslavina.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q957371",
+  "naziv": "Podravske Sesvete",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.podravske-sesvete.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q941734",
+  "naziv": "Podstrana",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.podstrana.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q786568",
+  "naziv": "Podturen",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://opcina-podturen.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q568993",
+  "naziv": "Pojezerje",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://pojezerje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q922705",
+  "naziv": "Pokupsko",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://pokupsko.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277273",
+  "naziv": "Polača",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcina-polaca.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q664872",
+  "naziv": "Poličnik",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcina-policnik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q790218",
+  "naziv": "Popovac",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://popovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269841",
+  "naziv": "Posedarje",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://opcina-posedarje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q857734",
+  "naziv": "Postira",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.opcina-postira.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277227",
+  "naziv": "Povljana",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.povljana.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1269873",
+  "naziv": "Preko",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcina-preko.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q371984",
+  "naziv": "Preseka",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.opcina-preseka.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277264",
+  "naziv": "Prgomet",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "http://opcina-prgomet.hr/wp/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1088578",
+  "naziv": "Pribislavec",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://pribislavec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q597683",
+  "naziv": "Primorski Dolac",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.primorskidolac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q837474",
+  "naziv": "Primošten",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://primosten.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q178965",
+  "naziv": "Privlaka",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.opcina-privlaka.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1018714",
+  "naziv": "Privlaka",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://privlaka.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277230",
+  "naziv": "Proložac",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://prolozac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q507745",
+  "naziv": "Promina",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.promina.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q86660071",
+  "naziv": "Pučišća",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.pucisca.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q769612",
+  "naziv": "Pučišća",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.pucisca.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269942",
+  "naziv": "Punat",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.punat.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1293902",
+  "naziv": "Punitovci",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.punitovci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q571240",
+  "naziv": "Pušća",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q1194715",
+  "naziv": "Radoboj",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://radoboj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q764946",
+  "naziv": "Rakovec",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.rakovec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277213",
+  "naziv": "Rakovica",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "http://www.rakovica.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q264607",
+  "naziv": "Rasinja",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.rasinja.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1111760",
+  "naziv": "Raša",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.rasa.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277458",
+  "naziv": "Ravna Gora",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.ravnagora.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1014078",
+  "naziv": "Ražanac",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcina-razanac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269809",
+  "naziv": "Rešetari",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://resetari.hr/v2/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q943551",
+  "naziv": "Ribnik",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.ribnik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1013147",
+  "naziv": "Rogoznica",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://rogoznica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1287435",
+  "naziv": "Rovišće",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "http://opcina-rovisce.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q943731",
+  "naziv": "Rugvica",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://rugvica.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1269904",
+  "naziv": "Runovići",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.runovici.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1112694",
+  "naziv": "Ružić",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.opcina-ruzic.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284414",
+  "naziv": "Saborsko",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://saborsko.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1027921",
+  "naziv": "Sali",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcina-sali.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q940695",
+  "naziv": "Satnica Đakovačka",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.satnica-djakovacka.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1296625",
+  "naziv": "Seget",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.opcinaseget.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1071662",
+  "naziv": "Selca",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q1194710",
+  "naziv": "Selnica",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.selnica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q155230",
+  "naziv": "Semeljci",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://semeljci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284836",
+  "naziv": "Severin",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://severin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1271750",
+  "naziv": "Sibinj",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://sibinj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1270360",
+  "naziv": "Sikirevci",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.opcina-sikirevci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1184841",
+  "naziv": "Sirač",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.sirac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1184846",
+  "naziv": "Skrad",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://skrad.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1094490",
+  "naziv": "Slavonski Šamac",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://slavonski-samac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q787545",
+  "naziv": "Slivno",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://opcina-slivno.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q609468",
+  "naziv": "Smokvica",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.smokvica.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1068176",
+  "naziv": "Sokolovac",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://sokolovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277701",
+  "naziv": "Sopje",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q326966",
+  "naziv": "Sračinec",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://sracinec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1014068",
+  "naziv": "Stankovci",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.stankovci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q995085",
+  "naziv": "Stara Gradiška",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.staragradiska.com/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1293848",
+  "naziv": "Stari Jankovci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.o-jankovci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1284329",
+  "naziv": "Stari Mikanovci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.mikanovci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q856390",
+  "naziv": "Starigrad",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://opcina-starigrad.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1272621",
+  "naziv": "Staro Petrovo Selo",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://staropetrovoselo.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q910271",
+  "naziv": "Strahoninec",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.strahoninec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1280666",
+  "naziv": "Strizivojna",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.strizivojna.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q921726",
+  "naziv": "Stubičke Toplice",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.stubicketoplice.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1068213",
+  "naziv": "Stupnik",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://stupnik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q370650",
+  "naziv": "Sućuraj",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://sucuraj.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1010342",
+  "naziv": "Suhopolje",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.suhopolje.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q337870",
+  "naziv": "Sukošan",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://opcina-sukosan.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1091348",
+  "naziv": "Sunja",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.sunja.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q925432",
+  "naziv": "Sutivan",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.sutivan.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q761752",
+  "naziv": "Sveta Marija",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.svetamarija.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277429",
+  "naziv": "Sveta Nedelja",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.sv-nedelja.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q281593",
+  "naziv": "Sveti Đurđ",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://sveti-djurdj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1014083",
+  "naziv": "Sveti Filip i Jakov",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcina-svfilipjakov.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q665177",
+  "naziv": "Sveti Ilija",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://opcina-sveti-ilija.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q578697",
+  "naziv": "Sveti Ivan Žabno",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://osiz.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1194732",
+  "naziv": "Sveti Juraj na Bregu",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.svetijurajnabregu.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1194723",
+  "naziv": "Sveti Križ Začretje",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://sveti-kriz-zacretje.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269878",
+  "naziv": "Sveti Lovreč",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.sveti-lovrec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q578434",
+  "naziv": "Sveti Martin na Muri",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://svetimartin.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q221415",
+  "naziv": "Sveti Petar Orehovec",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.svetipetarorehovec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q737437",
+  "naziv": "Sveti Petar u Šumi",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.svpetarusumi.hr/cgi-sys/suspendedpage.cgi",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q568984",
+  "naziv": "Svetvinčenat",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://svetvincenat.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284823",
+  "naziv": "Šandrovac",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.sandrovac.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q955681",
+  "naziv": "Šenkovec",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://senkovec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q391481",
+  "naziv": "Šestanovac",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://opcina-sestanovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q391782",
+  "naziv": "Škabrnja",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.opcina-skabrnja.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q924490",
+  "naziv": "Šodolovci",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.sodolovci.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q1561227",
+  "naziv": "Šolta",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.solta.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q789100",
+  "naziv": "Špišić Bukovica",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q922287",
+  "naziv": "Štefanje",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.stefanje.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1833298",
+  "naziv": "Štitar",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.opcina-stitar.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q392491",
+  "naziv": "Štrigova",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://opcinastrigova.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277256",
+  "naziv": "Tar-Vabriga",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://tar-vabriga.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269932",
+  "naziv": "Tinjan",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.tinjan.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q930516",
+  "naziv": "Tisno",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.tisno.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1016816",
+  "naziv": "Tkon",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.tkon.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1293917",
+  "naziv": "Tompojevci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.opcina-tompojevci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q2457438",
+  "naziv": "Topusko",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.topusko.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q2575796",
+  "naziv": "Tordinci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.tordinci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1284376",
+  "naziv": "Tounj",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.tounj.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277958",
+  "naziv": "Tovarnik",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://opcina-tovarnik.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q607058",
+  "naziv": "Tribunj",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://tribunj.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q598377",
+  "naziv": "Trnava",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://opcina-trnava.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1194821",
+  "naziv": "Trnovec Bartolovečki",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://trnovec-bartolovecki.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1020911",
+  "naziv": "Trpanj",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.trpanj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q208178",
+  "naziv": "Trpinja",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.opcinatrpinja.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q530331",
+  "naziv": "Tučepi",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.tucepi.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q535482",
+  "naziv": "Tuhelj",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://tuhelj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q922609",
+  "naziv": "Udbina",
+  "vrsta": "opcina",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://www.udbina.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277205",
+  "naziv": "Unešić",
+  "vrsta": "opcina",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://unesic.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q994341",
+  "naziv": "Vela Luka",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.velaluka.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1092424",
+  "naziv": "Velika",
+  "vrsta": "opcina",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://opcina-velika.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q569016",
+  "naziv": "Velika Kopanica",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.velikakopanica.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1293840",
+  "naziv": "Velika Ludina",
+  "vrsta": "opcina",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.opcina-vludina.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1293874",
+  "naziv": "Velika Pisanica",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://velika-pisanica.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q933852",
+  "naziv": "Velika Trnovitica",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.velika-trnovitica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q851785",
+  "naziv": "Veliki Bukovec",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://velikibukovec.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q225070",
+  "naziv": "Veliko Trgovišće",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.veliko-trgovisce.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q283356",
+  "naziv": "Veliko Trojstvo",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.veliko-trojstvo.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q658217",
+  "naziv": "Vidovec",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://vidovec.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q428904",
+  "naziv": "Viljevo",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.viljevo.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q376950",
+  "naziv": "Vinica",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://vinica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1284707",
+  "naziv": "Vinodolska općina",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://vinodol.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q426522",
+  "naziv": "Vir",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.vir.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q947792",
+  "naziv": "Virje",
+  "vrsta": "opcina",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://virje.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1018835",
+  "naziv": "Visoko",
+  "vrsta": "opcina",
+  "zupanija": "Varaždinska županija",
+  "url": "https://visoko.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1277410",
+  "naziv": "Viškovci",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.viskovci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q963229",
+  "naziv": "Viškovo",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.opcina-viskovo.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1642046",
+  "naziv": "Višnjan",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.visnjan.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1018664",
+  "naziv": "Vižinada",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.vizinada.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1284718",
+  "naziv": "Vladislavci",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://opcina-vladislavci.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q780950",
+  "naziv": "Voćin",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.vocin.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1293864",
+  "naziv": "Vođinci",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://vodjinci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q615197",
+  "naziv": "Vojnić",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.vojnic.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q266531",
+  "naziv": "Vratišinec",
+  "vrsta": "opcina",
+  "zupanija": "Međimurska županija",
+  "url": "https://www.vratisinec.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1073850",
+  "naziv": "Vrbanja",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.opcina-vrbanja.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1284324",
+  "naziv": "Vrbje",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q1092393",
+  "naziv": "Vrbnik",
+  "vrsta": "opcina",
+  "zupanija": "Primorsko-goranska županija",
+  "url": "https://www.opcina-vrbnik.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1269848",
+  "naziv": "Vrhovine",
+  "vrsta": "opcina",
+  "zupanija": "Ličko-senjska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q1284383",
+  "naziv": "Vrpolje",
+  "vrsta": "opcina",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "http://vrpolje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q838612",
+  "naziv": "Vrsar",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.vrsar.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1285708",
+  "naziv": "Vrsi",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.vrsi.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1284798",
+  "naziv": "Vuka",
+  "vrsta": "opcina",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.opcina-vuka.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1277236",
+  "naziv": "Zadvarje",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://zadvarje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1084825",
+  "naziv": "Zagorska Sela",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.zagorska-sela.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q140431",
+  "naziv": "Zagvozd",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://zagvozd.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q167955",
+  "naziv": "Zažablje",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://opcina-zazablje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q1270346",
+  "naziv": "Zdenci",
+  "vrsta": "opcina",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.opcina-zdenci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q189412",
+  "naziv": "Zemunik Donji",
+  "vrsta": "opcina",
+  "zupanija": "Zadarska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q1194688",
+  "naziv": "Zlatar Bistrica",
+  "vrsta": "opcina",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://www.zlatar-bistrica.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q217932",
+  "naziv": "Zmijavci",
+  "vrsta": "opcina",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://zmijavci.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1071650",
+  "naziv": "Zrinski Topolovac",
+  "vrsta": "opcina",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://zrtopolovac.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q393337",
+  "naziv": "Žakanje",
+  "vrsta": "opcina",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.opcina-zakanje.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q394246",
+  "naziv": "Žminj",
+  "vrsta": "opcina",
+  "zupanija": "Istarska županija",
+  "url": "https://www.zminj.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q1086683",
+  "naziv": "Žumberak",
+  "vrsta": "opcina",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.zumberak.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q394299",
+  "naziv": "Župa dubrovačka",
+  "vrsta": "opcina",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://zupa-dubrovacka.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q58060",
+  "naziv": "Bjelovarsko-bilogorska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Bjelovarsko-bilogorska županija",
+  "url": "https://www.bbz.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q58129",
+  "naziv": "Brodsko-posavska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Brodsko-posavska županija",
+  "url": "https://www.bpz.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q58289",
+  "naziv": "Dubrovačko-neretvanska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Dubrovačko-neretvanska županija",
+  "url": "https://www.dnz.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q58268",
+  "naziv": "Istarska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Istarska županija",
+  "url": "https://www.istra-istria.hr/hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q57071",
+  "naziv": "Karlovačka županija",
+  "vrsta": "zupanija",
+  "zupanija": "Karlovačka županija",
+  "url": "https://www.kazup.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q58026",
+  "naziv": "Koprivničko-križevačka županija",
+  "vrsta": "zupanija",
+  "zupanija": "Koprivničko-križevačka županija",
+  "url": "https://www.kckzz.hr/hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q57056",
+  "naziv": "Krapinsko-zagorska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Krapinsko-zagorska županija",
+  "url": "https://kzz.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q58081",
+  "naziv": "Ličko-senjska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Ličko-senjska županija",
+  "url": "https://licko-senjska.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q58330",
+  "naziv": "Međimurska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Međimurska županija",
+  "url": "https://medjimurska-zupanija.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q58159",
+  "naziv": "Osječko-baranjska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Osječko-baranjska županija",
+  "url": "https://www.obz.hr/",
+  "url_izvor": "wikidata-neprovjereno"
+ },
+ {
+  "qid": "Q58111",
+  "naziv": "Požeško-slavonska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Požeško-slavonska županija",
+  "url": "https://www.pszupanija.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q58071",
+  "naziv": "Primorsko-goranska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Primorsko-goranska županija",
+  "url": null,
+  "url_izvor": null
+ },
+ {
+  "qid": "Q57060",
+  "naziv": "Sisačko-moslavačka županija",
+  "vrsta": "zupanija",
+  "zupanija": "Sisačko-moslavačka županija",
+  "url": "https://www.smz.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q58253",
+  "naziv": "Splitsko-dalmatinska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Splitsko-dalmatinska županija",
+  "url": "https://www.dalmacija.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q58194",
+  "naziv": "Šibensko-kninska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Šibensko-kninska županija",
+  "url": "https://www.sibensko-kninska-zupanija.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q57967",
+  "naziv": "Varaždinska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Varaždinska županija",
+  "url": "https://www.varazdinska-zupanija.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q58092",
+  "naziv": "Virovitičko-podravska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Virovitičko-podravska županija",
+  "url": "https://www.vpz.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q58225",
+  "naziv": "Vukovarsko-srijemska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://vusz.hr/",
+  "url_izvor": "wikidata"
+ },
+ {
+  "qid": "Q58146",
+  "naziv": "Zadarska županija",
+  "vrsta": "zupanija",
+  "zupanija": "Zadarska županija",
+  "url": "https://www.zadarska-zupanija.hr/",
+  "url_izvor": "pogodak"
+ },
+ {
+  "qid": "Q27038",
+  "naziv": "Zagrebačka županija",
+  "vrsta": "zupanija",
+  "zupanija": "Zagrebačka županija",
+  "url": "https://www.zagrebacka-zupanija.hr/",
+  "url_izvor": "wikidata"
+ }
+]
