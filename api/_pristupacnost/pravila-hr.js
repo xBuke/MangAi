@@ -259,6 +259,56 @@ module.exports = {
     zasto: 'Element označen kao ukras ipak dobiva fokus, pa zbunjuje korisnike čitača zaslona.',
     popravak: 'Maknite role="presentation"/"none" ili mogućnost fokusa s elementa.'
   },
+  'heading-order': {
+    naslov: 'Naslovi preskaču razine (npr. s h2 na h4)',
+    zasto: 'Korisnici čitača zaslona kreću se po naslovima kao po sadržaju knjige; preskočena razina zbunjuje strukturu.',
+    popravak: 'Naslove slažite redom: h1, pa h2, pa h3, bez preskakanja razina.'
+  },
+  'landmark-one-main': {
+    naslov: 'Stranica nema označen glavni sadržaj (main)',
+    zasto: 'Korisnik čitača zaslona ne može jednom naredbom skočiti na glavni sadržaj.',
+    popravak: 'Glavni sadržaj stavite u element <main>.'
+  },
+  'page-has-heading-one': {
+    naslov: 'Stranica nema glavni naslov (h1)',
+    zasto: 'Korisnik čitača zaslona ne zna odmah o čemu je stranica.',
+    popravak: 'Dodajte jedan naslov h1 s nazivom stranice.'
+  },
+  'tabindex': {
+    naslov: 'Elementi s tabindex većim od 0',
+    zasto: 'Mijenjaju prirodan redoslijed kretanja tipkovnicom, pa korisnik skače po stranici nepredvidivo.',
+    popravak: 'Koristite tabindex="0" ili "-1", a redoslijed uredite rasporedom u HTML-u.'
+  },
+  'target-size': {
+    naslov: 'Premale površine za dodir (WCAG 2.2)',
+    zasto: 'Osobe s drhtanjem ruku ili na mobitelu teško pogode male gumbe i poveznice.',
+    popravak: 'Gumbi i poveznice za dodir trebaju biti barem 24 × 24 piksela ili dovoljno razmaknuti.'
+  },
+  'skip-link': {
+    naslov: 'Poveznica „Preskoči na sadržaj” ne vodi nikamo',
+    zasto: 'Korisnik tipkovnice klikne poveznicu, ali ostaje na istom mjestu.',
+    popravak: 'Cilj poveznice (npr. #sadrzaj) mora postojati na stranici.'
+  },
+  'empty-heading': {
+    naslov: 'Prazni naslovi',
+    zasto: 'Čitač zaslona najavi naslov bez teksta, što zbunjuje.',
+    popravak: 'Uklonite prazne naslove ili im dodajte tekst.'
+  },
+  'aria-allowed-role': {
+    naslov: 'Neprikladne ARIA uloge na elementima',
+    zasto: 'Element se čitaču zaslona predstavlja kao nešto što nije.',
+    popravak: 'Maknite ulogu koja se ne smije koristiti na tom elementu.'
+  },
+  'landmark-no-duplicate-banner': {
+    naslov: 'Više zaglavlja (banner) na stranici',
+    zasto: 'Korisnik čitača zaslona nailazi na više „glavnih” zaglavlja i ne zna koje je pravo.',
+    popravak: 'Stranica treba imati jedno glavno zaglavlje <header> na najvišoj razini.'
+  },
+  'meta-viewport-large': {
+    naslov: 'Ograničeno povećavanje na mobitelu',
+    zasto: 'Slabovidni ne mogu dovoljno povećati sadržaj.',
+    popravak: 'Iz meta viewport maknite ograničenje maximum-scale.'
+  },
   'izjava-o-pristupacnosti': {
     naslov: 'Na naslovnici nije pronađena Izjava o pristupačnosti',
     zasto: 'Zakon o pristupačnosti mrežnih stranica tijelima javnog sektora propisuje objavu Izjave o pristupačnosti, a korisnici preko nje prijavljuju probleme.',

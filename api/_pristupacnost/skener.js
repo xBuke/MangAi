@@ -211,7 +211,7 @@ async function otvori(page, url, rokMs) {
     const m = String(e && e.message);
     if (!/timeout/i.test(m)) {
       if (/ERR_NAME_NOT_RESOLVED/.test(m)) throw greska('nema_domene', 'Domena ne postoji.');
-      if (/ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_CONNECTION_CLOSED|ERR_CONNECTION_TIMED_OUT|ERR_SSL|ERR_CERT|ERR_EMPTY_RESPONSE/.test(m)) throw greska('veza', m);
+      if (/ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_CONNECTION_CLOSED|ERR_CONNECTION_TIMED_OUT|ERR_SSL|ERR_CERT|ERR_EMPTY_RESPONSE|ERR_BLOCKED_BY_CLIENT|ERR_ADDRESS_UNREACHABLE/.test(m)) throw greska('veza', m);
       if (/ERR_ABORTED/.test(m)) throw greska('nije_html', 'Adresa ne vodi na web stranicu (možda je dokument za preuzimanje).');
       if (/ERR_TOO_MANY_REDIRECTS/.test(m)) throw greska('nedostupno', 'Stranica se beskonačno preusmjerava.');
       throw greska('nedostupno', 'Stranica se nije otvorila: ' + kratko(m, 120));
@@ -222,11 +222,31 @@ async function otvori(page, url, rokMs) {
   return odgovor;
 }
 
+/* axe radi u izoliranom svijetu (kao proširenje preglednika): dijeli DOM sa stranicom, ali
+   ne i njezine skripte, pa ga stranica koja pregazi ugrađene objekte (Node, Element…) ne može srušiti. */
+async function izoliraniSvijet(page) {
+  if (page.__mangaiSvijet && page.__mangaiSvijet.url === page.url()) return page.__mangaiSvijet;
+  const cdp = page.__mangaiCdp || (page.__mangaiCdp = await page.createCDPSession());
+  const { frameTree } = await cdp.send('Page.getFrameTree');
+  const { executionContextId } = await cdp.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'mangai-axe', grantUniveralAccess: false });
+  const r = await cdp.send('Runtime.evaluate', { expression: AXE_SOURCE + ';typeof axe', contextId: executionContextId, returnByValue: true });
+  if (r.exceptionDetails || !r.result || r.result.value !== 'object') throw greska('axe_ucitavanje', 'axe se nije učitao');
+  page.__mangaiSvijet = { cdp, id: executionContextId, url: page.url() };
+  return page.__mangaiSvijet;
+}
+
+async function uSvijetu(page, izraz, rokMs, kod) {
+  const sv = await izoliraniSvijet(page);
+  const r = await sRokom(sv.cdp.send('Runtime.evaluate', { expression: izraz, contextId: sv.id, awaitPromise: true, returnByValue: true }), rokMs, kod || 'axe_rok', 'Provjera je trajala predugo.');
+  if (r.exceptionDetails) {
+    const opis = (r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text || 'greška';
+    throw greska('axe_greska', String(opis).split('\n')[0].slice(0, 160));
+  }
+  return r.result.value;
+}
+
 async function pokreniAxe(page, tagovi, rokMs) {
-  const ima = await page.evaluate(() => typeof window.axe !== 'undefined').catch(() => false);
-  if (!ima) await page.evaluate(AXE_SOURCE);
-  return sRokom(page.evaluate(async (tagovi) => {
-    // eslint-disable-next-line no-undef
+  return uSvijetu(page, `(async (tagovi) => {
     const r = await axe.run(document, {
       runOnly: { type: 'tag', values: tagovi },
       resultTypes: ['violations'],
@@ -234,7 +254,7 @@ async function pokreniAxe(page, tagovi, rokMs) {
       selectors: true,
       elementRef: false
     });
-    const krati = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+    const krati = (s, n) => { s = String(s || '').replace(/\\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
     return {
       violations: r.violations.map((v) => ({
         id: v.id, impact: v.impact, help: v.help, description: v.description, helpUrl: v.helpUrl, tags: v.tags,
@@ -244,12 +264,12 @@ async function pokreniAxe(page, tagovi, rokMs) {
       passes: r.passes.map((p) => p.id),
       incomplete: r.incomplete.map((p) => p.id)
     };
-  }, tagovi), rokMs, 'axe_rok', 'Provjera je trajala predugo.');
+  })(${JSON.stringify(tagovi)})`, rokMs);
 }
 
 /* Podaci o stranici koje axe ne daje. */
 async function podaciStranice(page) {
-  return page.evaluate(() => {
+  return uSvijetu(page, '(' + function () {
     const tekst = (el) => ((el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '')).replace(/\s+/g, ' ').trim();
     const linkovi = Array.from(document.querySelectorAll('a[href]'));
     const izjava = linkovi.find((a) => /izjav\w*\s+o\s+pristupa[čc]nosti|accessibility statement|^pristupa[čc]nost$/i.test(tekst(a)) ||
@@ -290,7 +310,7 @@ async function podaciStranice(page) {
       duljinaTeksta: body.length,
       linkovi: linkovi.map((a) => ({ href: a.href, tekst: tekst(a).slice(0, 80) })).filter((l) => /^https?:/i.test(l.href)).slice(0, 600)
     };
-  });
+  }.toString() + ')()', 10000, 'nedostupno');
 }
 
 /* Prilagodba sadržaja na širinu 320 px bez vodoravnog pomicanja (WCAG 1.4.10). */
@@ -344,9 +364,10 @@ async function skenirajStranicu(context, url, o, glavna) {
     if (status && status >= 400) throw greska('nedostupno', 'Stranica je vratila grešku ' + status + '.');
     if (podaci.elemenata < 15 && podaci.duljinaTeksta < 40) throw greska('prazno', 'Stranica je prazna ili se sadržaj nije učitao.');
     const obavezno = await pokreniAxe(page, OBAVEZNO, glavna ? 25000 : 15000);
+    const bezJs = false;
     const preporuke = o.preporuke ? await pokreniAxe(page, PREPORUKE, 12000).catch(() => null) : null;
     const reflow = glavna ? await provjeriReflow(page) : null;
-    return { url, konacni: page.url(), status, podaci, obavezno, preporuke, reflow, trajanje: Date.now() - pocetak };
+    return { url, konacni: page.url(), status, podaci, obavezno, preporuke, reflow, bezJs, trajanje: Date.now() - pocetak };
   } finally {
     await page.close().catch(() => {});
   }
@@ -445,7 +466,17 @@ async function skeniraj(ulaz, opcije) {
 
   try {
     let glavna;
-    try {
+    if (u.protocol === 'http:') {
+      // adrese iz popisa često su stare http:// poveznice; prvo pokušaj sigurnu vezu
+      const h = new URL(u.href); h.protocol = 'https:';
+      try {
+        glavna = await skenirajStranicu(context, h.href, o, true);
+        u = h;
+      } catch (e) {
+        if (e.kod !== 'veza' && e.kod !== 'nedostupno') throw e;
+      }
+    }
+    if (!glavna) try {
       glavna = await skenirajStranicu(context, u.href, o, true);
     } catch (e) {
       if (e.kod === 'veza' && u.protocol === 'https:') {
@@ -675,6 +706,7 @@ function slozi({ u, konacni, glavna, podstranice, neuspjele, izjava, napomene, t
   if (izjava && izjava.oblik === 'nedostupna') napomene.push({ vrsta: 'izjava', tekst: izjava.napomena });
   const sitni = sve.reduce((n, s) => n + (s.podaci ? s.podaci.sitniTekst : 0), 0);
   if (sitni > 5) napomene.push({ vrsta: 'tekst', tekst: 'Dio teksta (' + sitni + ' odlomaka) je manji od 11 piksela, što slabovidni teško čitaju.' });
+  if (sve.some((x) => x.bezJs)) napomene.push({ vrsta: 'javascript', tekst: 'JavaScript stranice ometa automatsku provjeru, pa je dio stranica provjeren bez njega. Sadržaj koji se učitava skriptama treba pregledati ručno.' });
   if (g.h1 === 0) napomene.push({ vrsta: 'struktura', tekst: 'Naslovnica nema glavni naslov (h1), pa se korisnici čitača zaslona teže snalaze.' });
   if (neuspjele && neuspjele.length) napomene.push({ vrsta: 'podstranice', tekst: neuspjele.length + (neuspjele.length === 1 ? ' podstranica se nije otvorila' : ' podstranice se nisu otvorile') + ' u zadanom vremenu, pa nisu ušle u provjeru.' });
 
