@@ -44,3 +44,18 @@ ${rezultati.filter((r) => !r.rezultat).map((r) => `- ${(poQid.get(r.qid) || {}).
 `;
 fs.writeFileSync('podaci/SAZETAK.md', md);
 console.log(md.split('\n').slice(0, 12).join('\n'));
+
+// naše stranice i ogledni primjeri
+if (fs.existsSync('podaci/nasi-rezultati.json')) {
+  const nasi = JSON.parse(fs.readFileSync('podaci/nasi.json', 'utf8'));
+  const nq = new Map(nasi.map((t) => [t.qid, t]));
+  const nr = JSON.parse(fs.readFileSync('podaci/nasi-rezultati.json', 'utf8'));
+  const redovi = nr.map((r) => {
+    const t = nq.get(r.qid) || {};
+    if (!r.rezultat) return `| ${t.naziv} | – | ${r.greska} |`;
+    const pr = r.rezultat.rezultat.problemi.map((p) => `${p.pravilo} (${p.broj})`).join(', ') || '—';
+    return `| ${t.naziv} | ${r.rezultat.ocjena} | ${pr} |`;
+  });
+  fs.writeFileSync('podaci/NASI.md', `# Naše stranice i ogledni primjeri – ${datum}\n\n| Stranica | Ocjena | Problemi (broj mjesta) |\n|---|---|---|\n${redovi.join('\n')}\n`);
+  console.log('Naše stranice:', nr.length);
+}

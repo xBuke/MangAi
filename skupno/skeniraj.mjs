@@ -11,7 +11,9 @@ const { skeniraj, zatvoriPreglednik } = require('./skener.js');
 const SHARD = Number(process.env.SHARD || 0);
 const SHARDS = Number(process.env.SHARDS || 1);
 const PARALELNO = 1; // jedna po jedna: preglednik se povremeno zatvara, pa paralelno ide preko više poslova (matrix)
-const ROK_PO_STRANICI = 150000;
+const ROK_PO_STRANICI = 220000;
+const LISTA = process.env.LISTA || 'tijela'; // 'tijela' (JLP(R)S) ili 'nasi' (naše stranice i ogledni primjeri)
+const MAX_PODSTRANICA = Number(process.env.MAX_PODSTRANICA || 8);
 
 function stisni(r) {
   // manje podataka po stranici: najviše 2 primjera po problemu
@@ -22,7 +24,7 @@ function stisni(r) {
 }
 
 async function main() {
-  const sva = JSON.parse(fs.readFileSync('podaci/tijela.json', 'utf8')).filter((t) => t.url);
+  const sva = JSON.parse(fs.readFileSync(`podaci/${LISTA}.json`, 'utf8')).filter((t) => t.url);
   const moja = sva.filter((_, i) => i % SHARDS === SHARD);
   console.log(`Dio ${SHARD + 1}/${SHARDS}: ${moja.length} stranica`);
   const izlaz = [];
@@ -35,7 +37,7 @@ async function main() {
       let zapis;
       try {
         const r = await Promise.race([
-          skeniraj(t.url, { maxPodstranica: 4, rokGlavna: 30000, rokPodstranica: 15000, ukupniRok: 110000, paralelno: 2 }),
+          skeniraj(t.url, { maxPodstranica: MAX_PODSTRANICA, rokGlavna: 30000, rokPodstranica: 15000, ukupniRok: 180000, paralelno: 2 }),
           new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('Skeniranje je trajalo predugo.'), { kod: 'rok' })), ROK_PO_STRANICI))
         ]);
         zapis = { qid: t.qid, url: t.url, rezultat: stisni(r) };
@@ -51,7 +53,7 @@ async function main() {
   await Promise.all(Array.from({ length: PARALELNO }, radnik));
   await zatvoriPreglednik();
   fs.mkdirSync('podaci', { recursive: true });
-  fs.writeFileSync(`podaci/rezultati-${SHARD}.json`, JSON.stringify(izlaz));
+  fs.writeFileSync(LISTA === 'nasi' ? 'podaci/nasi-rezultati.json' : `podaci/rezultati-${SHARD}.json`, JSON.stringify(izlaz));
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

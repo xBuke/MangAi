@@ -66,6 +66,7 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: "10"
+          MAX_PODSTRANICA: "8"
         run: |
           export SKENER_CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
           echo "Chrome: $SKENER_CHROME_PATH"
@@ -77,8 +78,32 @@ jobs:
           path: podaci/rezultati-${{ matrix.shard }}.json
           if-no-files-found: ignore
 
+  nasi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Paketi
+        run: npm install --no-audit --no-fund
+      - name: Naše stranice i ogledni primjeri
+        env:
+          LISTA: nasi
+          MAX_PODSTRANICA: "8"
+        run: |
+          export SKENER_CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          node skupno/skeniraj.mjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: nasi-rezultati
+          path: podaci/nasi-rezultati.json
+          if-no-files-found: ignore
+
   spremi:
-    needs: [tijela, skeniraj]
+    needs: [tijela, skeniraj, nasi]
     if: always() && needs.tijela.result == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -96,7 +121,7 @@ jobs:
         run: |
           git config user.name "mangai-radar"
           git config user.email "radar@mangai.hr"
-          git add podaci/tijela.json podaci/rezultati.json podaci/SAZETAK.md
+          git add podaci/tijela.json podaci/rezultati.json podaci/SAZETAK.md podaci/NASI.md podaci/nasi-rezultati.json 2>/dev/null || git add podaci/tijela.json podaci/rezultati.json podaci/SAZETAK.md
           if git diff --cached --quiet; then
             echo "Nema promjena."
           else
