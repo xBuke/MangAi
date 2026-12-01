@@ -29,6 +29,7 @@ export function blokiran(ua) {
 }
 
 export const config = {
+  runtime: 'nodejs',
   // robots.txt, sitemap i llms.txt uvijek dostupni; statični resursi preskočeni radi brzine
   matcher: ['/((?!robots\\.txt$|sitemap\\.xml$|llms\\.txt$|assets/|.*\\.(?:css|js|png|jpe?g|gif|svg|ico|webp|avif|woff2?|webmanifest)$).*)']
 };
