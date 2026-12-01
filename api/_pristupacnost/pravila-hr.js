@@ -224,6 +224,41 @@ module.exports = {
   'marquee': { naslov: 'Tekst koji se sam pomiče', zasto: 'Teško ga je pročitati i ne može se zaustaviti.', popravak: 'Maknite <marquee>.' },
   'server-side-image-map': { naslov: 'Slikovne karte na poslužitelju', zasto: 'Nedostupne tipkovnici.', popravak: 'Zamijenite ih slikovnom kartom s <area> ili poveznicama.' },
   'image-redundant-alt': { naslov: 'Opis slike ponavlja tekst pokraj nje', zasto: 'Čitač zaslona isto čita dvaput.', popravak: 'Skratite ili ispraznite alt kad je tekst već uz sliku.' },
+  'label-content-name-mismatch': {
+    naslov: 'Vidljivi tekst se ne poklapa s nazivom za čitač zaslona',
+    zasto: 'Korisnici koji stranicu upravljaju glasom izgovore ono što vide, a element se zove drugačije, pa naredba ne radi.',
+    popravak: 'Neka aria-label sadrži vidljivi tekst elementa, npr. gumb „Traži” s aria-label="Traži na stranici".'
+  },
+  'aria-required-children': {
+    naslov: 'ARIA elementima nedostaju obavezni podelementi',
+    zasto: 'Izbornici, popisi i kartice čitaču zaslona izgledaju prazno ili pokvareno.',
+    popravak: 'Dodajte podelemente s ispravnim ulogama (npr. menuitem unutar menu) ili maknite ulogu.'
+  },
+  'aria-required-parent': {
+    naslov: 'ARIA elementi izvan svog roditelja',
+    zasto: 'Čitač zaslona ne zna kojem izborniku ili popisu stavka pripada.',
+    popravak: 'Stavite element unutar roditelja s ispravnom ulogom ili maknite ulogu.'
+  },
+  'aria-dialog-name': {
+    naslov: 'Skočni prozori bez naslova',
+    zasto: 'Kad se otvori prozor (npr. obavijest o kolačićima), korisnik čitača zaslona ne zna što je to.',
+    popravak: 'Dodajte prozoru aria-label ili aria-labelledby koji upućuje na njegov naslov.'
+  },
+  'aria-tooltip-name': {
+    naslov: 'Oblačići s pomoći bez teksta',
+    zasto: 'Čitač zaslona ne može pročitati sadržaj oblačića.',
+    popravak: 'Dodajte tekst ili aria-label elementu s ulogom tooltip.'
+  },
+  'frame-focusable-content': {
+    naslov: 'Ugrađeni sadržaj nedostupan tipkovnici',
+    zasto: 'Korisnik tipkovnice ne može ući u kartu, video ili obrazac ugrađen u stranicu.',
+    popravak: 'Maknite tabindex="-1" s iframea koji sadrži elemente za interakciju.'
+  },
+  'presentation-role-conflict': {
+    naslov: 'Ukrasni elementi koji primaju fokus',
+    zasto: 'Element označen kao ukras ipak dobiva fokus, pa zbunjuje korisnike čitača zaslona.',
+    popravak: 'Maknite role="presentation"/"none" ili mogućnost fokusa s elementa.'
+  },
   'izjava-o-pristupacnosti': {
     naslov: 'Na naslovnici nije pronađena Izjava o pristupačnosti',
     zasto: 'Zakon o pristupačnosti mrežnih stranica tijelima javnog sektora propisuje objavu Izjave o pristupačnosti, a korisnici preko nje prijavljuju probleme.',
