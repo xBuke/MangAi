@@ -110,6 +110,9 @@ async function pronadiWeb(t) {
     const s = await otvori(w);
     if (s) return { url: s.url, izvor: 'wikidata-neprovjereno' };
   }
+  // Wikidata adresa se nije otvorila iz ovog programa (npr. istekao certifikat ili blokada
+  // stranih adresa); skener s pravim preglednikom to sam provjeri i zabilježi napomenu
+  if (t.wikidataWeb.length) return { url: t.wikidataWeb[0], izvor: 'wikidata-nedostupno' };
   return { url: null, izvor: null };
 }
 
