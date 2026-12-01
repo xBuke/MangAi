@@ -150,7 +150,7 @@ a:hover .arr i + i, a:focus-visible .arr i + i, button:hover .arr i + i { transf
 .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); justify-self: start; }
 .logo svg { width: 34px; height: 34px; }
 .logo-word { font-family: var(--f-pixel); font-size: 34px; line-height: 1; text-transform: uppercase; }
-.logo-word b { font-weight: inherit; color: var(--mandarin); }
+.logo-word b { font-weight: inherit; color: #D96E12; } /* tamnija mandarina: kontrast 3,4:1 na bijelom (veliki tekst) */
 .nav-pill {
   display: flex; align-items: center; gap: 4px;
   background: var(--dark); color: #fff;
@@ -489,6 +489,7 @@ a:hover .arr i + i, a:focus-visible .arr i + i, button:hover .arr i + i { transf
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
 .steps li { padding: 22px var(--in) 30px; border-right: 1px solid var(--line); position: relative; }
 .steps li:last-child { border-right: 0; }
+.step-n::before { content: attr(data-n); } /* ukrasni broj kao CSS sadržaj, ne kao tekst */
 .step-n { font-family: var(--f-pixel); font-size: clamp(4.4rem, 7.6vw, 7.2rem); line-height: .8; color: var(--line); transition: color .5s ease; }
 .steps li.is-lit .step-n { color: var(--ink); }
 .steps li.is-lit:nth-child(1) .step-n { color: var(--mandarin); }

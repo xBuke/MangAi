@@ -236,8 +236,22 @@ async function izoliraniSvijet(page) {
 }
 
 async function uSvijetu(page, izraz, rokMs, kod) {
-  const sv = await izoliraniSvijet(page);
-  const r = await sRokom(sv.cdp.send('Runtime.evaluate', { expression: izraz, contextId: sv.id, awaitPromise: true, returnByValue: true }), rokMs, kod || 'axe_rok', 'Provjera je trajala predugo.');
+  let r;
+  for (let pokusaj = 0; pokusaj < 2; pokusaj++) {
+    const sv = await izoliraniSvijet(page);
+    try {
+      r = await sRokom(sv.cdp.send('Runtime.evaluate', { expression: izraz, contextId: sv.id, awaitPromise: true, returnByValue: true }), rokMs, kod || 'axe_rok', 'Provjera je trajala predugo.');
+      break;
+    } catch (e) {
+      // stranica se u međuvremenu preusmjerila (JavaScript) pa je svijet nestao: napravi novi
+      if (pokusaj === 0 && /context|Execution|Target closed|destroyed|not found/i.test(String(e.message))) {
+        page.__mangaiSvijet = null;
+        await new Promise((res) => setTimeout(res, 800));
+        continue;
+      }
+      throw e;
+    }
+  }
   if (r.exceptionDetails) {
     const opis = (r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text || 'greška';
     throw greska('axe_greska', String(opis).split('\n')[0].slice(0, 160));
@@ -272,8 +286,12 @@ async function podaciStranice(page) {
   return uSvijetu(page, '(' + function () {
     const tekst = (el) => ((el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '')).replace(/\s+/g, ' ').trim();
     const linkovi = Array.from(document.querySelectorAll('a[href]'));
-    const izjava = linkovi.find((a) => /izjav\w*\s+o\s+pristupa[čc]nosti|accessibility statement|^pristupa[čc]nost$/i.test(tekst(a)) ||
-      /izjava[-_]?o[-_]?pristupa|accessibility[-_]?statement/i.test(a.getAttribute('href') || ''));
+    const izjava = linkovi.find((a) => /izjav\w*\s+o\s+(digitalnoj\s+)?pristupa[čc]nosti|accessibility statement/i.test(tekst(a)) ||
+      (/pristupa[čc]nost/i.test(tekst(a)) && tekst(a).length < 60 && !/postavke|alat|traka|pove[ćc]aj|kontrast/i.test(tekst(a))) ||
+      /izjava[-_]?o[-_]?(digitalnoj[-_]?)?pristupa|accessibility[-_]?statement|\/pristupacnost\/?($|[?#])/i.test(a.getAttribute('href') || ''));
+    const html = document.documentElement.outerHTML.slice(0, 400000);
+    const overlay = /userway|accessibe|acsbapp|equalweb|nagishli|enable\.co\.il|pojo-a11y|one-click-accessibility|wp-accessibility-helper|accessibility-toolbar|eye-able|recite\.me|sienna-a11y|ally-widget/i.test(html) ||
+      /postavke pristupa[čc]nosti|alati za pristupa[čc]nost|pristupa[čc]nost[^<]{0,40}(pove[ćc]aj|smanji) (tekst|slova)/i.test(document.body ? document.body.innerText.slice(0, 20000) : '');
     const body = document.body ? document.body.innerText || '' : '';
     const uzorak = body.slice(0, 6000);
     const hrZnakovi = (uzorak.match(/[čćžšđČĆŽŠĐ]/g) || []).length;
@@ -300,6 +318,7 @@ async function podaciStranice(page) {
     }
     return {
       naslov: document.title || '',
+      overlay,
       jezik: (document.documentElement.getAttribute('lang') || '').trim(),
       izjava: izjava ? izjava.href : null,
       hrZnakovi, hrRijeci, enRijeci,
@@ -343,6 +362,55 @@ async function provjeriReflow(page) {
   }
 }
 
+/* Vidi li se gdje je fokus tipkovnice (WCAG 2.4.7): pravim pritiscima tipke Tab prođe
+   prvih 14 elemenata i usporedi izgled sa i bez fokusa. Prijelazi (transition) se gase
+   da mjerenje ne uhvati sredinu animacije. */
+async function provjeriFokus(page) {
+  try {
+    await page.evaluate(() => {
+      const st = document.createElement('style');
+      st.id = '__mangai_bez_prijelaza';
+      st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
+      document.head && document.head.appendChild(st);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.scrollTo(0, 0);
+    });
+    const uzorci = [];
+    const vidjeni = new Set();
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press('Tab');
+      const r = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body || el === document.documentElement) return null;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return { skriven: true };
+        // samo ono što se stvarno vidi: obrub bez debljine ili pseudoelement bez sadržaja se ne broji
+        const obrub = (c) => (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) ? [c.outlineStyle, c.outlineWidth, c.outlineColor, c.outlineOffset].join(' ') : 'bez';
+        const pseudo = (x) => (x.content && x.content !== 'none' && x.content !== 'normal') ? [x.content, x.backgroundColor, x.borderColor, x.boxShadow, x.width, x.height].join(' ') : 'bez';
+        const svojstva = (e) => {
+          const c = getComputedStyle(e);
+          return [obrub(c), c.boxShadow, c.borderColor, c.borderWidth, c.backgroundColor, c.color,
+            c.textDecorationLine, c.textDecorationColor, c.transform, c.opacity, pseudo(getComputedStyle(e, '::after')), pseudo(getComputedStyle(e, '::before'))].join('|');
+        };
+        const sFokusom = svojstva(el) + '#' + (el.parentElement ? svojstva(el.parentElement) : '');
+        const html = el.outerHTML.replace(/\s+/g, ' ').slice(0, 200);
+        el.blur();
+        const bezFokusa = svojstva(el) + '#' + (el.parentElement ? svojstva(el.parentElement) : '');
+        el.focus({ preventScroll: true });
+        return { vidljiv: sFokusom !== bezFokusa, html };
+      });
+      if (!r || r.skriven || vidjeni.has(r.html)) continue;
+      vidjeni.add(r.html);
+      uzorci.push(r);
+    }
+    return uzorci;
+  } catch (e) {
+    return null;
+  } finally {
+    await page.evaluate(() => { const st = document.getElementById('__mangai_bez_prijelaza'); if (st) st.remove(); }).catch(() => {});
+  }
+}
+
 function prepoznajBlokadu(status, naslov, tekst) {
   if (/just a moment|attention required|checking your browser|ddos-guard|request rejected|pristup odbijen|verify you are human|captcha/i.test(naslov + ' ' + String(tekst || '').slice(0, 300))) return true;
   return status === 403 || status === 429;
@@ -366,8 +434,9 @@ async function skenirajStranicu(context, url, o, glavna) {
     const obavezno = await pokreniAxe(page, OBAVEZNO, glavna ? 25000 : 15000);
     const bezJs = false;
     const preporuke = o.preporuke ? await pokreniAxe(page, PREPORUKE, 12000).catch(() => null) : null;
+    const fokus = glavna ? await provjeriFokus(page) : null;
     const reflow = glavna ? await provjeriReflow(page) : null;
-    return { url, konacni: page.url(), status, podaci, obavezno, preporuke, reflow, bezJs, trajanje: Date.now() - pocetak };
+    return { url, konacni: page.url(), status, podaci, obavezno, preporuke, reflow, fokus, bezJs, trajanje: Date.now() - pocetak };
   } finally {
     await page.close().catch(() => {});
   }
@@ -377,12 +446,14 @@ async function skenirajStranicu(context, url, o, glavna) {
 
 function odaberiPodstranice(linkovi, pocetni, max) {
   const host = pocetni.hostname.replace(/^www\./, '');
+  const prefiks = pocetni.pathname !== '/' ? pocetni.pathname.replace(/[^/]*$/, '') : '';
   const vidjeno = new Set([pocetni.href.replace(/\/$/, '')]);
   const kandidati = [];
   for (const l of linkovi || []) {
     let u;
     try { u = new URL(l.href); } catch (e) { continue; }
     if (!/^https?:$/.test(u.protocol) || u.hostname.replace(/^www\./, '') !== host) continue;
+    if (prefiks && !u.pathname.startsWith(prefiks)) continue; // provjera podstranice (npr. /ogledno/x/) ostaje u njoj
     if (/\.(pdf|docx?|xlsx?|zip|rar|7z|jpe?g|png|gif|webp|mp4|mp3|odt|ods|pptx?|xml|txt|ics)$/i.test(u.pathname)) continue;
     if (/(prijava|login|odjava|logout|wp-admin|wp-login|cart|kosarica|search|trazi|print|rss|feed|lang=|\/en\/|\/de\/|\/it\/)/i.test(u.pathname + u.search)) continue;
     u.hash = '';
@@ -622,6 +693,30 @@ function slozi({ u, konacni, glavna, podstranice, neuspjele, izjava, napomene, t
     });
   }
 
+  const fokus = glavna.fokus || [];
+  const nevidljivi = fokus.filter((f) => !f.vidljiv);
+  const fokusPao = fokus.length >= 3 && nevidljivi.length / fokus.length >= 0.5;
+  if (fokusPao) {
+    dodatni.push({
+      id: 'fokus-nevidljiv', impact: 'serious', tags: ['wcag2aa', 'wcag247'], ukupno: nevidljivi.length, stranice: new Set(['/']),
+      naslov: 'Ne vidi se gdje je fokus tipkovnice',
+      zasto: 'Osobe koje stranicu koriste samo tipkovnicom (zbog motoričkih teškoća ili slabovidnosti) ne vide na kojoj su poveznici ili gumbu.',
+      popravak: 'Ne uklanjajte obrub fokusa (outline: none) bez zamjene; dodajte jasan stil za :focus-visible, npr. obrub od 2 piksela u kontrastnoj boji.',
+      primjeri: nevidljivi.slice(0, 3).map((f) => ({ html: f.html, selektor: '', stranica: '/' }))
+    });
+  }
+
+  const naslovi = sve.map((x) => (x.podaci && x.podaci.naslov || '').trim().toLowerCase()).filter(Boolean);
+  if (sve.length >= 3 && naslovi.length === sve.length && new Set(naslovi).size === 1) {
+    dodatni.push({
+      id: 'isti-naslov', impact: 'moderate', tags: ['wcag2a', 'wcag242'], ukupno: sve.length, stranice: new Set(sve.map((x) => stazaStranice(x.konacni || x.url))),
+      naslov: 'Sve stranice imaju isti naslov',
+      zasto: 'Korisnik čitača zaslona i svatko s više otvorenih kartica ne razlikuje stranice po naslovu.',
+      popravak: 'Svaka stranica treba svoj naslov (title), npr. „Natječaji – Općina …”, „Kontakt – Općina …”.',
+      primjeri: [{ html: '<title>' + kratko(sve[0].podaci.naslov, 120) + '</title>', selektor: 'title', stranica: '/' }]
+    });
+  }
+
   const sAutoplayom = sve.filter((s) => s.podaci && s.podaci.videoAuto > 0);
   if (sAutoplayom.length) {
     dodatni.push({
@@ -659,6 +754,8 @@ function slozi({ u, konacni, glavna, podstranice, neuspjele, izjava, napomene, t
   let prolaz = 0;
   for (const id of prosla) prolaz += TEZINA[UTJECAJ[id] || 'serious'];
   if (glavna.reflow && !dodatni.some((d) => d.id === 'reflow-320')) prolaz += TEZINA.serious;
+  if (fokus.length >= 3 && !fokusPao) prolaz += TEZINA.serious;
+  if (sve.length >= 3 && !dodatni.some((d) => d.id === 'isti-naslov')) prolaz += TEZINA.moderate;
   if (g.jezik && !dodatni.some((d) => d.id === 'krivi-jezik')) prolaz += TEZINA.serious;
   if (izjava && !dodatni.some((d) => d.izjava)) prolaz += TEZINA.serious;
   let pad = 0;
@@ -706,6 +803,7 @@ function slozi({ u, konacni, glavna, podstranice, neuspjele, izjava, napomene, t
   if (izjava && izjava.oblik === 'nedostupna') napomene.push({ vrsta: 'izjava', tekst: izjava.napomena });
   const sitni = sve.reduce((n, s) => n + (s.podaci ? s.podaci.sitniTekst : 0), 0);
   if (sitni > 5) napomene.push({ vrsta: 'tekst', tekst: 'Dio teksta (' + sitni + ' odlomaka) je manji od 11 piksela, što slabovidni teško čitaju.' });
+  if (sve.some((x) => x.podaci && x.podaci.overlay)) napomene.push({ vrsta: 'traka', tekst: 'Stranica ima traku ili alat za pristupačnost (povećanje slova, kontrast i sl.). Takvi alati ne ispravljaju greške u kodu stranice i ne čine je usklađenom sa zakonom; korisnici s pomoćnim tehnologijama ih uglavnom ne koriste.' });
   if (sve.some((x) => x.bezJs)) napomene.push({ vrsta: 'javascript', tekst: 'JavaScript stranice ometa automatsku provjeru, pa je dio stranica provjeren bez njega. Sadržaj koji se učitava skriptama treba pregledati ručno.' });
   if (g.h1 === 0) napomene.push({ vrsta: 'struktura', tekst: 'Naslovnica nema glavni naslov (h1), pa se korisnici čitača zaslona teže snalaze.' });
   if (neuspjele && neuspjele.length) napomene.push({ vrsta: 'podstranice', tekst: neuspjele.length + (neuspjele.length === 1 ? ' podstranica se nije otvorila' : ' podstranice se nisu otvorile') + ' u zadanom vremenu, pa nisu ušle u provjeru.' });
@@ -736,6 +834,7 @@ function slozi({ u, konacni, glavna, podstranice, neuspjele, izjava, napomene, t
       za_rucnu_provjeru: zaRucnoIds.length,
       za_rucnu_provjeru_pravila: zaRucnoIds.slice(0, 20),
       reflow: glavna.reflow ? { sirina: glavna.reflow.sirina, sadrzaj: glavna.reflow.sadrzaj } : null,
+      fokus: fokus.length ? { provjereno: fokus.length, nevidljivo: nevidljivi.length } : null,
       izjava: izjava || null,
       problemi,
       preporuke: preporukeIzlaz,
