@@ -1,0 +1,10 @@
+{
+  "name": "mangai-pristupacnost-skupno",
+  "private": true,
+  "description": "Skupno skeniranje pristupačnosti web stranica gradova, općina i županija (GitHub Actions). Rezultati: podaci/",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "puppeteer-core": "25.19.0"
+  }
+}
