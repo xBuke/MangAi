@@ -296,6 +296,11 @@
     },
     "api/ecogreenlodge.js": {
       "maxDuration": 30
+    },
+    "api/pristupacnost.js": {
+      "maxDuration": 60,
+      "memory": 2048,
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
     }
   }
 }

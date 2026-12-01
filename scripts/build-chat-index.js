@@ -34,6 +34,8 @@ const SOURCES = {
     'usluge/aplikacije-po-mjeri/index.html',
     'usluge/odrzavanje/index.html',
     'javni-sektor/index.html',
+    'pristupacnost/index.html',
+    'izjava-o-pristupacnosti/index.html',
     'o-meni/index.html',
     'kontakt/index.html',
     'primjeri/index.html',

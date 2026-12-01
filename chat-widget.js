@@ -59,7 +59,7 @@
 
   var STRINGS = isEn ? {
     launcher: 'Ask',
-    launcherAria: 'Open the MangAI advisor',
+    launcherAria: 'Ask the MangAI advisor',
     title: 'MangAI advisor',
     subtitle: 'Answers from this website',
     closeAria: 'Close the advisor',
@@ -102,7 +102,7 @@
     subject: 'MangAI – enquiry from the advisor (EN)'
   } : {
     launcher: 'Pitajte',
-    launcherAria: 'Otvori MangAI savjetnika',
+    launcherAria: 'Pitajte MangAI savjetnika',
     title: 'MangAI savjetnik',
     subtitle: 'Odgovori sa sadržaja ove stranice',
     closeAria: 'Zatvori savjetnika',
