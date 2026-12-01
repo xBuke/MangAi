@@ -100,10 +100,26 @@ function pripada(t, stranica) {
   return tekst.includes('zupanij');
 }
 
+/* Službena e-adresa s naslovnice (mailto), prednost adresama ureda. */
+function emailIz(html, domena) {
+  const sve = Array.from(new Set((html.match(/mailto:([^"'?\s>]+)/gi) || []).map((m) => decodeURIComponent(m.slice(7)).toLowerCase().trim())))
+    .filter((e) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(e));
+  const d = (domena || '').replace(/^www\./, '');
+  const bod = (e) => (e.endsWith('@' + d) ? 4 : 0) + (/^(opcina|grad|info|pisarnica|ured|tajnik|procelnik|zupanija|kontakt)/.test(e) ? 2 : 0);
+  return sve.sort((a, b) => bod(b) - bod(a))[0] || null;
+}
+
 async function pronadiWeb(t) {
   for (const k of kandidati(t)) {
     const s = await otvori(k);
-    if (s && pripada(t, s)) return { url: s.url, izvor: t.wikidataWeb.includes(k) ? 'wikidata' : 'pogodak' };
+    if (s && pripada(t, s)) {
+      let email = emailIz(s.tekst, new URL(s.url).hostname);
+      if (!email) {
+        const kontakt = await otvori(new URL('/kontakt', s.url).href);
+        if (kontakt) email = emailIz(kontakt.tekst, new URL(s.url).hostname);
+      }
+      return { url: s.url, izvor: t.wikidataWeb.includes(k) ? 'wikidata' : 'pogodak', email };
+    }
   }
   // Wikidata adresa koja se otvara, iako naziv nije pronađen (npr. stranica se gradi JavaScriptom)
   for (const w of t.wikidataWeb) {
@@ -152,6 +168,7 @@ async function main() {
       const w = await pronadiWeb(t);
       t.url = w.url;
       t.url_izvor = w.izvor;
+      t.email = w.email || null;
       if (t.vrsta === 'zupanija' && !t.zupanija) t.zupanija = t.naziv;
     }
   };
@@ -161,7 +178,7 @@ async function main() {
   log('S web adresom:', tijela.length - bezWeba.length, '| bez:', bezWeba.length);
   bezWeba.slice(0, 80).forEach((t) => log('  bez weba:', t.vrsta, t.naziv, t.wikidataWeb.join(' ')));
   fs.mkdirSync('podaci', { recursive: true });
-  fs.writeFileSync('podaci/tijela.json', JSON.stringify(tijela.map(({ qid, naziv, vrsta, zupanija, url, url_izvor }) => ({ qid, naziv, vrsta, zupanija, url, url_izvor })), null, 1));
+  fs.writeFileSync('podaci/tijela.json', JSON.stringify(tijela.map(({ qid, naziv, vrsta, zupanija, url, url_izvor, email }) => ({ qid, naziv, vrsta, zupanija, url, url_izvor, email })), null, 1));
 }
 
 function spremiZapis() { try { fs.mkdirSync('podaci', { recursive: true }); fs.writeFileSync('podaci/zapisnik-tijela.txt', ZAPIS.join('\n') + '\n'); } catch (e) { /* */ } }
