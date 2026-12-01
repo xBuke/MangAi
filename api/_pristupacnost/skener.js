@@ -26,8 +26,11 @@ const AXE_SOURCE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8
 const AXE_VERZIJA = require('axe-core/package.json').version;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0 Safari/537.36 MangAI-pristupacnost/2.0 (+https://mangai.hr/pristupacnost/)';
 
-/* Kazneni bodovi po pravilu (jednom po pravilu), uvećani za broj mjesta i broj stranica. */
+/* Ocjena po uzoru na Lighthouse: udio prođenih pravila, svako pravilo s težinom prema utjecaju.
+   Palo pravilo teži više ako se ponavlja na mnogo mjesta (do +60 %) i na više stranica (do +30 %). */
 const TEZINA = { critical: 10, serious: 7, moderate: 4, minor: 2 };
+/* Utjecaj pravila WCAG 2.1 A/AA u axe-core (za prođena pravila, koja axe vraća bez utjecaja). */
+const UTJECAJ = {"area-alt":"critical","aria-allowed-attr":"critical","aria-braille-equivalent":"serious","aria-command-name":"serious","aria-conditional-attr":"serious","aria-deprecated-role":"minor","aria-hidden-body":"critical","aria-hidden-focus":"serious","aria-input-field-name":"serious","aria-meter-name":"serious","aria-progressbar-name":"serious","aria-prohibited-attr":"serious","aria-required-attr":"critical","aria-required-children":"critical","aria-required-parent":"critical","aria-roledescription":"serious","aria-roles":"critical","aria-tab-name":"serious","aria-toggle-field-name":"serious","aria-tooltip-name":"serious","aria-valid-attr-value":"critical","aria-valid-attr":"critical","audio-caption":"critical","autocomplete-valid":"serious","avoid-inline-spacing":"serious","blink":"serious","button-name":"critical","bypass":"serious","color-contrast":"serious","css-orientation-lock":"serious","definition-list":"serious","dlitem":"serious","document-title":"serious","duplicate-id-aria":"critical","form-field-multiple-labels":"moderate","frame-focusable-content":"serious","frame-title-unique":"serious","frame-title":"serious","html-has-lang":"serious","html-lang-valid":"serious","html-xml-lang-mismatch":"moderate","image-alt":"critical","input-button-name":"critical","input-image-alt":"critical","label-content-name-mismatch":"serious","label":"critical","link-in-text-block":"serious","link-name":"serious","list":"serious","listitem":"serious","marquee":"serious","meta-refresh":"critical","meta-viewport":"moderate","nested-interactive":"serious","no-autoplay-audio":"moderate","object-alt":"serious","p-as-heading":"serious","role-img-alt":"serious","scrollable-region-focusable":"serious","select-name":"critical","server-side-image-map":"minor","summary-name":"serious","svg-img-alt":"serious","table-fake-caption":"serious","td-has-header":"critical","td-headers-attr":"serious","th-has-data-cells":"serious","valid-lang":"serious","video-caption":"critical"};
 const PREPORUKA_BOD = 1;   // dobre prakse i WCAG 2.2: po 1 bod, najviše PREPORUKA_MAX ukupno
 const PREPORUKA_MAX = 6;
 const IMPACT_HR = { critical: 'kritično', serious: 'ozbiljno', moderate: 'umjereno', minor: 'manje', preporuka: 'preporuka' };
@@ -620,18 +623,23 @@ function slozi({ u, konacni, glavna, podstranice, neuspjele, izjava, napomene, t
     });
   }
 
-  // ocjena: 100 minus kazne; svako pravilo jednom, uvećano za broj mjesta i broj stranica
-  let kazna = 0;
+  // ocjena: 100 × prođeno / (prođeno + palo), težine prema utjecaju pravila
   const obvezniPopis = Array.from(obavezni.values()).concat(dodatni);
+  let prolaz = 0;
+  for (const id of prosla) prolaz += TEZINA[UTJECAJ[id] || 'serious'];
+  if (glavna.reflow && !dodatni.some((d) => d.id === 'reflow-320')) prolaz += TEZINA.serious;
+  if (g.jezik && !dodatni.some((d) => d.id === 'krivi-jezik')) prolaz += TEZINA.serious;
+  if (izjava && !dodatni.some((d) => d.izjava)) prolaz += TEZINA.serious;
+  let pad = 0;
   for (const p of obvezniPopis) {
     const t = TEZINA[p.impact] || 4;
     const brojFaktor = Math.min(0.6, Math.log10(Math.max(p.ukupno, 1)) * 0.3);
     const stranicaFaktor = Math.min(0.3, ((p.stranice ? p.stranice.size : 1) - 1) * 0.1);
-    kazna += t * (1 + brojFaktor + stranicaFaktor);
+    pad += t * (1 + brojFaktor + stranicaFaktor);
   }
   const prepPopis = Array.from(preporuke.values());
-  kazna += Math.min(PREPORUKA_MAX, prepPopis.length * PREPORUKA_BOD);
-  const ocjena = Math.max(0, Math.min(100, Math.round(100 - kazna)));
+  const osnova = prolaz + pad > 0 ? 100 * prolaz / (prolaz + pad) : 100;
+  const ocjena = Math.max(0, Math.min(100, Math.round(osnova - Math.min(PREPORUKA_MAX, prepPopis.length * PREPORUKA_BOD))));
 
   const brojac = { critical: 0, serious: 0, moderate: 0, minor: 0 };
   obvezniPopis.forEach((p) => { brojac[p.impact] = (brojac[p.impact] || 0) + 1; });

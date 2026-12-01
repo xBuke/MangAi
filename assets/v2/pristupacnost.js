@@ -34,7 +34,7 @@
 
   function razred(o) {
     if (o >= 90) return { kljuc: 'dobro', tekst: 'Dobro, uz manje ispravke' };
-    if (o >= 60) return { kljuc: 'srednje', tekst: 'Treba popraviti' };
+    if (o >= 70) return { kljuc: 'srednje', tekst: 'Treba popraviti' };
     return { kljuc: 'lose', tekst: 'Ozbiljni problemi s pristupačnošću' };
   }
 
