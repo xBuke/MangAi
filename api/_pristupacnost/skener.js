@@ -329,7 +329,7 @@ async function podaciStranice(page) {
       duljinaTeksta: body.length,
       linkovi: linkovi.map((a) => ({ href: a.href, tekst: tekst(a).slice(0, 80) })).filter((l) => /^https?:/i.test(l.href)).slice(0, 600)
     };
-  }.toString() + ')()', 10000, 'nedostupno');
+  }.toString() + ')()', 20000, 'nedostupno');
 }
 
 /* Prilagodba sadržaja na širinu 320 px bez vodoravnog pomicanja (WCAG 1.4.10). */
@@ -412,6 +412,7 @@ async function provjeriFokus(page) {
 }
 
 function prepoznajBlokadu(status, naslov, tekst) {
+  if (/suspendedpage|account suspended|this account has been suspended/i.test(naslov + ' ' + String(tekst || '').slice(0, 300))) return false;
   if (/just a moment|attention required|checking your browser|ddos-guard|request rejected|pristup odbijen|verify you are human|captcha/i.test(naslov + ' ' + String(tekst || '').slice(0, 300))) return true;
   return status === 403 || status === 429;
 }
@@ -424,13 +425,34 @@ async function skenirajStranicu(context, url, o, glavna) {
     const status = odgovor ? odgovor.status() : null;
     const tip = odgovor ? (odgovor.headers()['content-type'] || '') : '';
     if (tip && !/html|xml/i.test(tip)) throw greska('nije_html', 'Adresa ne vodi na web stranicu nego na datoteku (' + kratko(tip.split(';')[0], 40) + ').');
-    const podaci = await sRokom(podaciStranice(page), 10000, 'nedostupno', 'Stranica se nije mogla pročitati.');
+    // izolirani svijet i axe pripremaju se zasebno (teške stranice: učitavanje axe zna potrajati)
+    await sRokom(izoliraniSvijet(page), o.rokPripreme, 'nedostupno', 'Preglednik nije mogao pripremiti provjeru stranice.').catch(async (e) => {
+      page.__mangaiSvijet = null;
+      await new Promise((r) => setTimeout(r, 1500));
+      await sRokom(izoliraniSvijet(page), o.rokPripreme, 'nedostupno', 'Preglednik nije mogao pripremiti provjeru stranice.');
+    });
+    const podaci = await sRokom(podaciStranice(page), 20000, 'nedostupno', 'Stranica se nije mogla pročitati u zadanom vremenu.');
     const pocetakTeksta = await page.evaluate(() => (document.body ? document.body.innerText : '').slice(0, 300)).catch(() => '');
+    if (/suspendedpage\.cgi/i.test(page.url()) || /account suspended|this account has been suspended/i.test(podaci.naslov + ' ' + pocetakTeksta)) {
+      throw greska('nedostupno', 'Stranica je isključena kod pružatelja hostinga (račun suspendiran).');
+    }
     if (prepoznajBlokadu(status, podaci.naslov, pocetakTeksta)) {
       throw greska('blokirano', 'Stranica je blokirala automatsku provjeru (zaštita od robota' + (status ? ', kod ' + status : '') + '). Takvu stranicu provjeravamo ručno.');
     }
     if (status && status >= 400) throw greska('nedostupno', 'Stranica je vratila grešku ' + status + '.');
     if (podaci.elemenata < 15 && podaci.duljinaTeksta < 40) throw greska('prazno', 'Stranica je prazna ili se sadržaj nije učitao.');
+    // animacije na kraj i jedan prolaz kroz stranicu (sadržaj koji se pojavljuje pri pomicanju),
+    // da kontrast ne mjerimo usred prijelaza ili na elementima koji još nisu „izronili”
+    await sRokom(page.evaluate(async () => {
+      const st = document.createElement('style');
+      st.id = '__mangai_staticno';
+      st.textContent = '*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important;animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}';
+      (document.head || document.documentElement).appendChild(st);
+      const visina = Math.min(document.documentElement.scrollHeight, 25000);
+      for (let y = 0; y < visina; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 50)); }
+      window.scrollTo(0, 0);
+      await new Promise((r) => setTimeout(r, 400));
+    }), 12000, 'pomicanje', '').catch(() => {});
     const obavezno = await pokreniAxe(page, OBAVEZNO, glavna ? 25000 : 15000);
     const bezJs = false;
     const preporuke = o.preporuke ? await pokreniAxe(page, PREPORUKE, 12000).catch(() => null) : null;
@@ -447,7 +469,7 @@ async function skenirajStranicu(context, url, o, glavna) {
 function odaberiPodstranice(linkovi, pocetni, max) {
   const host = pocetni.hostname.replace(/^www\./, '');
   const prefiks = pocetni.pathname !== '/' ? pocetni.pathname.replace(/[^/]*$/, '') : '';
-  const vidjeno = new Set([pocetni.href.replace(/\/$/, '')]);
+  const vidjeno = new Set([(pocetni.origin + pocetni.pathname).replace(/\/$/, '')]);
   const kandidati = [];
   for (const l of linkovi || []) {
     let u;
@@ -457,7 +479,7 @@ function odaberiPodstranice(linkovi, pocetni, max) {
     if (/\.(pdf|docx?|xlsx?|zip|rar|7z|jpe?g|png|gif|webp|mp4|mp3|odt|ods|pptx?|xml|txt|ics)$/i.test(u.pathname)) continue;
     if (/(prijava|login|odjava|logout|wp-admin|wp-login|cart|kosarica|search|trazi|print|rss|feed|lang=|\/en\/|\/de\/|\/it\/)/i.test(u.pathname + u.search)) continue;
     u.hash = '';
-    const kljuc = u.href.replace(/\/$/, '');
+    const kljuc = (u.origin + u.pathname).replace(/\/$/, ''); // ?paket=x i slične inačice iste stranice broje se jednom
     if (vidjeno.has(kljuc)) continue;
     vidjeno.add(kljuc);
     const izvor = (l.tekst || '') + ' ' + decodeURIComponent(u.pathname).replace(/[-_/]/g, ' ');
@@ -512,6 +534,7 @@ async function skeniraj(ulaz, opcije) {
     rokGlavna: 20000,
     rokPodstranica: 12000,
     ukupniRok: 50000,         // web: stane u rok funkcije
+    rokPripreme: 12000,       // učitavanje axe u izolirani svijet
     preporuke: true,
     paralelno: 2
   }, opcije);
