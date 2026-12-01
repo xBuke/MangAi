@@ -3,6 +3,8 @@
  *
  * POST /api/pristupacnost { akcija: "skeniraj", url }
  *   → { id, ...rezultat }   (WCAG 2.1 A/AA preko axe-core, ocjena 0–100)
+ * GET  /api/pristupacnost?ljestvica
+ *   → zadnji rezultati skupnog skeniranja gradova, općina i županija (javna ljestvica)
  * GET  /api/pristupacnost?id=<uuid>
  *   → spremljeni rezultat (poveznica za dijeljenje i za izvještaj općini)
  * POST /api/pristupacnost { akcija: "izvjestaj", id, email, ime, ustanova, uloga, zeli_kontakt, privola }
@@ -166,7 +168,16 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
 
   if (req.method === 'GET') {
-    const id = String((req.query && req.query.id) || new URL(req.url, 'http://x').searchParams.get('id') || '');
+    const q = new URL(req.url, 'http://x').searchParams;
+    if (q.get('ljestvica') !== null || (req.query && req.query.ljestvica !== undefined)) {
+      const l = await rpc('pristupacnost_ljestvica', {}, 8000);
+      if (!l.ok) return send(res, 503, { error: 'nedostupno' });
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+      return res.end(JSON.stringify({ tijela: l.data || [] }));
+    }
+    const id = String((req.query && req.query.id) || q.get('id') || '');
     if (!UUID_RE.test(id)) return send(res, 400, { error: 'id' });
     const d = await rpc('pristupacnost_dohvati', { p_id: id });
     if (!d.ok) return send(res, 503, { error: 'nedostupno' });
