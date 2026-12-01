@@ -82,11 +82,11 @@ async function preglednik() {
     if (b && b.connected) return b;
   }
   preglednikPromise = (async () => {
-    const puppeteer = require('puppeteer-core');
+    const puppeteer = (await import('puppeteer-core')).default;
     let executablePath = process.env.SKENER_CHROME_PATH;
     let args = ['--no-sandbox', '--disable-dev-shm-usage'];
     if (!executablePath) {
-      const chromium = require('@sparticuz/chromium').default;
+      const chromium = (await import('@sparticuz/chromium')).default;
       executablePath = await chromium.executablePath();
       args = chromium.args;
     }
