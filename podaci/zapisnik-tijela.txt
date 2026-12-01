@@ -1,0 +1,46 @@
+vrsta Q57053 county of Croatia
+vrsta Q57058 municipality of Croatia
+vrsta Q1549591 big city
+vrsta Q15105893 town in Croatia
+Koristim vrste: {"Q57053":"zupanija","Q57058":"opcina","Q15105893":"grad"}
+Wikidata: 583 jedinica {"grad":134,"opcina":429,"zupanija":20}
+S web adresom: 544 | bez: 39
+  bez weba: grad Duga Resa http://www.dugaresa.hr/
+  bez weba: grad Garešnica https://www.garesnica.eu/
+  bez weba: grad Grad Sveta Nedelja 
+  bez weba: grad Hvar http://www.hvar.hr/
+  bez weba: grad Ludbreg https://ludbreg.hr/
+  bez weba: grad Novi Marof http://www.novi-marof.hr
+  bez weba: grad Obrovac http://www.obrovac.hr/
+  bez weba: grad Ozalj http://www.ozalj.hr/
+  bez weba: grad Pazin https://www.pazin.hr/
+  bez weba: grad Zagreb https://www.zagreb.hr/
+  bez weba: opcina Bedenica http://www.bedenica.hr/
+  bez weba: opcina Beretinec http://www.beretinec.hr
+  bez weba: opcina Bibinje https://www.bibinje.hr/
+  bez weba: opcina Civljane https://www.civljane.hr/
+  bez weba: opcina Draž https://www.draz.hr/
+  bez weba: opcina Dubrovačko primorje https://www.opcinadubrovackoprimorje.hr/
+  bez weba: opcina Ernestinovo https://www.ernestinovo.hr/
+  bez weba: opcina Gornji Bogićevci https://www.opcinagornjibogicevci.hr/
+  bez weba: opcina Gornji Kneginec http://www.kneginec.hr
+  bez weba: opcina Gradec https://www.gradec.hr/
+  bez weba: opcina Konjščina http://www.konjscina.hr/
+  bez weba: opcina Krnjak http://www.krnjak.hr/
+  bez weba: opcina Kukljica https://www.opcina-kukljica.hr/
+  bez weba: opcina Kula Norinska http://www.kulanorinska.hr/
+  bez weba: opcina Lastovo http://www.lastovo.hr
+  bez weba: opcina Lovran https://www.lovran.hr/
+  bez weba: opcina Ljubešćica http://www.ljubescica.hr
+  bez weba: opcina Magadenovac http://www.magadenovac.hr/
+  bez weba: opcina Općina Biskupija https://www.biskupija.hr/
+  bez weba: opcina Općina Veliki Grđevac 
+  bez weba: opcina Petlovac https://www.petlovac.hr/
+  bez weba: opcina Pušća https://www.pusca.hr/
+  bez weba: opcina Selca http://www.selca.hr/
+  bez weba: opcina Sopje http://www.sopje.hr/
+  bez weba: opcina Špišić Bukovica https://općinaspisicbukovica.hr/
+  bez weba: opcina Vrbje https://www.vrbje.hr/
+  bez weba: opcina Vrhovine https://www.vrhovine.hr/
+  bez weba: opcina Zemunik Donji https://www.zemunik.hr/
+  bez weba: zupanija Primorsko-goranska županija https://www.pgz.hr/
