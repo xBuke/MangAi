@@ -31,6 +31,16 @@ jobs:
         with:
           name: tijela
           path: podaci/tijela.json
+      - name: Spremi zapisnik
+        if: always()
+        run: |
+          git config user.name "mangai-radar"
+          git config user.email "radar@mangai.hr"
+          git add -f podaci/zapisnik-tijela.txt 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Zapisnik: popis jedinica $(date -u +%F)"
+            git pull --rebase && git push
+          fi
 
   skeniraj:
     needs: tijela

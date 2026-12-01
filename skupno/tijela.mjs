@@ -12,15 +12,26 @@
 import fs from 'node:fs';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0 Safari/537.36 MangAI-pristupacnost/2.0 (+https://mangai.hr/pristupacnost/)';
-const SPARQL = `
-SELECT ?item ?naziv ?tipL ?web ?zupNaziv WHERE {
-  ?item wdt:P31 ?tip .
+const ZAPIS = [];
+function log(...a) { const l = a.join(' '); ZAPIS.push(l); console.log(l); }
+
+// 1. korak: vrste (P31) poznatih jedinica, pronađene po hrvatskom nazivu (brz upit)
+const UPIT_VRSTE = `
+SELECT DISTINCT ?tip ?tipL WHERE {
+  VALUES ?naziv { "Okrug"@hr "Hlebine"@hr "Kaštela"@hr "Split"@hr "Ploče"@hr "Splitsko-dalmatinska županija"@hr "Dubrovačko-neretvanska županija"@hr "Vrlika"@hr "Novigrad Podravski"@hr }
+  ?item rdfs:label ?naziv ; wdt:P17 wd:Q224 ; wdt:P31 ?tip .
   ?tip rdfs:label ?tipL . FILTER(LANG(?tipL) = "en")
-  FILTER(REGEX(?tipL, "^(municipality|city|town|county) (of|in) Croatia$", "i"))
+}`;
+
+// 2. korak: sve jedinice tih vrsta u Hrvatskoj
+const upitJedinice = (tipovi) => `
+SELECT ?item ?naziv ?tip ?web ?zupNaziv WHERE {
+  VALUES ?tip { ${tipovi.map((t) => 'wd:' + t).join(' ')} }
+  ?item wdt:P31 ?tip ; wdt:P17 wd:Q224 .
   FILTER NOT EXISTS { ?item wdt:P576 ?kraj }
   OPTIONAL { ?item rdfs:label ?naziv . FILTER(LANG(?naziv) = "hr") }
   OPTIONAL { ?item wdt:P856 ?web }
-  OPTIONAL { ?item wdt:P131 ?zup . ?zup wdt:P31/rdfs:label ?zupTip . FILTER(LANG(?zupTip) = "en" && REGEX(?zupTip, "^county (of|in) Croatia$", "i")) ?zup rdfs:label ?zupNaziv . FILTER(LANG(?zupNaziv) = "hr") }
+  OPTIONAL { ?item wdt:P131 ?zup . ?zup wdt:P31 ?zupTip . VALUES ?zupTip { ${tipovi.map((t) => 'wd:' + t).join(' ')} } ?zup rdfs:label ?zupNaziv . FILTER(LANG(?zupNaziv) = "hr") }
 }`;
 
 function slug(s) {
@@ -37,15 +48,17 @@ function vrstaIz(tipL) {
   return 'grad';
 }
 
-async function wikidata() {
-  const url = 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(SPARQL);
+async function wikidata(upit) {
+  const url = 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(upit);
   for (let i = 0; i < 3; i++) {
     try {
-      const r = await fetch(url, { headers: { 'user-agent': 'MangAI-pristupacnost/2.0 (https://mangai.hr; marko@mangai.hr)', accept: 'application/sparql-results+json' } });
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), 90000);
+      const r = await fetch(url, { signal: c.signal, headers: { 'user-agent': 'MangAI-pristupacnost/2.0 (https://mangai.hr)', accept: 'application/sparql-results+json' } }).finally(() => clearTimeout(t));
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return (await r.json()).results.bindings;
     } catch (e) {
-      console.error('Wikidata pokušaj', i + 1, e.message);
+      log('Wikidata pokušaj', i + 1, e.message);
       await new Promise((res) => setTimeout(res, 5000 * (i + 1)));
     }
   }
@@ -101,24 +114,33 @@ async function pronadiWeb(t) {
 }
 
 async function main() {
-  const redovi = await wikidata();
+  const vrste = await wikidata(UPIT_VRSTE);
+  const tipovi = {};
+  for (const r of vrste) {
+    const id = r.tip.value.split('/').pop();
+    log('vrsta', id, r.tipL.value);
+    if (/^(municipality|city|town|county)\b.*croatia/i.test(r.tipL.value)) tipovi[id] = vrstaIz(r.tipL.value);
+  }
+  if (!Object.keys(tipovi).length) throw new Error('Nisu pronađene vrste jedinica na Wikidati');
+  log('Koristim vrste:', JSON.stringify(tipovi));
+  const redovi = await wikidata(upitJedinice(Object.keys(tipovi)));
   const mapa = new Map();
   for (const r of redovi) {
     const qid = r.item.value.split('/').pop();
     const naziv = r.naziv ? r.naziv.value : null;
     if (!naziv) continue;
+    const v = tipovi[r.tip.value.split('/').pop()];
     let t = mapa.get(qid);
     if (!t) {
-      t = { qid, naziv, vrsta: vrstaIz(r.tipL.value), zupanija: null, wikidataWeb: [] };
+      t = { qid, naziv, vrsta: v, zupanija: null, wikidataWeb: [] };
       mapa.set(qid, t);
     }
-    // ista stavka može biti i grad i županija (Grad Zagreb)
-    if (vrstaIz(r.tipL.value) === 'grad' && t.vrsta === 'zupanija') t.vrsta = 'grad';
+    if (v === 'grad' && t.vrsta === 'zupanija') t.vrsta = 'grad'; // Grad Zagreb je i grad i županija
     if (r.web && !t.wikidataWeb.includes(r.web.value)) t.wikidataWeb.push(r.web.value);
-    if (r.zupNaziv && !t.zupanija) t.zupanija = r.zupNaziv.value;
+    if (r.zupNaziv && !t.zupanija && r.zupNaziv.value !== naziv) t.zupanija = r.zupNaziv.value;
   }
   const tijela = Array.from(mapa.values()).sort((a, b) => a.vrsta.localeCompare(b.vrsta) || a.naziv.localeCompare(b.naziv, 'hr'));
-  console.log('Wikidata:', tijela.length, 'jedinica', JSON.stringify(tijela.reduce((o, t) => { o[t.vrsta] = (o[t.vrsta] || 0) + 1; return o; }, {})));
+  log('Wikidata:', tijela.length, 'jedinica', JSON.stringify(tijela.reduce((o, t) => { o[t.vrsta] = (o[t.vrsta] || 0) + 1; return o; }, {})));
 
   let i = 0;
   const radnik = async () => {
@@ -133,10 +155,11 @@ async function main() {
   await Promise.all(Array.from({ length: 16 }, radnik));
 
   const bezWeba = tijela.filter((t) => !t.url);
-  console.log('S web adresom:', tijela.length - bezWeba.length, '| bez:', bezWeba.length);
-  bezWeba.slice(0, 80).forEach((t) => console.log('  bez weba:', t.vrsta, t.naziv, t.wikidataWeb.join(' ')));
+  log('S web adresom:', tijela.length - bezWeba.length, '| bez:', bezWeba.length);
+  bezWeba.slice(0, 80).forEach((t) => log('  bez weba:', t.vrsta, t.naziv, t.wikidataWeb.join(' ')));
   fs.mkdirSync('podaci', { recursive: true });
   fs.writeFileSync('podaci/tijela.json', JSON.stringify(tijela.map(({ qid, naziv, vrsta, zupanija, url, url_izvor }) => ({ qid, naziv, vrsta, zupanija, url, url_izvor })), null, 1));
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+function spremiZapis() { try { fs.mkdirSync('podaci', { recursive: true }); fs.writeFileSync('podaci/zapisnik-tijela.txt', ZAPIS.join('\n') + '\n'); } catch (e) { /* */ } }
+main().then(spremiZapis).catch((e) => { log('GREŠKA', e && e.stack || e); spremiZapis(); process.exit(1); });
