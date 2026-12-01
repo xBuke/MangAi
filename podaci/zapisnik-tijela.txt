@@ -1,10 +1,10 @@
-vrsta Q57058 municipality of Croatia
 vrsta Q1549591 big city
 vrsta Q57053 county of Croatia
+vrsta Q57058 municipality of Croatia
 vrsta Q15105893 town in Croatia
-Koristim vrste: {"Q57058":"opcina","Q57053":"zupanija","Q15105893":"grad"}
+Koristim vrste: {"Q57053":"zupanija","Q57058":"opcina","Q15105893":"grad"}
 Wikidata: 583 jedinica {"grad":134,"opcina":429,"zupanija":20}
-Uklonjeno duplikata: 5
-S web adresom: 576 | bez: 2
+Uklonjeno duplikata: 6
+S web adresom: 575 | bez: 2
   bez weba: grad Grad Sveta Nedelja 
   bez weba: opcina Općina Veliki Grđevac 
