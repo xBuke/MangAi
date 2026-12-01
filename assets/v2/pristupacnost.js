@@ -254,7 +254,7 @@
     postaviStatus('Učitavam spremljeni rezultat…', 'rad');
     fetch(API + '?id=' + encodeURIComponent(id))
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-      .then(function (j) { input.value = j.konacni_url || j.url; postaviStatus('Rezultat provjere od ' + new Date(j.created_at).toLocaleDateString('hr-HR') + '.'); prikazi(j); })
+      .then(function (j) { input.value = j.konacni_url || j.url; postaviStatus('Rezultat provjere od ' + new Date(j.created_at).toLocaleDateString('hr-HR').replace(/\.?\s*$/, '') + '.'); prikazi(j); })
       .catch(function () { postaviStatus('Spremljeni rezultat nije pronađen. Pokrenite novu provjeru.', 'greska'); });
   } else if (qurl) {
     input.value = qurl;
