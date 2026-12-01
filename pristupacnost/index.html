@@ -90,7 +90,7 @@
                         <input id="skener-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="www.opcina-primjer.hr" aria-describedby="skener-hint">
                         <button class="btn btn-primary" id="skener-gumb" type="submit">Provjeri stranicu</button>
                     </div>
-                    <p class="skener-hint" id="skener-hint">Provjerava se naslovnica: kontrast, slike, obrasci, poveznice, jezik, struktura i izjava o pristupačnosti.</p>
+                    <p class="skener-hint" id="skener-hint">Provjeravaju se naslovnica i do četiri važne podstranice (kontakt, natječaji, obrasci, izjava…): kontrast, slike, obrasci, poveznice, jezik, mobitel i izjava o pristupačnosti. Traje do minute.</p>
                     <p class="skener-status" id="skener-status" role="status" aria-live="polite"></p>
                 </form>
             </div>
@@ -120,8 +120,19 @@
                         </div>
                     </div>
                 </div>
+                <p class="rez-stranice" id="rez-stranice"></p>
                 <h3 class="sr-only">Pronađeni problemi</h3>
                 <div class="problemi" id="problemi"></div>
+                <div class="rez-dodatno" id="rez-napomene-blok" hidden>
+                    <h3>Tehničke napomene</h3>
+                    <p class="rez-mali">Ne ulaze u ocjenu, ali ih vrijedi riješiti.</p>
+                    <ul class="napomene" id="rez-napomene"></ul>
+                </div>
+                <details class="rez-dodatno rez-preporuke" id="rez-preporuke-blok" hidden>
+                    <summary>Preporuke izvan zakonskog minimuma (<span id="rez-preporuke-broj">0</span>)</summary>
+                    <p class="rez-mali">Dobre prakse i novija norma WCAG 2.2. Ocjenu smanjuju malo, najviše 6 bodova.</p>
+                    <div class="problemi" id="preporuke"></div>
+                </details>
                 <p class="rez-napomena" id="rez-rucno"></p>
                 <p class="rez-napomena">Automatski alati otkrivaju samo dio prepreka. Dio zahtjeva (rad samo tipkovnicom, redoslijed čitanja, titlovi, razumljivost teksta) provjerava se ručno. Ovo nije službena ocjena nadležnog tijela, nego neovisna tehnička provjera.</p>
             </div>
@@ -163,12 +174,12 @@
                     <p>Pravila iz norme WCAG 2.1 na razinama A i AA, na koju upućuje Zakon o pristupačnosti mrežnih stranica i programskih rješenja za pokretne uređaje tijela javnog sektora.</p>
                 </div>
                 <ul class="services-list">
-                    <li><h3>Kontrast i čitljivost</h3><p>Ima li tekst dovoljan kontrast prema pozadini i smije li se stranica povećati na mobitelu.</p></li>
+                    <li><h3>Kontrast i čitljivost</h3><p>Ima li tekst dovoljan kontrast prema pozadini, smije li se stranica povećati i stane li na zaslon širok 320 piksela.</p></li>
                     <li><h3>Slike i grafike</h3><p>Imaju li slike, ikone i logotipi opis koji čitač zaslona može pročitati slijepoj osobi.</p></li>
                     <li><h3>Obrasci i gumbi</h3><p>Imaju li polja, tražilica i gumbi oznake, pa korisnik zna što upisuje i na što klikne.</p></li>
                     <li><h3>Poveznice i izbornici</h3><p>Imaju li poveznice smislen naziv i je li izbornik ispravno složen.</p></li>
-                    <li><h3>Jezik i struktura</h3><p>Je li označen hrvatski jezik, ima li stranica naslov i ispravne ARIA oznake.</p></li>
-                    <li><h3>Izjava o pristupačnosti</h3><p>Je li s naslovnice povezana izjava o pristupačnosti koju tijela javnog sektora moraju objaviti.</p></li>
+                    <li><h3>Jezik, struktura i zvuk</h3><p>Je li označen hrvatski jezik i poklapa li se sa sadržajem, ima li stranica naslov i ispravne ARIA oznake, pokreće li se zvuk sam.</p></li>
+                    <li><h3>Izjava o pristupačnosti</h3><p>Postoji li izjava i ima li propisane dijelove: stupanj usklađenosti, datum, kontakt za prijavu problema i Povjerenika za informiranje.</p></li>
                 </ul>
             </div>
         </section>
@@ -179,8 +190,8 @@
                     <h2 id="faq-title">Česta pitanja</h2>
                 </div>
                 <div class="faq">
-                    <details><summary>Je li provjera besplatna?</summary><p>Da. Provjera naslovnice je besplatna i bez registracije. Puni izvještaj s ručnim pregledom i podstranicama šaljemo na upit.</p></details>
-                    <details><summary>Kako se računa ocjena?</summary><p>Svako pravilo WCAG 2.1 koje stranica ne zadovoljava smanjuje ocjenu prema težini (kritično, ozbiljno, umjereno, manje) i broju mjesta na kojima se javlja. Nedostatak izjave o pristupačnosti također smanjuje ocjenu.</p></details>
+                    <details><summary>Je li provjera besplatna?</summary><p>Da. Provjera naslovnice i nekoliko važnih podstranica je besplatna i bez registracije. Puni izvještaj s ručnim pregledom većeg dijela stranice šaljemo na upit.</p></details>
+                    <details><summary>Kako se računa ocjena?</summary><p>Kreće se od 100. Svako pravilo WCAG 2.1 (razine A i AA) koje stranica ne zadovoljava oduzima bodove prema težini: kritično 10, ozbiljno 7, umjereno 4, manje 2. Odbitak raste do 60 % ako se greška ponavlja na mnogo mjesta i do 30 % ako je na više stranica. Isti element u zaglavlju ili podnožju broji se jednom. Nedostatak ili nepotpuna izjava o pristupačnosti također se odbija, a preporuke izvan zakonskog minimuma najviše 6 bodova.</p></details>
                     <details><summary>Je li ovo službena ocjena?</summary><p>Nije. Nadzor nad primjenom zakona provodi nadležno tijelo. Ovo je neovisna tehnička provjera koja pokazuje gdje su prepreke i kako ih ukloniti.</p></details>
                     <details><summary>Što skener ne može provjeriti?</summary><p>Automatski alati pronalaze otprilike trećinu do polovice prepreka. Rad samo tipkovnicom, redoslijed čitanja, titlove videa, dokumente u PDF-u i razumljivost teksta treba pregledati ručno.</p></details>
                     <details><summary>Spremate li podatke?</summary><p>Spremamo adresu provjerene stranice i rezultat, kako bi se mogao otvoriti preko poveznice. Vašu e-adresu spremamo samo ako zatražite puni izvještaj. IP adresu ne spremamo, nego samo njezin skraćeni sažetak za ograničenje broja provjera.</p></details>

@@ -16,7 +16,7 @@
  */
 
 const crypto = require('crypto');
-const { skeniraj } = require('./_pristupacnost/skener');
+const { skeniraj, normalizirajUrl } = require('./_pristupacnost/skener');
 
 const DB = {
   url: process.env.CHATLOG_SUPABASE_URL,
@@ -108,27 +108,32 @@ async function handleSkeniraj(req, res, body, ip) {
   }
 
   // ista adresa provjerena nedavno → vrati spremljeni rezultat (brže i jeftinije)
-  const url = String(body.url || '').trim();
-  const normal = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+  let normal;
+  try {
+    normal = normalizirajUrl(body.url).href;
+  } catch (e) {
+    return send(res, 400, { error: e.kod || 'neispravna_adresa', poruka: e.message });
+  }
   if (!body.osvjezi) {
-    const nedavno = await rpc('pristupacnost_nedavno', { p_url: normal.replace(/#.*$/, ''), p_sati: 12 });
+    const nedavno = await rpc('pristupacnost_nedavno', { p_url: normal, p_sati: 12 });
     if (nedavno.ok && nedavno.data) {
       const d = await rpc('pristupacnost_dohvati', { p_id: nedavno.data });
-      if (d.ok && d.data) return send(res, 200, Object.assign(javno(d.data), { iz_predmemorije: true }));
+      if (d.ok && d.data && d.data.rezultat && d.data.rezultat.verzija >= 2) return send(res, 200, Object.assign(javno(d.data), { iz_predmemorije: true }));
     }
   }
 
   let r;
   try {
-    r = await skeniraj(url);
+    r = await skeniraj(normal);
   } catch (e) {
     const kod = e.kod || 'greska';
+    const poznato = ['neispravna_adresa', 'nema_domene', 'nedostupno', 'blokirano', 'nije_html', 'prazno'].includes(kod);
     if (kod !== 'neispravna_adresa') {
-      await rpc('pristupacnost_zabiljezi', { p_podaci: { url: normal.slice(0, 500), domena: (normal.match(/^https?:\/\/([^/:?#]+)/i) || [])[1] || '?', greska: kod + ': ' + String(e.message).slice(0, 200), ip_hash: hash } });
+      await rpc('pristupacnost_zabiljezi', { p_podaci: { url: normal.slice(0, 500), domena: new URL(normal).hostname, greska: kod + ': ' + String(e.message).slice(0, 200), ip_hash: hash } });
     }
-    const status = kod === 'neispravna_adresa' ? 400 : kod === 'nema_domene' ? 404 : 502;
-    console.error('Skeniranje nije uspjelo:', kod, e && e.message);
-    return send(res, status, { error: kod, poruka: kod === 'greska' ? 'Provjera nije uspjela. Pokušajte ponovno za minutu.' : e.message });
+    const status = { neispravna_adresa: 400, nije_html: 400, nema_domene: 404, blokirano: 422, prazno: 422 }[kod] || 502;
+    console.error('Skeniranje nije uspjelo:', kod, normal, e && e.message);
+    return send(res, status, { error: kod, poruka: poznato ? e.message : 'Provjera nije uspjela. Pokušajte ponovno za minutu.' });
   }
 
   const zapis = await rpc('pristupacnost_zabiljezi', { p_podaci: Object.assign({ izvor: 'web', ip_hash: hash }, r) });

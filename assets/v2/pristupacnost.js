@@ -15,7 +15,7 @@
   var zadnji = null;
   var FORMSUBMIT = 'https://formsubmit.co/ajax/info@mangai.hr';
 
-  var KORACI = ['Otvaram stranicu…', 'Pokrećem provjere WCAG 2.1…', 'Provjeravam kontrast, slike, obrasce i poveznice…', 'Tražim izjavu o pristupačnosti…', 'Slažem rezultat…'];
+  var KORACI = ['Otvaram naslovnicu…', 'Pokrećem provjere WCAG 2.1…', 'Provjeravam izgled na mobitelu (320 px)…', 'Otvaram važne podstranice…', 'Provjeravam kontrast, slike, obrasce i poveznice…', 'Čitam izjavu o pristupačnosti…', 'Slažem rezultat…'];
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -51,6 +51,41 @@
     return n + (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? ' vrste' : ' vrsta');
   }
 
+  function nacrtajProbleme(lista, vrsta, otvorenih) {
+    lista.textContent = '';
+    vrsta.forEach(function (p, i) {
+      var d = el('details');
+      if (i < otvorenih) d.open = true;
+      var s = el('summary');
+      s.appendChild(el('span', 'tezina ' + p.tezina, p.tezina_hr));
+      s.appendChild(el('span', 'naslov', p.naslov));
+      s.appendChild(el('span', 'koliko', p.izjava || p.pravilo === 'reflow-320' ? '' : p.broj + ' ×'));
+      d.appendChild(s);
+      var t = el('div', 'tijelo');
+      var zasto = el('p');
+      zasto.appendChild(el('strong', null, 'Zašto je važno: '));
+      zasto.appendChild(document.createTextNode(p.zasto || ''));
+      t.appendChild(zasto);
+      if (p.popravak) {
+        var pop = el('p');
+        pop.appendChild(el('strong', null, p.izjava && p.pravilo !== 'izjava-o-pristupacnosti' ? 'Što nedostaje: ' : 'Kako popraviti: '));
+        pop.appendChild(document.createTextNode(p.popravak));
+        t.appendChild(pop);
+      }
+      if (p.stranica > 1) t.appendChild(el('p', 'gdje', 'Pojavljuje se na ' + p.stranica + (p.stranica % 10 >= 2 && p.stranica % 10 <= 4 && (p.stranica % 100 < 12 || p.stranica % 100 > 14) ? ' provjerene stranice.' : ' provjerenih stranica.')));
+      if (p.wcag && p.wcag.length) t.appendChild(el('p', 'wcag', 'WCAG ' + p.wcag.join(', ') + (p.razina ? ' (razina ' + p.razina + ')' : '')));
+      var prim = (p.primjeri || []).filter(function (x) { return x.html; });
+      if (prim.length) {
+        var pr = el('div', 'primjeri');
+        pr.appendChild(el('strong', null, 'Primjeri na stranici:'));
+        prim.forEach(function (x) { pr.appendChild(el('code', null, (x.stranica && x.stranica !== '/' ? x.stranica + '  ' : '') + x.html)); });
+        t.appendChild(pr);
+      }
+      d.appendChild(t);
+      lista.appendChild(d);
+    });
+  }
+
   function prikazi(r) {
     zadnjiId = r.id || null;
     zadnji = r;
@@ -69,8 +104,8 @@
     var vrsta = (r.rezultat && r.rezultat.problemi) || [];
     var pravila = vrsta.length;
     document.getElementById('rez-sazetak-tekst').textContent = pravila === 0
-      ? 'Automatska provjera na naslovnici nije pronašla pogreške. To je odličan početak, ali dio zahtjeva (redoslijed čitanja, rad tipkovnicom, titlovi, jasnoća teksta) može provjeriti samo čovjek.'
-      : 'Na naslovnici smo našli ' + r.pogreske + ' ' + sklonidbaGresaka(r.pogreske) + ', svrstanih u ' + vrsteTekst(pravila) + ' problema. Popis je poredan od najtežih. Provjerena je samo naslovnica; podstranice obično imaju još grešaka.';
+      ? 'Automatska provjera nije pronašla pogreške. To je odličan početak, ali dio zahtjeva (redoslijed čitanja, rad tipkovnicom, titlovi, jasnoća teksta) može provjeriti samo čovjek.'
+      : 'Našli smo ' + r.pogreske + ' ' + sklonidbaGresaka(r.pogreske) + ', svrstanih u ' + vrsteTekst(pravila) + ' problema. Popis je poredan od najtežih. Ostatak stranice obično ima još grešaka iste vrste.';
 
     var izj = document.getElementById('rez-izjava');
     izj.textContent = '';
@@ -84,37 +119,28 @@
       izj.appendChild(el('span', null, 'Tijela javnog sektora moraju je objaviti i povezati s naslovnice.'));
     }
 
-    var lista = document.getElementById('problemi');
-    lista.textContent = '';
-    vrsta.forEach(function (p, i) {
-      var d = el('details');
-      if (i < 2) d.open = true;
-      var s = el('summary');
-      s.appendChild(el('span', 'tezina ' + p.tezina, p.tezina_hr));
-      s.appendChild(el('span', 'naslov', p.naslov));
-      s.appendChild(el('span', 'koliko', p.pravilo === 'izjava-o-pristupacnosti' ? '' : p.broj + ' ×'));
-      d.appendChild(s);
-      var t = el('div', 'tijelo');
-      var zasto = el('p');
-      zasto.appendChild(el('strong', null, 'Zašto je važno: '));
-      zasto.appendChild(document.createTextNode(p.zasto || ''));
-      t.appendChild(zasto);
-      if (p.popravak) {
-        var pop = el('p');
-        pop.appendChild(el('strong', null, 'Kako popraviti: '));
-        pop.appendChild(document.createTextNode(p.popravak));
-        t.appendChild(pop);
-      }
-      if (p.wcag && p.wcag.length) t.appendChild(el('p', 'wcag', 'WCAG 2.1 ' + p.wcag.join(', ') + (p.razina ? ' (razina ' + p.razina + ')' : '')));
-      if (p.primjeri && p.primjeri.length) {
-        var pr = el('div', 'primjeri');
-        pr.appendChild(el('strong', null, 'Primjeri na stranici:'));
-        p.primjeri.forEach(function (x) { pr.appendChild(el('code', null, x.html)); });
-        t.appendChild(pr);
-      }
-      d.appendChild(t);
-      lista.appendChild(d);
-    });
+    nacrtajProbleme(document.getElementById('problemi'), vrsta, 2);
+
+    var stranice = (r.rezultat && r.rezultat.stranice) || [];
+    var rs = document.getElementById('rez-stranice');
+    rs.textContent = '';
+    if (stranice.length) {
+      rs.appendChild(document.createTextNode(stranice.length === 1 ? 'Provjerena stranica: ' : 'Provjerene stranice (' + stranice.length + '): '));
+      stranice.forEach(function (x) { rs.appendChild(el('code', null, x.staza)); });
+    }
+
+    var nap = (r.rezultat && r.rezultat.napomene) || [];
+    var nb = document.getElementById('rez-napomene-blok');
+    var nl = document.getElementById('rez-napomene');
+    nl.textContent = '';
+    nap.forEach(function (n) { nl.appendChild(el('li', null, n.tekst)); });
+    nb.hidden = nap.length === 0;
+
+    var prep = (r.rezultat && r.rezultat.preporuke) || [];
+    var pb = document.getElementById('rez-preporuke-blok');
+    document.getElementById('rez-preporuke-broj').textContent = prep.length;
+    nacrtajProbleme(document.getElementById('preporuke'), prep, 0);
+    pb.hidden = prep.length === 0;
 
     document.getElementById('rez-rucno').textContent = r.rezultat && r.rezultat.za_rucnu_provjeru
       ? 'Još ' + r.rezultat.za_rucnu_provjeru + ' provjera skener nije mogao sam potvrditi (npr. kontrast teksta preko slika). Njih treba pregledati ručno.'
@@ -136,11 +162,13 @@
     var tajmer = setInterval(function () {
       korak = Math.min(korak + 1, KORACI.length - 1);
       postaviStatus(KORACI[korak], 'rad');
-    }, 4500);
+    }, 6500);
     gumb.disabled = true;
     gumb.setAttribute('aria-busy', 'true');
 
-    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ akcija: 'skeniraj', url: url }) })
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var rok = setTimeout(function () { if (ctrl) ctrl.abort(); }, 80000);
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ akcija: 'skeniraj', url: url }), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         if (!x.ok) throw new Error(x.j && x.j.poruka ? x.j.poruka : 'Provjera nije uspjela. Pokušajte ponovno.');
@@ -148,10 +176,13 @@
         prikazi(x.j);
       })
       .catch(function (e) {
-        postaviStatus(e && e.message && !/Failed to fetch|NetworkError/i.test(e.message) ? e.message : 'Veza nije uspjela. Pokušajte ponovno.', 'greska');
+        var poruka = e && e.name === 'AbortError' ? 'Provjera traje predugo. Stranica je vjerojatno vrlo spora; pokušajte ponovno ili nam se javite za ručni pregled.'
+          : (e && e.message && !/Failed to fetch|NetworkError|Load failed|JSON/i.test(e.message) ? e.message : 'Veza nije uspjela. Pokušajte ponovno.');
+        postaviStatus(poruka, 'greska');
       })
       .then(function () {
         clearInterval(tajmer);
+        clearTimeout(rok);
         gumb.disabled = false;
         gumb.removeAttribute('aria-busy');
       });

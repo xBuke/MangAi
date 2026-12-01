@@ -89,3 +89,16 @@
   .problemi summary { grid-template-columns: minmax(0, 1fr) auto; }
   .problemi summary .tezina { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* v2: provjerene stranice, napomene, preporuke */
+.rez-stranice { margin-top: 18px; color: var(--ink-2); font-size: .95rem; }
+.rez-stranice code { display: inline-block; max-width: 100%; overflow-wrap: anywhere; font-family: var(--f-mono); font-size: .85rem; background: #F2F4F3; padding: 1px 6px; border-radius: 3px; margin: 0 4px 4px 0; }
+.rez-dodatno { margin-top: clamp(24px, 3vw, 36px); }
+.rez-dodatno h3, .rez-preporuke summary { font-weight: 600; font-size: 1.1rem; }
+.rez-preporuke summary { cursor: pointer; padding: 12px 0; }
+.rez-preporuke summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rez-mali { color: var(--ink-2); font-size: .92rem; margin: 4px 0 10px; }
+.napomene { display: grid; gap: 8px; }
+.napomene li { padding: 10px 14px; background: #F6F8F7; border-left: 4px solid var(--sea); color: var(--ink-2); }
+.tezina.preporuka { background: #E4EEF6; color: var(--ink); }
+.problemi .gdje { font-size: .88rem; color: var(--ink-2); }

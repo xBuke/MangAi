@@ -300,6 +300,9 @@
     "api/pristupacnost.js": {
       "maxDuration": 60,
       "memory": 2048,
+      "regions": [
+        "fra1"
+      ],
       "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
     }
   }
