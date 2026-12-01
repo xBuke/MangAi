@@ -5,7 +5,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.bakar.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q397645",
@@ -13,7 +14,8 @@
   "vrsta": "grad",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.beli-manastir.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q399038",
@@ -21,7 +23,8 @@
   "vrsta": "grad",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://belisce.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q397443",
@@ -29,7 +32,8 @@
   "vrsta": "grad",
   "zupanija": "Zadarska županija",
   "url": "https://benkovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q399139",
@@ -37,7 +41,8 @@
   "vrsta": "grad",
   "zupanija": "Zadarska županija",
   "url": "https://www.biogradnamoru.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@biogradnamoru.hr"
  },
  {
   "qid": "Q5707",
@@ -45,7 +50,8 @@
   "vrsta": "grad",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.bjelovar.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q397724",
@@ -53,7 +59,8 @@
   "vrsta": "grad",
   "zupanija": "Istarska županija",
   "url": "https://buje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@buje.hr"
  },
  {
   "qid": "Q695767",
@@ -61,7 +68,8 @@
   "vrsta": "grad",
   "zupanija": "Istarska županija",
   "url": "https://www.buzet.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@buzet.hr"
  },
  {
   "qid": "Q13282",
@@ -69,7 +77,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.cres.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "marko.ferlora@cres.hr"
  },
  {
   "qid": "Q397626",
@@ -77,7 +86,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.crikvenica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q337394",
@@ -85,7 +95,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.cabar.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@cabar.hr"
  },
  {
   "qid": "Q167839",
@@ -93,15 +104,8 @@
   "vrsta": "grad",
   "zupanija": "Međimurska županija",
   "url": "https://www.cakovec.hr/",
-  "url_izvor": "pogodak"
- },
- {
-  "qid": "Q25298945",
-  "naziv": "Čakovec",
-  "vrsta": "grad",
-  "zupanija": null,
-  "url": "https://www.cakovec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "cakovec@cakovec.hr"
  },
  {
   "qid": "Q337888",
@@ -109,7 +113,8 @@
   "vrsta": "grad",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.cazma.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "ivana@cazma.hr"
  },
  {
   "qid": "Q399430",
@@ -117,7 +122,8 @@
   "vrsta": "grad",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://daruvar.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q397508",
@@ -125,7 +131,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://delnice.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q745088",
@@ -133,7 +140,8 @@
   "vrsta": "grad",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.donjastubica.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@donjastubica.hr"
  },
  {
   "qid": "Q399261",
@@ -141,7 +149,8 @@
   "vrsta": "grad",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.donjimiholjac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "procelnik@donjimiholjac.hr"
  },
  {
   "qid": "Q398131",
@@ -149,7 +158,8 @@
   "vrsta": "grad",
   "zupanija": "Grad Drniš",
   "url": "https://www.drnis.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1722",
@@ -157,15 +167,17 @@
   "vrsta": "grad",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.dubrovnik.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "grad@dubrovnik.hr"
  },
  {
   "qid": "Q396482",
   "naziv": "Duga Resa",
   "vrsta": "grad",
   "zupanija": "Karlovačka županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://dugaresa.hr/",
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q400041",
@@ -173,7 +185,8 @@
   "vrsta": "grad",
   "zupanija": "Zagrebačka županija",
   "url": "https://dugoselo.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@dugoselo.hr"
  },
  {
   "qid": "Q318961",
@@ -181,15 +194,17 @@
   "vrsta": "grad",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.djakovo.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "komunalni.redari@djakovo.hr"
  },
  {
   "qid": "Q399127",
   "naziv": "Garešnica",
   "vrsta": "grad",
   "zupanija": "Bjelovarsko-bilogorska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.garesnica.eu/",
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q396566",
@@ -197,7 +212,8 @@
   "vrsta": "grad",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.grad-glina.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "gradonacelnik@grad-glina.hr"
  },
  {
   "qid": "Q319276",
@@ -205,15 +221,8 @@
   "vrsta": "grad",
   "zupanija": "Ličko-senjska županija",
   "url": "https://gospic.hr/",
-  "url_izvor": "wikidata"
- },
- {
-  "qid": "Q25299126",
-  "naziv": "Grad Drniš",
-  "vrsta": "grad",
-  "zupanija": "Šibensko-kninska županija",
-  "url": "https://www.drnis.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q25297134",
@@ -221,7 +230,8 @@
   "vrsta": "grad",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://djurdjevac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q81654574",
@@ -229,7 +239,8 @@
   "vrsta": "grad",
   "zupanija": "Zadarska županija",
   "url": "https://www.nin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q81654595",
@@ -237,7 +248,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://omis.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@omis.hr"
  },
  {
   "qid": "Q81654666",
@@ -245,7 +257,8 @@
   "vrsta": "grad",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.skradin.hr/hr/naslovnica/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q81654688",
@@ -253,7 +266,8 @@
   "vrsta": "grad",
   "zupanija": null,
   "url": null,
-  "url_izvor": null
+  "url_izvor": null,
+  "email": null
  },
  {
   "qid": "Q679801",
@@ -261,7 +275,8 @@
   "vrsta": "grad",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://grubisnopolje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "gradonacelnik@grubisnopolje.hr"
  },
  {
   "qid": "Q396575",
@@ -269,15 +284,17 @@
   "vrsta": "grad",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://hrvatska-kostajnica.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q6031",
   "naziv": "Hvar",
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.hvar.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q5882",
@@ -285,7 +302,8 @@
   "vrsta": "grad",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.ilok.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad.ilok@ilok.hr"
  },
  {
   "qid": "Q397656",
@@ -293,7 +311,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://imotski.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@imotski.hr"
  },
  {
   "qid": "Q326970",
@@ -301,7 +320,8 @@
   "vrsta": "grad",
   "zupanija": "Varaždinska županija",
   "url": "https://www.ivanec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "grad@ivanec.hr"
  },
  {
   "qid": "Q385706",
@@ -309,7 +329,8 @@
   "vrsta": "grad",
   "zupanija": "Zagrebačka županija",
   "url": "https://ivanic-grad.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q396491",
@@ -317,7 +338,8 @@
   "vrsta": "grad",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.jastrebarsko.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q3617",
@@ -325,7 +347,8 @@
   "vrsta": "grad",
   "zupanija": "Karlovačka županija",
   "url": "https://www.karlovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q399425",
@@ -333,7 +356,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://kastav.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "korisnicki.centar@kdvik-rijeka.hr"
  },
  {
   "qid": "Q396579",
@@ -341,7 +365,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://kastela.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@kastela.hr"
  },
  {
   "qid": "Q769880",
@@ -349,7 +374,8 @@
   "vrsta": "grad",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.klanjec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad-klanjec@kr.t-com.hr"
  },
  {
   "qid": "Q208514",
@@ -357,7 +383,8 @@
   "vrsta": "grad",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://knin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@knin.hr"
  },
  {
   "qid": "Q396590",
@@ -365,7 +392,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.komiza.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "poslovnitajnik@komiza.hr"
  },
  {
   "qid": "Q5640",
@@ -373,7 +401,8 @@
   "vrsta": "grad",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://koprivnica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@koprivnica.hr"
  },
  {
   "qid": "Q13289",
@@ -381,7 +410,8 @@
   "vrsta": "grad",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.korcula.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q396555",
@@ -389,7 +419,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.kraljevica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q221189",
@@ -397,7 +428,8 @@
   "vrsta": "grad",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://krapina.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "krapina@krapina.hr"
  },
  {
   "qid": "Q5718",
@@ -405,7 +437,8 @@
   "vrsta": "grad",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://krizevci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q13274",
@@ -413,7 +446,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.grad-krk.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@grad-krk.hr"
  },
  {
   "qid": "Q396536",
@@ -421,7 +455,8 @@
   "vrsta": "grad",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.kutina.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@kutina.hr"
  },
  {
   "qid": "Q398139",
@@ -429,7 +464,8 @@
   "vrsta": "grad",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://www.kutjevo.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@kutjevo.hr"
  },
  {
   "qid": "Q375582",
@@ -437,7 +473,8 @@
   "vrsta": "grad",
   "zupanija": "Istarska županija",
   "url": "https://labin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "ured.grada@labin.hr"
  },
  {
   "qid": "Q326949",
@@ -445,7 +482,8 @@
   "vrsta": "grad",
   "zupanija": "Varaždinska županija",
   "url": "https://www.lepoglava.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "lepoglava@lepoglava.hr"
  },
  {
   "qid": "Q396595",
@@ -453,15 +491,17 @@
   "vrsta": "grad",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://lipik.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@lipik.hr"
  },
  {
   "qid": "Q396474",
   "naziv": "Ludbreg",
   "vrsta": "grad",
   "zupanija": "Varaždinska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://ludbreg.hr/",
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q272009",
@@ -469,7 +509,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.makarska.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q397720",
@@ -477,7 +518,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://mali-losinj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "gradonacelnica@mali-losinj.hr"
  },
  {
   "qid": "Q390588",
@@ -485,7 +527,8 @@
   "vrsta": "grad",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://grad-metkovic.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "grad@metkovic.hr"
  },
  {
   "qid": "Q326952",
@@ -493,7 +536,8 @@
   "vrsta": "grad",
   "zupanija": "Međimurska županija",
   "url": "https://mursko-sredisce.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@mursko-sredisce.hr"
  },
  {
   "qid": "Q397652",
@@ -501,7 +545,8 @@
   "vrsta": "grad",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://nasice.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q396372",
@@ -509,7 +554,8 @@
   "vrsta": "grad",
   "zupanija": "Grad Nin",
   "url": "https://grad-nin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q58342",
@@ -517,7 +563,8 @@
   "vrsta": "grad",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://novagradiska.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q396613",
@@ -525,15 +572,17 @@
   "vrsta": "grad",
   "zupanija": "Ličko-senjska županija",
   "url": "https://www.novalja.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q741239",
   "naziv": "Novi Marof",
   "vrsta": "grad",
   "zupanija": "Varaždinska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.novi-marof.hr",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q397927",
@@ -541,7 +590,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://novi-vinodolski.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q5395",
@@ -549,7 +599,8 @@
   "vrsta": "grad",
   "zupanija": "Istarska županija",
   "url": "https://novigrad.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@novigrad.hr"
  },
  {
   "qid": "Q397639",
@@ -557,15 +608,17 @@
   "vrsta": "grad",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.novska.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@novska.hr"
  },
  {
   "qid": "Q988388",
   "naziv": "Obrovac",
   "vrsta": "grad",
   "zupanija": "Zadarska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.obrovac.hr/",
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q397372",
@@ -573,7 +626,8 @@
   "vrsta": "grad",
   "zupanija": "Karlovačka županija",
   "url": "https://www.ogulin.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q223353",
@@ -581,7 +635,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://opatija.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q396465",
@@ -589,7 +644,8 @@
   "vrsta": "grad",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.opuzen.hr/grad/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opuzen@opuzen.hr"
  },
  {
   "qid": "Q397692",
@@ -597,7 +653,8 @@
   "vrsta": "grad",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.orahovica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@www.novo.orahovica.hr.hr"
  },
  {
   "qid": "Q126365",
@@ -605,7 +662,8 @@
   "vrsta": "grad",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://oroslavje.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@oroslavje.hr"
  },
  {
   "qid": "Q1640",
@@ -613,7 +671,8 @@
   "vrsta": "grad",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.osijek.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@osijek.hr"
  },
  {
   "qid": "Q399109",
@@ -621,7 +680,8 @@
   "vrsta": "grad",
   "zupanija": "Ličko-senjska županija",
   "url": "https://otocac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@otocac.hr"
  },
  {
   "qid": "Q994223",
@@ -629,15 +689,17 @@
   "vrsta": "grad",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.otok.hr/hr",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "infzo@oztok.hr"
  },
  {
   "qid": "Q396518",
   "naziv": "Ozalj",
   "vrsta": "grad",
   "zupanija": "Karlovačka županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://ozalj.hr/",
+  "url_izvor": "pogodak",
+  "email": "grad.ozalj@ozalj.hr"
  },
  {
   "qid": "Q837468",
@@ -645,7 +707,8 @@
   "vrsta": "grad",
   "zupanija": "Zadarska županija",
   "url": "https://www.pag.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q398115",
@@ -653,15 +716,17 @@
   "vrsta": "grad",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://pakrac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "gradonacelnik@pakrac.hr"
  },
  {
   "qid": "Q211968",
   "naziv": "Pazin",
   "vrsta": "grad",
   "zupanija": "Istarska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.pazin.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q396512",
@@ -669,7 +734,8 @@
   "vrsta": "grad",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://petrinja.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@petrinja.hr"
  },
  {
   "qid": "Q397633",
@@ -677,7 +743,8 @@
   "vrsta": "grad",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://pleternica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q115117",
@@ -685,7 +752,8 @@
   "vrsta": "grad",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://ploce.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "ured.gradonacelnika@ploce.hr"
  },
  {
   "qid": "Q2056085",
@@ -693,7 +761,8 @@
   "vrsta": "grad",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.popovaca.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q5323",
@@ -701,7 +770,8 @@
   "vrsta": "grad",
   "zupanija": "Istarska županija",
   "url": "https://www.porec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q273114",
@@ -709,7 +779,8 @@
   "vrsta": "grad",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://www.pozega.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@pozega.hr"
  },
  {
   "qid": "Q844312",
@@ -717,7 +788,8 @@
   "vrsta": "grad",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.pregrada.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@pregrada.hr"
  },
  {
   "qid": "Q839783",
@@ -725,7 +797,8 @@
   "vrsta": "grad",
   "zupanija": "Međimurska županija",
   "url": "https://www.prelog.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q4656",
@@ -733,7 +806,8 @@
   "vrsta": "grad",
   "zupanija": "Istarska županija",
   "url": "https://www.pula.hr/hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q13279",
@@ -741,7 +815,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.rab.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q1647",
@@ -749,7 +824,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.rijeka.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "e-pisarnica@rijeka.hr"
  },
  {
   "qid": "Q5316",
@@ -757,7 +833,8 @@
   "vrsta": "grad",
   "zupanija": "Istarska županija",
   "url": "https://www.rovinj-rovigno.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "gradonacelnik@rovinj-rovigno.hr"
  },
  {
   "qid": "Q390587",
@@ -765,7 +842,8 @@
   "vrsta": "grad",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.samobor.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q259466",
@@ -773,7 +851,8 @@
   "vrsta": "grad",
   "zupanija": "Ličko-senjska županija",
   "url": "https://www.senj.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "gradsenj@senj.hr"
  },
  {
   "qid": "Q216978",
@@ -781,7 +860,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.sinj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@sinj.hr"
  },
  {
   "qid": "Q192119",
@@ -789,7 +869,8 @@
   "vrsta": "grad",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://sisak.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "mediji@sisak.hr"
  },
  {
   "qid": "Q400036",
@@ -797,7 +878,8 @@
   "vrsta": "grad",
   "zupanija": "Grad Skradin",
   "url": "https://www.grad-skradin.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q991263",
@@ -805,7 +887,8 @@
   "vrsta": "grad",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.slatina.hr/portal/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q4686",
@@ -813,7 +896,8 @@
   "vrsta": "grad",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://slavonski-brod.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q397733",
@@ -821,7 +905,8 @@
   "vrsta": "grad",
   "zupanija": "Karlovačka županija",
   "url": "https://slunj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad-slunj@slunj.hr"
  },
  {
   "qid": "Q642828",
@@ -829,7 +914,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.solin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1663",
@@ -837,7 +923,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://split.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@split.hr"
  },
  {
   "qid": "Q220383",
@@ -845,7 +932,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://stari-grad.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "grad@stari-grad.hr"
  },
  {
   "qid": "Q768",
@@ -853,7 +941,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.gradsupetar.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q856385",
@@ -861,7 +950,8 @@
   "vrsta": "grad",
   "zupanija": "Zagrebačka županija",
   "url": "https://grad-svetanedelja.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "ured@grad-svetanedelja.hr"
  },
  {
   "qid": "Q253435",
@@ -869,7 +959,8 @@
   "vrsta": "grad",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.zelina.hr/portal/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q3549",
@@ -877,7 +968,8 @@
   "vrsta": "grad",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.sibenik.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@tvrdjava-kulture.hr"
  },
  {
   "qid": "Q396526",
@@ -885,7 +977,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://trilj.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "tajnica.zsgt@gmail.com"
  },
  {
   "qid": "Q189161",
@@ -893,7 +986,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://trogir.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q221184",
@@ -901,7 +995,8 @@
   "vrsta": "grad",
   "zupanija": "Istarska županija",
   "url": "https://umag.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q830300",
@@ -909,7 +1004,8 @@
   "vrsta": "grad",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://valpovo.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@yourdomain.com"
  },
  {
   "qid": "Q5420",
@@ -917,7 +1013,8 @@
   "vrsta": "grad",
   "zupanija": "Varaždinska županija",
   "url": "https://www.varazdin.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q326962",
@@ -925,7 +1022,8 @@
   "vrsta": "grad",
   "zupanija": "Varaždinska županija",
   "url": "https://www.varazdinske-toplice.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@varazdinske-toplice.hr"
  },
  {
   "qid": "Q331141",
@@ -933,7 +1031,8 @@
   "vrsta": "grad",
   "zupanija": "Zagrebačka županija",
   "url": "https://gorica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q221495",
@@ -941,7 +1040,8 @@
   "vrsta": "grad",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.grad-vinkovci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@vinkovci.hr"
  },
  {
   "qid": "Q266168",
@@ -949,7 +1049,8 @@
   "vrsta": "grad",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.virovitica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q924442",
@@ -957,7 +1058,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.gradvis.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "gradvis@gradvis.hr"
  },
  {
   "qid": "Q750427",
@@ -965,7 +1067,8 @@
   "vrsta": "grad",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.grad-vodice.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "mds@si.t-com.hr"
  },
  {
   "qid": "Q396683",
@@ -973,7 +1076,8 @@
   "vrsta": "grad",
   "zupanija": "Istarska županija",
   "url": "https://www.vodnjan-dignano.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@vodnjan-dignano.hr"
  },
  {
   "qid": "Q754781",
@@ -981,7 +1085,8 @@
   "vrsta": "grad",
   "zupanija": "Zagrebačka županija",
   "url": "https://vrbovec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q396637",
@@ -989,7 +1094,8 @@
   "vrsta": "grad",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.vrbovsko.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@vrbovsko.hr"
  },
  {
   "qid": "Q398436",
@@ -997,7 +1103,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.vrgorac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@vrgorac.hr"
  },
  {
   "qid": "Q396545",
@@ -1005,7 +1112,8 @@
   "vrsta": "grad",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://vrlika.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "grad@vrlika.hr"
  },
  {
   "qid": "Q5867",
@@ -1013,7 +1121,8 @@
   "vrsta": "grad",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.vukovar.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q139018",
@@ -1021,7 +1130,8 @@
   "vrsta": "grad",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.zabok.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@zabok.hr"
  },
  {
   "qid": "Q3370",
@@ -1029,15 +1139,17 @@
   "vrsta": "grad",
   "zupanija": "Zadarska županija",
   "url": "https://www.grad-zadar.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@grad-zadar.hr"
  },
  {
   "qid": "Q1435",
   "naziv": "Zagreb",
   "vrsta": "grad",
-  "zupanija": null,
-  "url": null,
-  "url_izvor": null
+  "zupanija": "Grad Zagreb",
+  "url": "https://www.zagreb.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q5408",
@@ -1045,15 +1157,8 @@
   "vrsta": "grad",
   "zupanija": "Zagrebačka županija",
   "url": "https://zapresic.hr/",
-  "url_izvor": "pogodak"
- },
- {
-  "qid": "Q25287127",
-  "naziv": "Zaprešić",
-  "vrsta": "grad",
-  "zupanija": null,
-  "url": "https://zapresic.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q396550",
@@ -1061,7 +1166,8 @@
   "vrsta": "grad",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://zlatar.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "grad@zlatar.hr"
  },
  {
   "qid": "Q394310",
@@ -1069,7 +1175,8 @@
   "vrsta": "grad",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://zupanja.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1277314",
@@ -1077,7 +1184,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://andrijasevci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1277283",
@@ -1085,7 +1193,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.opcina-antunovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q797704",
@@ -1093,7 +1202,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://babinagreda.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@babinagreda.hr"
  },
  {
   "qid": "Q519226",
@@ -1101,7 +1211,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.opcina.bale-valle.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q807316",
@@ -1109,7 +1220,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://barban.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@barban.hr"
  },
  {
   "qid": "Q338035",
@@ -1117,7 +1229,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://opcina-barilovic.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "procelnica@opcina-barilovic.hr"
  },
  {
   "qid": "Q791614",
@@ -1125,7 +1238,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.baska.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@baska.hr"
  },
  {
   "qid": "Q812769",
@@ -1133,7 +1247,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://opcinabaskavoda.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1284427",
@@ -1141,7 +1256,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.bebrina.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@bebrina.hr"
  },
  {
   "qid": "Q791827",
@@ -1149,15 +1265,17 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.bedekovcina.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@bedekovcina.hr"
  },
  {
   "qid": "Q791830",
   "naziv": "Bedenica",
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.bedenica.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q776771",
@@ -1165,7 +1283,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://www.bednja.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@bednja.hr"
  },
  {
   "qid": "Q578190",
@@ -1173,7 +1292,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.belica.hr/wp/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@belica.hr"
  },
  {
   "qid": "Q793317",
@@ -1181,23 +1301,26 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.berek.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q651934",
   "naziv": "Beretinec",
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.beretinec.hr",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q856311",
   "naziv": "Bibinje",
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.bibinje.hr/",
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q2175713",
@@ -1205,7 +1328,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://opcina-bilice.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@opcina-bilice.hr"
  },
  {
   "qid": "Q792496",
@@ -1213,7 +1337,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://bilje.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q804058",
@@ -1221,7 +1346,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://bistra.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-bistra@bistra.hr"
  },
  {
   "qid": "Q1293830",
@@ -1229,7 +1355,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.opcina-bizovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@opcina-bizovac.hr"
  },
  {
   "qid": "Q882155",
@@ -1237,7 +1364,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.blato.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@blato.hr"
  },
  {
   "qid": "Q287586",
@@ -1245,7 +1373,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.opcina-bogdanovci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@opcina-bogdanovci.hr"
  },
  {
   "qid": "Q833865",
@@ -1253,7 +1382,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://bol.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "tz@bol.hr"
  },
  {
   "qid": "Q894114",
@@ -1261,7 +1391,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://opcina-borovo.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "borovo@opcina-borovo.hr"
  },
  {
   "qid": "Q1070458",
@@ -1269,7 +1400,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://bosiljevo.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "općina@bosiljevo.hr"
  },
  {
   "qid": "Q896330",
@@ -1277,7 +1409,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.bosnjaci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q849234",
@@ -1285,7 +1418,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.brckovljani.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@brckovljani.hr"
  },
  {
   "qid": "Q748841",
@@ -1293,7 +1427,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://brdovec.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q582946",
@@ -1301,7 +1436,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://opcina-brela.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "procelnik@opcina-brela.hr"
  },
  {
   "qid": "Q910430",
@@ -1309,7 +1445,8 @@
   "vrsta": "opcina",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://www.brestovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@brestovac.hr"
  },
  {
   "qid": "Q849540",
@@ -1317,7 +1454,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://www.breznica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@breznica.hr"
  },
  {
   "qid": "Q326957",
@@ -1325,7 +1463,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://www.breznicki-hum.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@breznicki-hum.hr"
  },
  {
   "qid": "Q283566",
@@ -1333,7 +1472,8 @@
   "vrsta": "opcina",
   "zupanija": "Ličko-senjska županija",
   "url": "https://www.brinje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "ured-nacelnika@brinje.hr"
  },
  {
   "qid": "Q924110",
@@ -1341,7 +1481,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.brodmoravice.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@brodmoravice.hr"
  },
  {
   "qid": "Q925524",
@@ -1349,7 +1490,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.brodski-stupnik.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q991426",
@@ -1357,7 +1499,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.brtonigla-verteneglio.hr/hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q851448",
@@ -1365,7 +1508,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.budinscina.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1284357",
@@ -1373,7 +1517,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://bukovlje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.bukovlje@gmail.com"
  },
  {
   "qid": "Q523570",
@@ -1381,7 +1526,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://cerna.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.cerna@vu.t-com.hr"
  },
  {
   "qid": "Q1285573",
@@ -1389,7 +1535,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.cernik.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1055648",
@@ -1397,7 +1544,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.cerovlje.hr/hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@cerovlje.hr"
  },
  {
   "qid": "Q859784",
@@ -1405,7 +1553,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://www.cestica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q262362",
@@ -1413,7 +1562,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://www.cetingrad.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.cetingrad@inet.hr"
  },
  {
   "qid": "Q1020883",
@@ -1421,15 +1571,17 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.opcina-cista-provo.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1277287",
   "naziv": "Civljane",
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.civljane.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q660906",
@@ -1437,7 +1589,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.opcina-crnac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q2288126",
@@ -1445,7 +1598,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://cacinci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@cacinci.hr"
  },
  {
   "qid": "Q337931",
@@ -1453,7 +1607,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://opcina-cadjavica.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "oip.cadjavica@izbori.hr"
  },
  {
   "qid": "Q337471",
@@ -1461,7 +1616,8 @@
   "vrsta": "opcina",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://www.opcina-caglin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@opcina-caglin.hr"
  },
  {
   "qid": "Q337798",
@@ -1469,7 +1625,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://cavle.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@cavle.hr"
  },
  {
   "qid": "Q537594",
@@ -1477,7 +1634,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.ceminac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@ceminac.hr"
  },
  {
   "qid": "Q338684",
@@ -1485,7 +1643,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.cepin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@cepin.hr"
  },
  {
   "qid": "Q912592",
@@ -1493,7 +1652,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://darda.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@darda.hr"
  },
  {
   "qid": "Q670956",
@@ -1501,7 +1661,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://davor.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.davor@sb.t-com.hr"
  },
  {
   "qid": "Q912794",
@@ -1509,15 +1670,17 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.dekanovec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@dekanovec.hr"
  },
  {
   "qid": "Q904320",
   "naziv": "Desinić",
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
-  "url": "https://desinic.hr/",
-  "url_izvor": "pogodak"
+  "url": "http://www.desinic.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q1284363",
@@ -1525,7 +1688,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.dezanovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.dezanovac@dezanovac.tcloud.hr"
  },
  {
   "qid": "Q1210282",
@@ -1533,7 +1697,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.dicmo.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@dicmo.hr"
  },
  {
   "qid": "Q1233444",
@@ -1541,7 +1706,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.dobrinj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@dobrinj.hr"
  },
  {
   "qid": "Q202586",
@@ -1549,7 +1715,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.domasinec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q664100",
@@ -1557,7 +1724,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://donjadubrava.hr/Default.asp",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@donjadubrava.hr"
  },
  {
   "qid": "Q636429",
@@ -1565,7 +1733,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://donja-moticina.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@donja-moticina.hr"
  },
  {
   "qid": "Q908731",
@@ -1573,7 +1742,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://www.voca.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1241594",
@@ -1581,7 +1751,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://donjiandrijevci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.donji.andrijevci@sb.t-com.hr"
  },
  {
   "qid": "Q746303",
@@ -1589,7 +1760,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.donjikraljevec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@donjikraljevec.hr"
  },
  {
   "qid": "Q1293924",
@@ -1597,7 +1769,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.donji-kukuruzari.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.donji.kukuruzari@sk.t-com.hr"
  },
  {
   "qid": "Q1018626",
@@ -1605,7 +1778,8 @@
   "vrsta": "opcina",
   "zupanija": "Ličko-senjska županija",
   "url": "https://donjilapac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-donji-lapac@gs.htnet.hr"
  },
  {
   "qid": "Q248725",
@@ -1613,7 +1787,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.donjividovec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opc.dvidovec@gmail.com"
  },
  {
   "qid": "Q1026591",
@@ -1621,7 +1796,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://dragalic.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q83000",
@@ -1629,15 +1805,17 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://www.draganic.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-draganic@ka.t-com.hr"
  },
  {
   "qid": "Q902360",
   "naziv": "Draž",
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.draz.hr/",
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q304742",
@@ -1645,7 +1823,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.opcina-drenovci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1293909",
@@ -1653,7 +1832,8 @@
   "vrsta": "opcina",
   "zupanija": "Trnava",
   "url": "https://drenje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-drenje@os.t-com.hr"
  },
  {
   "qid": "Q987249",
@@ -1661,7 +1841,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://drnje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@drnje.hr"
  },
  {
   "qid": "Q910605",
@@ -1669,7 +1850,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.opcina-dubrava.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "nacelnik@opcina-dubrava.hr"
  },
  {
   "qid": "Q910650",
@@ -1677,15 +1859,17 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "http://dubravica.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q1018647",
   "naziv": "Dubrovačko primorje",
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.opcinadubrovackoprimorje.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q775571",
@@ -1693,7 +1877,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://dugirat.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@dugirat.hr"
  },
  {
   "qid": "Q1021802",
@@ -1701,7 +1886,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://dugopolje.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@dugopolje.hr"
  },
  {
   "qid": "Q1018619",
@@ -1709,7 +1895,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://dvor.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q764340",
@@ -1717,7 +1904,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.delekovec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1277251",
@@ -1725,7 +1913,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://djulovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q1284447",
@@ -1733,7 +1922,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.djurdjenovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "ana.sarlija@obz.hr"
  },
  {
   "qid": "Q667637",
@@ -1741,7 +1931,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.djurmanec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@djurmanec.hr"
  },
  {
   "qid": "Q220669",
@@ -1749,15 +1940,17 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://opcina-erdut.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q978701",
   "naziv": "Ernestinovo",
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.ernestinovo.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q518822",
@@ -1765,7 +1958,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.ervenik.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q943639",
@@ -1773,7 +1967,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://opcina-farkasevac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.farkasevac@zg.t-com.hr"
  },
  {
   "qid": "Q1024726",
@@ -1781,7 +1976,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://fazana.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@fazana.hr"
  },
  {
   "qid": "Q912736",
@@ -1789,7 +1985,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.ferdinandovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q654011",
@@ -1797,7 +1994,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://opcina-fericanci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "racunovodstvo@opcina-fericanci.hr"
  },
  {
   "qid": "Q1027250",
@@ -1805,7 +2003,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.funtana.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q915795",
@@ -1813,7 +2012,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.fuzine.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@fuzine.hr"
  },
  {
   "qid": "Q1277243",
@@ -1821,7 +2021,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.galovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1277306",
@@ -1829,7 +2030,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://opcina-garcin.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "garcin.opcina@gmail.com"
  },
  {
   "qid": "Q221086",
@@ -1837,7 +2039,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://generalski-stol.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "nacelnik@generalski-stol.hr"
  },
  {
   "qid": "Q376316",
@@ -1845,7 +2048,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://gola.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-gola@kc.t-com.hr"
  },
  {
   "qid": "Q248701",
@@ -1853,7 +2057,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.gorican.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@gorican.hr"
  },
  {
   "qid": "Q1008108",
@@ -1861,7 +2066,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.gorjani.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1012291",
@@ -1869,7 +2075,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://gornja-rijeka.hr/kategorija/novosti/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q943801",
@@ -1877,7 +2084,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.gornjastubica.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1284418",
@@ -1885,23 +2093,26 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.gornja-vrba.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1272370",
   "naziv": "Gornji Bogićevci",
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.opcinagornjibogicevci.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q1027625",
   "naziv": "Gornji Kneginec",
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.kneginec.hr",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q765144",
@@ -1909,7 +2120,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.gornjimihaljevec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "demo@example.com"
  },
  {
   "qid": "Q995077",
@@ -1917,7 +2129,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.gracac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "gracac@gracac.hr"
  },
  {
   "qid": "Q1269859",
@@ -1925,7 +2138,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://gracisce.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q981300",
@@ -1933,15 +2147,17 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://opcinagradac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@opcinagradac.hr"
  },
  {
   "qid": "Q10993628",
   "naziv": "Gradec",
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.gradec.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q1277444",
@@ -1949,7 +2165,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.gradina.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-gradina@vt.t-com.hr"
  },
  {
   "qid": "Q427898",
@@ -1957,7 +2174,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.gradiste.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-gradiste@vk.t-com.hr"
  },
  {
   "qid": "Q1013183",
@@ -1965,7 +2183,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://groznjan-grisignana.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@groznjan-grisignana.hr"
  },
  {
   "qid": "Q1272553",
@@ -1973,7 +2192,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://gundinci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1277200",
@@ -1981,7 +2201,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.gunja.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pravnik@gunja.hr"
  },
  {
   "qid": "Q4550",
@@ -1989,7 +2210,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.gvozd.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-gvozd@sk.t-com.hr"
  },
  {
   "qid": "Q589758",
@@ -1997,7 +2219,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://opcinahercegovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.hercegovac1@bj.t-com.hr"
  },
  {
   "qid": "Q257842",
@@ -2005,7 +2228,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.hlebine.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q221526",
@@ -2013,7 +2237,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.opcina-hrascina.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1277192",
@@ -2021,7 +2246,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.opcina-hrvace.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1632538",
@@ -2029,7 +2255,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.hrvatska-dubica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "adm.referent@hrvatska-dubica.hr"
  },
  {
   "qid": "Q935492",
@@ -2037,7 +2264,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.humnasutli.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1271809",
@@ -2045,7 +2273,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://opcina-ivankovo.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.ivankovo@gmail.com"
  },
  {
   "qid": "Q1284343",
@@ -2053,7 +2282,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://ivanska.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q379488",
@@ -2061,7 +2291,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://jagodnjak.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@jagodnjak.hr"
  },
  {
   "qid": "Q947769",
@@ -2069,7 +2300,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://jakovlje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@jakovlje.hr"
  },
  {
   "qid": "Q1272324",
@@ -2077,7 +2309,8 @@
   "vrsta": "opcina",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://www.jaksic.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@jaksic.hr"
  },
  {
   "qid": "Q610221",
@@ -2085,7 +2318,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://www.jalzabet.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1002260",
@@ -2093,7 +2327,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://janjina.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@janjina.hr"
  },
  {
   "qid": "Q1277225",
@@ -2101,7 +2336,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.jarmina.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "jarmina@jarmina.hr"
  },
  {
   "qid": "Q1027073",
@@ -2109,7 +2345,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://jasenice.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@jasenice.hr"
  },
  {
   "qid": "Q605889",
@@ -2117,7 +2354,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.opcina-jasenovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@opcina-jasenovac.hr"
  },
  {
   "qid": "Q1284813",
@@ -2125,7 +2363,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.jelenje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q239903",
@@ -2133,7 +2372,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://jelsa.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "protokol@jelsa.hr"
  },
  {
   "qid": "Q1100672",
@@ -2141,7 +2381,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://jesenje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1173323",
@@ -2149,7 +2390,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://josipdol.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1269894",
@@ -2157,7 +2399,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://opcina-kali.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1103518",
@@ -2165,7 +2408,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.kalinovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@kalinovac.hr"
  },
  {
   "qid": "Q1096087",
@@ -2173,7 +2417,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://kalnik.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q390277",
@@ -2181,7 +2426,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://www.kamanje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.kamanje@kamanje.hr"
  },
  {
   "qid": "Q174235",
@@ -2189,7 +2435,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.kanfanar.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@kanfanar.hr"
  },
  {
   "qid": "Q1286015",
@@ -2197,7 +2444,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://opcina-kapela.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-kapela@bj.t-com.hr"
  },
  {
   "qid": "Q1284387",
@@ -2205,7 +2453,8 @@
   "vrsta": "opcina",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://www.opcina-kaptol.com/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@opcina-kaptol.com"
  },
  {
   "qid": "Q775393",
@@ -2213,7 +2462,8 @@
   "vrsta": "opcina",
   "zupanija": "Ličko-senjska županija",
   "url": "https://www.karlobag.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "tajnistvo@karlobag.hr"
  },
  {
   "qid": "Q1269908",
@@ -2221,7 +2471,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.karojba.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q543690",
@@ -2229,7 +2480,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.kastelir-labinci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarna@kastelir-labinci.hr"
  },
  {
   "qid": "Q1013142",
@@ -2237,7 +2489,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://kijevo.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1269951",
@@ -2245,7 +2498,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.kistanje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1269866",
@@ -2253,7 +2507,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://opcinaklakar.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1284790",
@@ -2261,7 +2516,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.klana.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q581711",
@@ -2269,7 +2525,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://klenovnik.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q943667",
@@ -2277,7 +2534,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://klinca-sela.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.klinca.sela@klinca-sela.hr"
  },
  {
   "qid": "Q738630",
@@ -2285,7 +2543,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.klis.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q686069",
@@ -2293,7 +2552,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://klostar-ivanic.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1012094",
@@ -2301,7 +2561,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://klostarpodravski.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-klostar-podravski@klostarpodravski.hr"
  },
  {
   "qid": "Q733966",
@@ -2309,7 +2570,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://knezevi-vinogradi.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@knezevi-vinogradi.hr"
  },
  {
   "qid": "Q1285637",
@@ -2317,7 +2579,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.kolan.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1781214",
@@ -2325,7 +2588,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.opcinakonavle.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1293873",
@@ -2333,15 +2597,17 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.koncanica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "stozercz@koncanica.hr"
  },
  {
   "qid": "Q1092467",
   "naziv": "Konjščina",
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.konjscina.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q654948",
@@ -2349,7 +2615,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://koprivnicki-bregi.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q775578",
@@ -2357,7 +2624,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://koprivnicki-ivanec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q2296605",
@@ -2365,7 +2633,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://kostrena.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "kostrena@kostrena.hr"
  },
  {
   "qid": "Q1284843",
@@ -2373,7 +2642,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.koska.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-koska@os.t-com.hr"
  },
  {
   "qid": "Q1088573",
@@ -2381,7 +2651,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.kotoriba.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1067896",
@@ -2389,7 +2660,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://kraljevecnasutli.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.kraljevec.ns@kraljevecnasutli.hr"
  },
  {
   "qid": "Q943679",
@@ -2397,7 +2669,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.krapinske-toplice.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@krapinske-toplice.hr"
  },
  {
   "qid": "Q589882",
@@ -2405,7 +2678,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.krasic.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-krasic@zg.t-com.hr"
  },
  {
   "qid": "Q535270",
@@ -2413,7 +2687,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://kravarsko.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q263195",
@@ -2421,15 +2696,17 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://opcina-kriz.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@opcina-kriz.hr"
  },
  {
   "qid": "Q559446",
   "naziv": "Krnjak",
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.krnjak.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q598400",
@@ -2437,23 +2714,26 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://krsan.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@krsan.hr"
  },
  {
   "qid": "Q1269835",
   "naziv": "Kukljica",
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.opcina-kukljica.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q665635",
   "naziv": "Kula Norinska",
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://kulanorinska.hr/",
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q696051",
@@ -2461,7 +2741,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://kumrovec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1277422",
@@ -2469,15 +2750,17 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://lanisce.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@lanisce.hr"
  },
  {
   "qid": "Q20107555",
   "naziv": "Lastovo",
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://lastovo.hr/",
+  "url_izvor": "pogodak",
+  "email": "procelnica@lastovo.hr"
  },
  {
   "qid": "Q1284456",
@@ -2485,7 +2768,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.lecevica.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "izmjera@cadcom.hr"
  },
  {
   "qid": "Q1014822",
@@ -2493,7 +2777,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.opcinalegrad.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@opcinalegrad.hr"
  },
  {
   "qid": "Q1269884",
@@ -2501,7 +2786,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://lekenik.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@lekenik.hr"
  },
  {
   "qid": "Q519837",
@@ -2509,7 +2795,8 @@
   "vrsta": "opcina",
   "zupanija": "Trnava",
   "url": "https://www.opcina-levanjska-varos.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.levanjska.varos@gmail.com"
  },
  {
   "qid": "Q2455431",
@@ -2517,7 +2804,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://lipovljani.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q660107",
@@ -2525,7 +2813,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.lisane-ostrovicke.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1077824",
@@ -2533,7 +2822,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.liznjan.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q597978",
@@ -2541,7 +2831,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://lobor.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@lobor.hr"
  },
  {
   "qid": "Q1257203",
@@ -2549,7 +2840,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://lokve.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@lokve.hr"
  },
  {
   "qid": "Q1277297",
@@ -2557,7 +2849,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.lokvicici.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1013185",
@@ -2565,7 +2858,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.opcina-lopar.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@opcina-lopar.hr"
  },
  {
   "qid": "Q512717",
@@ -2573,7 +2867,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "http://www.lovas.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q1018629",
@@ -2581,15 +2876,17 @@
   "vrsta": "opcina",
   "zupanija": "Ličko-senjska županija",
   "url": "https://www.lovinac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q757311",
   "naziv": "Lovran",
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.lovran.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q1284350",
@@ -2597,7 +2894,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "http://www.lovrec.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q1068221",
@@ -2605,7 +2903,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://opcina-luka.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "luka@opcina-luka.hr"
  },
  {
   "qid": "Q1277714",
@@ -2613,7 +2912,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.opcina-lukac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1018611",
@@ -2621,7 +2921,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://lumbarda.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@lumbarda.hr"
  },
  {
   "qid": "Q1269916",
@@ -2629,15 +2930,17 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.lupoglav.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@lupoglav.hr"
  },
  {
   "qid": "Q1027907",
   "naziv": "Ljubešćica",
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.ljubescica.hr",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q613948",
@@ -2645,15 +2948,17 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://opcina-mace.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.mace@kr.t-com.hr"
  },
  {
   "qid": "Q1293896",
   "naziv": "Magadenovac",
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.magadenovac.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q2575783",
@@ -2661,7 +2966,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://opcina-majur.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q774000",
@@ -2669,7 +2975,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://opcina-mala-subotica.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q1164238",
@@ -2677,7 +2984,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://www.mali-bukovec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@mali-bukovec.hr"
  },
  {
   "qid": "Q1269925",
@@ -2685,7 +2993,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.malinska.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@malinska.hr"
  },
  {
   "qid": "Q941197",
@@ -2693,7 +3002,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://marcana.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "marcana@marcana.hr"
  },
  {
   "qid": "Q921910",
@@ -2701,7 +3011,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://marija-bistrica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.marija.bistrica@kr.t-com.hr"
  },
  {
   "qid": "Q1068205",
@@ -2709,7 +3020,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.marija-gorica.hr/index.php/hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "marija.gorica@email.t-com.hr"
  },
  {
   "qid": "Q1293857",
@@ -2717,7 +3029,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.marijanci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@marijanci.hr"
  },
  {
   "qid": "Q1027927",
@@ -2725,7 +3038,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.marina.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "urednacelnika@marina.hr"
  },
  {
   "qid": "Q1281139",
@@ -2733,7 +3047,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.markusica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.markusica@markusica.hr"
  },
  {
   "qid": "Q1165887",
@@ -2741,7 +3056,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://opcina-martijanec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1112991",
@@ -2749,7 +3065,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://martinskaves.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1194799",
@@ -2757,7 +3074,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://www.marusevec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@marusevec.hr"
  },
  {
   "qid": "Q518871",
@@ -2765,7 +3083,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://matulji.hr/portal/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1007517",
@@ -2773,7 +3092,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.medulin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q587990",
@@ -2781,7 +3101,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.mihovljan.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-mihovljan@kr.t-com.hr"
  },
  {
   "qid": "Q1277222",
@@ -2789,7 +3110,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://mikleus.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@mikleus.hr"
  },
  {
   "qid": "Q911309",
@@ -2797,15 +3119,17 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.opcinamilna.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@opcinamilna.hr"
  },
  {
   "qid": "Q1275429",
   "naziv": "Mljet",
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
-  "url": "https://opcinamljet.com.hr/",
-  "url_izvor": "wikidata"
+  "url": "https://www.mljet.hr/",
+  "url_izvor": "pogodak",
+  "email": "info@mljet.hr"
  },
  {
   "qid": "Q954214",
@@ -2813,7 +3137,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.molve.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-molve@kc.t-com.hr"
  },
  {
   "qid": "Q518951",
@@ -2821,7 +3146,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://moscenicka-draga.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q998826",
@@ -2829,7 +3155,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://motovun.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-motovun@pu.t-com.hr"
  },
  {
   "qid": "Q1027260",
@@ -2837,7 +3164,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://mrkopalj.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@mrkopalj.hr"
  },
  {
   "qid": "Q1284402",
@@ -2845,7 +3173,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.muc.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1151485",
@@ -2853,7 +3182,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://murter.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@murter.hr"
  },
  {
   "qid": "Q386276",
@@ -2861,7 +3191,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.nedelisce.hr/hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q967133",
@@ -2869,7 +3200,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://opcina-negoslavci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1071657",
@@ -2877,7 +3209,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.nerezisca.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "procelnik@nerezisca.hr"
  },
  {
   "qid": "Q969794",
@@ -2885,7 +3218,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://netretic.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "peretic@netretic.hr"
  },
  {
   "qid": "Q1027916",
@@ -2893,7 +3227,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://nijemci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@nijemci.hr"
  },
  {
   "qid": "Q1277435",
@@ -2901,7 +3236,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://novabukovica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "nova.bukovica@bukovica.tcloud.hr"
  },
  {
   "qid": "Q367223",
@@ -2909,7 +3245,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.novakapela.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-nova-kapela@sb.t-com.hr"
  },
  {
   "qid": "Q1293763",
@@ -2917,7 +3254,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://nova-raca.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "juo@nova-raca.hr"
  },
  {
   "qid": "Q1194692",
@@ -2925,7 +3263,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.novi-golubovec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q943811",
@@ -2933,7 +3272,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.opcina-novigrad.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@opcina-novigrad.hr"
  },
  {
   "qid": "Q927041",
@@ -2941,7 +3281,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.novigrad-podravski.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@novigrad-podravski.hr"
  },
  {
   "qid": "Q1088590",
@@ -2949,7 +3290,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.novo-virje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q568433",
@@ -2957,7 +3299,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://nustar.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@nustar.hr"
  },
  {
   "qid": "Q1284434",
@@ -2965,7 +3308,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.okrug.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@okrug.hr"
  },
  {
   "qid": "Q73123",
@@ -2973,7 +3317,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "http://www.okucani.hr/1/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.okucani@opcokucani.tcloud.hr"
  },
  {
   "qid": "Q382602",
@@ -2981,15 +3326,17 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.omisalj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@omisalj.hr"
  },
  {
   "qid": "Q1293881",
   "naziv": "Općina Biskupija",
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.biskupija.hr/",
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q428227",
@@ -2997,7 +3344,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://opcinaston.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "protokol@opcinaston.hr"
  },
  {
   "qid": "Q97375879",
@@ -3005,15 +3353,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": null,
-  "url_izvor": null
- },
- {
-  "qid": "Q97375458",
-  "naziv": "Općina Viškovo",
-  "vrsta": "opcina",
-  "zupanija": "Primorsko-goranska županija",
-  "url": "https://www.opcina-viskovo.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": null,
+  "email": null
  },
  {
   "qid": "Q738062",
@@ -3021,7 +3362,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.opcina-oprisavci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-oprisavci@sb.t-com.hr"
  },
  {
   "qid": "Q1013171",
@@ -3029,7 +3371,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://oprtalj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@oprtalj.hr"
  },
  {
   "qid": "Q994320",
@@ -3037,7 +3380,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.orebic.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q910218",
@@ -3045,7 +3389,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://orehovica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@orehovica.hr"
  },
  {
   "qid": "Q1272312",
@@ -3053,7 +3398,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.oriovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q530052",
@@ -3061,7 +3407,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.opcina-orle.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@opcina-orle.hr"
  },
  {
   "qid": "Q786883",
@@ -3069,7 +3416,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.opcina-otok.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1021806",
@@ -3077,7 +3425,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.opcina-pakostane.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@opcina-pakostane.hr"
  },
  {
   "qid": "Q1285647",
@@ -3085,7 +3434,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.opcinapasman.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1008121",
@@ -3093,7 +3443,8 @@
   "vrsta": "opcina",
   "zupanija": "Ličko-senjska županija",
   "url": "https://perusic.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q601788",
@@ -3101,15 +3452,17 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://peteranec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1284335",
   "naziv": "Petlovac",
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.petlovac.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q668056",
@@ -3117,7 +3470,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://petrijanec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "procelnik@petrijanec.hr"
  },
  {
   "qid": "Q1280634",
@@ -3125,7 +3479,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.petrijevci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1194702",
@@ -3133,7 +3488,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://petrovsko.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@petrovsko.hr"
  },
  {
   "qid": "Q1247238",
@@ -3141,7 +3497,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.pican.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@pican.hr"
  },
  {
   "qid": "Q600410",
@@ -3149,7 +3506,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.pirovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "ivan.gulam@pirovac.hr"
  },
  {
   "qid": "Q909274",
@@ -3157,7 +3515,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://pisarovina.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "mihovil.braim@pisarovina.hr"
  },
  {
   "qid": "Q1027699",
@@ -3165,7 +3524,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.pitomaca.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1852675",
@@ -3173,7 +3533,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://www.plaski.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1277540",
@@ -3181,7 +3542,8 @@
   "vrsta": "opcina",
   "zupanija": "Ličko-senjska županija",
   "url": "https://plitvicka-jezera.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "procelnik@plitvicka-jezera.hr"
  },
  {
   "qid": "Q37616",
@@ -3189,7 +3551,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.podbablje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1284394",
@@ -3197,7 +3560,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.podcrkavlje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q837148",
@@ -3205,7 +3569,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.podgora.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1982685",
@@ -3213,7 +3578,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.podgorac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcinapodgorac@podgorac.hr"
  },
  {
   "qid": "Q285593",
@@ -3221,7 +3587,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.podravskamoslavina.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcinapodravskamoslavina@gmail.com"
  },
  {
   "qid": "Q957371",
@@ -3229,7 +3596,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.podravske-sesvete.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@podravske-sesvete.hr"
  },
  {
   "qid": "Q941734",
@@ -3237,7 +3605,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.podstrana.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "tajnica@podstrana.hr"
  },
  {
   "qid": "Q786568",
@@ -3245,7 +3614,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://opcina-podturen.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q568993",
@@ -3253,7 +3623,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://pojezerje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.pojezerje1@du.t-com.hr"
  },
  {
   "qid": "Q922705",
@@ -3261,7 +3632,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://pokupsko.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "procelnik@pokupsko.hr"
  },
  {
   "qid": "Q1277273",
@@ -3269,15 +3641,17 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.opcina-polaca.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-polaca@zd.t-com.hr"
  },
  {
   "qid": "Q664872",
   "naziv": "Poličnik",
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
-  "url": "https://www.opcina-policnik.hr/",
-  "url_izvor": "wikidata"
+  "url": "https://opcina-policnik.hr/",
+  "url_izvor": "pogodak",
+  "email": "stozer.policnik@gmail.com"
  },
  {
   "qid": "Q790218",
@@ -3285,7 +3659,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://popovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "procelnik@popovac.hr"
  },
  {
   "qid": "Q1269841",
@@ -3293,7 +3668,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://opcina-posedarje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q857734",
@@ -3301,7 +3677,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.opcina-postira.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1277227",
@@ -3309,7 +3686,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.povljana.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1269873",
@@ -3317,7 +3695,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.opcina-preko.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-preko@preko.hr"
  },
  {
   "qid": "Q371984",
@@ -3325,7 +3704,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.opcina-preseka.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "preseka@opcina-preseka.hr"
  },
  {
   "qid": "Q1277264",
@@ -3333,7 +3713,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "http://opcina-prgomet.hr/wp/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1088578",
@@ -3341,7 +3722,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://pribislavec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "mailto:info@pribislavec.hr"
  },
  {
   "qid": "Q597683",
@@ -3349,7 +3731,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.primorskidolac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@primorskidolac.hr"
  },
  {
   "qid": "Q837474",
@@ -3357,15 +3740,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://primosten.hr/",
-  "url_izvor": "pogodak"
- },
- {
-  "qid": "Q178965",
-  "naziv": "Privlaka",
-  "vrsta": "opcina",
-  "zupanija": "Vukovarsko-srijemska županija",
-  "url": "https://www.opcina-privlaka.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1018714",
@@ -3373,7 +3749,17 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://privlaka.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@privlaka.hr"
+ },
+ {
+  "qid": "Q178965",
+  "naziv": "Privlaka",
+  "vrsta": "opcina",
+  "zupanija": "Vukovarsko-srijemska županija",
+  "url": "https://www.opcina-privlaka.hr/",
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1277230",
@@ -3381,7 +3767,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://prolozac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q507745",
@@ -3389,7 +3776,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.promina.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q86660071",
@@ -3397,15 +3785,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.pucisca.hr/",
-  "url_izvor": "pogodak"
- },
- {
-  "qid": "Q769612",
-  "naziv": "Pučišća",
-  "vrsta": "opcina",
-  "zupanija": "Splitsko-dalmatinska županija",
-  "url": "https://www.pucisca.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1269942",
@@ -3413,7 +3794,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.punat.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@punat.hr"
  },
  {
   "qid": "Q1293902",
@@ -3421,15 +3803,17 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.punitovci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@punitovci.hr"
  },
  {
   "qid": "Q571240",
   "naziv": "Pušća",
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.pusca.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q1194715",
@@ -3437,7 +3821,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://radoboj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "wikidata",
+  "email": "opcina@radoboj.hr"
  },
  {
   "qid": "Q764946",
@@ -3445,7 +3830,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.rakovec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-rakovec@rakovec.hr"
  },
  {
   "qid": "Q1277213",
@@ -3453,7 +3839,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "http://www.rakovica.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q264607",
@@ -3461,7 +3848,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.rasinja.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@rasinja.hr"
  },
  {
   "qid": "Q1111760",
@@ -3469,7 +3857,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.rasa.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "protokol@rasa.hr"
  },
  {
   "qid": "Q1277458",
@@ -3477,7 +3866,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.ravnagora.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@ravnagora.hr"
  },
  {
   "qid": "Q1014078",
@@ -3485,7 +3875,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.opcina-razanac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@opcina-razanac.hr"
  },
  {
   "qid": "Q1269809",
@@ -3493,7 +3884,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://resetari.hr/v2/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q943551",
@@ -3501,7 +3893,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://www.ribnik.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1013147",
@@ -3509,7 +3902,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://rogoznica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "tanja@rogoznica.hr"
  },
  {
   "qid": "Q1287435",
@@ -3517,7 +3911,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "http://opcina-rovisce.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "rovisce@opcina-rovisce.hr"
  },
  {
   "qid": "Q943731",
@@ -3525,7 +3920,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://rugvica.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.rugvica@rugvica.hr"
  },
  {
   "qid": "Q1269904",
@@ -3533,7 +3929,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.runovici.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-runovici@st.t-com.hr"
  },
  {
   "qid": "Q1112694",
@@ -3541,15 +3938,17 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.opcina-ruzic.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-ruzic@si.t-com.hr"
  },
  {
   "qid": "Q1284414",
   "naziv": "Saborsko",
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
-  "url": "https://saborsko.hr/",
-  "url_izvor": "wikidata"
+  "url": "https://www.opcina-saborsko.hr/",
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1027921",
@@ -3557,7 +3956,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.opcina-sali.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q940695",
@@ -3565,7 +3965,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.satnica-djakovacka.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "hello@divingo.com"
  },
  {
   "qid": "Q1296625",
@@ -3573,15 +3974,17 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.opcinaseget.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.seget@inet.hr"
  },
  {
   "qid": "Q1071662",
   "naziv": "Selca",
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.selca.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q1194710",
@@ -3589,7 +3992,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.selnica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.selnica@gmail.com"
  },
  {
   "qid": "Q155230",
@@ -3597,7 +4001,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://semeljci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "tajnik@semeljci.hr"
  },
  {
   "qid": "Q1284836",
@@ -3605,7 +4010,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://severin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@example.com"
  },
  {
   "qid": "Q1271750",
@@ -3613,7 +4019,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://sibinj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.sibinj@sb.t-com.hr"
  },
  {
   "qid": "Q1270360",
@@ -3621,7 +4028,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.opcina-sikirevci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.sikirevci@gmail.com"
  },
  {
   "qid": "Q1184841",
@@ -3629,7 +4037,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.sirac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@sirac.hr"
  },
  {
   "qid": "Q1184846",
@@ -3637,7 +4046,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://skrad.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "pisarnica@skrad.hr"
  },
  {
   "qid": "Q1094490",
@@ -3645,7 +4055,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://slavonski-samac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q787545",
@@ -3653,7 +4064,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://opcina-slivno.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@opcina-slivno.hr"
  },
  {
   "qid": "Q609468",
@@ -3661,7 +4073,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.smokvica.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@smokvica.hr"
  },
  {
   "qid": "Q1068176",
@@ -3669,15 +4082,17 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://sokolovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@sokolovac.hr"
  },
  {
   "qid": "Q1277701",
   "naziv": "Sopje",
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "http://www.sopje.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q326966",
@@ -3685,7 +4100,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://sracinec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "procelnik@sracinec.hr"
  },
  {
   "qid": "Q1014068",
@@ -3693,7 +4109,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.stankovci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "nacelnik@stankovci.hr"
  },
  {
   "qid": "Q995085",
@@ -3701,7 +4118,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.staragradiska.com/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1293848",
@@ -3709,7 +4127,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.o-jankovci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-stari-jankovci@o-jankovci.hr"
  },
  {
   "qid": "Q1284329",
@@ -3717,7 +4136,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.mikanovci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "test@fwe.com"
  },
  {
   "qid": "Q856390",
@@ -3725,7 +4145,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://opcina-starigrad.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@opcina-starigrad.hr"
  },
  {
   "qid": "Q1272621",
@@ -3733,7 +4154,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://staropetrovoselo.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@staropetrovoselo.hr"
  },
  {
   "qid": "Q910271",
@@ -3741,7 +4163,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.strahoninec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1280666",
@@ -3749,7 +4172,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.strizivojna.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q921726",
@@ -3757,15 +4181,17 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.stubicketoplice.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1068213",
   "naziv": "Stupnik",
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
-  "url": "https://stupnik.hr/",
-  "url_izvor": "wikidata"
+  "url": "https://www.stupnik.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q370650",
@@ -3773,7 +4199,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://sucuraj.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina-sucuraj@st.t-com.hr"
  },
  {
   "qid": "Q1010342",
@@ -3781,7 +4208,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.suhopolje.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "knjigovodstvo@suhopolje.hr"
  },
  {
   "qid": "Q337870",
@@ -3789,7 +4217,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://opcina-sukosan.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@opcina-sukosan.hr"
  },
  {
   "qid": "Q1091348",
@@ -3797,7 +4226,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.sunja.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q925432",
@@ -3805,7 +4235,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.sutivan.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q761752",
@@ -3813,7 +4244,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.svetamarija.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@svetamarija.hr"
  },
  {
   "qid": "Q1277429",
@@ -3821,7 +4253,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.sv-nedelja.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q281593",
@@ -3829,7 +4262,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://sveti-djurdj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@sveti-djurdj.hr"
  },
  {
   "qid": "Q1014083",
@@ -3837,7 +4271,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.opcina-svfilipjakov.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "protokol@opcina-svfilipjakov.hr"
  },
  {
   "qid": "Q665177",
@@ -3845,7 +4280,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://opcina-sveti-ilija.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q578697",
@@ -3853,7 +4289,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://osiz.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@osiz.hr"
  },
  {
   "qid": "Q1194732",
@@ -3861,7 +4298,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.svetijurajnabregu.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "procelnik@svetijurajnabregu.hr"
  },
  {
   "qid": "Q1194723",
@@ -3869,7 +4307,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://sveti-kriz-zacretje.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1269878",
@@ -3877,7 +4316,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.sveti-lovrec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q578434",
@@ -3885,7 +4325,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://svetimartin.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q221415",
@@ -3893,7 +4334,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.svetipetarorehovec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "//komunalniredar@svetipetarorehovec.hr"
  },
  {
   "qid": "Q737437",
@@ -3901,7 +4343,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.svpetarusumi.hr/cgi-sys/suspendedpage.cgi",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q568984",
@@ -3909,7 +4352,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://svetvincenat.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1284823",
@@ -3917,7 +4361,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.sandrovac.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@sandrovac.hr"
  },
  {
   "qid": "Q955681",
@@ -3925,7 +4370,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://senkovec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@senkovec.hr"
  },
  {
   "qid": "Q391481",
@@ -3933,7 +4379,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://opcina-sestanovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@opcina-sestanovac.hr"
  },
  {
   "qid": "Q391782",
@@ -3941,7 +4388,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.opcina-skabrnja.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@opcina-skabrnja.hr"
  },
  {
   "qid": "Q924490",
@@ -3949,7 +4397,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.sodolovci.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q1561227",
@@ -3957,15 +4406,17 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.solta.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.solta@osolta.tcloud.hr"
  },
  {
   "qid": "Q789100",
   "naziv": "Špišić Bukovica",
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://općinaspisicbukovica.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q922287",
@@ -3973,7 +4424,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.stefanje.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1833298",
@@ -3981,7 +4433,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.opcina-stitar.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q392491",
@@ -3989,7 +4442,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://opcinastrigova.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@opcinastrigova.hr"
  },
  {
   "qid": "Q1277256",
@@ -3997,7 +4451,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://tar-vabriga.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info-opcina@tar-vabriga.hr"
  },
  {
   "qid": "Q1269932",
@@ -4005,7 +4460,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.tinjan.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@tinjan.hr"
  },
  {
   "qid": "Q930516",
@@ -4013,7 +4469,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.tisno.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@tisno.hr"
  },
  {
   "qid": "Q1016816",
@@ -4021,7 +4478,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.tkon.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "otkon@tkon.hr"
  },
  {
   "qid": "Q1293917",
@@ -4029,7 +4487,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.opcina-tompojevci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q2457438",
@@ -4037,7 +4496,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.topusko.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q2575796",
@@ -4045,7 +4505,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.tordinci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "nacelnik@tordinci.hr"
  },
  {
   "qid": "Q1284376",
@@ -4053,15 +4514,17 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://www.tounj.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q1277958",
   "naziv": "Tovarnik",
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
-  "url": "https://opcina-tovarnik.hr/",
-  "url_izvor": "wikidata"
+  "url": "https://www.opcina-tovarnik.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q607058",
@@ -4069,7 +4532,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://tribunj.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q598377",
@@ -4077,7 +4541,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://opcina-trnava.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.trnava@os.t-com.hr"
  },
  {
   "qid": "Q1194821",
@@ -4085,7 +4550,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://trnovec-bartolovecki.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@trnovec-bartolovecki.hr"
  },
  {
   "qid": "Q1020911",
@@ -4093,7 +4559,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.trpanj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.trpanj@du.t-com.hr"
  },
  {
   "qid": "Q208178",
@@ -4101,7 +4568,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.opcinatrpinja.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q530331",
@@ -4109,7 +4577,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.tucepi.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q535482",
@@ -4117,7 +4586,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://tuhelj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q922609",
@@ -4125,7 +4595,8 @@
   "vrsta": "opcina",
   "zupanija": "Ličko-senjska županija",
   "url": "https://www.udbina.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@udbina.hr"
  },
  {
   "qid": "Q1277205",
@@ -4133,7 +4604,8 @@
   "vrsta": "opcina",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://unesic.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@unesic.hr"
  },
  {
   "qid": "Q994341",
@@ -4141,15 +4613,17 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.velaluka.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@velaluka.hr"
  },
  {
   "qid": "Q1092424",
   "naziv": "Velika",
   "vrsta": "opcina",
   "zupanija": "Požeško-slavonska županija",
-  "url": "https://opcina-velika.hr/",
-  "url_izvor": "pogodak"
+  "url": "http://www.opcina-velika.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q569016",
@@ -4157,7 +4631,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.velikakopanica.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1293840",
@@ -4165,7 +4640,8 @@
   "vrsta": "opcina",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.opcina-vludina.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1293874",
@@ -4173,7 +4649,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://velika-pisanica.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q933852",
@@ -4181,7 +4658,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.velika-trnovitica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q851785",
@@ -4189,7 +4667,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://velikibukovec.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q225070",
@@ -4197,7 +4676,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.veliko-trgovisce.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@veliko-trgovisce.hr"
  },
  {
   "qid": "Q283356",
@@ -4205,7 +4685,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.veliko-trojstvo.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@veliko-trojstvo.hr"
  },
  {
   "qid": "Q658217",
@@ -4213,7 +4694,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://vidovec.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q428904",
@@ -4221,7 +4703,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.viljevo.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q376950",
@@ -4229,7 +4712,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://vinica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1284707",
@@ -4237,7 +4721,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://vinodol.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q426522",
@@ -4245,7 +4730,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.vir.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q947792",
@@ -4253,7 +4739,8 @@
   "vrsta": "opcina",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://virje.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@virje.hr"
  },
  {
   "qid": "Q1018835",
@@ -4261,7 +4748,8 @@
   "vrsta": "opcina",
   "zupanija": "Varaždinska županija",
   "url": "https://visoko.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1277410",
@@ -4269,7 +4757,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.viskovci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@viskovci.hr"
  },
  {
   "qid": "Q963229",
@@ -4277,7 +4766,8 @@
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
   "url": "https://www.opcina-viskovo.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1642046",
@@ -4285,7 +4775,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.visnjan.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info-opcina@visnjan.hr"
  },
  {
   "qid": "Q1018664",
@@ -4293,7 +4784,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.vizinada.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q1284718",
@@ -4301,7 +4793,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://opcina-vladislavci.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q780950",
@@ -4309,7 +4802,8 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.vocin.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1293864",
@@ -4317,7 +4811,8 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://vodjinci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina.vodjinci@gmail.com"
  },
  {
   "qid": "Q615197",
@@ -4325,7 +4820,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://www.vojnic.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-vojnic@ka.t-com.hr"
  },
  {
   "qid": "Q266531",
@@ -4333,7 +4829,8 @@
   "vrsta": "opcina",
   "zupanija": "Međimurska županija",
   "url": "https://www.vratisinec.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcinavratisinec@gmail.com"
  },
  {
   "qid": "Q1073850",
@@ -4341,31 +4838,35 @@
   "vrsta": "opcina",
   "zupanija": "Vukovarsko-srijemska županija",
   "url": "https://www.opcina-vrbanja.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "ivana@cistoca-zu.hr"
  },
  {
   "qid": "Q1284324",
   "naziv": "Vrbje",
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.vrbje.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q1092393",
   "naziv": "Vrbnik",
   "vrsta": "opcina",
   "zupanija": "Primorsko-goranska županija",
-  "url": "https://www.opcina-vrbnik.hr/",
-  "url_izvor": "pogodak"
+  "url": "https://vrbnik.hr/hr/",
+  "url_izvor": "pogodak",
+  "email": "info@vrbnik.hr"
  },
  {
   "qid": "Q1269848",
   "naziv": "Vrhovine",
   "vrsta": "opcina",
   "zupanija": "Ličko-senjska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.vrhovine.hr/",
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q1284383",
@@ -4373,7 +4874,8 @@
   "vrsta": "opcina",
   "zupanija": "Brodsko-posavska županija",
   "url": "http://vrpolje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q838612",
@@ -4381,7 +4883,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.vrsar.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina-vrsar@vrsar.hr"
  },
  {
   "qid": "Q1285708",
@@ -4389,7 +4892,8 @@
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
   "url": "https://www.vrsi.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1284798",
@@ -4397,7 +4901,8 @@
   "vrsta": "opcina",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.opcina-vuka.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1277236",
@@ -4405,7 +4910,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://zadvarje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q1084825",
@@ -4413,7 +4919,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.zagorska-sela.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "procelnik@zagorska-sela.hr"
  },
  {
   "qid": "Q140431",
@@ -4421,7 +4928,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://zagvozd.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@zagvozd.hr"
  },
  {
   "qid": "Q167955",
@@ -4429,7 +4937,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://opcina-zazablje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@opcina-zazablje.hr"
  },
  {
   "qid": "Q1270346",
@@ -4437,15 +4946,17 @@
   "vrsta": "opcina",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.opcina-zdenci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q189412",
   "naziv": "Zemunik Donji",
   "vrsta": "opcina",
   "zupanija": "Zadarska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.zemunik.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q1194688",
@@ -4453,7 +4964,8 @@
   "vrsta": "opcina",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://www.zlatar-bistrica.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q217932",
@@ -4461,7 +4973,8 @@
   "vrsta": "opcina",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://zmijavci.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "zmijavci.opcina@gmail.com"
  },
  {
   "qid": "Q1071650",
@@ -4469,7 +4982,8 @@
   "vrsta": "opcina",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://zrtopolovac.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.zrinski.topolovac@bj.t-com.hr"
  },
  {
   "qid": "Q393337",
@@ -4477,7 +4991,8 @@
   "vrsta": "opcina",
   "zupanija": "Karlovačka županija",
   "url": "https://www.opcina-zakanje.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q394246",
@@ -4485,7 +5000,8 @@
   "vrsta": "opcina",
   "zupanija": "Istarska županija",
   "url": "https://www.zminj.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "opcina@zminj.hr"
  },
  {
   "qid": "Q1086683",
@@ -4493,7 +5009,8 @@
   "vrsta": "opcina",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.zumberak.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina.zumberak@zg.t-com.hr"
  },
  {
   "qid": "Q394299",
@@ -4501,7 +5018,8 @@
   "vrsta": "opcina",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://zupa-dubrovacka.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "opcina@zupa-dubrovacka.hr"
  },
  {
   "qid": "Q58060",
@@ -4509,7 +5027,8 @@
   "vrsta": "zupanija",
   "zupanija": "Bjelovarsko-bilogorska županija",
   "url": "https://www.bbz.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@bbz.hr"
  },
  {
   "qid": "Q58129",
@@ -4517,7 +5036,8 @@
   "vrsta": "zupanija",
   "zupanija": "Brodsko-posavska županija",
   "url": "https://www.bpz.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "zupan@bpz.hr"
  },
  {
   "qid": "Q58289",
@@ -4525,7 +5045,8 @@
   "vrsta": "zupanija",
   "zupanija": "Dubrovačko-neretvanska županija",
   "url": "https://www.dnz.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q58268",
@@ -4533,7 +5054,8 @@
   "vrsta": "zupanija",
   "zupanija": "Istarska županija",
   "url": "https://www.istra-istria.hr/hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q57071",
@@ -4541,7 +5063,8 @@
   "vrsta": "zupanija",
   "zupanija": "Karlovačka županija",
   "url": "https://www.kazup.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q58026",
@@ -4549,7 +5072,8 @@
   "vrsta": "zupanija",
   "zupanija": "Koprivničko-križevačka županija",
   "url": "https://www.kckzz.hr/hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": null
  },
  {
   "qid": "Q57056",
@@ -4557,7 +5081,8 @@
   "vrsta": "zupanija",
   "zupanija": "Krapinsko-zagorska županija",
   "url": "https://kzz.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "ured.zupana@kzz.hr"
  },
  {
   "qid": "Q58081",
@@ -4565,7 +5090,8 @@
   "vrsta": "zupanija",
   "zupanija": "Ličko-senjska županija",
   "url": "https://licko-senjska.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "kabinet.zupana@licko-senjska.hr"
  },
  {
   "qid": "Q58330",
@@ -4573,7 +5099,8 @@
   "vrsta": "zupanija",
   "zupanija": "Međimurska županija",
   "url": "https://medjimurska-zupanija.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "info@medjimurska-zupanija.hr"
  },
  {
   "qid": "Q58159",
@@ -4581,7 +5108,8 @@
   "vrsta": "zupanija",
   "zupanija": "Osječko-baranjska županija",
   "url": "https://www.obz.hr/",
-  "url_izvor": "wikidata-neprovjereno"
+  "url_izvor": "wikidata-neprovjereno",
+  "email": null
  },
  {
   "qid": "Q58111",
@@ -4589,15 +5117,17 @@
   "vrsta": "zupanija",
   "zupanija": "Požeško-slavonska županija",
   "url": "https://www.pszupanija.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@pszupanija.hr"
  },
  {
   "qid": "Q58071",
   "naziv": "Primorsko-goranska županija",
   "vrsta": "zupanija",
   "zupanija": "Primorsko-goranska županija",
-  "url": null,
-  "url_izvor": null
+  "url": "https://www.pgz.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q57060",
@@ -4605,7 +5135,8 @@
   "vrsta": "zupanija",
   "zupanija": "Sisačko-moslavačka županija",
   "url": "https://www.smz.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "info@smz.hr"
  },
  {
   "qid": "Q58253",
@@ -4613,7 +5144,8 @@
   "vrsta": "zupanija",
   "zupanija": "Splitsko-dalmatinska županija",
   "url": "https://www.dalmacija.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "kabinet@dalmacija.hr"
  },
  {
   "qid": "Q58194",
@@ -4621,7 +5153,8 @@
   "vrsta": "zupanija",
   "zupanija": "Šibensko-kninska županija",
   "url": "https://www.sibensko-kninska-zupanija.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "zupan@skz.hr"
  },
  {
   "qid": "Q57967",
@@ -4629,7 +5162,8 @@
   "vrsta": "zupanija",
   "zupanija": "Varaždinska županija",
   "url": "https://www.varazdinska-zupanija.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": null
  },
  {
   "qid": "Q58092",
@@ -4637,15 +5171,17 @@
   "vrsta": "zupanija",
   "zupanija": "Virovitičko-podravska županija",
   "url": "https://www.vpz.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q58225",
   "naziv": "Vukovarsko-srijemska županija",
   "vrsta": "zupanija",
   "zupanija": "Vukovarsko-srijemska županija",
-  "url": "https://vusz.hr/",
-  "url_izvor": "wikidata"
+  "url": "https://www.vusz.hr/",
+  "url_izvor": "wikidata-nedostupno",
+  "email": null
  },
  {
   "qid": "Q58146",
@@ -4653,7 +5189,8 @@
   "vrsta": "zupanija",
   "zupanija": "Zadarska županija",
   "url": "https://www.zadarska-zupanija.hr/",
-  "url_izvor": "pogodak"
+  "url_izvor": "pogodak",
+  "email": "mario.vidaic@zadarska-zupanija.hr"
  },
  {
   "qid": "Q27038",
@@ -4661,6 +5198,7 @@
   "vrsta": "zupanija",
   "zupanija": "Zagrebačka županija",
   "url": "https://www.zagrebacka-zupanija.hr/",
-  "url_izvor": "wikidata"
+  "url_izvor": "wikidata",
+  "email": "pisarnica@zagrebacka-zupanija.hr"
  }
 ]
