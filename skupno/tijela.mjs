@@ -174,6 +174,21 @@ async function main() {
   };
   await Promise.all(Array.from({ length: 16 }, radnik));
 
+  // Wikidata ponekad ima dva zapisa za istu jedinicu (npr. „Viškovo” i „Općina Viškovo”):
+  // zadrži onaj s županijom i kraćim nazivom
+  const poUrl = new Map();
+  for (const t of tijela) {
+    if (!t.url) continue;
+    const k = t.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').toLowerCase();
+    const prije = poUrl.get(k);
+    const bolji = (a, b) => (!!b.zupanija - !!a.zupanija) || (a.naziv.length - b.naziv.length);
+    if (!prije || bolji(t, prije) < 0) poUrl.set(k, t);
+  }
+  const zadrzani = new Set(poUrl.values());
+  const prije = tijela.length;
+  for (let j = tijela.length - 1; j >= 0; j--) if (tijela[j].url && !zadrzani.has(tijela[j])) tijela.splice(j, 1);
+  for (const t of tijela) if (!t.zupanija && /^(Grad\s+)?Zagreb$/i.test(t.naziv)) t.zupanija = 'Grad Zagreb';
+  log('Uklonjeno duplikata:', prije - tijela.length);
   const bezWeba = tijela.filter((t) => !t.url);
   log('S web adresom:', tijela.length - bezWeba.length, '| bez:', bezWeba.length);
   bezWeba.slice(0, 80).forEach((t) => log('  bez weba:', t.vrsta, t.naziv, t.wikidataWeb.join(' ')));
