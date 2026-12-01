@@ -39,7 +39,7 @@ jobs:
           git add -f podaci/zapisnik-tijela.txt 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "Zapisnik: popis jedinica $(date -u +%F)"
-            git pull --rebase && git push
+            git pull --rebase --autostash && git push
           fi
 
   skeniraj:
@@ -101,6 +101,6 @@ jobs:
             echo "Nema promjena."
           else
             git commit -m "Pristupačnost JLP(R)S $(date -u +%F)"
-            git pull --rebase
+            git pull --rebase --autostash
             git push
           fi
