@@ -37,7 +37,7 @@ async function main() {
       let zapis;
       try {
         const r = await Promise.race([
-          skeniraj(t.url, { maxPodstranica: MAX_PODSTRANICA, rokGlavna: 30000, rokPodstranica: 15000, ukupniRok: 180000, paralelno: 2 }),
+          skeniraj(t.url, { maxPodstranica: MAX_PODSTRANICA, rokGlavna: 30000, rokPodstranica: 15000, ukupniRok: 180000, paralelno: 2, rokPripreme: 25000 }),
           new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('Skeniranje je trajalo predugo.'), { kod: 'rok' })), ROK_PO_STRANICI))
         ]);
         zapis = { qid: t.qid, url: t.url, rezultat: stisni(r) };
