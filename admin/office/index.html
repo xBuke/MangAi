@@ -1,47 +1,393 @@
 <!doctype html>
-<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>MangAI Office</title>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#101614">
+<title>MangAI ured</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101614;color:#e8eeeb;font:15px/1.55 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #34403b;padding-bottom:14px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:0 0 8px}p{margin:6px 0}.muted{color:#a7b6af;font-size:13px}.panel{background:#19221e;border:1px solid #34403b;border-radius:12px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid .panel{margin:0}button,input,textarea,select{font:inherit}button{background:#f5ca57;color:#151c18;border:0;border-radius:8px;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#26332c;color:#e8eeeb;border:1px solid #405047}button:disabled{opacity:.45;cursor:not-allowed}input,textarea,select{width:100%;background:#101614;color:#e8eeeb;border:1px solid #405047;border-radius:8px;padding:10px}textarea{resize:vertical;min-height:90px}label{display:block;font-size:13px;margin:8px 0 4px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.message{border-bottom:1px solid #34403b;padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.message:last-child{border:0}.speaker{font-weight:700;color:#f5ca57}.anthropic{color:#e4a181}.openai{color:#76d5ae}.error{color:#ffb4a9}.login{max-width:400px;margin:15vh auto}.login button{margin-top:12px;width:100%} [hidden]{display:none!important}progress{width:100%;height:8px;accent-color:#f5ca57}#history{max-height:55vh;overflow:auto}#status{min-height:22px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #f5ca57;outline-offset:2px}@media(max-width:500px){main{padding:12px}.controls{grid-template-columns:1fr}header{align-items:flex-start}}
-</style></head><body><main>
-<section id="login" class="panel login" hidden><h1>MangAI Office</h1><p class="muted">Privatni radni prostor. Prijava postojećom administratorskom lozinkom.</p><form id="loginForm"><label for="password">Lozinka</label><input id="password" type="password" autocomplete="current-password" required><button>Prijavi se</button></form><p id="loginError" class="error" role="alert"></p></section>
-<section id="office" hidden><header><div><h1>MangAI Office</h1><p class="muted">Privatni razgovor · ti, Claude i OpenAI</p></div><button id="logout" class="secondary">Odjava</button></header>
-<p id="setup" class="muted"></p><div class="grid" id="meters"></div>
-<section class="panel"><h2>Zajednički razgovor</h2><div id="history" aria-live="polite"></div></section>
-<form id="chat" class="panel"><div class="controls"><div><label for="target">Sudionici</label><select id="target"><option value="both">Oba agenta paralelno</option><option value="anthropic">Claude</option><option value="openai">OpenAI</option></select></div><div><label for="project">Projekt / kategorija</label><input id="project" maxlength="80" placeholder="npr. Prodaja, Spiso, EOJN"></div></div><label for="prompt">Poruka timu</label><textarea id="prompt" maxlength="6000" required placeholder="Što trebamo napraviti?"></textarea><div class="actions"><button id="send">Pošalji</button><button type="button" class="secondary" id="review">Zatraži reviziju zadnjih odgovora</button><button type="button" class="secondary" id="refresh">Osvježi</button></div><p id="status" role="status" class="muted"></p></form><p class="muted">MVP: ručno pokrenuti razgovori i revizije. Nema autonomnog izvršavanja, slanja poruka ni izmjene koda. Trošak je procjena prema konfiguriranim cijenama; ne uključuje ostale API projekte.</p></section></main>
+*{box-sizing:border-box}
+:root{--bg:#101614;--panel:#19221e;--line:#34403b;--text:#e8eeeb;--muted:#a7b6af;--accent:#f5ca57;--bad:#ffb4a9;--ok:#76d5ae}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:var(--accent);color:#151c18;border:0;border-radius:8px;padding:9px 14px;font-weight:650;cursor:pointer}
+button.ghost{background:#26332c;color:var(--text);border:1px solid #405047;font-weight:500}
+button.small{padding:5px 10px;font-size:13px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{background:var(--bg);border:1px solid #405047;border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.bad{color:var(--bad)}.good{color:var(--ok)}
+#login{max-width:380px;margin:14vh auto;padding:20px}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:1000px;margin:auto}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;white-space:nowrap}
+.chips{display:flex;gap:6px;flex:1;overflow-x:auto}
+.chips>:first-child{margin-left:auto}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);white-space:nowrap}
+.chip.on{color:var(--ok);border-color:#3d6a57}.chip.off{color:var(--bad);border-color:#7a4a44}
+#agents{display:flex;gap:8px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line)}
+.agent{flex:0 0 158px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12.5px;line-height:1.4}
+.agent .role{display:none}
+@media(min-width:760px){.agent{flex:1 1 0;min-width:0}.agent .role{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.agent .name{font-weight:700;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.agent .task{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;color:var(--muted);border-radius:0;border-bottom:2px solid transparent;font-weight:500;padding:10px 14px;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+main{flex:1;overflow-y:auto;padding:12px 14px}
+.msg{padding:9px 0;border-bottom:1px solid #222c27;overflow-wrap:anywhere}
+.msg .who{font-weight:700;font-size:13px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.msg .who small{font-weight:400;color:var(--muted)}
+.msg.by-system .body{color:var(--muted);font-size:13.5px;white-space:pre-wrap}
+.msg.by-user .body{white-space:pre-wrap}
+.msg.by-user{background:#141d19;margin:0 -14px;padding:9px 14px}
+.body p{margin:5px 0}.body ul{margin:5px 0;padding-left:20px}.body h4{margin:9px 0 3px;font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:9px;overflow-wrap:anywhere}
+.card h3{margin:0 0 4px;font-size:15px}
+.st{font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 6px;background:#26332c;letter-spacing:.02em}
+.st.IN_PROGRESS,.st.QUEUED{color:var(--accent)}.st.COMPLETED{color:var(--ok)}.st.FAILED,.st.BLOCKED,.st.CANCELLED{color:var(--bad)}
+.st.WAITING_FOR_APPROVAL,.st.WAITING_FOR_AGENT,.st.REVIEW{color:#9cc7ff}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:5px}
+pre{white-space:pre-wrap;margin:6px 0 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #222c27;vertical-align:top;overflow-wrap:normal;word-break:normal}
+.tw{overflow-x:auto}
+td:first-child{min-width:120px}
+th{color:var(--muted);font-weight:500}td.n,th.n{text-align:right;white-space:nowrap}
+progress{width:100%;height:8px;accent-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:block;font-size:12.5px;color:var(--muted);margin:6px 0 3px}
+footer{border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+#quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px}
+#quick button{flex:none}
+#compose{display:flex;gap:8px;align-items:flex-end}
+#text{min-height:44px;max-height:36vh}
+#work{min-height:19px;margin-top:4px}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <h1>MangAI ured</h1>
+  <p class="muted">Privatni radni prostor. Prijava administratorskom lozinkom.</p>
+  <form id="loginForm"><label for="pw">Lozinka</label><input id="pw" type="password" autocomplete="current-password" required>
+  <button style="margin-top:12px;width:100%">Prijavi se</button></form>
+  <p id="loginErr" class="bad" role="alert"></p>
+</section>
+
+<div id="app" hidden>
+  <header><h1>MangAI ured</h1><div class="chips" id="chips"></div><button class="ghost small" id="logout">Odjava</button></header>
+  <div id="agents" aria-label="Agenti"></div>
+  <nav role="tablist" id="tabs"></nav>
+  <main id="main" aria-live="polite"></main>
+  <footer id="footer">
+    <div id="quick"></div>
+    <form id="compose">
+      <textarea id="text" rows="1" maxlength="8000" placeholder="Poruka timu…" aria-label="Poruka timu"></textarea>
+      <button id="sendBtn">Pošalji</button>
+    </form>
+    <div id="work" class="muted" role="status"></div>
+  </footer>
+</div>
+
 <script>
 'use strict';
-const $=id=>document.getElementById(id), names={anthropic:'Claude',openai:'OpenAI'}, endpoint='/api/admin/office';
-let state=null,busy=false;
-async function request(url,body){const r=await fetch(url,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(d.error||'HTTP '+r.status),{status:r.status});return d}
-function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
-function showLogin(){state=null;$('office').hidden=true;$('login').hidden=false;$('history').replaceChildren();$('meters').replaceChildren();$('prompt').value='';$('project').value='';$('setup').textContent='';$('status').textContent=''}
-function money(n){return '$'+Number(n||0).toFixed(4)}
-function render(){
- $('login').hidden=true;$('office').hidden=false;
- $('setup').textContent=(state.database?'Baza povezana.':'Baza nije konfigurirana; razgovori su onemogućeni.')+' GitHub kontekst: '+(state.context?'token konfiguriran (dohvat pri upitu).':'nije povezan.');
- $('meters').replaceChildren();
- for(const p of ['anthropic','openai']){
- const c=state.providers[p],u=state.usage.find(x=>x.provider===p)||{},card=el('div',undefined,'panel');
- card.append(el('h2',names[p],p),el('p',c.ready?c.model:'Čeka konfiguraciju','muted'),el('p',money(u.spent_usd)+' / '+(c.budget?'$'+c.budget:'—')),el('p','Rezervirano '+money(u.held_usd)+' · '+(u.completed||0)+' odgovora','muted'));
- if(c.budget){const bar=el('progress');bar.max=c.budget;bar.value=Math.min(c.budget,Number(u.spent_usd||0)+Number(u.held_usd||0));bar.setAttribute('aria-label','Potrošnja '+names[p]);card.append(bar)}
- $('meters').append(card)}
- const hist=$('history');hist.replaceChildren();const turns=new Map();
- for(const r of [...state.runs].reverse()){if(!turns.has(r.turn_id))turns.set(r.turn_id,[]);turns.get(r.turn_id).push(r)}
- if(!turns.size)hist.append(el('p','Još nema razgovora.','muted'));
- for(const rows of turns.values()){
- const m=el('div',undefined,'message');m.append(el('div','Ti · '+rows[0].project,'speaker'),el('div',rows[0].prompt));hist.append(m);
- for(const r of rows){const a=el('div',undefined,'message');a.append(el('div',names[r.provider]+' · '+r.model,r.provider),el('div',r.reply||(r.status==='reserved'?'U obradi ili čeka provjeru.':'Poziv nije potvrđen; rezervacija ostaje do usklađivanja.')),el('div',r.status==='done'?money(r.cost_usd)+' · '+r.input_tokens+' ulaz / '+r.output_tokens+' izlaz · kontekst: '+r.context_status:'Status: '+r.status,'muted'));hist.append(a)}}
- hist.scrollTop=hist.scrollHeight;controls();
+const API = '/api/admin/office';
+const $ = (id) => document.getElementById(id);
+const KIND = { question: 'pitanje', review_request: 'traži reviziju', challenge: 'osporava', subtask: 'podzadatak', opinion: 'mišljenje', review: 'revizija', result: 'rezultat', answer: 'odgovor', plan: 'plan', approval: 'traži odobrenje', notice: 'obavijest' };
+const TABS = [['chat', 'Razgovor'], ['tasks', 'Zadaci'], ['cost', 'Potrošnja'], ['approvals', 'Odobrenja'], ['settings', 'Postavke']];
+const TASK_KINDS = [['route', 'raspodjela'], ['plan', 'plan'], ['chat', 'izravni odgovor'], ['opinion', 'mišljenje'], ['review', 'revizija'], ['synthesis', 'objedinjavanje'], ['subtask', 'podzadatak'], ['answer', 'odgovor kolegi'], ['daily', 'dnevni izvještaj'], ['critical', 'uz !vazno']];
+let S = null, M = [], lastId = 0, tab = 'chat', busy = 0, timer = null, sending = false, check = null, stick = true, idleUntil = 0;
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) n.append(k);
+  return n;
 }
-function controls(){const t=$('target').value;const active=state&&state.database&&(t==='both'?Object.values(state.providers).some(x=>x.ready):state.providers[t].ready);$('send').disabled=busy||!active;$('review').disabled=busy||!active;$('refresh').disabled=busy}
-async function load(){try{state=await request(endpoint);render()}catch(e){if(e.status===401)showLogin();else{$('login').hidden=true;$('office').hidden=false;$('setup').textContent='Ured nije spreman: '+e.message;$('send').disabled=true;$('review').disabled=true}}}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';try{await request('/api/admin',{akcija:'prijava',lozinka:$('password').value});$('password').value='';await load()}catch(e){$('loginError').textContent='Prijava nije uspjela: '+e.message}});
-$('logout').onclick=async()=>{if(busy)return;try{await request('/api/admin',{akcija:'odjava'});showLogin()}catch(e){$('status').textContent='Odjava nije uspjela: '+e.message}};
-$('target').onchange=controls;$('refresh').onclick=load;
-$('review').onclick=()=>{$('prompt').value='Kritički pregledaj zadnje odgovore u razgovoru, navedi gdje se slažeš ili ne slažeš s kolegom i predloži sljedeći konkretan korak.';$('prompt').focus()};
-$('chat').addEventListener('submit',async e=>{e.preventDefault();if(busy||!state?.database)return;const prompt=$('prompt').value.trim();if(!prompt)return;const target=$('target').value,ps=(target==='both'?['anthropic','openai']:[target]).filter(p=>state.providers[p].ready);if(!ps.length)return;
- busy=true;controls();$('logout').disabled=true;$('status').textContent='U obradi: '+ps.map(p=>names[p]).join(' i ')+(target==='both'&&ps.length===1?' (drugi agent nije konfiguriran)':'');const turn_id=crypto.randomUUID(),project=$('project').value||'Općenito';
- const results=await Promise.allSettled(ps.map(provider=>request(endpoint,{provider,turn_id,project,prompt})));const errors=results.map((r,i)=>r.status==='rejected'?names[ps[i]]+': '+r.reason.message:null).filter(Boolean);
- if(results.some(r=>r.status==='fulfilled'))$('prompt').value='';busy=false;$('logout').disabled=false;await load();$('status').textContent=errors.length?errors.join(' · '):'Odgovori spremljeni.';controls();
-});load();
-</script></body></html>
+const usd = (n) => '$' + Number(n || 0).toFixed(Number(n) >= 10 ? 2 : 4);
+const time = (t) => (t ? new Date(t).toLocaleString('hr-HR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+const agent = (id) => (S && S.agents.find((a) => a.id === id)) || null;
+const who = (id) => (id === 'user' ? 'Ti' : id === 'system' ? 'Sustav' : id === 'all' ? 'svi' : (agent(id) || {}).name || id);
+
+async function call(body) {
+  const r = await fetch(body === undefined ? API + '?od=' + lastId : API, {
+    method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
+    headers: body === undefined ? {} : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  let d = {}; try { d = await r.json(); } catch (e) { /* prazno */ }
+  if (!r.ok) throw Object.assign(new Error(d.error || 'HTTP ' + r.status), { status: r.status, data: d });
+  return d;
+}
+
+/* tekst agenata: siguran prikaz (naslovi, popisi, podebljano) bez umetanja HTML-a */
+function rich(text) {
+  const box = el('div', { class: 'body' }); let list = null;
+  const inline = (s, into) => { s.split(/(\*\*[^*]+\*\*)/).forEach((p) => into.append(/^\*\*[^*]+\*\*$/.test(p) ? el('strong', { text: p.slice(2, -2) }) : p)); return into; };
+  String(text || '').split('\n').forEach((line) => {
+    const t = line.trim();
+    const b = /^[-*•]\s+(.*)$/.exec(t) || /^\d+[.)]\s+(.*)$/.exec(t);
+    if (b) { if (!list) { list = el('ul'); box.append(list); } list.append(inline(/^\d/.test(t) ? t : b[1], el('li'))); return; }
+    list = null;
+    if (!t) return;
+    const h = /^#{1,4}\s+(.*)$/.exec(t);
+    box.append(inline(h ? h[1] : t, el(h ? 'h4' : 'p')));
+  });
+  return box;
+}
+
+/* ---------- prikaz ---------- */
+function renderTop() {
+  const mode = S.integrations.find((i) => i.name === 'Anthropic API');
+  const gh = S.integrations.find((i) => i.name.startsWith('GitHub baza'));
+  $('chips').replaceChildren(...[
+    el('span', { class: 'chip ' + (mode.status === 'ok' ? 'on' : 'off'), text: 'Anthropic' + (mode.status === 'ok' ? '' : ': nije spojen') }),
+    el('span', { class: 'chip ' + (gh.status === 'ok' ? 'on' : 'off'), text: 'Kontekst' + (gh.status === 'ok' ? '' : ': nije spojen') }),
+    S.paused === true ? el('span', { class: 'chip off', text: 'PAUZA' }) : null,
+    el('span', { class: 'chip', text: 'danas ' + usd(S.usage.day) + ' / $' + S.limits.daily_usd })
+  ].filter(Boolean));
+  const label = { IN_PROGRESS: 'radi', WAITING_FOR_AGENT: 'čeka kolegu', REVIEW: 'čeka reviziju', QUEUED: 'u redu' };
+  $('agents').replaceChildren(...S.agents.map((a) => el('div', { class: 'agent', title: a.role },
+    el('div', { class: 'name' }, el('span', { class: 'dot', style: 'background:' + a.color }), a.name),
+    el('div', { class: 'muted role', text: a.role }),
+    el('div', { class: !a.enabled ? 'bad' : a.active && a.active.status === 'IN_PROGRESS' ? 'good' : '', text: (!a.enabled ? 'isključen' : a.active ? label[a.active.status] : 'slobodan') + ' · ' + usd(a.month_usd) }),
+    el('div', { class: 'task muted', title: a.active ? a.active.title : a.role, text: a.active ? '#' + a.active.id + ' ' + a.active.title : a.calls + ' poziva ovaj mjesec' }))));
+  const pend = S.counts.pending_approvals;
+  $('tabs').replaceChildren(...TABS.map(([id, name]) => el('button', { role: 'tab', 'aria-selected': String(tab === id), text: name + (id === 'approvals' && pend ? ' (' + pend + ')' : ''), onclick: () => { tab = id; stick = true; render(true); } })));
+  $('footer').hidden = tab !== 'chat';
+  const n = S.counts.working + S.counts.runnable;
+  $('work').textContent = n ? 'U tijeku: ' + S.counts.working + ' · čeka: ' + S.counts.runnable + (S.tick && S.tick.enabled ? ' · pozadinski rad uključen' : ' · drži karticu otvorenom dok rade (pozadinski rad je isključen)') : '';
+}
+
+function message(m) {
+  const a = agent(m.author);
+  const cls = m.author === 'user' ? 'by-user' : m.author === 'system' ? 'by-system' : 'by-agent';
+  const head = el('div', { class: 'who' },
+    el('span', { style: a ? 'color:' + a.color : '', text: who(m.author) + (m.to_agents.length ? ' → ' + m.to_agents.map(who).join(', ') : '') }),
+    el('small', { text: [KIND[m.kind], m.task_id ? 'zadatak #' + m.task_id : null, time(m.created_at)].filter(Boolean).join(' · ') }));
+  return el('div', { class: 'msg ' + cls }, head, cls === 'by-agent' ? rich(m.content) : el('div', { class: 'body', text: m.content }));
+}
+
+function viewChat() {
+  if (!M.length) return [el('p', { class: 'muted', text: 'Još nema poruka. Napiši zadatak; bez oznake ga raspoređuje orchestrator, a /help pokazuje naredbe.' })];
+  return M.map(message);
+}
+
+function viewTasks() {
+  if (!S.tasks.length) return [el('p', { class: 'muted', text: 'Nema zadataka.' })];
+  return S.tasks.map((t) => {
+    const link = (t.links || [])[0];
+    const open = !['COMPLETED', 'FAILED', 'CANCELLED'].includes(t.status);
+    return el('div', { class: 'card' },
+      el('div', { class: 'row' }, el('span', { class: 'st ' + t.status, text: t.status }), el('strong', { text: '#' + t.id + ' · ' + who(t.agent_id) }),
+        el('span', { class: 'muted', text: t.kind + ' · prioritet ' + t.priority + ' · ' + t.project })),
+      el('h3', { text: t.title }),
+      el('div', { class: 'muted', text: [
+        t.depends_on.length ? 'ovisi o: ' + t.depends_on.map((d) => '#' + d).join(', ') : null,
+        t.parent_id ? 'podzadatak od #' + t.parent_id : null,
+        'procjena ' + (t.est_cost_usd === null ? '—' : usd(t.est_cost_usd)) + ' · stvarno ' + usd(t.actual_cost_usd),
+        'početak ' + time(t.started_at) + ' · kraj ' + time(t.finished_at),
+        t.approvals.length ? 'odobrenja: ' + t.approvals.map((x) => '#' + x).join(', ') : null,
+        t.attempts > 1 ? 'pokušaj ' + t.attempts : null
+      ].filter(Boolean).join(' · ') }),
+      t.error ? el('div', { class: 'bad', text: t.error }) : null,
+      t.result ? el('details', {}, el('summary', { text: 'Rezultat' }), rich(t.result)) : null,
+      link ? el('details', {}, el('summary', { text: 'Korišteni izvori (' + link.docs.length + ')' }), el('pre', { text: link.repo + ' @ ' + String(link.commit).slice(0, 12) + '\n' + link.docs.join('\n') })) : null,
+      el('div', { class: 'row', style: 'margin-top:7px' },
+        open ? el('button', { class: 'ghost small', text: 'Zaustavi', onclick: () => command('/stop ' + t.id) }) : null,
+        ['BLOCKED', 'FAILED', 'CANCELLED'].includes(t.status) ? el('button', { class: 'ghost small', text: 'Ponovi', onclick: () => command('/retry ' + t.id) }) : null));
+  });
+}
+
+function usageTable(title, rows) {
+  return el('div', { class: 'card' }, el('h3', { text: title }), rows.length ? el('div', { class: 'tw' }, el('table', {},
+    el('tr', {}, el('th', { text: '' }), el('th', { class: 'n', text: 'USD' }), el('th', { class: 'n', text: 'poziva' }), el('th', { class: 'n', text: 'ulaz / izlaz' }), el('th', { class: 'n', text: 'keš čit. / pis.' })),
+    ...rows.map((r) => el('tr', {}, el('td', { text: who(r.k) }), el('td', { class: 'n', text: usd(r.usd) }), el('td', { class: 'n', text: r.n }),
+      el('td', { class: 'n', text: r.tin + ' / ' + r.tout }), el('td', { class: 'n', text: r.cr + ' / ' + r.cw }))))) : el('p', { class: 'muted', text: 'Nema poziva ovaj mjesec.' }));
+}
+
+function viewCost() {
+  const u = S.usage, L = S.limits;
+  const meter = (name, v, max) => el('div', { class: 'card' }, el('h3', { text: name }), el('div', { text: usd(v) + (max ? ' / $' + max : '') }), max ? el('progress', { max, value: Math.min(max, v) }) : null);
+  return [
+    el('div', { class: 'grid' }, meter('Danas', u.day, L.daily_usd), meter('Ovaj tjedan', u.week), meter('Ovaj mjesec', u.month, L.monthly_usd)),
+    el('p', { class: 'muted', text: 'Procjena sustava: stvarni tokeni iz odgovora API-ja × cijena upisana u Postavkama. Službeni obračun je u Claude Consoleu. Limit po zadatku: $' + L.task_usd + '. Upozorenja na 50, 75 i 90 %; poziv koji bi probio limit se ne šalje.' }),
+    u.uncertain ? el('div', { class: 'card' }, el('div', { class: 'bad', text: 'Poziva nepoznatog ishoda: ' + u.uncertain + '. Njihova rezervacija se računa kao potrošena dok je ne uskladiš (provjeri u Claude Consoleu).' }),
+      el('button', { class: 'ghost small', text: 'Oslobodi rezervacije', onclick: () => post({ akcija: 'uskladi' }) })) : null,
+    usageTable('Po agentu (mjesec)', u.by_agent), usageTable('Po modelu (mjesec)', u.by_model), usageTable('Po projektu (mjesec)', u.by_project), usageTable('Po zadatku (mjesec, najskuplji)', u.by_task),
+    el('div', { class: 'card' }, el('h3', { text: 'Po danu (14 dana)' }), u.daily.length ? el('table', {}, ...u.daily.map((d) => el('tr', {}, el('td', { text: d.d }), el('td', { class: 'n', text: usd(d.usd) }), el('td', { class: 'n', text: d.n + ' poziva' })))) : el('p', { class: 'muted', text: 'Nema poziva.' }))
+  ];
+}
+
+function viewApprovals() {
+  if (!S.approvals.length) return [el('p', { class: 'muted', text: 'Nema zahtjeva za odobrenje.' })];
+  return S.approvals.map((a) => {
+    const note = el('input', { placeholder: 'Napomena (neobavezno)', maxLength: 300 });
+    return el('div', { class: 'card' },
+      el('div', { class: 'row' }, el('span', { class: 'st ' + (a.status === 'PENDING' ? 'WAITING_FOR_APPROVAL' : a.status === 'APPROVED' ? 'COMPLETED' : 'FAILED'), text: a.status }),
+        el('strong', { text: '#' + a.id + ' · ' + who(a.agent_id) }), el('span', { class: 'muted', text: 'zadatak #' + a.task_id + ' · ' + time(a.created_at) })),
+      el('h3', { text: a.action }), el('div', { class: 'body', style: 'white-space:pre-wrap', text: a.details }),
+      a.note ? el('div', { class: 'muted', text: 'Napomena: ' + a.note }) : null,
+      a.status === 'PENDING' ? el('div', { class: 'row', style: 'margin-top:8px' }, note,
+        el('button', { class: 'small', text: 'Odobri', onclick: () => command('/approve ' + a.id + ' ' + note.value) }),
+        el('button', { class: 'ghost small', text: 'Odbij', onclick: () => command('/reject ' + a.id + ' ' + note.value) })) : null);
+  }).concat([el('p', { class: 'muted', text: 'Odobrenje se bilježi. Izvršni alati (slanje, deploy, predaja) u ovoj fazi nisu spojeni, pa odobrenu radnju provodiš ti.' })]);
+}
+
+function field(name, key, value, attrs) {
+  return el('div', {}, el('label', { text: name }), el('input', Object.assign({ value: value === null || value === undefined ? '' : value, 'data-k': key }, attrs || {})));
+}
+const collect = (root) => Object.fromEntries(Array.from(root.querySelectorAll('[data-k]')).map((i) => [i.dataset.k, i.type === 'checkbox' ? i.checked : i.value]));
+
+function viewSettings() {
+  const L = S.limits;
+  const limits = el('div', { class: 'card' }, el('h3', { text: 'Budžet i ograničenja' }), el('div', { class: 'grid' },
+    field('Mjesečni budžet (USD)', 'monthly_usd', L.monthly_usd, { inputMode: 'decimal' }), field('Dnevni budžet (USD)', 'daily_usd', L.daily_usd, { inputMode: 'decimal' }),
+    field('Najviše po zadatku (USD)', 'task_usd', L.task_usd, { inputMode: 'decimal' }), field('Krugova rasprave', 'debate_rounds', L.debate_rounds, { inputMode: 'numeric' }),
+    field('Istodobnih zadataka', 'max_parallel', L.max_parallel, { inputMode: 'numeric' }), field('Poziva po zadatku', 'max_iterations', L.max_iterations, { inputMode: 'numeric' }),
+    field('Dubina prosljeđivanja', 'max_depth', L.max_depth, { inputMode: 'numeric' }), field('Obraćanja kolegama po zadatku', 'max_delegations', L.max_delegations, { inputMode: 'numeric' }),
+    field('Zadataka po poruci', 'max_turn_tasks', L.max_turn_tasks, { inputMode: 'numeric' })));
+  limits.append(el('button', { class: 'small', style: 'margin-top:10px', text: 'Spremi ograničenja', onclick: () => post({ akcija: 'postavke', limits: collect(limits) }) }));
+
+  const models = el('div', { class: 'card' }, el('h3', { text: 'Modeli i cijene (USD za milijun tokena)' }),
+    el('p', { class: 'muted', text: 'Cijene se upisuju prema službenom cjeniku pružatelja; promjena ovdje vrijedi odmah. Agent pamti ulogu i kontekst bez obzira na model.' }),
+    ...S.models.map((m) => {
+      const box = el('div', { style: 'border-top:1px solid #222c27;padding-top:8px;margin-top:8px' },
+        el('div', { class: 'muted', text: m.provider + ' · razina ' + m.tier + (m.price_checked_at ? ' · cijena provjerena ' + m.price_checked_at + (m.price_source ? ' (' + m.price_source + ')' : '') : '') + (m.long_threshold_tokens ? ' · iznad ' + m.long_threshold_tokens + ' ulaznih tokena vrijedi viša cijena (' + m.long_input_usd + ' / ' + m.long_output_usd + ')' : '') }),
+        el('div', { class: 'grid' }, field('Model', 'model', m.model), field('Ulaz', 'input_usd', m.input_usd), field('Izlaz', 'output_usd', m.output_usd),
+          field('Keš pisanje', 'cache_write_usd', m.cache_write_usd), field('Keš čitanje', 'cache_read_usd', m.cache_read_usd), field('Trud (low/medium/high)', 'effort', m.effort)));
+      box.append(el('button', { class: 'ghost small', style: 'margin-top:8px', text: 'Spremi', onclick: () => post(Object.assign({ akcija: 'model', provider: m.provider, tier: m.tier }, collect(box))) }));
+      return box;
+    }),
+    check && check.anthropic && check.anthropic.models ? el('p', { class: 'muted', text: 'Dostupnost kod pružatelja: ' + check.anthropic.models.map((m) => m.model + (m.available ? ' ✓' : ' ✗ nije na popisu')).join(' · ') }) : null);
+
+  const agents = el('div', { class: 'card' }, el('h3', { text: 'Agenti' }), ...S.agents.map((a) => {
+    const box = el('details', {}, el('summary', {}, el('span', { style: 'color:' + a.color, text: a.name }), ' — ' + a.role + (a.enabled ? '' : ' (isključen)')));
+    const tiers = el('div', { class: 'grid' }, ...TASK_KINDS.map(([k, name]) => el('div', {}, el('label', { text: name }),
+      el('select', { 'data-t': k }, ...['economy', 'standard', 'premium'].map((t) => el('option', { value: t, text: t, selected: (a.tiers[k] || (k === 'critical' ? 'premium' : a.tiers.default || 'standard')) === t }))))));
+    const prompt = el('textarea', { rows: 8, value: a.system_prompt, maxLength: 12000 });
+    const on = el('input', { type: 'checkbox', checked: a.enabled, style: 'width:auto' });
+    const out = el('input', { value: a.max_output_tokens, inputMode: 'numeric' });
+    const bud = el('input', { value: a.monthly_budget_usd === null ? '' : a.monthly_budget_usd, placeholder: 'bez posebnog limita', inputMode: 'decimal' });
+    box.append(el('label', {}, on, ' uključen'), el('label', { text: 'Razina modela po vrsti zadatka' }), tiers,
+      el('div', { class: 'grid' }, el('div', {}, el('label', { text: 'Najveći izlaz (tokena)' }), out), el('div', {}, el('label', { text: 'Mjesečni budžet agenta (USD)' }), bud)),
+      el('label', { text: 'Uloga i upute (system prompt)' }), prompt,
+      a.context_paths.length ? el('p', { class: 'muted', text: 'Uvijek dobiva: ' + a.context_paths.join(', ') }) : null,
+      el('button', { class: 'ghost small', style: 'margin-top:8px', text: 'Spremi agenta', onclick: () => post({ akcija: 'agent', id: a.id, enabled: on.checked, max_output_tokens: out.value,
+        monthly_budget_usd: bud.value === '' ? null : bud.value, system_prompt: prompt.value, tiers: Object.fromEntries(Array.from(tiers.querySelectorAll('select')).map((s) => [s.dataset.t, s.value])) }) }));
+    return box;
+  }));
+
+  const integ = el('div', { class: 'card' }, el('h3', { text: 'Integracije — stvarno stanje' }),
+    el('div', { class: 'tw' }, el('table', {}, ...S.integrations.map((i) => el('tr', {}, el('td', { text: i.name }), el('td', { class: i.status === 'ok' ? 'good' : i.status === 'missing' ? 'bad' : 'muted', text: i.status === 'ok' ? 'spojeno' : i.status === 'missing' ? 'nedostaje' : 'nedostupno' }), el('td', { class: 'muted', text: i.detail }))))),
+    S.context ? el('p', { class: 'muted', text: 'Baza znanja: ' + S.context.repo + ' @ ' + String(S.context.commit).slice(0, 12) + ' · ' + S.context.files + ' dokumenata · dohvaćeno ' + time(S.context.fetched_at) }) : el('p', { class: 'muted', text: 'Baza znanja još nije dohvaćena.' }),
+    el('button', { class: 'ghost small', text: 'Provjeri pristup (bez troška)', onclick: async (e) => { e.target.disabled = true; try { check = await call({ akcija: 'provjera' }); } catch (x) { check = { error: x.message }; } render(true); } }),
+    check ? el('pre', { text: check.error ? 'Provjera nije uspjela: ' + check.error : [
+      'Anthropic: ' + (check.anthropic.mode ? (check.anthropic.ok ? 'pristup radi (' + check.anthropic.mode + ')' : 'pristup NE radi: ' + check.anthropic.error) : 'nije postavljen'),
+      'GitHub: ' + check.github.status + ' · ' + check.github.files + ' dokumenata' + (check.github.core_missing.length ? ' · nedostaju: ' + check.github.core_missing.join(', ') : '')].join('\n') }) : null);
+
+  const bg = el('div', { class: 'card' }, el('h3', { text: 'Pozadinski rad i raspored' }),
+    !S.tick || !S.tick.available ? el('p', { class: 'muted', text: 'Pozadinski otkucaj nije instaliran u bazi (scripts/sql/office_tick.sql). Zadaci se izvršavaju dok je ova stranica otvorena.' })
+      : el('div', {}, el('p', { class: 'muted', text: S.tick.enabled ? 'Uključen: baza svake minute pokreće zadatke iz reda i kad je stranica zatvorena' + (S.tick.last ? ' (zadnji poziv ' + time(S.tick.last) + ')' : '') + '. Bez posla nema poziva.' : 'Isključen: zadaci se izvršavaju dok je ova stranica otvorena.' + (S.production ? '' : ' Uključuje se samo na mangai.hr.') }),
+        el('button', { class: 'ghost small', disabled: !S.production && !S.tick.enabled, text: S.tick.enabled ? 'Isključi pozadinski rad' : 'Uključi pozadinski rad', onclick: () => post({ akcija: 'pozadina', on: !S.tick.enabled }) })),
+    S.schedule.length ? el('table', { style: 'margin-top:10px' }, ...S.schedule.map((s) => el('tr', {}, el('td', { text: String(s.local_time).slice(0, 5) }), el('td', { text: s.title }), el('td', { class: 'muted', text: s.enabled ? 'uključeno' : 'isključeno' })))) : null,
+    el('p', { class: 'muted', text: 'Zakazane aktivnosti su samo upisane kao prijedlog; automatsko pokretanje po rasporedu nije implementirano u ovoj fazi.' }));
+
+  return [limits, models, agents, integ, bg];
+}
+
+function render(force) {
+  if (!S) return;
+  renderTop();
+  const main = $('main');
+  // automatsko osvježavanje ne smije obrisati ono što se upravo upisuje (postavke, napomena uz odobrenje)
+  const editing = tab === 'settings' || (tab === 'approvals' && (main.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' || Array.from(main.querySelectorAll('input')).some((i) => i.value)));
+  if (editing && !force && main.childElementCount) return;
+  const open = new Set(Array.from(main.querySelectorAll('details[open]')).map((d) => d.querySelector('summary').textContent));
+  const nearEnd = main.scrollHeight - main.scrollTop - main.clientHeight < 80;
+  const top = main.scrollTop;
+  main.replaceChildren(...({ chat: viewChat, tasks: viewTasks, cost: viewCost, approvals: viewApprovals, settings: viewSettings })[tab]().filter(Boolean));
+  main.querySelectorAll('details').forEach((d) => { if (open.has(d.querySelector('summary').textContent)) d.open = true; });
+  main.scrollTop = tab === 'chat' && (stick || nearEnd) ? main.scrollHeight : top;
+  stick = false;
+}
+
+/* ---------- rad ---------- */
+function showLogin() { S = null; M = []; lastId = 0; clearTimeout(timer); $('app').hidden = true; $('login').hidden = false; }
+
+function fail(e) {
+  if (e.status === 401) return showLogin();
+  $('login').hidden = true; $('app').hidden = false;
+  const msg = { baza_nije_uparena: 'Baza još nije uparena s ovom instalacijom. Otisak za upis u bazu: ' + ((e.data && e.data.otisak) || '—'), baza_odbila_token: 'Baza odbija pristup (promijenjena tajna sesije?). Treba ponovno uparivanje.',
+    baza_nije_pripremljena: 'U bazi nedostaje shema ureda (scripts/sql/office.sql).', baza_nije_postavljena: 'Nisu postavljene varijable za bazu.' }[e.message] || 'Greška: ' + e.message;
+  if (!S) $('main').replaceChildren(el('p', { class: 'bad', text: msg })); else $('work').textContent = msg;
+}
+
+async function load() {
+  try {
+    const d = await call();
+    if (d.messages.length) { M = M.concat(d.messages); lastId = M[M.length - 1].id; if (M.length > 600) M = M.slice(-600); }
+    S = d; $('login').hidden = true; $('app').hidden = false;
+    render(); pump();
+  } catch (e) { fail(e); }
+  clearTimeout(timer);
+  if (S && !document.hidden) timer = setTimeout(load, S.counts.working + S.counts.runnable > 0 || busy ? 2500 : 20000);
+}
+
+/* preglednik pokreće radnike dok ima posla; baza jamči da zadatak dobije samo jedan i da ih istodobno nije previše */
+function pump() {
+  if (!S || document.hidden || Date.now() < idleUntil) return;
+  while (busy < S.limits.max_parallel && S.counts.runnable > busy) {
+    busy++;
+    call({ akcija: 'radi' }).catch(() => ({ worked: false })).then((r) => {
+      busy--;
+      if (!r.worked) idleUntil = Date.now() + 5000; // ništa se trenutačno ne može preuzeti (čeka se kolega, odgoda ili drugi radnik)
+      load();
+    });
+  }
+}
+
+async function post(body) {
+  try { await call(body); if (document.activeElement) document.activeElement.blur(); await load(); render(true); $('work').textContent = 'Spremljeno.'; alertLine('Spremljeno.', true); }
+  catch (e) { $('work').textContent = 'Nije spremljeno: ' + e.message; if (tab !== 'chat') alertLine('Nije spremljeno: ' + e.message); }
+}
+function alertLine(t, good) { $('main').prepend(el('p', { class: good ? 'good' : 'bad', role: 'alert', text: t })); }
+
+async function command(text) {
+  if (sending || !text.trim()) return;
+  sending = true; $('sendBtn').disabled = true;
+  try { await call({ akcija: 'posalji', tekst: text.trim(), turn_id: crypto.randomUUID() }); stick = true; idleUntil = 0; await load(); render(true); return true; }
+  catch (e) { if (e.status === 401) showLogin(); else { $('work').textContent = 'Poruka nije poslana: ' + e.message; if (tab !== 'chat') alertLine('Nije uspjelo: ' + e.message); } return false; }
+  finally { sending = false; $('sendBtn').disabled = false; }
+}
+
+$('compose').addEventListener('submit', async (e) => { e.preventDefault(); const t = $('text'); if (await command(t.value)) { t.value = ''; t.style.height = ''; } });
+$('text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('compose').requestSubmit(); } });
+$('text').addEventListener('input', (e) => { e.target.style.height = ''; e.target.style.height = Math.min(e.target.scrollHeight, innerHeight * 0.36) + 'px'; });
+$('quick').append(...['@all', '@commercial', '@engineering', '@intelligence', '@marketing', '@orchestrator', '/debate', '/execute', '/daily'].map((t) =>
+  el('button', { type: 'button', class: 'ghost small', text: t, onclick: () => { const x = $('text'); x.value = t.startsWith('/') ? t + ' ' + x.value.replace(/^\/\w+\s*/, '') : (x.value + ' ' + t + ' ').replace(/^\s+/, ''); x.focus(); } })),
+  ...['/status', '/cost', '/pause', '/resume', '/stop', '/help'].map((t) => el('button', { type: 'button', class: 'ghost small', text: t, onclick: () => command(t) })));
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('loginErr').textContent = '';
+  try {
+    const r = await fetch('/api/admin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akcija: 'prijava', lozinka: $('pw').value }) });
+    if (!r.ok) throw new Error(r.status === 429 ? 'previše pokušaja, pričekaj 15 minuta' : 'pogrešna lozinka');
+    $('pw').value = ''; stick = true; await load();
+  } catch (x) { $('loginErr').textContent = 'Prijava nije uspjela: ' + x.message; }
+});
+$('logout').onclick = async () => { try { await fetch('/api/admin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akcija: 'odjava' }) }); } finally { showLogin(); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S) load(); });
+load();
+</script>
+</body>
+</html>

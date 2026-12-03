@@ -1,0 +1,64 @@
+'use strict';
+/**
+ * Lokalni pregled sučelja bez ijednog vanjskog poziva: prava stranica i pravi handleri,
+ * lokalna testna baza (scripts/office-test/run.sh je mora prije stvoriti) i LAŽNI model koji vraća unaprijed pripremljen tekst.
+ * Služi samo za provjeru izgleda i tokova; odgovori agenata ovdje NISU stvarni.
+ *   node scripts/office-test/dev-server.js   →  http://localhost:4173/admin/office/   (lozinka: test)
+ */
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
+
+Object.assign(process.env, { ADMIN_SESSION_SECRET: 'dev-secret', ADMIN_LOZINKA: 'test', OFFICE_SUPABASE_URL: 'https://dev.supabase.co', OFFICE_SUPABASE_KEY: 'x', OFFICE_ANTHROPIC_KEY: 'lazni', VERCEL_URL: 'dev.local' });
+const root = path.join(__dirname, '..', '..');
+const db = require(path.join(root, 'api/admin/_office/db.js'));
+const office = require(path.join(root, 'api/admin/office.js'));
+const admin = require(path.join(root, 'api/admin.js'));
+const PG = { ...process.env, PGHOST: process.env.PGHOST || '/tmp/pgtest', PGPORT: process.env.PGPORT || '54329', PGUSER: 'postgres' };
+const DB = process.env.OFFICE_TEST_DB || 'office_test';
+
+db.setTransport(async (sql, params) => {
+  const r = spawnSync('psql', ['-qAtX', '-v', 'ON_ERROR_STOP=1', '-d', DB, '-v', 'tok=' + db.token(), '-v', 'q=' + sql, '-v', 'p=' + JSON.stringify(params || {})],
+    { input: "set role anon; select public.office_api(:'tok', :'q', :'p'::jsonb);\n", env: PG, encoding: 'utf8' });
+  if (r.status !== 0) throw new db.DbError(/office_unpaired/.test(r.stderr) ? 'unpaired' : 'db_400', r.stderr.slice(0, 300));
+  return r.stdout.trim() ? JSON.parse(r.stdout.trim()) : null;
+});
+spawnSync('psql', ['-qAtX', '-d', DB, '-c', `insert into office.private (key, value) values ('token_hash', to_jsonb('${db.fingerprint()}'::text)) on conflict (key) do update set value = excluded.value`], { env: PG });
+
+let n = 0;
+globalThis.fetch = async (url, opts) => {
+  const u = String(url);
+  const json = (b) => new Response(JSON.stringify(b), { status: 200, headers: { 'content-type': 'application/json', 'request-id': 'dev_' + (++n) } });
+  if (u.includes('/v1/models')) return json({ data: [] });
+  if (!u.endsWith('/v1/messages')) return new Response('{}', { status: 404 });
+  const body = JSON.parse(opts.body);
+  const last = body.messages[body.messages.length - 1];
+  const user = typeof last.content === 'string' ? last.content : JSON.stringify(last.content);
+  await new Promise((r) => setTimeout(r, 1200));
+  let text = '**[LAŽNI MODEL — lokalni pregled]**\nZaključak u jednoj rečenici.\n\n## Koraci\n- prvi korak s nositeljem\n- drugi korak\n\nProcjena, ne činjenica.';
+  if (/ISKLJUČIVO JSON/.test(user) && /koraci/.test(user)) text = '{"sazetak": "Lažni plan za pregled sučelja.", "koraci": [{"oznaka": "k1", "agent": "commercial", "naslov": "Revizija ponuda", "opis": "Pregled", "ovisi_o": []}, {"oznaka": "k2", "agent": "engineering", "naslov": "Provjera izvedivosti", "opis": "Provjera", "ovisi_o": ["k1"]}]}';
+  else if (/ISKLJUČIVO JSON/.test(user) && /sudionici/.test(user)) text = '{"sudionici": ["commercial", "marketing"], "obrazlozenje": "Lažni odabir."}';
+  else if (/ISKLJUČIVO JSON/.test(user)) text = '{"odgovor": null, "agenti": [{"agent": "commercial", "zadatak": "Lažni zadatak za prodaju"}, {"agent": "engineering", "zadatak": "Lažni zadatak za tehniku"}], "objedini": true, "obrazlozenje": "Lažna raspodjela."}';
+  else if (body.tools && body.tools.some((t) => t.name === 'zatrazi_odobrenje') && /odobrenj/i.test(user) && !/tool_result/.test(user)) {
+    return json({ id: 'm', model: body.model, content: [{ type: 'tool_use', id: 'tu' + n, name: 'zatrazi_odobrenje', input: { radnja: 'Lažna radnja za pregled sučelja', obrazlozenje: 'Samo prikaz kartice odobrenja.' } }], stop_reason: 'tool_use', usage: { input_tokens: 2500, output_tokens: 60 } });
+  }
+  return json({ id: 'm', model: body.model, content: [{ type: 'text', text }], stop_reason: 'end_turn', usage: { input_tokens: 6000, output_tokens: 350, cache_read_input_tokens: 4000 } });
+};
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/admin/office/' || url.pathname === '/admin/office') {
+    res.setHeader('content-type', 'text/html; charset=utf-8');
+    res.setHeader('content-security-policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    return res.end(fs.readFileSync(path.join(root, 'admin/office/index.html')));
+  }
+  if (url.pathname === '/api/admin') return admin(req, res);
+  if (url.pathname === '/api/admin/office') {
+    if (req.headers.origin) req.headers.origin = 'https://dev.local'; // lokalno: isti izvor
+    req.headers.host = 'dev.local';
+    return office(req, res);
+  }
+  res.statusCode = 404; res.end('nema');
+}).listen(Number(process.env.PORT) || 4173, () => console.log('http://localhost:' + (Number(process.env.PORT) || 4173) + '/admin/office/  (lozinka: test)'));
