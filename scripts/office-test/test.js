@@ -58,7 +58,7 @@ function admin(sql) {
 
 /* ---------------------------------------------------------------- lažni vanjski svijet */
 
-const mock = { calls: [], model: null, github: 0, githubStatus: 0, docs: { 'core/STANJE.md': 'Stanje: prihod 0 EUR.', 'prodaja/PIPELINE.md': 'Pipeline: tri otvorene ponude.' } };
+const mock = { calls: [], model: null, github: 0, githubStatus: 0, githubUser: null, docs: { 'core/STANJE.md': 'Stanje: prihod 0 EUR.', 'prodaja/PIPELINE.md': 'Pipeline: tri otvorene ponude.' } };
 const text = (t, usage) => ({ content: [{ type: 'text', text: t }], stop_reason: 'end_turn', usage: usage || { input_tokens: 1000, output_tokens: 200 } });
 const tool = (name, input, id) => ({ content: [{ type: 'thinking', thinking: 'razmišljam', signature: 'sig' }, { type: 'tool_use', id: id || 'tu_' + name, name, input }], stop_reason: 'tool_use', usage: { input_tokens: 1200, output_tokens: 80 } });
 const json = (status, body, headers) => new Response(JSON.stringify(body), { status, headers: Object.assign({ 'content-type': 'application/json' }, headers || {}) });
@@ -78,6 +78,8 @@ globalThis.fetch = async (url, opts) => {
   if (u.startsWith('https://api.anthropic.com/v1/models')) return json(200, { data: [{ id: 'mali-model' }, { id: 'srednji-model' }] });
   if (u.startsWith('https://api.github.com/')) {
     mock.github++;
+    if (u.endsWith('/user')) return mock.githubUser ? json(200, { login: mock.githubUser.login }, mock.githubUser.scopes === undefined ? {} : { 'x-oauth-scopes': mock.githubUser.scopes }) : json(401, {});
+    if (u.includes('/user/repos')) return mock.githubUser ? json(200, mock.githubUser.repos || []) : json(401, {});
     if (mock.githubStatus) return json(mock.githubStatus, { message: 'Not Found' });
     if (u.includes('/commits/')) return new Response('c0ffee1234567890', { status: 200 });
     if (u.includes('/git/trees/')) return json(200, { tree: Object.keys(mock.docs).map((p) => ({ path: p, type: 'blob', size: mock.docs[p].length, sha: 'sha-' + p })).concat([{ path: 'slika.png', type: 'blob', size: 5, sha: 'x' }]) });
@@ -97,7 +99,7 @@ function reset(limits) {
     update office.settings set value = '{}' where key = 'alerts';
     update office.settings set value = '${JSON.stringify(Object.assign({ monthly_usd: 100, daily_usd: 5, task_usd: 2, debate_rounds: 3, max_parallel: 2, max_iterations: 4, max_depth: 2, max_turn_tasks: 12, max_delegations: 2, tz: 'Europe/Zagreb' }, limits || {}))}' where key = 'limits';
     insert into office.settings (key, value) values ('context', '{"repo": "test/znanje", "branch": "main", "core": ["core/STANJE.md"]}');`);
-  mock.calls = []; mock.github = 0; mock.githubStatus = 0; mock.model = () => text('ok');
+  mock.calls = []; mock.github = 0; mock.githubStatus = 0; mock.githubUser = null; mock.model = () => text('ok');
   context._reset();
 }
 async function drain(max) {
@@ -662,6 +664,7 @@ test('federacija: audience s kosom crtom i bez nje; razlog odbijanja je vidljiv 
 test('baza znanja nedostupna: razlog je zapisan i vidljiv, poruka ne ide agentima i ne troši; nakon popravka radi', async () => {
   reset();
   mock.githubStatus = 404;
+  mock.githubUser = { login: 'test', repos: [{ full_name: 'test/javni', private: false }] };
   await send('što je sljedeći korak za prvi račun?');
   assert.equal(mock.calls.length, 0, 'bez baze znanja nema AI poziva');
   assert.equal((await rows('select count(*)::int as n from office.tasks'))[0].n, 0);
@@ -669,7 +672,8 @@ test('baza znanja nedostupna: razlog je zapisan i vidljiv, poruka ne ide agentim
   assert.deepEqual(m.map((x) => x.author), ['user', 'system']);
   assert.match(m[1].content, /Baza znanja nije spojena/);
   assert.match(m[1].content, /github_404/);
-  assert.match(m[1].content, /Repository access/);
+  assert.match(m[1].content, /vidi samo javne repozitorije/);
+  assert.match(m[1].content, /Only select repositories/);
   const st = (await rows("select value from office.settings where key = 'ctx_status'"))[0].value;
   assert.deepEqual([st.status, st.error], ['unavailable', 'github_404']);
   const s = await engine.state(0);
@@ -688,4 +692,20 @@ test('baza znanja nedostupna: razlog je zapisan i vidljiv, poruka ne ide agentim
   assert.equal(await drain(), 1);
   assert.equal(mock.calls.length, 1);
   assert.match(sysText(mock.calls[0].body), /Stanje: prihod 0 EUR/);
+});
+
+test('dijagnoza tokena: krivi račun, classic bez repo, vidi druge repozitorije, nedostaje Contents', async () => {
+  const why = async (user) => {
+    reset(); mock.githubStatus = 404; mock.githubUser = user;
+    const ix = await context.index(true);
+    assert.equal(ix.status, 'unavailable');
+    const st = (await rows("select value from office.settings where key = 'ctx_status'"))[0].value;
+    assert.ok(!JSON.stringify(st).includes('gh-test'), 'vrijednost tokena se nigdje ne sprema');
+    return ix.hint;
+  };
+  assert.match(await why({ login: 'netko-drugi', repos: [] }), /računa „netko-drugi”.*kod „test”/);
+  assert.match(await why({ login: 'test', scopes: 'read:user, gist', repos: [] }), /classic token bez dozvole „repo”.*read:user, gist/);
+  assert.match(await why({ login: 'test', repos: [{ full_name: 'test/drugi', private: true }] }), /test\/drugi.*ali ne test\/znanje/);
+  assert.match(await why({ login: 'Test', repos: [{ full_name: 'test/znanje', private: true }] }), /nedostaje dozvola Contents/);
+  assert.match(await why(null), /ne prihvaća token/);
 });

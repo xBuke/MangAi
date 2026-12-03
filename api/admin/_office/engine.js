@@ -152,7 +152,7 @@ async function submit(o) {
   if (kb.status === 'unavailable') kb = await ctx.index(true); // možda je pristup upravo popravljen
   if (kb.status === 'unavailable') {
     return notice('Baza znanja nije spojena, pa poruku nisam proslijedio agentima (nije potrošeno ništa).\n'
-      + 'Razlog: ' + (ctx.WHY[kb.error] || 'GitHub trenutačno nije dostupan.') + ' (' + (kb.error || 'nepoznato') + ')\n'
+      + 'Razlog: ' + (kb.hint || ctx.WHY[kb.error] || 'GitHub trenutačno nije dostupan.') + ' (' + (kb.error || 'nepoznato') + ')\n'
       + 'Stanje veze vidiš pod Više → Veze. Kad proradi, pošalji poruku ponovno.');
   }
 

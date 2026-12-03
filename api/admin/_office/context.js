@@ -25,9 +25,57 @@ const WHY = {
   github_409: 'Repozitorij je prazan ili grana ne postoji.'
 };
 
+/**
+ * Zašto token ne radi: pita GitHub čiji je token, koje je vrste i koje repozitorije vidi.
+ * Sprema se samo opis (račun, vrsta, imena repozitorija), nikad sama vrijednost tokena.
+ */
+async function diagnose(repo) {
+  const t = ghToken();
+  const d = { kind: t.startsWith('github_pat_') ? 'fine-grained' : t.startsWith('ghp_') ? 'classic' : 'other' };
+  const get = (path) => fetch('https://api.github.com' + path, { headers: { authorization: 'Bearer ' + t, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'MangAI-Office' }, signal: AbortSignal.timeout(6000) });
+  try {
+    const r = await get('/user');
+    d.user_status = r.status;
+    const scopes = r.headers.get('x-oauth-scopes');
+    if (scopes !== null) d.scopes = scopes.split(',').map((x) => x.trim()).filter(Boolean);
+    if (r.ok) d.login = String((await r.json()).login || '');
+  } catch (e) { d.user_status = 0; }
+  try {
+    const r = await get('/user/repos?per_page=100&sort=pushed');
+    d.repos_status = r.status;
+    if (r.ok) {
+      const list = await r.json();
+      d.sees_target = list.some((x) => String(x.full_name).toLowerCase() === repo.toLowerCase());
+      d.private = list.filter((x) => x.private).map((x) => String(x.full_name)).slice(0, 10);
+      d.public_count = list.filter((x) => !x.private).length;
+    }
+  } catch (e) { d.repos_status = 0; }
+  return d;
+}
+
+/** Dijagnozu pretvara u jednu uputu: što točno promijeniti. */
+function explain(d, repo, error) {
+  const owner = repo.split('/')[0], name = repo.split('/')[1];
+  if (!d) return WHY[error] || null;
+  if (d.user_status === 401 || error === 'github_401') return WHY.github_401;
+  if (d.login && d.login.toLowerCase() !== owner.toLowerCase()) {
+    return 'Token je napravljen s GitHub računa „' + d.login + '”, a baza znanja je kod „' + owner + '”. Prijavi se na GitHub kao ' + owner + ' pa ondje napravi token.';
+  }
+  if (d.kind === 'classic' || d.scopes) {
+    if (!(d.scopes || []).includes('repo')) return 'Ovo je classic token bez dozvole „repo”' + (d.scopes && d.scopes.length ? ' (ima samo: ' + d.scopes.join(', ') + ')' : '') + '. Uključi kvačicu „repo” ili napravi fine-grained token samo za ' + name + '.';
+    return 'Classic token ima dozvolu „repo”, ali GitHub mu ne da ' + repo + '. Provjeri točan naziv repozitorija.';
+  }
+  if (d.sees_target) return 'Token vidi ' + repo + ', ali mu nedostaje dozvola Contents: Read-only (Repository permissions).';
+  if (d.private && d.private.length) return 'Token vidi druge privatne repozitorije (' + d.private.slice(0, 4).join(', ') + '), ali ne ' + repo + '. Pod Repository access dodaj ' + name + '.';
+  if (d.repos_status === 200) return 'Token vidi samo javne repozitorije. Pod Repository access odaberi „Only select repositories” → ' + name + ', zatim Repository permissions → Contents: Read-only.';
+  return WHY[error] || null;
+}
+
 /** Zadnji ishod dohvaćanja baze znanja, da sučelje pokaže stvarno stanje, a ne samo postoji li token. */
-async function note(status, error) {
-  const v = { status, error: error || null, hint: (error && WHY[error]) || null, at: new Date().toISOString() };
+async function note(status, error, repo) {
+  let diag = null;
+  if (error && /^github_(401|403|404)$/.test(error) && repo) { try { diag = await diagnose(repo); } catch (e) { diag = null; } }
+  const v = { status, error: error || null, hint: error ? (repo ? explain(diag, repo, error) : WHY[error]) || null : null, diag, at: new Date().toISOString() };
   try {
     await db.q("with u as (insert into settings (key, value) values ('ctx_status', $1) on conflict (key) do update set value = excluded.value, updated_at = now() returning 1) select to_jsonb(count(*)) from u", v);
   } catch (e) { /* stanje je samo informativno */ }
@@ -62,7 +110,7 @@ async function index(force) {
   if (!configured() || !cfg.repo) return { status: 'not_configured', cfg, files: [], commit: null };
   // nakon neuspjeha ne zovi GitHub pri svakom zahtjevu: novi pokušaj tek nakon dvije minute (ili na izričitu provjeru)
   if (!force && last && last.status !== 'ready' && Date.now() - Date.parse(last.at) < 120000) {
-    return { status: idx && idx.repo === cfg.repo ? 'stale' : 'unavailable', cfg, files: idx && idx.repo === cfg.repo ? idx.files : [], commit: idx ? idx.commit : null, error: last.error };
+    return { status: idx && idx.repo === cfg.repo ? 'stale' : 'unavailable', cfg, files: idx && idx.repo === cfg.repo ? idx.files : [], commit: idx ? idx.commit : null, error: last.error, hint: last.hint };
   }
   const fresh = idx && idx.repo === cfg.repo && Date.now() - Date.parse(idx.fetched_at) < cfg.index_ttl_s * 1000;
   if (fresh && !force) {
@@ -88,10 +136,10 @@ async function index(force) {
   } catch (e) {
     const code = /^github_\d+$/.test(String(e.message)) ? e.message : (e.name === 'TimeoutError' ? 'github_timeout' : 'github_network');
     console.error('office: baza znanja nedostupna:', code);
-    await note('unavailable', code);
+    const noted = await note('unavailable', code, cfg.repo);
     // GitHub nedostupan: radi s posljednjim poznatim indeksom ako postoji, i to jasno označi
-    if (idx && idx.repo === cfg.repo) return { status: 'stale', cfg, files: idx.files, commit: idx.commit, error: code };
-    return { status: 'unavailable', cfg, files: [], commit: null, error: code };
+    if (idx && idx.repo === cfg.repo) return { status: 'stale', cfg, files: idx.files, commit: idx.commit, error: code, hint: noted.hint };
+    return { status: 'unavailable', cfg, files: [], commit: null, error: code, hint: noted.hint };
   }
 }
 

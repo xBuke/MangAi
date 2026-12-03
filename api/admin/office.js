@@ -186,7 +186,7 @@ async function action(b, req) {
       }
       const ix = await context.index(true);
       out.github = { status: ix.status, files: ix.files.length, commit: ix.commit, repo: ix.cfg.repo || null, error: ix.error || null,
-        hint: (ix.error && context.WHY[ix.error]) || null,
+        hint: ix.hint || (ix.error && context.WHY[ix.error]) || null,
         core_missing: (ix.cfg.core || []).filter((p) => !ix.files.some((f) => f.path === p)) };
       return [200, out];
     }
