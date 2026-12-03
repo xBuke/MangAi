@@ -11,7 +11,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
-Object.assign(process.env, { ADMIN_SESSION_SECRET: 'dev-secret', ADMIN_LOZINKA: 'test', OFFICE_SUPABASE_URL: 'https://dev.supabase.co', OFFICE_SUPABASE_KEY: 'x', OFFICE_ANTHROPIC_KEY: 'lazni', VERCEL_URL: 'dev.local' });
+Object.assign(process.env, { ADMIN_SESSION_SECRET: 'dev-secret', ADMIN_LOZINKA: 'test', OFFICE_SUPABASE_URL: 'https://dev.supabase.co', OFFICE_SUPABASE_KEY: 'x', OFFICE_ANTHROPIC_KEY: 'lazni', OFFICE_GITHUB_READ_TOKEN: 'lazni', VERCEL_URL: 'dev.local' });
 const root = path.join(__dirname, '..', '..');
 const db = require(path.join(root, 'api/admin/_office/db.js'));
 const office = require(path.join(root, 'api/admin/office.js'));
@@ -32,6 +32,12 @@ globalThis.fetch = async (url, opts) => {
   const u = String(url);
   const json = (b) => new Response(JSON.stringify(b), { status: 200, headers: { 'content-type': 'application/json', 'request-id': 'dev_' + (++n) } });
   if (u.includes('/v1/models')) return json({ data: [] });
+  if (u.startsWith('https://api.github.com/')) { // lažna baza znanja; DEV_GITHUB=404 glumi token bez pristupa
+    if (process.env.DEV_GITHUB) return new Response('{}', { status: Number(process.env.DEV_GITHUB) });
+    if (u.includes('/commits/')) return new Response('de7c0de000000000', { status: 200 });
+    if (u.includes('/git/trees/')) return json({ tree: [{ path: 'LAZNO/STANJE.md', type: 'blob', size: 40, sha: 'a1' }] });
+    return new Response('Lažni dokument za lokalni pregled sučelja.', { status: 200 });
+  }
   if (!u.endsWith('/v1/messages')) return new Response('{}', { status: 404 });
   const body = JSON.parse(opts.body);
   const last = body.messages[body.messages.length - 1];
@@ -51,8 +57,12 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/admin/office/' || url.pathname === '/admin/office') {
     res.setHeader('content-type', 'text/html; charset=utf-8');
-    res.setHeader('content-security-policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    res.setHeader('content-security-policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
     return res.end(fs.readFileSync(path.join(root, 'admin/office/index.html')));
+  }
+  if (/^\/(assets\/v2\/fonts\/[\w.-]+\.woff2|apple-touch-icon\.png|favicon\.svg)$/.test(url.pathname)) {
+    res.setHeader('content-type', url.pathname.endsWith('.woff2') ? 'font/woff2' : url.pathname.endsWith('.svg') ? 'image/svg+xml' : 'image/png');
+    return res.end(fs.readFileSync(path.join(root, url.pathname)));
   }
   if (url.pathname === '/api/admin') return admin(req, res);
   if (url.pathname === '/api/admin/office') {

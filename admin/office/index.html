@@ -4,106 +4,299 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="theme-color" content="#101614">
+<meta name="theme-color" content="#0D1514" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MangAI ured">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>MangAI ured</title>
 <style>
+@font-face{font-family:'Geist';src:url('/assets/v2/fonts/Geist-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('/assets/v2/fonts/GeistMono-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Jersey 10';src:url('/assets/v2/fonts/jersey-10-latin-ext-400-normal.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Jersey 10';src:url('/assets/v2/fonts/jersey-10-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* Boje su MangAI-jeve: tamna #0D1514 i mango #FFC93C; svijetla tema prati postavku uređaja (čitljivije na suncu). */
+:root{color-scheme:dark;--bg:#0D1514;--surface:#141F1D;--raised:#1C2A27;--line:#2A3634;--text:#EEF3F1;--muted:#9BAAA5;
+  --mango:#FFC93C;--ink:#0F1D1B;--act:#FFC93C;--ok:#8FD16A;--warn:#F5A14E;--info:#7CC2F3;--bad:#FF9A8B;
+  --sans:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--pixel:'Jersey 10','Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#FFFFFF;--surface:#F3F6F4;--raised:#E8EDEA;--line:#DDE3E0;--text:#0F1D1B;--muted:#5F6C68;
+  --act:#8A6100;--ok:#2F7A16;--warn:#A85408;--info:#17639E;--bad:#B3261E}}
+
 *{box-sizing:border-box}
-:root{--bg:#101614;--panel:#19221e;--line:#34403b;--text:#e8eeeb;--muted:#a7b6af;--accent:#f5ca57;--bad:#ffb4a9;--ok:#76d5ae}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--text);font:16px/1.5 var(--sans);-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit}
-button{background:var(--accent);color:#151c18;border:0;border-radius:8px;padding:9px 14px;font-weight:650;cursor:pointer}
-button.ghost{background:#26332c;color:var(--text);border:1px solid #405047;font-weight:500}
-button.small{padding:5px 10px;font-size:13px}
-button:disabled{opacity:.45;cursor:not-allowed}
-input,textarea,select{background:var(--bg);border:1px solid #405047;border-radius:8px;padding:8px 10px;width:100%}
-textarea{resize:vertical}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{touch-action:manipulation;cursor:pointer}
 [hidden]{display:none!important}
-.muted{color:var(--muted);font-size:13px}
-.bad{color:var(--bad)}.good{color:var(--ok)}
-#login{max-width:380px;margin:14vh auto;padding:20px}
-#app{display:flex;flex-direction:column;height:100dvh;max-width:1000px;margin:auto}
-header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
-header h1{font-size:17px;margin:0;white-space:nowrap}
-.chips{display:flex;gap:6px;flex:1;overflow-x:auto}
-.chips>:first-child{margin-left:auto}
-.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);white-space:nowrap}
-.chip.on{color:var(--ok);border-color:#3d6a57}.chip.off{color:var(--bad);border-color:#7a4a44}
-#agents{display:flex;gap:8px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line)}
-.agent{flex:0 0 158px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12.5px;line-height:1.4}
-.agent .role{display:none}
-@media(min-width:760px){.agent{flex:1 1 0;min-width:0}.agent .role{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.agent .name{font-weight:700;display:flex;align-items:center;gap:6px}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
-.agent .task{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-nav{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{background:none;color:var(--muted);border-radius:0;border-bottom:2px solid transparent;font-weight:500;padding:10px 14px;white-space:nowrap}
-nav button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
-main{flex:1;overflow-y:auto;padding:12px 14px}
-.msg{padding:9px 0;border-bottom:1px solid #222c27;overflow-wrap:anywhere}
-.msg .who{font-weight:700;font-size:13px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.msg .who small{font-weight:400;color:var(--muted)}
-.msg.by-system .body{color:var(--muted);font-size:13.5px;white-space:pre-wrap}
-.msg.by-user .body{white-space:pre-wrap}
-.msg.by-user{background:#141d19;margin:0 -14px;padding:9px 14px}
-.body p{margin:5px 0}.body ul{margin:5px 0;padding-left:20px}.body h4{margin:9px 0 3px;font-size:15px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:9px;overflow-wrap:anywhere}
-.card h3{margin:0 0 4px;font-size:15px}
-.st{font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 6px;background:#26332c;letter-spacing:.02em}
-.st.IN_PROGRESS,.st.QUEUED{color:var(--accent)}.st.COMPLETED{color:var(--ok)}.st.FAILED,.st.BLOCKED,.st.CANCELLED{color:var(--bad)}
-.st.WAITING_FOR_APPROVAL,.st.WAITING_FOR_AGENT,.st.REVIEW{color:#9cc7ff}
-details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:5px}
-pre{white-space:pre-wrap;margin:6px 0 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #222c27;vertical-align:top;overflow-wrap:normal;word-break:normal}
-.tw{overflow-x:auto}
-td:first-child{min-width:120px}
-th{color:var(--muted);font-weight:500}td.n,th.n{text-align:right;white-space:nowrap}
-progress{width:100%;height:8px;accent-color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-label{display:block;font-size:12.5px;color:var(--muted);margin:6px 0 3px}
-footer{border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
-#quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px}
-#quick button{flex:none}
-#compose{display:flex;gap:8px;align-items:flex-end}
-#text{min-height:44px;max-height:36vh}
-#work{min-height:19px;margin-top:4px}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.muted{color:var(--muted)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:550}
+.btn.pri{background:var(--mango);color:var(--ink);border-color:var(--mango);font-weight:650}
+.btn.sm{min-height:38px;padding:0 13px;font-size:15px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{width:100%;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--mango);vertical-align:-5px;margin-right:8px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+
+/* prijava */
+#login{max-width:400px;margin:0 auto;padding:calc(14vh + env(safe-area-inset-top)) 22px 22px}
+.brand{font:400 30px/1 var(--pixel);letter-spacing:.01em;white-space:nowrap}
+#login .brand{font-size:52px}
+#login p{margin:10px 0 18px}
+#loginErr{color:var(--bad);min-height:1.5em}
+
+/* ljuska aplikacije: visina prati vidljivi dio zaslona, pa tipkovnica ne prekriva polje za poruku */
+#app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100dvh);display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:6px;padding:calc(4px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 4px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+#top .brand{flex:1}
+.dots{display:flex;gap:5px;align-items:center;min-height:44px;padding:0 8px;background:none;border:0}
+.dots i,.typing i{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.dots i.off{background:none;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.dots i.on,.typing i.on{animation:work 1.1s ease-in-out infinite}
+@keyframes work{50%{transform:scale(.6);opacity:.55}}
+.spend{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spend.warn{color:var(--warn);border-color:var(--warn)}.spend.bad{color:var(--bad);border-color:var(--bad)}
+
+#alerts:empty{display:none}
+.alert{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 16px;font-size:14.5px;line-height:1.35;border-bottom:1px solid var(--line);background:var(--surface)}
+.alert span{flex:1}
+.alert::before{content:'';width:8px;height:8px;border-radius:2px;background:currentColor;flex:none}
+.alert.bad::before{color:var(--bad)}.alert.warn::before{color:var(--warn)}.alert.info::before{color:var(--info)}
+.alert button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14.5px;font-weight:550;flex:none}
+
+#main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.pane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.col{max-width:760px;margin:0 auto;width:100%}
+
+/* razgovor */
+#msgs{display:flex;flex-direction:column;gap:16px;padding:16px 16px 10px}
+.day{align-self:center;font-size:13px;color:var(--muted);padding:2px 0}
+.m-user{align-self:flex-end;max-width:88%;background:var(--mango);color:var(--ink);border-radius:18px 18px 5px 18px;padding:9px 14px 7px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m-user .t{display:block;font-size:12.5px;opacity:.72;text-align:right;margin-top:1px}
+.m-user.pending{opacity:.6}
+.m-agent{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px}
+.av{width:34px;height:34px;border-radius:9px;background:var(--c,var(--raised));color:#0F1D1B;display:grid;place-items:center;font:400 26px/1 var(--pixel);flex:none}
+.hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;line-height:1.3;margin-bottom:3px}
+.hd b{font-weight:650}
+.hd small{font-size:13px;color:var(--muted)}
+.m-int{margin-left:44px;border-left:3px solid var(--c,var(--line));padding:1px 0 1px 12px;font-size:15px;color:var(--muted)}
+.m-int .hd b{font-weight:600;color:var(--text);font-size:14.5px}
+.m-sys{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:14.5px;line-height:1.45;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.m-sys.warn{border-color:var(--warn);color:var(--text)}
+.body{overflow-wrap:anywhere;line-height:1.55}
+.body>:first-child{margin-top:0}.body>:last-child{margin-bottom:0}
+.body p{margin:0 0 .65em}
+.body ul,.body ol{margin:0 0 .65em;padding-left:1.3em}
+.body li{margin:.2em 0}
+.body h4{margin:1em 0 .3em;font-size:1em;font-weight:650}
+.body hr{border:0;border-top:1px solid var(--line);margin:.9em 0}
+.body blockquote{margin:0 0 .65em;padding-left:12px;border-left:3px solid var(--line);color:var(--muted)}
+.body code{font:.9em var(--mono);background:var(--raised);border-radius:5px;padding:1px 5px}
+.body pre{margin:0 0 .65em;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.body pre code{background:none;padding:0;font-size:13.5px}
+.body a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.tw{overflow-x:auto;margin:0 0 .65em;border:1px solid var(--line);border-radius:10px}
+.tw table{border-collapse:collapse;font-size:14.5px;min-width:100%}
+.tw th,.tw td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;min-width:104px;overflow-wrap:normal;word-break:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw th{font-weight:600;background:var(--surface)}
+.clamp:not(.open) .body{max-height:15.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.m-int.clamp:not(.open) .body{max-height:6.2em}
+.more{background:none;border:0;padding:8px 0 2px;min-height:36px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.typing{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:14.5px;padding:2px 16px 14px}
+.typing span{margin-left:3px}
+#empty{padding:22vh 24px 0;text-align:center}
+#empty p{margin:0 0 14px;color:var(--muted)}
+#empty .btn{display:block;width:100%;max-width:340px;margin:8px auto 0;text-align:left;height:auto;padding:11px 14px;font-weight:450;line-height:1.35}
+#newPill{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);min-height:38px;padding:0 16px;border-radius:19px;border:0;background:var(--mango);color:var(--ink);font-weight:650;font-size:14.5px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+
+/* polje za poruku */
+#composer{border-top:1px solid var(--line);padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+#compose{display:flex;align-items:flex-end;gap:6px}
+.rb{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:19px;line-height:1;padding:0}
+.rb[aria-expanded=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+#text{flex:1;min-width:0;min-height:44px;max-height:calc(var(--vh,100vh)*.38);border-radius:22px;padding:10px 15px;line-height:1.4;resize:none;display:block}
+#text:focus-visible{outline:0;border-color:var(--act)}
+#sendBtn{background:var(--mango);color:var(--ink);border-color:var(--mango)}
+#sendBtn:disabled{opacity:.4}
+#tray{padding:2px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 13px 0 9px;border-radius:20px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.chip i{width:14px;height:14px;border-radius:4px;background:var(--c,var(--muted))}
+.cmds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmd{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;min-height:54px;line-height:1.25}
+.cmd b{display:block;font-weight:600;font-size:15px}
+.cmd small{color:var(--muted);font-size:13px}
+
+/* donja traka */
+#side{border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs{display:flex}
+#tabs button{flex:1;min-width:0;background:none;border:0;color:var(--muted);padding:6px 2px 5px;font-size:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+#tabs .ic{width:56px;height:30px;border-radius:15px;display:grid;place-items:center}
+#tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[aria-selected=true]{color:var(--text);font-weight:600}
+#tabs button[aria-selected=true] .ic{background:var(--mango);color:var(--ink)}
+#badge{position:absolute;top:2px;left:calc(50% + 10px);min-width:19px;height:19px;border-radius:10px;background:var(--bad);color:var(--bg);font-size:12px;font-weight:700;line-height:19px;text-align:center;padding:0 5px}
+.d-only{display:none}
+@media(max-width:899px){.kb #side{display:none}}
+
+/* pregledi: zadaci, trošak, odobrenja, više */
+#view>.col{padding:14px 16px 28px}
+h2{font-size:21px;font-weight:650;margin:2px 0 12px;line-height:1.2}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;overflow-wrap:anywhere}
+.card h3{margin:6px 0 4px;font-size:16px;font-weight:600;line-height:1.35}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.line .sp{margin-left:auto;font-variant-numeric:tabular-nums}
+.pill{font-size:13px;font-weight:600;border-radius:7px;padding:2px 8px;background:var(--raised);white-space:nowrap}
+.pill.ok{color:var(--ok)}.pill.act{color:var(--act)}.pill.bad{color:var(--bad)}.pill.info{color:var(--info)}.pill.mut{color:var(--muted)}
+.meta{font-size:14px;color:var(--muted);line-height:1.4}
+.err{color:var(--bad);font-size:14.5px;margin-top:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.fold>summary{font-size:14.5px;font-weight:600;padding:8px 0 4px;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.fold[open]>summary{margin-bottom:4px}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;font-weight:550;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.meter{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.meter .lbl{font-size:14px;color:var(--muted)}
+.meter .num{font:400 34px/1.05 var(--pixel);margin-top:2px;white-space:nowrap}
+.meter .of{font-size:13px;color:var(--muted);min-height:1.4em}
+.bar{height:6px;border-radius:3px;background:var(--raised);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--mango);border-radius:3px}
+.bar.warn i{background:var(--warn)}.bar.bad i{background:var(--bad)}
+.note{font-size:14px;color:var(--muted);line-height:1.45;margin:0 0 12px}
+.sec{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:10px}
+.sec>summary{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:54px;font-weight:600}
+.sec>summary small{font-weight:400;color:var(--muted);font-size:14px;margin-left:auto;text-align:right}
+.sec>summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 4px;flex:none}
+.sec[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.sec>.in{padding:2px 14px 14px}
+.rowi{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.rowi:first-child{border-top:0}
+.rowi .k{flex:1;min-width:0}
+.rowi .sub{font-size:13.5px;color:var(--muted);line-height:1.4}
+.rowi .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:550}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.sub-sec{border-top:1px solid var(--line);padding:6px 0}
+.sub-sec>summary{min-height:44px;display:flex;align-items:center;gap:9px;font-weight:550}
+.sub-sec>summary i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.out{white-space:pre-wrap;font-size:14.5px;line-height:1.45;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+#toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:min(92%,420px);padding:10px 16px;border-radius:12px;background:var(--text);color:var(--bg);font-size:14.5px;font-weight:550;line-height:1.35;text-align:center;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#toast.bad{background:var(--bad);color:#0F1D1B}
+
+/* tim: donji list */
+#sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;background:rgba(0,0,0,.5)}
+#sheet .panel{width:100%;max-height:82%;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+#sheet .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 10px}
+.mem{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 11px;align-items:center;padding:11px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.mem:first-of-type{border-top:0}
+.mem .av{grid-row:span 2}
+.mem b{font-weight:600}
+.mem .r{font-size:14px;color:var(--muted);grid-column:2/4;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem .u{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+@media(min-width:900px){
+  #app{display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+  #side{grid-column:1;grid-row:1/-1;border-top:0;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+  #top,#alerts,#main,#composer{grid-column:2}
+  #top{grid-row:1}#alerts{grid-row:2}#main{grid-row:3}#composer{grid-row:4}
+  #top{justify-content:flex-end;min-height:56px}
+  #top .brand,#teamBtn{display:none}
+  .d-only{display:block}
+  #side .brand{padding:0 10px;font-size:34px}
+  #tabs{flex-direction:column;gap:2px}
+  #tabs button{flex-direction:row;justify-content:flex-start;gap:8px;min-height:46px;padding:0 6px;font-size:15.5px;border-radius:12px}
+  #tabs .ic{width:44px}
+  #tabs button[aria-selected=true]{background:var(--surface)}
+  #badge{position:static;margin-left:auto;margin-right:6px}
+  #teamSide .mem{padding:9px 10px}
+  #composer{padding:12px 20px 16px}
+  #compose,#tray{max-width:760px;margin-left:auto;margin-right:auto}
+  .cmds{grid-template-columns:repeat(4,1fr)}
+  #sheet{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <section id="login" hidden>
-  <h1>MangAI ured</h1>
-  <p class="muted">Privatni radni prostor. Prijava administratorskom lozinkom.</p>
-  <form id="loginForm"><label for="pw">Lozinka</label><input id="pw" type="password" autocomplete="current-password" required>
-  <button style="margin-top:12px;width:100%">Prijavi se</button></form>
-  <p id="loginErr" class="bad" role="alert"></p>
+  <div class="brand">MangAI ured</div>
+  <p class="muted">Privatni radni prostor. Prijavi se administratorskom lozinkom.</p>
+  <form id="loginForm">
+    <input type="text" name="username" autocomplete="username" value="admin" hidden>
+    <label for="pw">Lozinka</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn pri wide" style="margin-top:14px">Prijavi se</button>
+  </form>
+  <p id="loginErr" role="alert"></p>
 </section>
 
 <div id="app" hidden>
-  <header><h1>MangAI ured</h1><div class="chips" id="chips"></div><button class="ghost small" id="logout">Odjava</button></header>
-  <div id="agents" aria-label="Agenti"></div>
-  <nav role="tablist" id="tabs"></nav>
-  <main id="main" aria-live="polite"></main>
-  <footer id="footer">
-    <div id="quick"></div>
+  <header id="top">
+    <div class="brand">MangAI ured</div>
+    <button id="teamBtn" class="dots" type="button" aria-label="Tim: stanje agenata"></button>
+    <button id="spend" class="spend" type="button" aria-label="Današnja potrošnja"></button>
+  </header>
+  <div id="alerts"></div>
+  <main id="main">
+    <section id="chat" class="pane" aria-label="Razgovor">
+      <div id="empty" hidden>
+        <p>Napiši što treba napraviti. Poruku bez oznake raspoređuje Orchestrator.</p>
+        <button class="btn" type="button" data-fill="Što je najkraći put do prvog plaćenog računa?">Što je najkraći put do prvog plaćenog računa?</button>
+        <button class="btn" type="button" data-fill="@all Gdje je tko stao i što je sljedeći korak?">@all Gdje je tko stao i što je sljedeći korak?</button>
+      </div>
+      <div id="msgs" class="col" aria-live="polite"></div>
+      <div id="typing" class="typing col" role="status" hidden></div>
+    </section>
+    <section id="view" class="pane" hidden></section>
+    <button id="newPill" type="button" hidden>Nove poruke</button>
+    <div id="toast" role="status" hidden></div>
+  </main>
+  <footer id="composer">
+    <div id="tray" hidden></div>
     <form id="compose">
-      <textarea id="text" rows="1" maxlength="8000" placeholder="Poruka timu…" aria-label="Poruka timu"></textarea>
-      <button id="sendBtn">Pošalji</button>
+      <button class="rb" id="atBtn" type="button" aria-label="Kome: odaberi agente" aria-expanded="false">@</button>
+      <button class="rb" id="cmdBtn" type="button" aria-label="Naredbe" aria-expanded="false">/</button>
+      <textarea id="text" rows="1" maxlength="8000" placeholder="Poruka timu" aria-label="Poruka timu"></textarea>
+      <button class="rb" id="sendBtn" aria-label="Pošalji"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
     </form>
-    <div id="work" class="muted" role="status"></div>
   </footer>
+  <aside id="side">
+    <div class="brand d-only">MangAI ured</div>
+    <nav id="tabs" role="tablist" aria-label="Dijelovi ureda">
+      <button role="tab" data-tab="chat" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5z"/></svg></span>Razgovor</button>
+      <button role="tab" data-tab="tasks" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.4 1.4L7.5 4.8M3.5 12l1.4 1.4 2.6-2.6M3.5 18l1.4 1.4 2.6-2.6"/></svg></span>Zadaci</button>
+      <button role="tab" data-tab="cost" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5M2.5 20h19"/></svg></span>Trošak</button>
+      <button role="tab" data-tab="approvals" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6zM9 12l2.2 2.2L15 10.5"/></svg></span>Odobrenja<span id="badge" hidden></span></button>
+      <button role="tab" data-tab="more" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Više</button>
+    </nav>
+    <div id="teamSide" class="d-only"></div>
+  </aside>
+  <div id="sheet" hidden><div class="panel" role="dialog" aria-label="Tim"><div class="grab"></div><h2>Tim</h2><p class="note">Dodirni agenta da mu pišeš. Iznos je potrošnja ovaj mjesec.</p><div id="teamList"></div></div></div>
 </div>
 
 <script>
 'use strict';
 const API = '/api/admin/office';
 const $ = (id) => document.getElementById(id);
-const KIND = { question: 'pitanje', review_request: 'traži reviziju', challenge: 'osporava', subtask: 'podzadatak', opinion: 'mišljenje', review: 'revizija', result: 'rezultat', answer: 'odgovor', plan: 'plan', approval: 'traži odobrenje', notice: 'obavijest' };
-const TABS = [['chat', 'Razgovor'], ['tasks', 'Zadaci'], ['cost', 'Potrošnja'], ['approvals', 'Odobrenja'], ['settings', 'Postavke']];
+const ROOT = document.documentElement;
+const KIND = { question: 'pitanje', review_request: 'traži reviziju', challenge: 'osporava', subtask: 'podzadatak', opinion: 'mišljenje', review: 'revizija', result: 'rezultat', answer: 'odgovor', plan: 'plan', approval: 'traži odobrenje' };
 const TASK_KINDS = [['route', 'raspodjela'], ['plan', 'plan'], ['chat', 'izravni odgovor'], ['opinion', 'mišljenje'], ['review', 'revizija'], ['synthesis', 'objedinjavanje'], ['subtask', 'podzadatak'], ['answer', 'odgovor kolegi'], ['daily', 'dnevni izvještaj'], ['critical', 'uz !vazno']];
-let S = null, M = [], lastId = 0, tab = 'chat', busy = 0, timer = null, sending = false, check = null, stick = true, idleUntil = 0;
+const ST = { BACKLOG: ['na čekanju', 'mut'], QUEUED: ['u redu', 'act'], IN_PROGRESS: ['radi', 'act'], WAITING_FOR_AGENT: ['čeka kolegu', 'info'], WAITING_FOR_APPROVAL: ['čeka tvoje odobrenje', 'info'],
+  BLOCKED: ['blokiran', 'bad'], REVIEW: ['na reviziji', 'info'], COMPLETED: ['gotovo', 'ok'], FAILED: ['nije uspio', 'bad'], CANCELLED: ['zaustavljen', 'mut'],
+  PENDING: ['čeka tebe', 'act'], APPROVED: ['odobreno', 'ok'], REJECTED: ['odbijeno', 'bad'] };
+const LINK = { ok: ['spojeno', 'ok'], missing: ['nedostaje', 'bad'], error: ['ne radi', 'bad'], pending: ['čeka prvu provjeru', 'info'], unavailable: ['nije u ovoj fazi', 'mut'] };
+let S = null, M = [], lastId = 0, tab = 'chat', viewTab = null, busy = 0, timer = null, sending = false, check = null, idleUntil = 0;
+let shown = 0, lastDay = '', stick = true, offline = false, taskFilter = 'open', openSec = null, tray = null, toastTimer = null, viewSig = '';
 
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
@@ -115,10 +308,20 @@ function el(tag, attrs, ...kids) {
   for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) n.append(k);
   return n;
 }
-const usd = (n) => '$' + Number(n || 0).toFixed(Number(n) >= 10 ? 2 : 4);
-const time = (t) => (t ? new Date(t).toLocaleString('hr-HR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+const usd = (n) => { n = Number(n || 0); return n === 0 ? '$0' : '$' + (n >= 1 ? n.toFixed(2) : n >= 0.01 ? n.toFixed(3) : n.toFixed(4)); };
+const money = (n) => { n = Number(n || 0); return n === 0 ? '$0' : n < 0.01 ? '<$0.01' : '$' + n.toFixed(2); };
+const kilo = (n) => { n = Number(n || 0); return n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1000 ? Math.round(n / 1000) + ' k' : String(n); };
+const hm = (t) => new Date(t).toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' });
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const when = (t) => { if (!t) return '—'; const d = new Date(t); return (sameDay(d, new Date()) ? '' : d.toLocaleDateString('hr-HR', { day: 'numeric', month: 'numeric' }) + ' ') + hm(t); };
+const dayLabel = (t) => { const d = new Date(t), now = new Date(), y = new Date(now.getTime() - 864e5); return sameDay(d, now) ? 'Danas' : sameDay(d, y) ? 'Jučer' : d.toLocaleDateString('hr-HR', { weekday: 'long', day: 'numeric', month: 'long' }); };
 const agent = (id) => (S && S.agents.find((a) => a.id === id)) || null;
 const who = (id) => (id === 'user' ? 'Ti' : id === 'system' ? 'Sustav' : id === 'all' ? 'svi' : (agent(id) || {}).name || id);
+const color = (a) => (a && /^#[0-9a-f]{3,8}$/i.test(a.color || '') ? a.color : '#9BAAA5');
+const avatar = (a) => el('span', { class: 'av', style: '--c:' + color(a), text: ((a && a.name) || '?').charAt(0).toUpperCase(), 'aria-hidden': 'true' });
+const pill = (map, key) => el('span', { class: 'pill ' + (map[key] || ['', 'mut'])[1], text: (map[key] || [String(key).toLowerCase()])[0] });
+const integ = (start) => S.integrations.find((i) => i.name.startsWith(start));
+const coarse = matchMedia('(pointer:coarse)').matches;
 
 async function call(body) {
   const r = await fetch(body === undefined ? API + '?od=' + lastId : API, {
@@ -130,218 +333,334 @@ async function call(body) {
   return d;
 }
 
-/* tekst agenata: siguran prikaz (naslovi, popisi, podebljano) bez umetanja HTML-a */
+function toast(text, bad) {
+  const t = $('toast'); t.textContent = text; t.className = bad ? 'bad' : ''; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, bad ? 6000 : 2600);
+}
+
+/* Tekst agenata: siguran prikaz bez umetanja HTML-a (naslovi, popisi, tablice, kod, podebljano, https poveznice). */
+function inline(s, into) {
+  const re = /(\*\*[^*\n]+\*\*|`[^`\n]+`|https:\/\/[^\s<>()"]*[^\s<>()".,;:!?])/g; let last = 0, m;
+  while ((m = re.exec(s))) {
+    if (m.index > last) into.append(s.slice(last, m.index));
+    const t = m[0];
+    if (t.startsWith('**')) into.append(el('strong', { text: t.slice(2, -2) }));
+    else if (t.startsWith('`')) into.append(el('code', { text: t.slice(1, -1) }));
+    else into.append(el('a', { href: t, target: '_blank', rel: 'noopener noreferrer', text: t.replace(/^https:\/\//, '') }));
+    last = m.index + t.length;
+  }
+  if (last < s.length) into.append(s.slice(last));
+  return into;
+}
 function rich(text) {
-  const box = el('div', { class: 'body' }); let list = null;
-  const inline = (s, into) => { s.split(/(\*\*[^*]+\*\*)/).forEach((p) => into.append(/^\*\*[^*]+\*\*$/.test(p) ? el('strong', { text: p.slice(2, -2) }) : p)); return into; };
-  String(text || '').split('\n').forEach((line) => {
-    const t = line.trim();
-    const b = /^[-*•]\s+(.*)$/.exec(t) || /^\d+[.)]\s+(.*)$/.exec(t);
-    if (b) { if (!list) { list = el('ul'); box.append(list); } list.append(inline(/^\d/.test(t) ? t : b[1], el('li'))); return; }
+  const box = el('div', { class: 'body' }); const L = String(text || '').replace(/\r/g, '').split('\n'); let list = null;
+  const cells = (row) => row.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  for (let i = 0; i < L.length; i++) {
+    const t = L[i].trim();
+    if (/^```/.test(t)) {
+      const buf = []; i++;
+      while (i < L.length && !/^```/.test(L[i].trim())) buf.push(L[i++]);
+      box.append(el('pre', {}, el('code', { text: buf.join('\n') }))); list = null; continue;
+    }
+    if (/^\|.+\|$/.test(t) && i + 1 < L.length && /^\|?[\s:|-]*-[\s:|-]*\|?$/.test(L[i + 1].trim())) {
+      const table = el('table', {}, el('tr', {}, ...cells(t).map((c) => inline(c, el('th'))))); i += 2;
+      while (i < L.length && /^\|.+\|$/.test(L[i].trim())) table.append(el('tr', {}, ...cells(L[i++]).map((c) => inline(c, el('td')))));
+      i--; box.append(el('div', { class: 'tw' }, table)); list = null; continue;
+    }
+    const ul = /^[-*•]\s+(.*)$/.exec(t), ol = /^(\d+)[.)]\s+(.*)$/.exec(t);
+    if (ul || ol) {
+      const tag = ul ? 'UL' : 'OL';
+      if (!list || list.tagName !== tag) { list = el(tag.toLowerCase()); box.append(list); }
+      list.append(inline(ul ? ul[1] : ol[2], el('li', ol ? { value: Number(ol[1]) } : {}))); continue;
+    }
     list = null;
-    if (!t) return;
-    const h = /^#{1,4}\s+(.*)$/.exec(t);
-    box.append(inline(h ? h[1] : t, el(h ? 'h4' : 'p')));
-  });
+    if (!t) continue;
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) { box.append(el('hr')); continue; }
+    const h = /^#{1,4}\s+(.*)$/.exec(t), q = /^>\s?(.*)$/.exec(t);
+    box.append(inline(h ? h[1].replace(/\*\*/g, '') : q ? q[1] : t, el(h ? 'h4' : q ? 'blockquote' : 'p')));
+  }
   return box;
 }
 
-/* ---------- prikaz ---------- */
-function renderTop() {
-  const mode = S.integrations.find((i) => i.name === 'Anthropic API');
-  const gh = S.integrations.find((i) => i.name.startsWith('GitHub baza'));
-  $('chips').replaceChildren(...[
-    el('span', { class: 'chip ' + (mode.status === 'ok' ? 'on' : 'off'), text: 'Anthropic' + (mode.status === 'ok' ? '' : ': nije spojen') }),
-    el('span', { class: 'chip ' + (gh.status === 'ok' ? 'on' : 'off'), text: 'Kontekst' + (gh.status === 'ok' ? '' : ': nije spojen') }),
-    S.paused === true ? el('span', { class: 'chip off', text: 'PAUZA' }) : null,
-    el('span', { class: 'chip', text: 'danas ' + usd(S.usage.day) + ' / $' + S.limits.daily_usd })
-  ].filter(Boolean));
-  const label = { IN_PROGRESS: 'radi', WAITING_FOR_AGENT: 'čeka kolegu', REVIEW: 'čeka reviziju', QUEUED: 'u redu' };
-  $('agents').replaceChildren(...S.agents.map((a) => el('div', { class: 'agent', title: a.role },
-    el('div', { class: 'name' }, el('span', { class: 'dot', style: 'background:' + a.color }), a.name),
-    el('div', { class: 'muted role', text: a.role }),
-    el('div', { class: !a.enabled ? 'bad' : a.active && a.active.status === 'IN_PROGRESS' ? 'good' : '', text: (!a.enabled ? 'isključen' : a.active ? label[a.active.status] : 'slobodan') + ' · ' + usd(a.month_usd) }),
-    el('div', { class: 'task muted', title: a.active ? a.active.title : a.role, text: a.active ? '#' + a.active.id + ' ' + a.active.title : a.calls + ' poziva ovaj mjesec' }))));
-  const pend = S.counts.pending_approvals;
-  $('tabs').replaceChildren(...TABS.map(([id, name]) => el('button', { role: 'tab', 'aria-selected': String(tab === id), text: name + (id === 'approvals' && pend ? ' (' + pend + ')' : ''), onclick: () => { tab = id; stick = true; render(true); } })));
-  $('footer').hidden = tab !== 'chat';
-  const n = S.counts.working + S.counts.runnable;
-  $('work').textContent = n ? 'U tijeku: ' + S.counts.working + ' · čeka: ' + S.counts.runnable + (S.tick && S.tick.enabled ? ' · pozadinski rad uključen' : ' · drži karticu otvorenom dok rade (pozadinski rad je isključen)') : '';
+/* ---------- okvir: gornja traka, upozorenja, tim ---------- */
+function goMore(key) { openSec = key; setTab('more', true); }
+
+function member(a, onpick) {
+  const st = !a.enabled ? 'isključen' : a.active ? ST[a.active.status][0] + ': #' + a.active.id + ' ' + a.active.title : a.role;
+  return el('button', { class: 'mem', type: 'button', onclick: () => onpick(a) }, avatar(a), el('b', { text: a.name }), el('span', { class: 'u', text: usd(a.month_usd) }), el('span', { class: 'r', text: st }));
 }
 
-function message(m) {
-  const a = agent(m.author);
-  const cls = m.author === 'user' ? 'by-user' : m.author === 'system' ? 'by-system' : 'by-agent';
-  const head = el('div', { class: 'who' },
-    el('span', { style: a ? 'color:' + a.color : '', text: who(m.author) + (m.to_agents.length ? ' → ' + m.to_agents.map(who).join(', ') : '') }),
-    el('small', { text: [KIND[m.kind], m.task_id ? 'zadatak #' + m.task_id : null, time(m.created_at)].filter(Boolean).join(' · ') }));
-  return el('div', { class: 'msg ' + cls }, head, cls === 'by-agent' ? rich(m.content) : el('div', { class: 'body', text: m.content }));
+function renderChrome() {
+  const L = S.limits, u = S.usage;
+  $('teamBtn').replaceChildren(...S.agents.map((a) => el('i', { class: !a.enabled ? 'off' : a.active && a.active.status === 'IN_PROGRESS' ? 'on' : '', style: '--c:' + color(a) })));
+  const share = L.daily_usd ? u.day / L.daily_usd : 0;
+  $('spend').textContent = money(u.day) + ' danas';
+  $('spend').className = 'spend' + (share >= 0.9 ? ' bad' : share >= 0.75 ? ' warn' : '');
+
+  const out = [];
+  const A = (tone, text, btn, fn) => el('div', { class: 'alert ' + tone }, el('span', { text }), btn ? el('button', { type: 'button', text: btn, onclick: fn }) : null);
+  const an = integ('Anthropic API'), gh = integ('GitHub baza'), pend = S.counts.pending_approvals;
+  if (offline) out.push(A('warn', 'Nema veze. Pokušavam ponovno.'));
+  if (an && an.status !== 'ok') out.push(A('bad', 'Anthropic nije spojen, pa agenti ne mogu odgovarati.', 'Veze', () => goMore('veze')));
+  if (gh && gh.status === 'error') out.push(A('bad', 'Baza znanja nije spojena. Agenti ne primaju poruke dok ne proradi.', 'Zašto', () => goMore('veze')));
+  if (gh && gh.status === 'missing') out.push(A('warn', 'Baza znanja nije postavljena, agenti rade bez poslovnog konteksta.', 'Veze', () => goMore('veze')));
+  if (S.paused === true) out.push(A('info', 'Pauza: agenti ne pokreću nove autonomne aktivnosti.', 'Nastavi', () => command('/resume')));
+  if (pend && tab !== 'approvals') out.push(A('info', pend === 1 ? 'Jedan zahtjev čeka tvoje odobrenje.' : pend + ' zahtjeva čeka tvoje odobrenje.', 'Otvori', () => setTab('approvals')));
+  if (share >= 0.9 && tab !== 'cost') out.push(A('warn', 'Potrošeno je ' + Math.round(share * 100) + ' % dnevnog limita.', 'Trošak', () => setTab('cost')));
+  $('alerts').replaceChildren(...out.slice(0, 2));
+
+  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  $('badge').textContent = pend || ''; $('badge').hidden = !pend;
+  const pick = (a) => { $('sheet').hidden = true; mention('@' + a.id); };
+  $('teamSide').replaceChildren(...S.agents.map((a) => member(a, pick)));
+  if (!$('sheet').hidden) $('teamList').replaceChildren(...S.agents.map((a) => member(a, pick)));
+
+  const working = S.agents.filter((a) => a.active && a.active.status === 'IN_PROGRESS');
+  const n = S.counts.working + S.counts.runnable, ty = $('typing');
+  if (n) {
+    const names = working.map((a) => a.name);
+    const txt = !names.length ? 'Zadaci čekaju na red' : names.length === 1 ? names[0] + ' radi' : names.slice(0, -1).join(', ') + ' i ' + names[names.length - 1] + ' rade';
+    ty.replaceChildren(...working.map((a) => el('i', { class: 'on', style: '--c:' + color(a) })),
+      el('span', { text: txt + (S.counts.runnable ? ' · u redu ' + S.counts.runnable : '') + (S.tick && S.tick.enabled ? '' : ' · radi dok je ured otvoren') }));
+  }
+  ty.hidden = !n;
 }
 
-function viewChat() {
-  if (!M.length) return [el('p', { class: 'muted', text: 'Još nema poruka. Napiši zadatak; bez oznake ga raspoređuje orchestrator, a /help pokazuje naredbe.' })];
-  return M.map(message);
+/* ---------- razgovor: poruke se dodaju, ne crtaju iznova, pa čitanje i pomicanje ostaju mirni ---------- */
+function node(m, old) {
+  if (m.author === 'user') {
+    return el('div', { class: 'm-user' }, m.content, el('span', { class: 't', text: hm(m.created_at) + (m.to_agents.length ? ' · za: ' + m.to_agents.map(who).join(', ') : '') }));
+  }
+  if (m.author === 'system') return el('div', { class: 'm-sys' + (/blokiran|nije spojen|nije uspio|nisam proslijedio|upozorenje/i.test(m.content) ? ' warn' : ''), text: m.content });
+  const a = agent(m.author), internal = m.to_agents.length > 0;
+  const long = internal ? m.content.length > 260 : old && m.content.length > 1400;
+  const meta = [KIND[m.kind], m.task_id ? '#' + m.task_id : null, hm(m.created_at)].filter(Boolean).join(' · ');
+  const head = el('div', { class: 'hd' }, el('b', { text: who(m.author) + (internal ? ' → ' + m.to_agents.map(who).join(', ') : '') }), el('small', { text: meta }));
+  const wrap = el('div', { class: (internal ? 'm-int' : 'm-agent') + (long ? ' clamp' : ''), style: '--c:' + color(a) });
+  const more = long ? el('button', { class: 'more', type: 'button', text: 'Prikaži cijelo', onclick: (e) => { e.target.textContent = wrap.classList.toggle('open') ? 'Skrati' : 'Prikaži cijelo'; } }) : null;
+  if (internal) wrap.append(head, rich(m.content), more || '');
+  else wrap.append(avatar(a), el('div', {}, head, rich(m.content), more || ''));
+  return wrap;
 }
 
+function toBottom() { const p = $('chat'); p.scrollTop = p.scrollHeight; $('newPill').hidden = true; }
+
+function paintChat(reset) {
+  const box = $('msgs'), pane = $('chat');
+  if (reset) { box.replaceChildren(); shown = 0; lastDay = ''; }
+  const first = shown === 0, add = M.length - shown;
+  const near = pane.scrollHeight - pane.scrollTop - pane.clientHeight < 140;
+  for (; shown < M.length; shown++) {
+    const m = M[shown], d = new Date(m.created_at).toDateString();
+    if (d !== lastDay) { lastDay = d; box.append(el('div', { class: 'day', text: dayLabel(m.created_at) })); }
+    box.append(node(m, first && shown < M.length - 4));
+  }
+  $('empty').hidden = M.length > 0;
+  if (!add || tab !== 'chat') return;
+  if (first || stick || near) toBottom(); else $('newPill').hidden = false;
+  stick = false;
+}
+
+/* ---------- zadaci ---------- */
 function viewTasks() {
-  if (!S.tasks.length) return [el('p', { class: 'muted', text: 'Nema zadataka.' })];
-  return S.tasks.map((t) => {
-    const link = (t.links || [])[0];
-    const open = !['COMPLETED', 'FAILED', 'CANCELLED'].includes(t.status);
+  const isOpen = (t) => !['COMPLETED', 'FAILED', 'CANCELLED'].includes(t.status);
+  const open = S.tasks.filter(isOpen), list = taskFilter === 'open' ? open : S.tasks;
+  const kind = Object.fromEntries(TASK_KINDS);
+  const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Koji zadaci' },
+    el('button', { type: 'button', 'aria-pressed': String(taskFilter === 'open'), text: 'Otvoreni · ' + open.length, onclick: () => { taskFilter = 'open'; renderView(true); } }),
+    el('button', { type: 'button', 'aria-pressed': String(taskFilter === 'all'), text: 'Svi · ' + S.tasks.length, onclick: () => { taskFilter = 'all'; renderView(true); } }));
+  const cards = list.map((t) => {
+    const link = (t.links || [])[0], spent = Number(t.actual_cost_usd || 0);
     return el('div', { class: 'card' },
-      el('div', { class: 'row' }, el('span', { class: 'st ' + t.status, text: t.status }), el('strong', { text: '#' + t.id + ' · ' + who(t.agent_id) }),
-        el('span', { class: 'muted', text: t.kind + ' · prioritet ' + t.priority + ' · ' + t.project })),
+      el('div', { class: 'line' }, pill(ST, t.status), el('span', { class: 'meta', text: '#' + t.id + ' · ' + who(t.agent_id) }),
+        el('span', { class: 'sp meta', text: spent ? usd(spent) : t.est_cost_usd !== null && isOpen(t) ? 'do ' + usd(t.est_cost_usd) : '' })),
       el('h3', { text: t.title }),
-      el('div', { class: 'muted', text: [
-        t.depends_on.length ? 'ovisi o: ' + t.depends_on.map((d) => '#' + d).join(', ') : null,
-        t.parent_id ? 'podzadatak od #' + t.parent_id : null,
-        'procjena ' + (t.est_cost_usd === null ? '—' : usd(t.est_cost_usd)) + ' · stvarno ' + usd(t.actual_cost_usd),
-        'početak ' + time(t.started_at) + ' · kraj ' + time(t.finished_at),
-        t.approvals.length ? 'odobrenja: ' + t.approvals.map((x) => '#' + x).join(', ') : null,
-        t.attempts > 1 ? 'pokušaj ' + t.attempts : null
-      ].filter(Boolean).join(' · ') }),
-      t.error ? el('div', { class: 'bad', text: t.error }) : null,
-      t.result ? el('details', {}, el('summary', { text: 'Rezultat' }), rich(t.result)) : null,
-      link ? el('details', {}, el('summary', { text: 'Korišteni izvori (' + link.docs.length + ')' }), el('pre', { text: link.repo + ' @ ' + String(link.commit).slice(0, 12) + '\n' + link.docs.join('\n') })) : null,
-      el('div', { class: 'row', style: 'margin-top:7px' },
-        open ? el('button', { class: 'ghost small', text: 'Zaustavi', onclick: () => command('/stop ' + t.id) }) : null,
-        ['BLOCKED', 'FAILED', 'CANCELLED'].includes(t.status) ? el('button', { class: 'ghost small', text: 'Ponovi', onclick: () => command('/retry ' + t.id) }) : null));
+      el('div', { class: 'meta', text: [kind[t.kind] || t.kind, t.project && t.project !== 'Općenito' ? t.project : null,
+        t.finished_at && !isOpen(t) ? 'kraj ' + when(t.finished_at) : t.started_at ? 'početak ' + when(t.started_at) : 'upisan ' + when(t.created_at),
+        t.depends_on.length ? 'čeka ' + t.depends_on.map((d) => '#' + d).join(', ') : null, t.parent_id ? 'podzadatak od #' + t.parent_id : null,
+        t.approvals.length ? 'odobrenja ' + t.approvals.map((x) => '#' + x).join(', ') : null, t.attempts > 1 ? 'pokušaj ' + t.attempts : null].filter(Boolean).join(' · ') }),
+      t.error ? el('div', { class: 'err', text: t.error }) : null,
+      t.result ? el('details', { class: 'fold', 'data-key': 'r' + t.id }, el('summary', { text: 'Rezultat' }), rich(t.result)) : null,
+      link && link.docs.length ? el('details', { class: 'fold', 'data-key': 's' + t.id }, el('summary', { text: 'Korišteni dokumenti · ' + link.docs.length }),
+        el('div', { class: 'meta', style: 'white-space:pre-wrap', text: link.docs.join('\n') + '\n' + link.repo + ' @ ' + String(link.commit).slice(0, 12) })) : null,
+      isOpen(t) || ['BLOCKED', 'FAILED', 'CANCELLED'].includes(t.status) ? el('div', { class: 'acts' },
+        t.status === 'WAITING_FOR_APPROVAL' ? el('button', { class: 'btn pri sm', type: 'button', text: 'Otvori odobrenje', onclick: () => setTab('approvals') }) : null,
+        isOpen(t) ? el('button', { class: 'btn sm', type: 'button', text: 'Zaustavi', onclick: () => command('/stop ' + t.id) }) : null,
+        ['BLOCKED', 'FAILED', 'CANCELLED'].includes(t.status) ? el('button', { class: 'btn sm', type: 'button', text: 'Ponovi', onclick: () => command('/retry ' + t.id) }) : null) : null);
   });
+  return [el('h2', { text: 'Zadaci' }), seg, ...(cards.length ? cards : [el('p', { class: 'note', text: taskFilter === 'open' ? 'Nema otvorenih zadataka. Novi nastaje čim pošalješ poruku u Razgovoru.' : 'Još nema zadataka.' })])];
 }
 
-function usageTable(title, rows) {
-  return el('div', { class: 'card' }, el('h3', { text: title }), rows.length ? el('div', { class: 'tw' }, el('table', {},
-    el('tr', {}, el('th', { text: '' }), el('th', { class: 'n', text: 'USD' }), el('th', { class: 'n', text: 'poziva' }), el('th', { class: 'n', text: 'ulaz / izlaz' }), el('th', { class: 'n', text: 'keš čit. / pis.' })),
-    ...rows.map((r) => el('tr', {}, el('td', { text: who(r.k) }), el('td', { class: 'n', text: usd(r.usd) }), el('td', { class: 'n', text: r.n }),
-      el('td', { class: 'n', text: r.tin + ' / ' + r.tout }), el('td', { class: 'n', text: r.cr + ' / ' + r.cw }))))) : el('p', { class: 'muted', text: 'Nema poziva ovaj mjesec.' }));
+/* ---------- trošak ---------- */
+function usageSec(key, title, rows, open) {
+  return el('details', { class: 'sec', 'data-key': key, open: open || openSec === key }, el('summary', {}, el('span', { text: title }), el('small', { text: rows.length ? usd(rows.reduce((s, r) => s + Number(r.usd || 0), 0)) : '' })),
+    el('div', { class: 'in' }, ...(rows.length ? rows.map((r) => el('div', { class: 'rowi' },
+      el('div', { class: 'k' }, el('div', { text: who(r.k) }), el('div', { class: 'sub', text: r.n + (Number(r.n) === 1 ? ' poziv' : ' poziva') + (r.tin === undefined ? '' : ' · ulaz ' + kilo(r.tin) + ' · izlaz ' + kilo(r.tout) + (Number(r.cr) ? ' · iz keša ' + kilo(r.cr) : '')) })),
+      el('div', { class: 'v', text: usd(r.usd) }))) : [el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Nema poziva u ovom razdoblju.' })])));
 }
-
 function viewCost() {
   const u = S.usage, L = S.limits;
-  const meter = (name, v, max) => el('div', { class: 'card' }, el('h3', { text: name }), el('div', { text: usd(v) + (max ? ' / $' + max : '') }), max ? el('progress', { max, value: Math.min(max, v) }) : null);
-  return [
-    el('div', { class: 'grid' }, meter('Danas', u.day, L.daily_usd), meter('Ovaj tjedan', u.week), meter('Ovaj mjesec', u.month, L.monthly_usd)),
-    el('p', { class: 'muted', text: 'Procjena sustava: stvarni tokeni iz odgovora API-ja × cijena upisana u Postavkama. Službeni obračun je u Claude Consoleu. Limit po zadatku: $' + L.task_usd + '. Upozorenja na 50, 75 i 90 %; poziv koji bi probio limit se ne šalje.' }),
-    u.uncertain ? el('div', { class: 'card' }, el('div', { class: 'bad', text: 'Poziva nepoznatog ishoda: ' + u.uncertain + '. Njihova rezervacija se računa kao potrošena dok je ne uskladiš (provjeri u Claude Consoleu).' }),
-      el('button', { class: 'ghost small', text: 'Oslobodi rezervacije', onclick: () => post({ akcija: 'uskladi' }) })) : null,
-    usageTable('Po agentu (mjesec)', u.by_agent), usageTable('Po modelu (mjesec)', u.by_model), usageTable('Po projektu (mjesec)', u.by_project), usageTable('Po zadatku (mjesec, najskuplji)', u.by_task),
-    el('div', { class: 'card' }, el('h3', { text: 'Po danu (14 dana)' }), u.daily.length ? el('table', {}, ...u.daily.map((d) => el('tr', {}, el('td', { text: d.d }), el('td', { class: 'n', text: usd(d.usd) }), el('td', { class: 'n', text: d.n + ' poziva' })))) : el('p', { class: 'muted', text: 'Nema poziva.' }))
-  ];
+  const meter = (name, v, max) => { const p = max ? Math.min(100, (v / max) * 100) : 0;
+    return el('div', { class: 'meter' }, el('div', { class: 'lbl', text: name }), el('div', { class: 'num', text: money(v) }), el('div', { class: 'of', text: max ? 'od $' + max : '' }),
+      max ? el('div', { class: 'bar' + (p >= 90 ? ' bad' : p >= 75 ? ' warn' : '') }, el('i', { style: 'width:' + (v > 0 ? Math.max(p, 2) : 0) + '%' })) : null); };
+  return [el('h2', { text: 'Trošak' }),
+    el('div', { class: 'meters' }, meter('Danas', u.day, L.daily_usd), meter('Tjedan', u.week), meter('Mjesec', u.month, L.monthly_usd)),
+    el('p', { class: 'note', text: 'Procjena ureda: stvarni tokeni iz odgovora API-ja pomnoženi cijenom upisanom pod Više. Službeni obračun je u Claude Consoleu. Jedan zadatak smije potrošiti najviše $' + L.task_usd + '; poziv koji bi probio limit se ne šalje.' }),
+    u.uncertain ? el('div', { class: 'card' }, el('div', { class: 'err', text: 'Poziva nepoznatog ishoda: ' + u.uncertain + '. Njihova rezervacija računa se kao potrošena dok je ne oslobodiš (provjeri u Claude Consoleu).' }),
+      el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Oslobodi rezervacije', onclick: () => post({ akcija: 'uskladi' }) }))) : null,
+    usageSec('ca', 'Po agentu', u.by_agent, true), usageSec('cm', 'Po modelu', u.by_model), usageSec('cp', 'Po projektu', u.by_project), usageSec('ct', 'Najskuplji zadaci', u.by_task),
+    usageSec('cd', 'Po danu, zadnjih 14', u.daily.slice().reverse().map((d) => ({ k: new Date(d.d + 'T12:00:00').toLocaleDateString('hr-HR', { weekday: 'short', day: 'numeric', month: 'numeric' }), usd: d.usd, n: d.n })))];
 }
 
+/* ---------- odobrenja ---------- */
 function viewApprovals() {
-  if (!S.approvals.length) return [el('p', { class: 'muted', text: 'Nema zahtjeva za odobrenje.' })];
-  return S.approvals.map((a) => {
-    const note = el('input', { placeholder: 'Napomena (neobavezno)', maxLength: 300 });
+  const cards = S.approvals.map((a) => {
+    const note = el('input', { placeholder: 'Napomena (neobavezno)', maxLength: 300, 'aria-label': 'Napomena uz odluku' });
     return el('div', { class: 'card' },
-      el('div', { class: 'row' }, el('span', { class: 'st ' + (a.status === 'PENDING' ? 'WAITING_FOR_APPROVAL' : a.status === 'APPROVED' ? 'COMPLETED' : 'FAILED'), text: a.status }),
-        el('strong', { text: '#' + a.id + ' · ' + who(a.agent_id) }), el('span', { class: 'muted', text: 'zadatak #' + a.task_id + ' · ' + time(a.created_at) })),
+      el('div', { class: 'line' }, pill(ST, a.status), el('span', { class: 'meta', text: '#' + a.id + ' · ' + who(a.agent_id) + ' · zadatak #' + a.task_id }), el('span', { class: 'sp meta', text: when(a.created_at) })),
       el('h3', { text: a.action }), el('div', { class: 'body', style: 'white-space:pre-wrap', text: a.details }),
-      a.note ? el('div', { class: 'muted', text: 'Napomena: ' + a.note }) : null,
-      a.status === 'PENDING' ? el('div', { class: 'row', style: 'margin-top:8px' }, note,
-        el('button', { class: 'small', text: 'Odobri', onclick: () => command('/approve ' + a.id + ' ' + note.value) }),
-        el('button', { class: 'ghost small', text: 'Odbij', onclick: () => command('/reject ' + a.id + ' ' + note.value) })) : null);
-  }).concat([el('p', { class: 'muted', text: 'Odobrenje se bilježi. Izvršni alati (slanje, deploy, predaja) u ovoj fazi nisu spojeni, pa odobrenu radnju provodiš ti.' })]);
+      a.note ? el('div', { class: 'meta', style: 'margin-top:6px', text: 'Napomena: ' + a.note }) : null,
+      a.status === 'PENDING' ? el('div', {}, el('div', { style: 'margin-top:10px' }, note), el('div', { class: 'acts' },
+        el('button', { class: 'btn pri', type: 'button', style: 'flex:1', text: 'Odobri', onclick: () => command('/approve ' + a.id + ' ' + note.value) }),
+        el('button', { class: 'btn', type: 'button', style: 'flex:1', text: 'Odbij', onclick: () => command('/reject ' + a.id + ' ' + note.value) }))) : null);
+  });
+  return [el('h2', { text: 'Odobrenja' }), ...(cards.length ? cards : [el('p', { class: 'note', text: 'Nema zahtjeva. Agent ga otvara kad za nešto treba tvoju odluku: slanje, trošak, predaju, promjenu produkcije.' })]),
+    el('p', { class: 'note', text: 'Odobrenje se samo bilježi. Alati za slanje, deploy i predaju u ovoj fazi nisu spojeni, pa odobrenu radnju provodiš ti.' })];
 }
 
+/* ---------- više: veze, ograničenja, agenti, modeli, pozadinski rad ---------- */
 function field(name, key, value, attrs) {
   return el('div', {}, el('label', { text: name }), el('input', Object.assign({ value: value === null || value === undefined ? '' : value, 'data-k': key }, attrs || {})));
 }
 const collect = (root) => Object.fromEntries(Array.from(root.querySelectorAll('[data-k]')).map((i) => [i.dataset.k, i.type === 'checkbox' ? i.checked : i.value]));
+const sec = (key, title, sub, ...kids) => el('details', { class: 'sec', 'data-key': key, open: openSec === key }, el('summary', {}, el('span', { text: title }), sub ? el('small', { text: sub }) : null), el('div', { class: 'in' }, ...kids));
 
-function viewSettings() {
+function viewMore() {
   const L = S.limits;
-  const limits = el('div', { class: 'card' }, el('h3', { text: 'Budžet i ograničenja' }), el('div', { class: 'grid' },
-    field('Mjesečni budžet (USD)', 'monthly_usd', L.monthly_usd, { inputMode: 'decimal' }), field('Dnevni budžet (USD)', 'daily_usd', L.daily_usd, { inputMode: 'decimal' }),
-    field('Najviše po zadatku (USD)', 'task_usd', L.task_usd, { inputMode: 'decimal' }), field('Krugova rasprave', 'debate_rounds', L.debate_rounds, { inputMode: 'numeric' }),
+  const live = S.integrations.filter((i) => i.status !== 'unavailable'), later = S.integrations.filter((i) => i.status === 'unavailable');
+  const broken = live.filter((i) => i.status !== 'ok' && i.status !== 'pending').length;
+  const row = (i) => el('div', { class: 'rowi' }, el('div', { class: 'k' }, el('div', { text: i.name }), el('div', { class: 'sub', text: i.detail })), pill(LINK, i.status));
+  const checkOut = !check ? null : el('div', { class: 'out', text: check.error ? 'Provjera nije uspjela: ' + check.error : [
+    'Anthropic: ' + (check.anthropic.mode ? (check.anthropic.ok ? 'radi' : 'ne radi. ' + check.anthropic.error) : 'nije postavljen'),
+    'Baza znanja: ' + (check.github.status === 'ready' ? 'čita se, ' + check.github.files + ' dokumenata' : check.github.status === 'not_configured' ? 'token nije postavljen'
+      : 'ne radi. ' + (check.github.hint || 'GitHub nije dostupan.') + (check.github.error ? ' (' + check.github.error + ')' : '')),
+    check.github.core_missing && check.github.core_missing.length ? 'Nedostaju temeljni dokumenti: ' + check.github.core_missing.join(', ') : null,
+    check.anthropic.models ? 'Modeli: ' + check.anthropic.models.map((m) => m.model + (m.available ? ' ✓' : ' ✗ nije na popisu')).join(', ') : null].filter(Boolean).join('\n') });
+  const links = sec('veze', 'Veze', broken ? broken + ' ne radi' : 'sve radi', ...live.map(row),
+    S.context ? el('p', { class: 'note', style: 'margin:10px 0 0', text: 'Baza znanja: ' + S.context.repo + ' · ' + S.context.files + ' dokumenata · stanje ' + String(S.context.commit).slice(0, 7) + ' · dohvaćeno ' + when(S.context.fetched_at) }) : null,
+    el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Provjeri veze (bez troška)', onclick: async (e) => { e.target.disabled = true; try { check = await call({ akcija: 'provjera' }); } catch (x) { check = { error: x.message }; } openSec = 'veze'; await load(); renderView(true); } })),
+    checkOut,
+    el('details', { class: 'fold', 'data-key': 'kasnije' }, el('summary', { text: 'Što još nije spojeno · ' + later.length }), ...later.map(row)));
+
+  const limBox = el('div', { class: 'grid2' },
+    field('Mjesečno (USD)', 'monthly_usd', L.monthly_usd, { inputMode: 'decimal' }), field('Dnevno (USD)', 'daily_usd', L.daily_usd, { inputMode: 'decimal' }),
+    field('Po zadatku (USD)', 'task_usd', L.task_usd, { inputMode: 'decimal' }), field('Krugova rasprave', 'debate_rounds', L.debate_rounds, { inputMode: 'numeric' }),
     field('Istodobnih zadataka', 'max_parallel', L.max_parallel, { inputMode: 'numeric' }), field('Poziva po zadatku', 'max_iterations', L.max_iterations, { inputMode: 'numeric' }),
-    field('Dubina prosljeđivanja', 'max_depth', L.max_depth, { inputMode: 'numeric' }), field('Obraćanja kolegama po zadatku', 'max_delegations', L.max_delegations, { inputMode: 'numeric' }),
-    field('Zadataka po poruci', 'max_turn_tasks', L.max_turn_tasks, { inputMode: 'numeric' })));
-  limits.append(el('button', { class: 'small', style: 'margin-top:10px', text: 'Spremi ograničenja', onclick: () => post({ akcija: 'postavke', limits: collect(limits) }) }));
+    field('Dubina prosljeđivanja', 'max_depth', L.max_depth, { inputMode: 'numeric' }), field('Pitanja kolegama', 'max_delegations', L.max_delegations, { inputMode: 'numeric' }),
+    field('Zadataka po poruci', 'max_turn_tasks', L.max_turn_tasks, { inputMode: 'numeric' }));
+  const limits = sec('limiti', 'Budžet i ograničenja', '$' + L.daily_usd + ' dnevno', limBox,
+    el('div', { class: 'acts' }, el('button', { class: 'btn pri sm', type: 'button', text: 'Spremi ograničenja', onclick: () => post({ akcija: 'postavke', limits: collect(limBox) }, 'limiti') })));
 
-  const models = el('div', { class: 'card' }, el('h3', { text: 'Modeli i cijene (USD za milijun tokena)' }),
-    el('p', { class: 'muted', text: 'Cijene se upisuju prema službenom cjeniku pružatelja; promjena ovdje vrijedi odmah. Agent pamti ulogu i kontekst bez obzira na model.' }),
-    ...S.models.map((m) => {
-      const box = el('div', { style: 'border-top:1px solid #222c27;padding-top:8px;margin-top:8px' },
-        el('div', { class: 'muted', text: m.provider + ' · razina ' + m.tier + (m.price_checked_at ? ' · cijena provjerena ' + m.price_checked_at + (m.price_source ? ' (' + m.price_source + ')' : '') : '') + (m.long_threshold_tokens ? ' · iznad ' + m.long_threshold_tokens + ' ulaznih tokena vrijedi viša cijena (' + m.long_input_usd + ' / ' + m.long_output_usd + ')' : '') }),
-        el('div', { class: 'grid' }, field('Model', 'model', m.model), field('Ulaz', 'input_usd', m.input_usd), field('Izlaz', 'output_usd', m.output_usd),
-          field('Keš pisanje', 'cache_write_usd', m.cache_write_usd), field('Keš čitanje', 'cache_read_usd', m.cache_read_usd), field('Trud (low/medium/high)', 'effort', m.effort)));
-      box.append(el('button', { class: 'ghost small', style: 'margin-top:8px', text: 'Spremi', onclick: () => post(Object.assign({ akcija: 'model', provider: m.provider, tier: m.tier }, collect(box))) }));
-      return box;
-    }),
-    check && check.anthropic && check.anthropic.models ? el('p', { class: 'muted', text: 'Dostupnost kod pružatelja: ' + check.anthropic.models.map((m) => m.model + (m.available ? ' ✓' : ' ✗ nije na popisu')).join(' · ') }) : null);
-
-  const agents = el('div', { class: 'card' }, el('h3', { text: 'Agenti' }), ...S.agents.map((a) => {
-    const box = el('details', {}, el('summary', {}, el('span', { style: 'color:' + a.color, text: a.name }), ' — ' + a.role + (a.enabled ? '' : ' (isključen)')));
-    const tiers = el('div', { class: 'grid' }, ...TASK_KINDS.map(([k, name]) => el('div', {}, el('label', { text: name }),
+  const agents = sec('agenti', 'Agenti', S.agents.filter((a) => a.enabled).length + ' uključeno', ...S.agents.map((a) => {
+    const tiers = el('div', { class: 'grid2' }, ...TASK_KINDS.map(([k, name]) => el('div', {}, el('label', { text: name }),
       el('select', { 'data-t': k }, ...['economy', 'standard', 'premium'].map((t) => el('option', { value: t, text: t, selected: (a.tiers[k] || (k === 'critical' ? 'premium' : a.tiers.default || 'standard')) === t }))))));
     const prompt = el('textarea', { rows: 8, value: a.system_prompt, maxLength: 12000 });
-    const on = el('input', { type: 'checkbox', checked: a.enabled, style: 'width:auto' });
+    const on = el('input', { type: 'checkbox', checked: a.enabled });
     const out = el('input', { value: a.max_output_tokens, inputMode: 'numeric' });
     const bud = el('input', { value: a.monthly_budget_usd === null ? '' : a.monthly_budget_usd, placeholder: 'bez posebnog limita', inputMode: 'decimal' });
-    box.append(el('label', {}, on, ' uključen'), el('label', { text: 'Razina modela po vrsti zadatka' }), tiers,
-      el('div', { class: 'grid' }, el('div', {}, el('label', { text: 'Najveći izlaz (tokena)' }), out), el('div', {}, el('label', { text: 'Mjesečni budžet agenta (USD)' }), bud)),
-      el('label', { text: 'Uloga i upute (system prompt)' }), prompt,
-      a.context_paths.length ? el('p', { class: 'muted', text: 'Uvijek dobiva: ' + a.context_paths.join(', ') }) : null,
-      el('button', { class: 'ghost small', style: 'margin-top:8px', text: 'Spremi agenta', onclick: () => post({ akcija: 'agent', id: a.id, enabled: on.checked, max_output_tokens: out.value,
-        monthly_budget_usd: bud.value === '' ? null : bud.value, system_prompt: prompt.value, tiers: Object.fromEntries(Array.from(tiers.querySelectorAll('select')).map((s) => [s.dataset.t, s.value])) }) }));
-    return box;
+    return el('details', { class: 'sub-sec', 'data-key': 'a-' + a.id }, el('summary', {}, el('i', { style: '--c:' + color(a) }), a.name, el('span', { class: 'meta', text: a.enabled ? a.role : 'isključen' })),
+      el('label', { style: 'color:var(--text);font-size:16px' }, on, 'Uključen'),
+      el('label', { text: 'Razina modela po vrsti zadatka' }), tiers,
+      el('div', { class: 'grid2' }, el('div', {}, el('label', { text: 'Najveći izlaz (tokena)' }), out), el('div', {}, el('label', { text: 'Mjesečni budžet (USD)' }), bud)),
+      el('label', { text: 'Uloga i upute' }), prompt,
+      a.context_paths.length ? el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Uvijek dobiva: ' + a.context_paths.join(', ') }) : null,
+      el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Spremi agenta', onclick: () => post({ akcija: 'agent', id: a.id, enabled: on.checked, max_output_tokens: out.value,
+        monthly_budget_usd: bud.value === '' ? null : bud.value, system_prompt: prompt.value, tiers: Object.fromEntries(Array.from(tiers.querySelectorAll('select')).map((s) => [s.dataset.t, s.value])) }, 'agenti') })));
   }));
 
-  const integ = el('div', { class: 'card' }, el('h3', { text: 'Integracije — stvarno stanje' }),
-    el('div', { class: 'tw' }, el('table', {}, ...S.integrations.map((i) => el('tr', {}, el('td', { text: i.name }), el('td', { class: i.status === 'ok' ? 'good' : i.status === 'missing' ? 'bad' : 'muted', text: i.status === 'ok' ? 'spojeno' : i.status === 'missing' ? 'nedostaje' : 'nedostupno' }), el('td', { class: 'muted', text: i.detail }))))),
-    S.context ? el('p', { class: 'muted', text: 'Baza znanja: ' + S.context.repo + ' @ ' + String(S.context.commit).slice(0, 12) + ' · ' + S.context.files + ' dokumenata · dohvaćeno ' + time(S.context.fetched_at) }) : el('p', { class: 'muted', text: 'Baza znanja još nije dohvaćena.' }),
-    el('button', { class: 'ghost small', text: 'Provjeri pristup (bez troška)', onclick: async (e) => { e.target.disabled = true; try { check = await call({ akcija: 'provjera' }); } catch (x) { check = { error: x.message }; } render(true); } }),
-    check ? el('pre', { text: check.error ? 'Provjera nije uspjela: ' + check.error : [
-      'Anthropic: ' + (check.anthropic.mode ? (check.anthropic.ok ? 'pristup radi (' + check.anthropic.mode + ')' : 'pristup NE radi: ' + check.anthropic.error) : 'nije postavljen'),
-      'GitHub: ' + check.github.status + ' · ' + check.github.files + ' dokumenata' + (check.github.core_missing.length ? ' · nedostaju: ' + check.github.core_missing.join(', ') : '')].join('\n') }) : null);
+  const models = sec('modeli', 'Modeli i cijene', S.models.length + ' razine',
+    el('p', { class: 'note', style: 'margin-top:6px', text: 'Cijene su u USD za milijun tokena, prema službenom cjeniku pružatelja. Promjena vrijedi odmah; agent zadržava ulogu i kontekst bez obzira na model.' }),
+    ...S.models.map((m) => {
+      const box = el('details', { class: 'sub-sec', 'data-key': 'm-' + m.provider + m.tier }, el('summary', {}, m.tier, el('span', { class: 'meta', text: m.model })),
+        el('p', { class: 'note', style: 'margin:0', text: m.provider + (m.price_checked_at ? ' · cijena provjerena ' + m.price_checked_at : '') + (m.long_threshold_tokens ? ' · iznad ' + kilo(m.long_threshold_tokens) + ' ulaznih tokena vrijedi ' + m.long_input_usd + ' / ' + m.long_output_usd : '') }),
+        el('div', { class: 'grid2' }, field('Model', 'model', m.model), field('Trud (low, medium, high)', 'effort', m.effort), field('Ulaz', 'input_usd', m.input_usd, { inputMode: 'decimal' }), field('Izlaz', 'output_usd', m.output_usd, { inputMode: 'decimal' }),
+          field('Keš, pisanje', 'cache_write_usd', m.cache_write_usd, { inputMode: 'decimal' }), field('Keš, čitanje', 'cache_read_usd', m.cache_read_usd, { inputMode: 'decimal' })));
+      box.append(el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Spremi model', onclick: () => post(Object.assign({ akcija: 'model', provider: m.provider, tier: m.tier }, collect(box)), 'modeli') })));
+      return box;
+    }));
 
-  const bg = el('div', { class: 'card' }, el('h3', { text: 'Pozadinski rad i raspored' }),
-    !S.tick || !S.tick.available ? el('p', { class: 'muted', text: 'Pozadinski otkucaj nije instaliran u bazi (scripts/sql/office_tick.sql). Zadaci se izvršavaju dok je ova stranica otvorena.' })
-      : el('div', {}, el('p', { class: 'muted', text: S.tick.enabled ? 'Uključen: baza svake minute pokreće zadatke iz reda i kad je stranica zatvorena' + (S.tick.last ? ' (zadnji poziv ' + time(S.tick.last) + ')' : '') + '. Bez posla nema poziva.' : 'Isključen: zadaci se izvršavaju dok je ova stranica otvorena.' + (S.production ? '' : ' Uključuje se samo na mangai.hr.') }),
-        el('button', { class: 'ghost small', disabled: !S.production && !S.tick.enabled, text: S.tick.enabled ? 'Isključi pozadinski rad' : 'Uključi pozadinski rad', onclick: () => post({ akcija: 'pozadina', on: !S.tick.enabled }) })),
-    S.schedule.length ? el('table', { style: 'margin-top:10px' }, ...S.schedule.map((s) => el('tr', {}, el('td', { text: String(s.local_time).slice(0, 5) }), el('td', { text: s.title }), el('td', { class: 'muted', text: s.enabled ? 'uključeno' : 'isključeno' })))) : null,
-    el('p', { class: 'muted', text: 'Zakazane aktivnosti su samo upisane kao prijedlog; automatsko pokretanje po rasporedu nije implementirano u ovoj fazi.' }));
+  const tickOn = S.tick && S.tick.enabled;
+  const bg = sec('pozadina', 'Pozadinski rad', tickOn ? 'uključen' : 'isključen',
+    !S.tick || !S.tick.available ? el('p', { class: 'note', style: 'margin-top:6px', text: 'Pozadinski otkucaj nije instaliran u bazi. Zadaci se izvršavaju dok je ured otvoren na zaslonu.' })
+      : el('div', {}, el('p', { class: 'note', style: 'margin-top:6px', text: tickOn ? 'Baza svake minute pokreće zadatke iz reda i kad je ured zatvoren' + (S.tick.last ? ' (zadnji poziv ' + when(S.tick.last) + ')' : '') + '. Bez posla nema poziva.'
+        : 'Zadaci se izvršavaju samo dok je ured otvoren na zaslonu.' + (S.production ? '' : ' Pozadinski rad se uključuje tek na mangai.hr.') }),
+      el('button', { class: 'btn sm', type: 'button', disabled: !S.production && !tickOn, text: tickOn ? 'Isključi pozadinski rad' : 'Uključi pozadinski rad', onclick: () => post({ akcija: 'pozadina', on: !tickOn }, 'pozadina') })),
+    S.schedule.length ? el('div', { style: 'margin-top:10px' }, ...S.schedule.map((s) => el('div', { class: 'rowi' }, el('div', { class: 'k' }, el('div', { text: s.title }), el('div', { class: 'sub', text: s.enabled ? 'uključeno' : 'isključeno' })), el('div', { class: 'v', text: String(s.local_time).slice(0, 5) })))) : null,
+    el('p', { class: 'note', style: 'margin:10px 0 0', text: 'Raspored je zasad samo prijedlog: automatsko pokretanje po satu nije napravljeno u ovoj fazi.' }));
 
-  return [limits, models, agents, integ, bg];
+  return [el('h2', { text: 'Više' }), links, limits, agents, models, bg,
+    el('p', { class: 'note', style: 'margin-top:16px', text: 'Na mobitelu: u izborniku preglednika odaberi „Dodaj na početni zaslon” pa se ured otvara kao aplikacija.' }),
+    el('button', { class: 'btn wide', type: 'button', text: 'Odjava', onclick: logout })];
 }
 
-function render(force) {
-  if (!S) return;
-  renderTop();
-  const main = $('main');
+function renderView(force) {
+  if (!S || tab === 'chat') return;
+  const view = $('view'), changed = viewTab !== tab;
   // automatsko osvježavanje ne smije obrisati ono što se upravo upisuje (postavke, napomena uz odobrenje)
-  const editing = tab === 'settings' || (tab === 'approvals' && (main.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' || Array.from(main.querySelectorAll('input')).some((i) => i.value)));
-  if (editing && !force && main.childElementCount) return;
-  const open = new Set(Array.from(main.querySelectorAll('details[open]')).map((d) => d.querySelector('summary').textContent));
-  const nearEnd = main.scrollHeight - main.scrollTop - main.clientHeight < 80;
-  const top = main.scrollTop;
-  main.replaceChildren(...({ chat: viewChat, tasks: viewTasks, cost: viewCost, approvals: viewApprovals, settings: viewSettings })[tab]().filter(Boolean));
-  main.querySelectorAll('details').forEach((d) => { if (open.has(d.querySelector('summary').textContent)) d.open = true; });
-  main.scrollTop = tab === 'chat' && (stick || nearEnd) ? main.scrollHeight : top;
-  stick = false;
+  const typing = view.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  const editing = tab === 'more' || typing || (tab === 'approvals' && Array.from(view.querySelectorAll('input')).some((i) => i.value));
+  if (editing && !force && !changed && view.childElementCount) return;
+  const sig = tab + taskFilter + JSON.stringify(tab === 'tasks' ? S.tasks.map((t) => [t.id, t.status, t.actual_cost_usd, t.error, t.finished_at]) : tab === 'cost' ? [S.usage, S.limits] : tab === 'approvals' ? S.approvals : 0);
+  if (sig === viewSig && !force && !changed && tab !== 'more') return;
+  viewSig = sig;
+  const open = new Set(Array.from(view.querySelectorAll('details[open][data-key]')).map((d) => d.dataset.key));
+  const top = changed ? 0 : view.scrollTop;
+  const kids = ({ tasks: viewTasks, cost: viewCost, approvals: viewApprovals, more: viewMore })[tab]().filter(Boolean);
+  view.replaceChildren(el('div', { class: 'col' }, ...kids));
+  if (!changed) view.querySelectorAll('details[data-key]').forEach((d) => { if (open.has(d.dataset.key)) d.open = true; });
+  viewTab = tab; view.scrollTop = top;
+  if (changed && openSec) { const d = view.querySelector('details[data-key="' + openSec + '"]'); if (d) d.scrollIntoView({ block: 'start' }); }
 }
+
+function setTab(id, force) {
+  tab = id; closeTray();
+  $('chat').hidden = id !== 'chat'; $('view').hidden = id === 'chat'; $('composer').hidden = id !== 'chat'; $('newPill').hidden = true;
+  if (S) { renderChrome(); if (id === 'chat') { paintChat(); toBottom(); } else renderView(force); }
+  if (id !== 'more') openSec = null;
+}
+
+function render(force) { if (!S) return; renderChrome(); paintChat(); renderView(force); }
 
 /* ---------- rad ---------- */
-function showLogin() { S = null; M = []; lastId = 0; clearTimeout(timer); $('app').hidden = true; $('login').hidden = false; }
+function showLogin() { S = null; M = []; lastId = 0; clearTimeout(timer); paintChat(true); $('app').hidden = true; $('login').hidden = false; }
 
 function fail(e) {
   if (e.status === 401) return showLogin();
   $('login').hidden = true; $('app').hidden = false;
+  if (e.status === undefined) { // mreža: pokušava se ponovno
+    offline = true;
+    if (S) renderChrome(); else { $('chat').hidden = true; $('composer').hidden = true; $('view').hidden = false; $('view').replaceChildren(el('div', { class: 'col' }, el('p', { class: 'note', text: 'Nema veze. Pokušavam ponovno.' }))); }
+    return;
+  }
   const msg = { baza_nije_uparena: 'Baza još nije uparena s ovom instalacijom. Otisak za upis u bazu: ' + ((e.data && e.data.otisak) || '—'), baza_odbila_token: 'Baza odbija pristup (promijenjena tajna sesije?). Treba ponovno uparivanje.',
     baza_nije_pripremljena: 'U bazi nedostaje shema ureda (scripts/sql/office.sql).', baza_nije_postavljena: 'Nisu postavljene varijable za bazu.' }[e.message] || 'Greška: ' + e.message;
-  if (!S) $('main').replaceChildren(el('p', { class: 'bad', text: msg })); else $('work').textContent = msg;
+  if (S) return toast(msg, true);
+  $('chat').hidden = true; $('composer').hidden = true; $('view').hidden = false;
+  $('view').replaceChildren(el('div', { class: 'col' }, el('h2', { text: 'Ured se ne može otvoriti' }), el('p', { class: 'err', text: msg })));
 }
 
 async function load() {
   try {
     const d = await call();
-    if (d.messages.length) { M = M.concat(d.messages); lastId = M[M.length - 1].id; if (M.length > 600) M = M.slice(-600); }
+    const fresh = !S; offline = false;
+    if (d.messages.length) { M = M.concat(d.messages); lastId = M[M.length - 1].id; }
     S = d; $('login').hidden = true; $('app').hidden = false;
+    if (fresh) setTab(tab);
+    if (M.length > 600) { M = M.slice(-400); paintChat(true); }
     render(); pump();
   } catch (e) { fail(e); }
   clearTimeout(timer);
-  if (S && !document.hidden) timer = setTimeout(load, S.counts.working + S.counts.runnable > 0 || busy ? 2500 : 20000);
+  if (!document.hidden && !$('app').hidden) timer = setTimeout(load, offline ? 5000 : S && (S.counts.working + S.counts.runnable > 0 || busy) ? 2500 : 20000);
 }
 
 /* preglednik pokreće radnike dok ima posla; baza jamči da zadatak dobije samo jedan i da ih istodobno nije previše */
@@ -357,26 +676,74 @@ function pump() {
   }
 }
 
-async function post(body) {
-  try { await call(body); if (document.activeElement) document.activeElement.blur(); await load(); render(true); $('work').textContent = 'Spremljeno.'; alertLine('Spremljeno.', true); }
-  catch (e) { $('work').textContent = 'Nije spremljeno: ' + e.message; if (tab !== 'chat') alertLine('Nije spremljeno: ' + e.message); }
+async function post(body, keep) {
+  try { await call(body); if (document.activeElement) document.activeElement.blur(); if (keep) openSec = keep; await load(); renderView(true); toast('Spremljeno.'); }
+  catch (e) { toast('Nije spremljeno: ' + e.message, true); }
 }
-function alertLine(t, good) { $('main').prepend(el('p', { class: good ? 'good' : 'bad', role: 'alert', text: t })); }
 
 async function command(text) {
-  if (sending || !text.trim()) return;
+  text = String(text || '').trim();
+  if (sending || !text) return false;
   sending = true; $('sendBtn').disabled = true;
-  try { await call({ akcija: 'posalji', tekst: text.trim(), turn_id: crypto.randomUUID() }); stick = true; idleUntil = 0; await load(); render(true); return true; }
-  catch (e) { if (e.status === 401) showLogin(); else { $('work').textContent = 'Poruka nije poslana: ' + e.message; if (tab !== 'chat') alertLine('Nije uspjelo: ' + e.message); } return false; }
-  finally { sending = false; $('sendBtn').disabled = false; }
+  const temp = tab === 'chat' ? el('div', { class: 'm-user pending' }, text, el('span', { class: 't', text: 'šaljem' })) : null;
+  if (temp) { $('empty').hidden = true; $('msgs').append(temp); toBottom(); }
+  try {
+    await call({ akcija: 'posalji', tekst: text, turn_id: crypto.randomUUID() });
+    stick = true; idleUntil = 0; await load(); renderView(true);
+    if (tab !== 'chat') toast('Poslano.');
+    return true;
+  } catch (e) { if (e.status === 401) showLogin(); else toast(e.status === undefined ? 'Nema veze, poruka nije poslana.' : 'Poruka nije poslana: ' + e.message, true); return false; }
+  finally { if (temp) temp.remove(); sending = false; $('sendBtn').disabled = false; }
 }
 
-$('compose').addEventListener('submit', async (e) => { e.preventDefault(); const t = $('text'); if (await command(t.value)) { t.value = ''; t.style.height = ''; } });
-$('text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('compose').requestSubmit(); } });
-$('text').addEventListener('input', (e) => { e.target.style.height = ''; e.target.style.height = Math.min(e.target.scrollHeight, innerHeight * 0.36) + 'px'; });
-$('quick').append(...['@all', '@commercial', '@engineering', '@intelligence', '@marketing', '@orchestrator', '/debate', '/execute', '/daily'].map((t) =>
-  el('button', { type: 'button', class: 'ghost small', text: t, onclick: () => { const x = $('text'); x.value = t.startsWith('/') ? t + ' ' + x.value.replace(/^\/\w+\s*/, '') : (x.value + ' ' + t + ' ').replace(/^\s+/, ''); x.focus(); } })),
-  ...['/status', '/cost', '/pause', '/resume', '/stop', '/help'].map((t) => el('button', { type: 'button', class: 'ghost small', text: t, onclick: () => command(t) })));
+async function logout() {
+  try { await fetch('/api/admin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akcija: 'odjava' }) }); } finally { showLogin(); }
+}
+
+/* ---------- polje za poruku ---------- */
+const box = $('text');
+function grow() { box.style.height = ''; box.style.height = Math.min(box.scrollHeight + 2, (window.visualViewport ? window.visualViewport.height : innerHeight) * 0.38) + 'px'; }
+function mention(tag) { if (tab !== 'chat') setTab('chat'); const v = box.value; if (!v.split(/\s+/).includes(tag)) box.value = (v && !/\s$/.test(v) ? v + ' ' : v) + tag + ' '; grow(); box.focus(); }
+function prefix(cmd) { box.value = cmd + ' ' + box.value.replace(/^\/\w+\s*/, ''); grow(); box.focus(); }
+function closeTray() { tray = null; $('tray').hidden = true; $('atBtn').setAttribute('aria-expanded', 'false'); $('cmdBtn').setAttribute('aria-expanded', 'false'); }
+function openTray(kind) {
+  if (tray === kind || !S) return closeTray();
+  tray = kind; const t = $('tray');
+  $('atBtn').setAttribute('aria-expanded', String(kind === 'at')); $('cmdBtn').setAttribute('aria-expanded', String(kind === 'cmd'));
+  if (kind === 'at') {
+    t.replaceChildren(el('div', { class: 'chips' }, el('button', { class: 'chip', type: 'button', onclick: () => mention('@all') }, el('i'), 'svi'),
+      ...S.agents.filter((a) => a.enabled).map((a) => el('button', { class: 'chip', type: 'button', onclick: () => mention('@' + a.id) }, el('i', { style: '--c:' + color(a) }), a.name))));
+  } else {
+    const C = (name, desc, fn) => el('button', { class: 'cmd', type: 'button', onclick: () => { closeTray(); fn(); } }, el('b', { text: name }), el('small', { text: desc }));
+    t.replaceChildren(el('div', { class: 'cmds' },
+      C('/debate', 'rasprava i zaključak', () => prefix('/debate')), C('/execute', 'plan pa izvedba', () => prefix('/execute')),
+      C('/daily', 'dnevni izvještaj', () => command('/daily')), C('/status', 'stanje zadataka', () => command('/status')),
+      C('/cost', 'potrošnja', () => command('/cost')), S.paused === true ? C('/resume', 'nastavi rad', () => command('/resume')) : C('/pause', 'pauziraj autonomiju', () => command('/pause')),
+      C('/stop', 'zaustavi sve ili broj', () => prefix('/stop')), C('/help', 'sve naredbe', () => command('/help'))));
+  }
+  const p = $('chat'), near = p.scrollHeight - p.scrollTop - p.clientHeight < 140;
+  t.hidden = false;
+  if (near) toBottom();
+}
+$('atBtn').onclick = () => openTray('at');
+$('cmdBtn').onclick = () => openTray('cmd');
+$('compose').addEventListener('submit', async (e) => {
+  e.preventDefault(); closeTray();
+  const v = box.value; if (sending || !v.trim()) return;
+  box.value = ''; grow();
+  if (!(await command(v)) && !box.value) { box.value = v; grow(); }
+});
+box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && (e.ctrlKey || e.metaKey || (!coarse && !e.shiftKey))) { e.preventDefault(); $('compose').requestSubmit(); } });
+box.addEventListener('input', grow);
+$('empty').addEventListener('click', (e) => { const f = e.target.closest('[data-fill]'); if (f) { box.value = f.dataset.fill; grow(); box.focus(); } });
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
+$('spend').onclick = () => setTab('cost');
+$('teamBtn').onclick = () => { $('sheet').hidden = false; if (S) renderChrome(); };
+$('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) $('sheet').hidden = true; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('sheet').hidden = true; closeTray(); } });
+$('newPill').onclick = toBottom;
+$('chat').addEventListener('scroll', () => { const p = $('chat'); if (p.scrollHeight - p.scrollTop - p.clientHeight < 60) $('newPill').hidden = true; }, { passive: true });
+
 $('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault(); $('loginErr').textContent = '';
   try {
@@ -385,8 +752,27 @@ $('loginForm').addEventListener('submit', async (e) => {
     $('pw').value = ''; stick = true; await load();
   } catch (x) { $('loginErr').textContent = 'Prijava nije uspjela: ' + x.message; }
 });
-$('logout').onclick = async () => { try { await fetch('/api/admin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akcija: 'odjava' }) }); } finally { showLogin(); } };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S) load(); });
+
+/* Tipkovnica na mobitelu smanjuje vidljivi dio zaslona, a ne stranicu: ljuska prati vidljivi dio, a donja traka se tada skriva. */
+const vv = window.visualViewport, tallest = {};
+function fit() {
+  if (vv && vv.scale > 1.02) return; // korisnik je povećao prikaz: ne diraj raspored
+  const h = vv ? vv.height : innerHeight, w = Math.round(innerWidth);
+  tallest[w] = Math.max(tallest[w] || 0, h);
+  ROOT.style.setProperty('--vh', h + 'px'); ROOT.style.setProperty('--vt', (vv ? vv.offsetTop : 0) + 'px');
+  const typing = coarse && document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox';
+  const was = ROOT.classList.contains('kb'), now = Boolean(typing && h < tallest[w] - 120);
+  ROOT.classList.toggle('kb', now);
+  if (now && !was && tab === 'chat' && document.activeElement === box) setTimeout(toBottom, 60);
+}
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+addEventListener('resize', fit); addEventListener('orientationchange', fit);
+document.addEventListener('focusin', () => setTimeout(fit, 50)); document.addEventListener('focusout', () => setTimeout(fit, 50));
+fit();
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) load(); });
+addEventListener('online', () => { if (!$('app').hidden) load(); });
+addEventListener('offline', () => { offline = true; if (S) renderChrome(); });
 load();
 </script>
 </body>

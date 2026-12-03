@@ -143,7 +143,7 @@ async function submit(o) {
     default:
   }
 
-  if (!enabled('orchestrator')) return notice('Orchestrator je isključen; uključi ga u postavkama.');
+  if (!enabled('orchestrator')) return notice('Orchestrator je isključen; uključi ga pod Više → Agenti.');
   const state = { origin: 'user', important: p.important };
 
   if (p.command !== 'daily' && !p.body) return notice('Poruka je prazna. Napiši zadatak ili /help.');
@@ -200,15 +200,18 @@ async function statusText() {
     'paused', (select value from settings where key = 'paused'),
     'counts', (select coalesce(jsonb_object_agg(status, n), '{}'::jsonb) from (select status, count(*) n from tasks
                 where status not in ('COMPLETED', 'FAILED', 'CANCELLED') or updated_at > now() - interval '24 hours' group by status) x),
-    'open', (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]'::jsonb) from (select id, agent_id, status, title, error from tasks
-                where status not in ('COMPLETED', 'FAILED', 'CANCELLED') order by id desc limit 20) x),
+    'open', (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]'::jsonb) from (select t.id, coalesce(a.name, t.agent_id) agent, t.status, t.title, t.error
+                from tasks t left join agents a on a.id = t.agent_id
+                where t.status not in ('COMPLETED', 'FAILED', 'CANCELLED') order by t.id desc limit 20) x),
     'pending', (select count(*) from approvals where status = 'PENDING'))`);
   const order = ['IN_PROGRESS', 'QUEUED', 'WAITING_FOR_AGENT', 'REVIEW', 'WAITING_FOR_APPROVAL', 'BLOCKED', 'BACKLOG', 'COMPLETED', 'FAILED', 'CANCELLED'];
-  const counts = order.filter((k) => s.counts[k]).map((k) => k + ': ' + s.counts[k]).join(' · ') || 'nema zadataka';
+  const hr = { IN_PROGRESS: 'radi', QUEUED: 'u redu', WAITING_FOR_AGENT: 'čeka kolegu', REVIEW: 'na reviziji', WAITING_FOR_APPROVAL: 'čeka tvoje odobrenje', BLOCKED: 'blokiran',
+    BACKLOG: 'na čekanju', COMPLETED: 'gotovo', FAILED: 'nije uspio', CANCELLED: 'zaustavljen' };
+  const counts = order.filter((k) => s.counts[k]).map((k) => hr[k] + ' ' + s.counts[k]).join(' · ') || 'nema zadataka';
   const lines = ['Stanje zadataka (otvoreni + zadnja 24 h): ' + counts];
   if (s.paused === true) lines.push('Ured je PAUZIRAN (/resume za nastavak).');
-  if (s.pending) lines.push('Čeka tvoju odluku: ' + s.pending + ' (kartica Odobrenja ili /approve id).');
-  s.open.forEach((t) => lines.push('#' + t.id + ' ' + t.status + ' · ' + t.agent_id + ' · ' + short(t.title, 90) + (t.error ? ' — ' + short(t.error, 120) : '')));
+  if (s.pending) lines.push('Čeka tvoju odluku: ' + s.pending + ' (Odobrenja ili /approve broj).');
+  s.open.forEach((t) => lines.push('#' + t.id + ' ' + (hr[t.status] || t.status) + ' · ' + t.agent + ' · ' + short(t.title, 90) + (t.error ? ' — ' + short(t.error, 120) : '')));
   return lines.join('\n');
 }
 
@@ -443,9 +446,9 @@ async function run(c, env) {
 
   const adapter = adapters[agent.provider];
   if (!adapter) return blocked('nepoznat pružatelj „' + agent.provider + '”.');
-  if (!adapter.configured()) return blocked('pristup pružatelju ' + agent.provider + ' nije postavljen (vidi Postavke → Integracije). Nakon postavljanja: /retry ' + t.id);
+  if (!adapter.configured()) return blocked('pristup pružatelju ' + agent.provider + ' nije postavljen (vidi Više → Veze). Nakon postavljanja: /retry ' + t.id);
   const model = modelFor(b, agent, t.kind, st.important, st.model);
-  if (!model) return blocked('za razinu „' + tierOf(agent, t.kind, st.important) + '” nije upisan model (Postavke → Modeli).');
+  if (!model) return blocked('za razinu „' + tierOf(agent, t.kind, st.important) + '” nije upisan model (Više → Modeli i cijene).');
 
   const context = await ctx.forAgent(agent.context_paths);
   const system = [{ text: sharedBlock(b, context), cache: true }, { text: ownBlock(agent, context) }];
@@ -488,7 +491,7 @@ async function run(c, env) {
       const names = { task: 'limit po zadatku', agent: 'mjesečni limit agenta', daily: 'dnevni budžet', monthly: 'mjesečni budžet', invalid: 'neispravna procjena' };
       return done({ status: 'BLOCKED', state: save(), iterations, links: links(),
         error: 'Budžet: ' + names[res.reason] + ' (' + usd(res.used) + ' potrošeno, limit ' + res.limit + ', poziv traži do ' + usd(reserve) + ').',
-        messages: [sys('Zadatak #' + t.id + ' (' + agent.name + ') zaustavljen prije poziva: ' + names[res.reason] + ' bi bio prekoračen (potrošeno ' + usd(res.used) + ', limit ' + res.limit + ' USD, poziv traži do ' + usd(reserve) + '). Povećaj limit u Postavkama pa /retry ' + t.id + '.')] });
+        messages: [sys('Zadatak #' + t.id + ' (' + agent.name + ') zaustavljen prije poziva: ' + names[res.reason] + ' bi bio prekoračen (potrošeno ' + usd(res.used) + ', limit ' + res.limit + ' USD, poziv traži do ' + usd(reserve) + '). Povećaj limit pod Više → Budžet i ograničenja pa /retry ' + t.id + '.')] });
     }
 
     let out;
@@ -561,7 +564,7 @@ async function finalize(x) {
   const room = Math.max(0, b.limits.max_turn_tasks - x.turnTasks);
 
   if (!text && out.stopReason !== 'end_turn') {
-    const why = out.stopReason === 'max_tokens' ? 'model je potrošio dopušteni izlaz prije odgovora (povećaj najveći izlaz agenta u Postavkama)'
+    const why = out.stopReason === 'max_tokens' ? 'model je potrošio dopušteni izlaz prije odgovora (povećaj najveći izlaz agenta pod Više → Agenti)'
       : out.stopReason === 'refusal' ? 'model je odbio zahtjev' : 'model nije vratio tekst (' + out.stopReason + ')';
     return done(Object.assign({}, common, { status: 'FAILED', error: why, messages: messages.concat([x.sys('Zadatak #' + t.id + ' (' + agent.name + '): ' + why + '.')]) }));
   }
