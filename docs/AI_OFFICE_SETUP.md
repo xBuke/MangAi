@@ -59,3 +59,23 @@ Sustav računa procjenu: stvarni tokeni iz odgovora API-ja (ulaz, izlaz, pisanje
 `node scripts/office-test/dev-server.js` daje lokalni pregled sučelja s lažnim modelom.
 
 Stvarni pružatelj, federacija i pg_cron provjeravaju se tek na previewu/produkciji nakon postavljanja varijabli.
+
+## Vanjski alati agenata (neobavezno)
+
+Agenti mogu čitati i pripremati; sve što izlazi van izvršava se tek nakon odobrenja u uredu.
+
+| Alat | Što treba | Varijable (Vercel, Sensitive) |
+|---|---|---|
+| Web pretraga | Ništa; uključena je dok je administrator ne isključi u Claude Consoleu ili u uredu (Više → Veze → Postavke alata) | — |
+| Zoho Mail | OAuth klijent tipa „Server-based Application” u Zoho API Consoleu, adresa povratka `https://<domena>/api/admin/office` | `OFFICE_ZOHO_CLIENT_ID`, `OFFICE_ZOHO_CLIENT_SECRET`, po potrebi `OFFICE_ZOHO_DC` (zadano `eu`) |
+| Gmail | OAuth klijent tipa „Web application” u Google Cloud Consoleu s uključenim Gmail API-jem, ista adresa povratka | `OFFICE_GOOGLE_CLIENT_ID`, `OFFICE_GOOGLE_CLIENT_SECRET` |
+| GitHub izmjene | Fine-grained token: samo odabrani repozitoriji, Contents i Pull requests „Read and write” | `OFFICE_GITHUB_WRITE_TOKEN` |
+
+Nakon upisa i novog deploya: Više → Veze → „Spoji”. Trajni tokeni pošte spremaju se u bazu šifrirani ključem izvedenim iz `ADMIN_SESSION_SECRET`; promjena te tajne traži ponovno spajanje.
+
+Pravila koja provodi kod, a ne model:
+- pošta se šalje samo izvršenjem odobrenog zahtjeva, točno s tekstom i primateljima koji u zahtjevu pišu;
+- pull request bez odobrenja nastaje samo za Markdown u repozitoriju baze znanja; svaka izmjena koda ili javnog repozitorija čeka odobrenje;
+- agent ne može pisati u skrivene mape (npr. `.github`), ne spaja PR i ne piše u glavnu granu.
+
+Jutarnji pregled (Više → Pozadinski rad) pokreće se jednom dnevno. Točno u zadano vrijeme radi uz uključen pozadinski rad i ažuriranu funkciju `office.tick` iz `scripts/sql/office_tick.sql`.

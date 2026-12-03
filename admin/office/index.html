@@ -303,7 +303,7 @@ const TASK_KINDS = [['route', 'raspodjela'], ['plan', 'plan'], ['chat', 'izravni
 const ST = { BACKLOG: ['na čekanju', 'mut'], QUEUED: ['u redu', 'act'], IN_PROGRESS: ['radi', 'act'], WAITING_FOR_AGENT: ['čeka kolegu', 'info'], WAITING_FOR_APPROVAL: ['čeka tvoje odobrenje', 'info'],
   BLOCKED: ['blokiran', 'bad'], REVIEW: ['na reviziji', 'info'], COMPLETED: ['gotovo', 'ok'], FAILED: ['nije uspio', 'bad'], CANCELLED: ['zaustavljen', 'mut'],
   PENDING: ['čeka tebe', 'act'], APPROVED: ['odobreno', 'ok'], REJECTED: ['odbijeno', 'bad'] };
-const LINK = { ok: ['spojeno', 'ok'], missing: ['nedostaje', 'bad'], error: ['ne radi', 'bad'], pending: ['čeka prvu provjeru', 'info'], unavailable: ['nije u ovoj fazi', 'mut'] };
+const LINK = { idle: ['nije spojeno', 'info'], ok: ['spojeno', 'ok'], missing: ['nedostaje', 'bad'], error: ['ne radi', 'bad'], pending: ['čeka prvu provjeru', 'info'], unavailable: ['nije u ovoj fazi', 'mut'] };
 let S = null, M = [], lastId = 0, tab = 'chat', viewTab = null, busy = 0, timer = null, sending = false, check = null, idleUntil = 0;
 let shown = 0, lastDay = '', stick = true, offline = false, taskFilter = 'open', openSec = null, tray = null, toastTimer = null, viewSig = '';
 
@@ -568,12 +568,14 @@ function viewApprovals() {
       el('div', { class: 'line' }, pill(ST, a.status), el('span', { class: 'meta', text: '#' + a.id + ' · ' + who(a.agent_id) + ' · zadatak #' + a.task_id }), el('span', { class: 'sp meta', text: when(a.created_at) })),
       el('h3', { text: a.action }), el('div', { class: 'body', style: 'white-space:pre-wrap', text: a.details }),
       a.note ? el('div', { class: 'meta', style: 'margin-top:6px', text: 'Napomena: ' + a.note }) : null,
+      a.status === 'PENDING' && /^EXECUTE:/.test(a.level || '') ? el('div', { class: 'meta', style: 'margin-top:8px;color:var(--warn)', text: 'Odobrenjem se ovo odmah izvršava, točno kako piše gore.' }) : null,
+      a.status === 'PENDING' && /^RUNNING:/.test(a.level || '') ? el('div', { class: 'err', text: 'Izvršenje je započeto i nije dovršeno. Ako stoji ovako, odbij zahtjev i zatraži novi.' }) : null,
       a.status === 'PENDING' ? el('div', {}, el('div', { style: 'margin-top:10px' }, note), el('div', { class: 'acts' },
-        el('button', { class: 'btn pri', type: 'button', style: 'flex:1', text: 'Odobri', onclick: () => command('/approve ' + a.id + ' ' + note.value) }),
+        el('button', { class: 'btn pri', type: 'button', style: 'flex:1', text: /^EXECUTE:/.test(a.level || '') ? 'Odobri i izvrši' : 'Odobri', onclick: () => command('/approve ' + a.id + ' ' + note.value) }),
         el('button', { class: 'btn', type: 'button', style: 'flex:1', text: 'Odbij', onclick: () => command('/reject ' + a.id + ' ' + note.value) }))) : null);
   });
   return [el('h2', { text: 'Odobrenja' }), ...(cards.length ? cards : [el('p', { class: 'note', text: 'Nema zahtjeva. Agent ga otvara kad za nešto treba tvoju odluku: slanje, trošak, predaju, promjenu produkcije.' })]),
-    el('p', { class: 'note', text: 'Odobrenje se samo bilježi. Alati za slanje, deploy i predaju u ovoj fazi nisu spojeni, pa odobrenu radnju provodiš ti.' })];
+    el('p', { class: 'note', text: 'Zahtjev s gumbom „Odobri i izvrši” (slanje poruke, otvaranje pull requesta) ured izvrši čim ga odobriš. Ostali se samo bilježe, pa tu radnju provodiš ti.' })];
 }
 
 /* ---------- više: veze, ograničenja, agenti, modeli, pozadinski rad ---------- */
@@ -586,18 +588,31 @@ const sec = (key, title, sub, ...kids) => el('details', { class: 'sec', 'data-ke
 function viewMore() {
   const L = S.limits;
   const live = S.integrations.filter((i) => i.status !== 'unavailable'), later = S.integrations.filter((i) => i.status === 'unavailable');
-  const broken = live.filter((i) => i.status !== 'ok' && i.status !== 'pending').length;
-  const row = (i) => el('div', { class: 'rowi' }, el('div', { class: 'k' }, el('div', { text: i.name }), el('div', { class: 'sub', text: i.detail })), pill(LINK, i.status));
+  const broken = live.filter((i) => !i.optional && i.status !== 'ok' && i.status !== 'pending').length;
+  const link = async (racun) => { try { const r = await call({ akcija: 'spoji', racun }); location.href = r.url; } catch (e) { toast(e.message === 'nije_podeseno' ? 'Prvo upiši klijentski ID i tajnu u Vercel.' : 'Spajanje nije uspjelo: ' + e.message, true); } };
+  const row = (i) => el('div', { class: 'rowi', style: 'flex-wrap:wrap' }, el('div', { class: 'k' }, el('div', { text: i.name }), el('div', { class: 'sub', text: i.detail })), pill(LINK, i.key && i.connectable && !i.connected ? 'idle' : i.status),
+    i.key && i.connectable && !i.connected ? el('button', { class: 'btn pri sm', type: 'button', style: 'flex-basis:100%;margin-top:8px', text: 'Spoji ' + i.name.split(' (')[0], onclick: () => link(i.key) }) : null,
+    i.key && i.connected ? el('button', { class: 'btn sm', type: 'button', style: 'flex-basis:100%;margin-top:8px', text: 'Odspoji', onclick: () => post({ akcija: 'odspoji', racun: i.key }, 'veze') }) : null);
+  const T = S.tools || {};
+  const webOn = el('input', { type: 'checkbox', checked: T.web_search !== false });
+  const reposBox = el('textarea', { rows: 3, value: (T.repos || []).join('\n'), placeholder: 'npr. xBuke/MangAi (jedan po retku)' });
+  const toolBox = el('details', { class: 'fold', 'data-key': 'alati' }, el('summary', { text: 'Postavke alata' }),
+    el('label', { style: 'color:var(--text);font-size:16px' }, webOn, 'Web pretraga (oko 1 cent po pretrazi)'),
+    el('label', { text: 'Repozitoriji koje agenti smiju čitati i predlagati izmjene (uz bazu znanja)' }), reposBox,
+    el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Izmjena koda uvijek prvo čeka tvoje odobrenje; pull request s Markdownom u bazi znanja otvara se odmah. Ništa se ne spaja u glavnu granu.' }),
+    el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Spremi alate', onclick: () => post({ akcija: 'alati', web_search: webOn.checked, repos: reposBox.value.split('\n').map((x) => x.trim()).filter(Boolean) }, 'veze') })));
   const checkOut = !check ? null : el('div', { class: 'out', text: check.error ? 'Provjera nije uspjela: ' + check.error : [
     'Anthropic: ' + (check.anthropic.mode ? (check.anthropic.ok ? 'radi' : 'ne radi. ' + check.anthropic.error) : 'nije postavljen'),
     'Baza znanja: ' + (check.github.status === 'ready' ? 'čita se, ' + check.github.files + ' dokumenata' : check.github.status === 'not_configured' ? 'token nije postavljen'
       : 'ne radi. ' + (check.github.hint || 'GitHub nije dostupan.') + (check.github.error ? ' (' + check.github.error + ')' : '')),
     check.github.core_missing && check.github.core_missing.length ? 'Nedostaju temeljni dokumenti: ' + check.github.core_missing.join(', ') : null,
-    check.anthropic.models ? 'Modeli: ' + check.anthropic.models.map((m) => m.model + (m.available ? ' ✓' : ' ✗ nije na popisu')).join(', ') : null].filter(Boolean).join('\n') });
-  const links = sec('veze', 'Veze', broken ? broken + ' ne radi' : 'sve radi', ...live.map(row),
+    check.anthropic.models ? 'Modeli: ' + check.anthropic.models.map((m) => m.model + (m.available ? ' ✓' : ' ✗ nije na popisu')).join(', ') : null,
+    ...Object.values(check.mail || {}).filter((m) => m.configured).map((m) => m.label + ': ' + (m.connected ? 'spojen ' + m.email : 'nije spojen')),
+    ...(check.repos || []).map((r) => 'GitHub ' + r.repo + ': ' + (r.ok ? (r.isPrivate ? 'privatan' : 'JAVAN') + (r.push ? ', pisanje dopušteno' : ', samo čitanje') : 'token ga ne vidi'))].filter(Boolean).join('\n') });
+  const links = sec('veze', 'Veze', broken ? broken + ' ne radi' : 'osnovno radi', ...live.map(row),
     S.context ? el('p', { class: 'note', style: 'margin:10px 0 0', text: 'Baza znanja: ' + S.context.repo + ' · ' + S.context.files + ' dokumenata · stanje ' + String(S.context.commit).slice(0, 7) + ' · dohvaćeno ' + when(S.context.fetched_at) }) : null,
     el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Provjeri veze (bez troška)', onclick: async (e) => { e.target.disabled = true; try { check = await call({ akcija: 'provjera' }); } catch (x) { check = { error: x.message }; } openSec = 'veze'; await load(); renderView(true); } })),
-    checkOut,
+    checkOut, toolBox,
     el('details', { class: 'fold', 'data-key': 'kasnije' }, el('summary', { text: 'Što još nije spojeno · ' + later.length }), ...later.map(row)));
 
   const size = textSize();
@@ -651,8 +666,16 @@ function viewMore() {
       : el('div', {}, el('p', { class: 'note', style: 'margin-top:6px', text: tickOn ? 'Baza svake minute pokreće zadatke iz reda i kad je ured zatvoren' + (S.tick.last ? ' (zadnji poziv ' + when(S.tick.last) + ')' : '') + '. Bez posla nema poziva.'
         : 'Zadaci se izvršavaju samo dok je ured otvoren na zaslonu.' + (S.production ? '' : ' Pozadinski rad se uključuje tek na mangai.hr.') }),
       el('button', { class: 'btn sm', type: 'button', disabled: !S.production && !tickOn, text: tickOn ? 'Isključi pozadinski rad' : 'Uključi pozadinski rad', onclick: () => post({ akcija: 'pozadina', on: !tickOn }, 'pozadina') })),
-    S.schedule.length ? el('div', { style: 'margin-top:10px' }, ...S.schedule.map((s) => el('div', { class: 'rowi' }, el('div', { class: 'k' }, el('div', { text: s.title }), el('div', { class: 'sub', text: s.enabled ? 'uključeno' : 'isključeno' })), el('div', { class: 'v', text: String(s.local_time).slice(0, 5) })))) : null,
-    el('p', { class: 'note', style: 'margin:10px 0 0', text: 'Raspored je zasad samo prijedlog: automatsko pokretanje po satu nije napravljeno u ovoj fazi.' }));
+    (() => {
+      const m = S.schedule.find((x) => x.command === '/jutro');
+      const on = el('input', { type: 'checkbox', checked: Boolean(m && m.enabled) });
+      const at = el('input', { type: 'time', value: m ? String(m.local_time).slice(0, 5) : '07:00', style: 'max-width:150px' });
+      return el('div', { class: 'sub-sec', style: 'margin-top:10px' }, el('label', { style: 'color:var(--text);font-size:16px' }, on, 'Jutarnji pregled pošte i rokova'), at,
+        el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Jednom dnevno Orchestrator sam pregleda nepročitanu poštu i rokove te ostavi izvještaj i nacrte na odobrenje. Točno u zadano vrijeme radi samo uz uključen pozadinski rad; inače se pokrene kad prvi put toga dana otvoriš ured.' + (m && m.last_run ? ' Zadnji put: ' + when(m.last_run) + '.' : '') }),
+        el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Spremi jutarnji pregled', onclick: () => post({ akcija: 'raspored', on: on.checked, vrijeme: at.value }, 'pozadina') })));
+    })(),
+    S.schedule.filter((x) => x.command !== '/jutro').length ? el('div', { style: 'margin-top:10px' }, ...S.schedule.filter((x) => x.command !== '/jutro').map((s) => el('div', { class: 'rowi' }, el('div', { class: 'k' }, el('div', { text: s.title }), el('div', { class: 'sub', text: s.enabled ? 'uključeno' : 'isključeno' })), el('div', { class: 'v', text: String(s.local_time).slice(0, 5) })))) : null,
+    el('p', { class: 'note', style: 'margin:10px 0 0', text: 'Ostali redci rasporeda su prijedlog i isključeni su.' }));
 
   return [el('h2', { text: 'Više' }), sizes, links, rules, limits, agents, models, bg,
     el('p', { class: 'note', style: 'margin-top:16px', text: 'Na mobitelu: u izborniku preglednika odaberi „Dodaj na početni zaslon” pa se ured otvara kao aplikacija.' }),
@@ -711,7 +734,11 @@ async function load() {
     const fresh = !S; offline = false;
     if (d.messages.length) { M = M.concat(d.messages); lastId = M[M.length - 1].id; }
     S = d; $('login').hidden = true; $('app').hidden = false;
-    if (fresh) { setTab(tab); grow(); }
+    if (fresh) {
+      const back = /^#veze=(.*)$/.exec(location.hash || '');
+      if (back) { history.replaceState(null, '', location.pathname); openSec = 'veze'; tab = 'more'; const t = decodeURIComponent(back[1]); toast(t === 'spojeno' ? 'Račun je spojen.' : 'Spajanje nije uspjelo. ' + t.replace(/^greska:/, ''), t !== 'spojeno'); }
+      setTab(tab, true); grow();
+    }
     if (M.length > 600) { M = M.slice(-400); paintChat(true); }
     render(); pump();
   } catch (e) { fail(e); }
@@ -773,9 +800,10 @@ function openTray(kind) {
     const C = (name, desc, fn) => el('button', { class: 'cmd', type: 'button', onclick: () => { closeTray(); fn(); } }, el('b', { text: name }), el('small', { text: desc }));
     t.replaceChildren(el('div', { class: 'cmds' },
       C('/debate', 'rasprava i zaključak', () => prefix('/debate')), C('/execute', 'plan pa izvedba', () => prefix('/execute')),
-      C('/daily', 'dnevni izvještaj', () => command('/daily')), C('/status', 'stanje zadataka', () => command('/status')),
+      C('/jutro', 'pregled pošte i rokova', () => command('/jutro')), C('/daily', 'dnevni izvještaj', () => command('/daily')),
+      C('/status', 'stanje zadataka', () => command('/status')),
       C('/cost', 'potrošnja', () => command('/cost')), S.paused === true ? C('/resume', 'nastavi rad', () => command('/resume')) : C('/pause', 'pauziraj autonomiju', () => command('/pause')),
-      C('/stop', 'zaustavi sve ili broj', () => prefix('/stop')), C('/help', 'sve naredbe', () => command('/help'))));
+      C('/stop', 'zaustavi sve ili broj', () => prefix('/stop'))));
   }
   const p = $('chat'), near = p.scrollHeight - p.scrollTop - p.clientHeight < 140;
   t.hidden = false;

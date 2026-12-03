@@ -8,12 +8,15 @@
  * - Prije svakog poziva budžet se atomski rezervira u bazi; bez rezervacije nema poziva.
  * - Agenti međusobno komuniciraju alatom pitaj_agenta: pitanje postaje zadatak kolege, a pošiljatelj nastavlja kad odgovor stigne.
  */
+const crypto = require('node:crypto');
 const db = require('./db');
 const ctx = require('./context');
+const ext = require('./tools');
+const vault = require('./vault');
 const { adapters, cost, estimate } = require('./providers');
 
 const AGENTS = ['orchestrator', 'commercial', 'engineering', 'intelligence', 'marketing'];
-const COMMANDS = ['debate', 'execute', 'status', 'cost', 'pause', 'resume', 'stop', 'approve', 'reject', 'daily', 'retry', 'help'];
+const COMMANDS = ['debate', 'execute', 'status', 'cost', 'pause', 'resume', 'stop', 'approve', 'reject', 'daily', 'jutro', 'retry', 'help'];
 const RELATIONS = { pitanje: 'question', revizija: 'review_request', osporavanje: 'challenge', podzadatak: 'subtask' };
 const MSG_KIND = { opinion: 'opinion', review: 'review', synthesis: 'result', answer: 'answer', daily: 'result' };
 
@@ -46,6 +49,9 @@ async function base() {
     'limits', (select value from settings where key = 'limits'),
     'paused', coalesce((select value from settings where key = 'paused'), 'false'::jsonb),
     'owner_rules', (select value from settings where key = 'owner_rules'),
+    'tools', (select value from settings where key = 'tools'),
+    'context_repo', (select value->>'repo' from settings where key = 'context'),
+    'vault', (select coalesce(jsonb_object_agg(substr(key, 7), value - 'box'), '{}'::jsonb) from settings where key like 'vault:%'),
     'agents', (select coalesce(jsonb_agg(to_jsonb(a) order by a.sort, a.id), '[]'::jsonb) from agents a),
     'models', (select coalesce(jsonb_agg(to_jsonb(m)), '[]'::jsonb) from models m))`);
 }
@@ -104,7 +110,7 @@ const HELP = [
   'Naredbe:',
   '/debate tema — neovisna mišljenja, međusobna revizija i zaključak (uz @agente biraš sudionike)',
   '/execute zadatak — orchestrator razradi plan, agenti ga odrade, slijedi objedinjeni rezultat',
-  '/status — stanje zadataka · /cost — potrošnja · /daily — dnevni izvještaj',
+  '/status — stanje zadataka · /cost — potrošnja · /daily — dnevni izvještaj · /jutro — jutarnji pregled pošte i rokova',
   '/pause i /resume — pauza novih autonomnih aktivnosti · /stop [id] — zaustavljanje zadataka',
   '/approve [id] [napomena] i /reject [id] [napomena] — odluka o zahtjevu · /retry id — ponovi blokiran ili neuspio zadatak',
   'Obraćanje: @all, @orchestrator, @commercial, @engineering, @intelligence, @marketing. Bez oznake poruku raspoređuje orchestrator.',
@@ -119,7 +125,8 @@ async function submit(o) {
   const enabled = (id) => b.agents.some((a) => a.id === id && a.enabled);
   const specialists = AGENTS.filter((a) => a !== 'orchestrator' && enabled(a));
   const to = p.all ? ['all'] : p.mentions;
-  const post = (extra) => db.fn('post', Object.assign({ turn_id: o.turnId, user_text: p.raw, to, meta: { project } }, extra));
+  const post = (extra) => db.fn('post', Object.assign({ turn_id: o.turnId, to, meta: { project } }, o.auto ? {} : { user_text: p.raw },
+    o.auto ? Object.assign({}, extra, { messages: [{ author: 'system', kind: 'notice', content: 'Zakazano (' + short(o.auto, 80) + '): ' + p.raw }].concat((extra && extra.messages) || []) }) : extra));
   const notice = (content) => post({ messages: [{ author: 'system', kind: 'notice', content }] });
 
   if (!b.agents.length) return notice('Agenti još nisu upisani u bazu (tablica office.agents je prazna).');
@@ -147,7 +154,7 @@ async function submit(o) {
   if (!enabled('orchestrator')) return notice('Orchestrator je isključen; uključi ga pod Više → Agenti.');
   const state = { origin: 'user', important: p.important };
 
-  if (p.command !== 'daily' && !p.body) return notice('Poruka je prazna. Napiši zadatak ili /help.');
+  if (!['daily', 'jutro'].includes(p.command) && !p.body) return notice('Poruka je prazna. Napiši zadatak ili /help.');
   // Bez baze znanja agenti samo troše novac na odgovor „nemam kontekst”: jasno reci što ne radi i ne zovi AI.
   let kb = await ctx.index();
   if (kb.status === 'unavailable') kb = await ctx.index(true); // možda je pristup upravo popravljen
@@ -157,6 +164,9 @@ async function submit(o) {
       + 'Stanje veze vidiš pod Više → Veze. Kad proradi, pošalji poruku ponovno.');
   }
 
+  if (p.command === 'jutro') {
+    return post({ tasks: [task(b, { key: 'j', agent: 'orchestrator', kind: 'daily', title: 'Jutarnji pregled', description: p.body, project, state: Object.assign({ morning: true }, state) })] });
+  }
   if (p.command === 'daily') {
     return post({ tasks: [task(b, { key: 'd', agent: 'orchestrator', kind: 'daily', title: 'Dnevni izvještaj', description: p.body, project, state })] });
   }
@@ -261,25 +271,67 @@ async function stop(arg) {
     (r.approvals ? ' Odbijenih zahtjeva za odobrenje: ' + r.approvals + '.' : '');
 }
 
+/**
+ * Odluka o zahtjevu. Zahtjev s razinom EXECUTE nosi točnu radnju (slanje poruke, otvaranje PR-a):
+ * odobrenje je prvo zauzme (da dvostruki dodir ne pošalje dvaput), izvrši, i tek uspjeh ga zatvara.
+ * Ako izvršenje ne uspije, zahtjev ostaje otvoren i vlasnik vidi razlog.
+ */
 async function decide(status, arg) {
   const m = String(arg || '').match(/^#?(\d+)?\s*(.*)$/s) || [];
-  const r = await db.q(`with pend as (select id from approvals where status = 'PENDING'),
-    pick as (select id from pend where ($1->>'id') is not null and id = ($1->>'id')::bigint
-             union all select id from pend where ($1->>'id') is null and (select count(*) from pend) = 1),
-    u as (update approvals set status = $1->>'status', note = nullif($1->>'note', ''), decided_at = now() where id in (select id from pick) returning id, task_id, action),
+  const pick = await db.q(`with pend as (select id, level, action from approvals where status = 'PENDING')
+    select jsonb_build_object('one', (select to_jsonb(p) from pend p where ($1->>'id') is not null and p.id = ($1->>'id')::bigint),
+      'only', (select to_jsonb(p) from pend p where ($1->>'id') is null and (select count(*) from pend) = 1),
+      'pending', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'action', a.action, 'agent', a.agent_id) order by a.id), '[]'::jsonb) from approvals a where a.status = 'PENDING'))`, { id: m[1] || null });
+  const target = pick.one || pick.only;
+  if (!target) {
+    if (!pick.pending.length) return 'Nema zahtjeva koji čekaju odluku.';
+    return 'Navedi broj zahtjeva (npr. /approve ' + pick.pending[0].id + '). Čekaju:\n' + pick.pending.map((a) => '#' + a.id + ' · ' + a.agent + ' · ' + short(a.action, 140)).join('\n');
+  }
+  const exec = /^EXECUTE:([0-9a-f-]{36})$/.exec(target.level || '');
+  const running = /^RUNNING:/.test(target.level || '');
+  if (running && status === 'APPROVED') return 'Zahtjev #' + target.id + ' se upravo izvršava ili je izvršenje prekinuto. Ako je zapeo, odbij ga (/reject ' + target.id + ') i zatraži novi.';
+  let outcome = '';
+  if (exec && status === 'APPROVED') {
+    const mine = await db.q("with u as (update approvals set level = 'RUNNING:' || ($1->>'k') where id = ($1->>'id')::bigint and status = 'PENDING' and level = 'EXECUTE:' || ($1->>'k') returning 1) select to_jsonb(count(*)) from u", { id: target.id, k: exec[1] });
+    if (!mine) return 'Zahtjev #' + target.id + ' je već preuzet.';
+    try {
+      outcome = await ext.execute(await vault.peek(exec[1]));
+      await vault.discard(exec[1]);
+    } catch (e) {
+      await db.q("with u as (update approvals set level = 'EXECUTE:' || ($1->>'k') where id = ($1->>'id')::bigint and status = 'PENDING' returning 1) select to_jsonb(count(*)) from u", { id: target.id, k: exec[1] });
+      return 'Zahtjev #' + target.id + ' NIJE izvršen: ' + short(e && e.message, 240) + '\nZahtjev je i dalje otvoren; nakon ispravka ga odobri ponovno ili odbij.';
+    }
+  } else if (status === 'REJECTED') {
+    const k = /^(?:EXECUTE|RUNNING):([0-9a-f-]{36})$/.exec(target.level || '');
+    if (k) await vault.discard(k[1]).catch(() => {});
+  }
+  const note = [short(m[2], 400), outcome ? 'Izvršeno: ' + short(outcome, 300) : ''].filter(Boolean).join(' · ');
+  const r = await db.q(`with u as (update approvals set status = $1->>'status', note = nullif($1->>'note', ''), decided_at = now(),
+        level = case when $1->>'done' = 'true' then 'EXECUTED' else level end
+      where id = ($1->>'id')::bigint and status = 'PENDING' returning id, task_id, action),
     t as (update tasks set status = 'COMPLETED', finished_at = now(), updated_at = now()
            where status = 'WAITING_FOR_APPROVAL' and id in (select task_id from u)
              and not exists (select 1 from approvals a where a.task_id = tasks.id and a.status = 'PENDING' and a.id not in (select id from u)) returning id)
-    select jsonb_build_object('done', (select coalesce(jsonb_agg(to_jsonb(u)), '[]'::jsonb) from u),
-      'pending', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'action', a.action, 'agent', a.agent_id) order by a.id), '[]'::jsonb)
-                    from approvals a where a.status = 'PENDING'))`, { id: m[1] || null, status, note: short(m[2], 500) });
-  if (!r.done.length) {
-    if (!r.pending.length) return 'Nema zahtjeva koji čekaju odluku.';
-    return 'Navedi broj zahtjeva (npr. /approve ' + r.pending[0].id + '). Čekaju:\n' + r.pending.map((a) => '#' + a.id + ' · ' + a.agent + ' · ' + short(a.action, 140)).join('\n');
+    select coalesce((select to_jsonb(u) from u), 'null'::jsonb)`, { id: target.id, status, note, done: String(Boolean(outcome)) });
+  if (!r) return 'Zahtjev #' + target.id + ' više ne čeka odluku.';
+  if (status !== 'APPROVED') return 'Zahtjev #' + r.id + ' („' + short(r.action, 160) + '”) je ODBIJEN. Ništa nije poslano ni promijenjeno.';
+  return 'Zahtjev #' + r.id + ' („' + short(r.action, 160) + '”) je ODOBREN.' + (outcome ? ' ' + outcome
+    : ' Odluka je zabilježena; ovu radnju ured ne izvršava sam, pa je provodiš ti.');
+}
+
+/** Zakazane aktivnosti kojima je došlo vrijeme (jednom dnevno po retku). Poziva se iz pozadinskog otkucaja i pri otvaranju ureda. */
+async function due() {
+  const b = await base();
+  if (b.paused === true) return 0;
+  const rows = await db.q(`with d as (update schedule s set last_run = now() where s.enabled
+      and (now() at time zone s.tz)::time >= s.local_time
+      and (s.last_run is null or (s.last_run at time zone s.tz)::date < (now() at time zone s.tz)::date)
+      returning s.id, s.command, s.title) select coalesce(jsonb_agg(to_jsonb(d) order by d.id), '[]'::jsonb) from d`);
+  for (const r of rows) {
+    try { await submit({ text: r.command, turnId: crypto.randomUUID(), project: 'Raspored', auto: r.title }); }
+    catch (e) { console.error('office: zakazano', r.id, e && e.message); }
   }
-  const a = r.done[0];
-  return 'Zahtjev #' + a.id + ' („' + short(a.action, 160) + '”) je ' + (status === 'APPROVED' ? 'ODOBREN' : 'ODBIJEN') + '.' +
-    (status === 'APPROVED' ? ' Odluka je zabilježena. Izvršni alati u ovoj fazi nisu spojeni, pa samu radnju provodiš ti (ili sljedeća faza sustava).' : '');
+  return rows.length;
 }
 
 async function retry(arg) {
@@ -353,7 +405,7 @@ function toolsFor(b, t, agent, c, st, turnTasks) {
         obrazlozenje: { type: 'string', description: 'Zašto, očekivana korist, rizik i trošak' }
       }, required: ['radnja', 'obrazlozenje'] } });
   }
-  return tools;
+  return tools.concat(ext.definitions(ext.available(b), t.kind, st.no_web));
 }
 
 const who = (b, id) => (id === 'user' ? 'Vlasnik' : id === 'system' ? 'Sustav' : ((b.agents.find((a) => a.id === id) || {}).name || id));
@@ -414,6 +466,10 @@ async function instruction(b, c, hist) {
       parts.push('# Zadatak' + (st.from ? ' (dodijelio ' + who(b, st.from) + ')' : ' (dio plana)') + '\n' + body + (c.deps.length ? '\n\n# Rezultati koraka o kojima ovisiš\n' + depsText(b, c.deps) : ''));
       break;
     case 'daily':
+      if (st.morning) {
+        parts.push('# Zadatak: jutarnji pregled\nNitko te nije pitao: radiš samostalno i pripremaš vlasniku jutro. Redom:\n1. Ako imaš alat posta_popis, pregledaj nepročitane poruke na svakom spojenom računu; posta_procitaj koristi samo za poruke koje traže reakciju (upit, odgovor klijenta, rok, račun).\n2. Iz baze znanja izdvoji rokove u sljedećih sedam dana i otvorene ponude bez odgovora.\n3. Za poruku koja traži odgovor pripremi nacrt alatom posta_nacrt. Ništa se ne šalje bez vlasnikova odobrenja; cijene i obveze koje nisu u bazi znanja ne nudiš.\n4. Završi izvještajem do 200 riječi: „TL;DR:”, što je stiglo, što čeka odobrenje, tri prijedloga za danas poredana po blizini naplaćenoj fakturi.\nAko pošta nije spojena, reci to u jednoj rečenici i odradi ostalo.' + (body ? '\nNapomena vlasnika: ' + body : '') + '\n\n# Stanje ureda\n' + await statusText());
+        break;
+      }
       parts.push('# Zadatak: dnevni poslovni izvještaj\nNa temelju baze znanja i stanja ureda ispod napiši kratak izvještaj: rokovi u sljedećih sedam dana, što je danas napravljeno u uredu, što čeka vlasnikovu odluku, tri prijedloga za sutra poredana po blizini naplaćenoj fakturi. Ne izmišljaj događaje kojih nema u izvorima.' + (body ? '\nNapomena vlasnika: ' + body : '') + '\n\n# Stanje ureda\n' + await statusText() + '\n' + await costText());
       break;
     default:
@@ -487,8 +543,16 @@ async function run(c, env) {
       // funkcija je pri kraju dopuštenog trajanja: vrati zadatak u red sa spremljenim stanjem (bez gubitka i bez dvostrukog rada)
       return done({ status: 'QUEUED', state: save(), iterations, links: links() });
     }
-    const last = iterations >= b.limits.max_iterations - 1;
-    const tools = last ? [] : toolsFor(b, t, agent, context, st, turnTasks);
+    const cap = b.limits.max_iterations + (st.morning ? 3 : 0);
+    const last = iterations >= cap - 1;
+    // alati ostaju u zahtjevu i u zadnjem koraku (povijest sadrži njihove pozive); model samo dobije uputu da završi
+    const tools = toolsFor(b, t, agent, context, st, turnTasks);
+    if (last && tools.length && !st.closing) {
+      st.closing = true;
+      const tail = thread[thread.length - 1];
+      const note = { type: 'text', text: 'Ovo je zadnji korak ovog zadatka: alate više ne možeš koristiti. Odgovori sada na temelju onoga što imaš i navedi što je ostalo otvoreno.' };
+      thread = thread.slice(0, -1).concat([{ role: 'user', content: (typeof tail.content === 'string' ? [{ type: 'text', text: tail.content }] : tail.content).concat([note]) }]);
+    }
     const maxTokens = maxTokensFor(agent, t.kind);
     const reserve = estimate(model, bytes(system) + bytes(thread) + bytes(tools), maxTokens);
     const res = await db.fn('reserve', { agent: agent.id, task_id: t.id, project: t.project, provider: agent.provider, model: model.model,
@@ -506,6 +570,7 @@ async function run(c, env) {
         timeoutMs: Math.max(10000, Math.min(240000, left - 15000)), oidcToken: env.oidcToken });
     } catch (e) {
       await db.fn('settle', { call_id: res.call_id, status: e.uncertain ? 'uncertain' : 'failed', cost_usd: e.uncertain ? null : 0, error: short(e.code + ': ' + e.message, 300) });
+      if (e.status === 400 && /web.?search/i.test(String(e.message)) && !st.no_web) { st.no_web = true; continue; } // web pretraga isključena u organizaciji: nastavi bez nje
       const text = 'Poziv modelu nije uspio (' + e.code + (e.status ? ' ' + e.status : '') + '): ' + short(e.message, 200);
       if (e.retryable && t.attempts < t.max_attempts) {
         return done({ status: 'QUEUED', state: save(), iterations, error: text + ' — ponavljam.', retry_in_seconds: Math.min(120, e.retryAfter || 20), count_attempt: true });
@@ -519,8 +584,12 @@ async function run(c, env) {
       duration_ms: out.durationMs, request_id: out.requestId });
     iterations++;
     const callId = res.call_id;
+    if (out.usage.searches) docs.add('↗ web pretraga × ' + out.usage.searches);
 
-    if (out.toolCalls.length && tools.length && out.stopReason === 'tool_use') {
+    // poslužiteljski alat (web pretraga) pauzirao je dug korak: vrati isti sadržaj i nastavi
+    if (out.stopReason === 'pause_turn' && !last) { thread = thread.concat([{ role: 'assistant', content: out.content }]); continue; }
+
+    if (out.toolCalls.length && tools.length && out.stopReason === 'tool_use' && !last) {
       thread = thread.concat([{ role: 'assistant', content: out.content }]);
       const local = []; const asks = [];
       for (const tc of out.toolCalls) {
@@ -540,6 +609,14 @@ async function run(c, env) {
           const room = (st.delegations || 0) + asks.length < b.limits.max_delegations && turnTasks + asks.length < b.limits.max_turn_tasks;
           if (ok && room) asks.push({ tc, target, rel, text: String(tc.input.sadrzaj).slice(0, 6000) });
           else reply(ok ? 'Dosegnut je limit obraćanja kolegama za ovaj zadatak; dovrši sam i navedi što ostaje otvoreno.' : 'Neispravan agent ili prazna poruka.');
+        } else if (ext.handles(tc.name)) {
+          const r = await ext.call(tc.name, tc.input, { available: ext.available(b), agent: agent.id, task: t.id, contextRepo: b.context_repo });
+          if (r.used) docs.add('↗ ' + short(r.used, 120));
+          if (r.approval) {
+            approvals.push(r.approval);
+            messages.push({ author: agent.id, kind: 'approval', call_id: callId, content: 'Tražim odobrenje: ' + r.approval.action + '\n' + r.approval.details });
+          }
+          reply(r.text);
         } else reply('Nepoznat alat.');
       }
       if (asks.length) {
@@ -562,8 +639,9 @@ async function run(c, env) {
 
 async function finalize(x) {
   const { b, t, agent, st, out, callId, done, messages, approvals, iterations, links } = x;
-  const text = out.text;
-  const state = Object.assign(x.save(), { thread: undefined, pending: undefined, local_results: undefined });
+  const cited = (out.sources || []).slice(0, 12);
+  const text = out.text + (cited.length && !['route', 'plan'].includes(t.kind) ? '\n\nIzvori:\n' + cited.map((c) => '- [' + short(c.title, 90).replace(/[\[\]]/g, '') + '](' + c.url + ')').join('\n') : '');
+  const state = Object.assign(x.save(), { thread: undefined, pending: undefined, local_results: undefined, closing: undefined });
   const common = { state, iterations, links, approvals };
   const say = (kind, content, extra) => messages.push(Object.assign({ author: agent.id, kind, call_id: callId, content }, extra || {}));
   const valid = (id) => id !== 'orchestrator' && b.agents.some((a) => a.id === id && a.enabled);
@@ -693,7 +771,8 @@ async function state(since) {
           'files', jsonb_array_length(coalesce(value->'files', '[]'::jsonb))) from settings where key = 'ctx_index'),
       'context_status', (select value from settings where key = 'ctx_status'),
       'owner_rules', coalesce((select value from settings where key = 'owner_rules'), '""'::jsonb),
+      'tools', coalesce((select value from settings where key = 'tools'), '{}'::jsonb),
       'schedule', (select coalesce(jsonb_agg(to_jsonb(s) order by s.local_time), '[]'::jsonb) from schedule s))`, { since: since || 0 });
 }
 
-module.exports = { parse, submit, work, state, base, decide, extractJson, debateTasks, AGENTS, HELP, _internal: { statusText, costText, tierOf, modelFor } };
+module.exports = { parse, submit, work, state, base, decide, due, extractJson, debateTasks, AGENTS, HELP, _internal: { statusText, costText, tierOf, modelFor } };

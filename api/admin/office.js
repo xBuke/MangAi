@@ -3,7 +3,8 @@
  * MangAI Office — privatni ured s pet AI agenata (mangai.hr/admin/office, kratica mangai.hr/ured).
  *
  * GET  /api/admin/office                 stanje ureda (poruke, zadaci, potrošnja, postavke) — samo uz admin sesiju
- * POST /api/admin/office { akcija }      posalji | radi | postavke | agent | model | pozadina | provjera | uskladi
+ * POST /api/admin/office { akcija }      posalji | radi | postavke | agent | model | pozadina | provjera | uskladi | alati | spoji | odspoji | raspored
+ * GET  /api/admin/office?code=&state=   povratak s OAuth prijave (Zoho, Google); vrijedi samo uz potpisano, jednokratno stanje
  * POST s zaglavljem x-office-tick        pozadinski otkucaj iz baze (pg_cron); token provjerava baza
  *
  * Zaštita je na poslužitelju: bez valjanog kolačića admin sesije (isti kao /admin) svaki zahtjev dobiva 401,
@@ -15,6 +16,9 @@ const db = require('./_office/db');
 const engine = require('./_office/engine');
 const context = require('./_office/context');
 const { adapters, anthropicMode } = require('./_office/providers');
+const mail = require('./_office/mail');
+const repo = require('./_office/repo');
+const ext = require('./_office/tools');
 
 const E = process.env;
 const MAX_MS = (Number(E.OFFICE_MAX_SECONDS) || 280) * 1000; // ispod maxDuration iz vercel.json
@@ -60,13 +64,22 @@ const isUuid = (s) => typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f
 const count = (sql, params) => db.q('with u as (' + sql + ' returning 1) select to_jsonb(count(*)) from u', params);
 
 /** Što je stvarno spojeno. Ništa se ne prikazuje kao dostupno ako nije. */
-function integrations(ctx) {
+function integrations(ctx, x) {
+  x = x || { mail: {}, tools: {} };
   const mode = anthropicMode();
   const kb = !context.configured() ? { status: 'missing', detail: 'postavi OFFICE_GITHUB_READ_TOKEN (samo čitanje sadržaja privatnog repozitorija)' }
     : ctx && ctx.status === 'ready' ? { status: 'ok', detail: 'baza znanja se čita; token je samo na poslužitelju' }
       : ctx ? { status: 'error', detail: (ctx.hint || 'GitHub trenutačno nije dostupan.') + ' (' + ctx.error + ')' }
         : { status: 'pending', detail: 'token je postavljen; prvi dohvat još nije napravljen' };
   const later = (name) => ({ name, status: 'unavailable', detail: 'nije implementirano u ovoj fazi' });
+  const box = (p, envs) => {
+    const m = (x.mail || {})[p] || {};
+    return { name: mail.PROVIDERS[p].label + ' (čitanje, slanje uz odobrenje)', key: p, optional: true, connectable: Boolean(m.configured), connected: Boolean(m.connected),
+      status: m.connected ? 'ok' : m.configured ? 'pending' : 'missing',
+      detail: m.connected ? 'spojen račun ' + m.email : m.configured ? 'podešeno; dodirni Spoji' : 'postavi ' + envs + ' pa novi deploy' };
+  };
+  const web = (x.tools || {}).web_search !== false;
+  const repos = Array.isArray((x.tools || {}).repos) ? x.tools.repos : [];
   return [
     { name: 'Supabase (razgovori, zadaci, potrošnja)', status: 'ok', detail: 'privatna shema office' },
     { name: 'Anthropic API', status: mode ? 'ok' : 'missing',
@@ -74,9 +87,12 @@ function integrations(ctx) {
         : 'postavi OFFICE_ANTHROPIC_FEDERATION_RULE_ID, OFFICE_ANTHROPIC_SERVICE_ACCOUNT_ID i OFFICE_ANTHROPIC_WORKSPACE_ID' },
     { name: 'GitHub baza znanja (čitanje)', status: kb.status, detail: kb.detail },
     { name: 'OpenAI API', status: adapters.openai.configured() ? 'ok' : 'unavailable', detail: adapters.openai.configured() ? 'ključ postavljen; adapter bez alata, neprovjeren uživo' : 'nije potreban; adapter postoji za kasnije' },
-    later('GitHub rad na kodu (grane, commitovi)'), later('Izolirani terminal i testovi'), later('Web pretraživanje'),
-    later('EOJN i postojeći radari'), later('Zoho Mail'), later('Google Search Console'), later('Vercel deploymenti'),
-    later('Telegram / e-mail obavijesti'), later('Zakazane aktivnosti (raspored je upisan, isključen)')
+    box('zoho', 'OFFICE_ZOHO_CLIENT_ID i OFFICE_ZOHO_CLIENT_SECRET'), box('gmail', 'OFFICE_GOOGLE_CLIENT_ID i OFFICE_GOOGLE_CLIENT_SECRET'),
+    { name: 'GitHub izmjene (grana i pull request)', optional: true, status: repo.canWrite() ? 'ok' : 'missing',
+      detail: repo.canWrite() ? 'token za pisanje postavljen; repozitoriji: ' + (repos.length ? repos.join(', ') : 'samo baza znanja') : 'postavi OFFICE_GITHUB_WRITE_TOKEN (Contents i Pull requests: Read and write, samo odabrani repozitoriji)' },
+    { name: 'Web pretraga', optional: true, status: web ? 'ok' : 'unavailable', detail: web ? 'uključena; naplaćuje je Anthropic po pretrazi' : 'isključena u postavkama ureda' },
+    later('Izolirani terminal i testovi'), later('EOJN i postojeći radari'), later('Google Search Console'), later('Vercel deploymenti'),
+    later('Telegram / e-mail obavijesti')
   ];
 }
 
@@ -172,6 +188,36 @@ async function action(b, req) {
         return [200, { ok: true, tick: await db.q("select office.tick_set(($1->>'on')::boolean)", { on: Boolean(b.on) }) }];
       } catch (e) { return [503, { error: 'pozadina_nedostupna' }]; }
     }
+    case 'alati': {
+      // postavke vanjskih alata: web pretraga i popis repozitorija koje agenti smiju čitati i predlagati izmjene
+      const v = {};
+      if (typeof b.web_search === 'boolean') v.web_search = b.web_search;
+      if (Array.isArray(b.repos)) {
+        const list = b.repos.map((r) => String(r).trim()).filter(Boolean);
+        if (list.length > 12 || !list.every((r) => repo.REPO.test(r))) return [400, { error: 'bad_request' }];
+        v.repos = list;
+      }
+      await count("insert into settings (key, value) values ('tools', $1) on conflict (key) do update set value = settings.value || excluded.value, updated_at = now()", v);
+      return [200, { ok: true }];
+    }
+    case 'spoji': {
+      if (!mail.PROVIDERS[b.racun]) return [400, { error: 'bad_request' }];
+      try { return [200, { ok: true, url: await mail.connectUrl(b.racun, redirectUri(req)) }]; }
+      catch (e) { return [400, { error: e.code === 'not_configured' ? 'nije_podeseno' : 'greska' }]; }
+    }
+    case 'odspoji': {
+      if (!mail.PROVIDERS[b.racun]) return [400, { error: 'bad_request' }];
+      await mail.disconnect(b.racun);
+      return [200, { ok: true }];
+    }
+    case 'raspored': {
+      // jutarnji pregled: jedan redak rasporeda s naredbom /jutro; vrijeme je lokalno (Europe/Zagreb)
+      const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(b.vrijeme || '')) ? b.vrijeme : '07:00';
+      const p = { on: Boolean(b.on), time };
+      const n = await count("update schedule set enabled = ($1->>'on')::boolean, local_time = ($1->>'time')::time where command = '/jutro'", p);
+      if (!n) await count("insert into schedule (local_time, title, command, enabled) values (($1->>'time')::time, 'Jutarnji pregled pošte i rokova', '/jutro', ($1->>'on')::boolean)", p);
+      return [200, { ok: true }];
+    }
     case 'uskladi': {
       // rezervacije poziva nepoznatog ishoda: nakon provjere u konzoli pružatelja oslobađaju se ručno
       const n = await count("update calls set status = 'failed', cost_usd = 0, error = coalesce(error, '') || ' (ručno usklađeno)' where status = 'uncertain'", {});
@@ -192,11 +238,21 @@ async function action(b, req) {
       out.github = { status: ix.status, files: ix.files.length, commit: ix.commit, repo: ix.cfg.repo || null, error: ix.error || null,
         hint: ix.hint || (ix.error && context.WHY[ix.error]) || null,
         core_missing: (ix.cfg.core || []).filter((p) => !ix.files.some((f) => f.path === p)) };
+      out.mail = await mail.status();
+      const av = ext.available(base);
+      out.repos = repo.canWrite() ? await repo.probe(av.repos) : [];
       return [200, out];
     }
     default:
       return [400, { error: 'bad_request' }];
   }
+}
+
+/** Adresa na koju se pružatelj vraća nakon prijave: ova ista funkcija na domeni s koje je spajanje pokrenuto. */
+function redirectUri(req) {
+  const host = String(req.headers.host || '');
+  const ok = ['mangai.hr', 'www.mangai.hr', E.VERCEL_URL, E.VERCEL_BRANCH_URL].filter(Boolean).includes(host);
+  return 'https://' + (ok ? host : 'mangai.hr') + '/api/admin/office';
 }
 
 /** Posao nakon odgovora (Vercel Fluid): ako okruženje to ne podržava, vraća false i posao se odradi prije odgovora. */
@@ -232,9 +288,22 @@ module.exports = async function handler(req, res) {
       let ok = false;
       try { ok = await db.q("select to_jsonb(office.tick_check($1->>'t'))", { t: tick }); } catch (e) { ok = false; }
       if (ok !== true) return send(res, 401, { error: 'prijava' });
-      const job = drain(req).catch((e) => console.error('office: otkucaj', e && e.message));
+      const job = engine.due().catch(() => 0).then(() => drain(req)).catch((e) => console.error('office: otkucaj', e && e.message));
       if (!background(job)) await job;
       return send(res, 202, { ok: true });
+    }
+
+    if (req.method === 'GET' && /[?&]state=/.test(req.url || '') && db.ready()) {
+      const q = new URL(req.url, 'https://mangai.hr').searchParams;
+      let msg = 'spojeno';
+      try {
+        if (q.get('error') || !q.get('code')) throw new mail.MailError('denied', 'Prijava je prekinuta ili odbijena.');
+        await mail.finishConnect(q.get('state'), q.get('code'), redirectUri(req));
+      } catch (e) { console.error('office: spajanje pošte:', e && e.code, e && e.message); msg = 'greska:' + String((e && e.message) || 'nepoznato').slice(0, 160); }
+      res.statusCode = 302;
+      res.setHeader('Location', '/admin/office/#veze=' + encodeURIComponent(msg));
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.end();
     }
 
     if (!authorized(req)) {
@@ -254,8 +323,11 @@ module.exports = async function handler(req, res) {
       const since = Number(new URL(req.url, 'https://mangai.hr').searchParams.get('od')) || 0;
       // indeks baze znanja se osvježava i uz pregled stanja, pa se problem s tokenom vidi odmah, a ne tek u odgovoru agenta
       try { await context.index(); } catch (e) { /* stanje se vidi u context_status */ }
+      try { await engine.due(); } catch (e) { /* raspored nije nužan za prikaz */ }
       const s = await engine.state(since);
-      s.integrations = integrations(s.context_status);
+      try { s.mail = await mail.status(); } catch (e) { s.mail = {}; }
+      s.integrations = integrations(s.context_status, { mail: s.mail, tools: s.tools });
+      s.github_write = repo.canWrite();
       try { s.tick = await db.q('select office.tick_status()'); } catch (e) { s.tick = { available: false }; }
       s.production = (req.headers.host || '') === 'mangai.hr';
       return send(res, 200, s);

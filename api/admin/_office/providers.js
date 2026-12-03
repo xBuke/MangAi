@@ -163,9 +163,19 @@ function anthropicResult(data, o, headers, started) {
     throw new ProviderError('usage_unknown', { uncertain: true, message: 'odgovor bez podataka o potrošnji' });
   }
   const content = Array.isArray(data.content) ? data.content : [];
+  // Tekst s navodima iz web pretrage stiže razlomljen na više blokova usred rečenice: takvi se spajaju bez prijeloma.
+  let text = '', cited = false; const sources = new Map();
+  for (const b of content) {
+    if (b.type !== 'text') continue;
+    const has = Array.isArray(b.citations) && b.citations.length > 0;
+    text += (text && !has && !cited ? '\n' : '') + (b.text || '');
+    cited = has;
+    if (has) for (const c of b.citations) if (c && /^https:\/\//.test(String(c.url || '')) && !sources.has(c.url)) sources.set(c.url, String(c.title || c.url));
+  }
   return {
     content,
-    text: content.filter((b) => b.type === 'text').map((b) => b.text || '').join('\n').trim(),
+    text: text.trim(),
+    sources: Array.from(sources, ([url, title]) => ({ url, title })),
     toolCalls: content.filter((b) => b.type === 'tool_use').map((b) => ({ id: b.id, name: b.name, input: b.input || {} })),
     stopReason: data.stop_reason || null,
     usage: {

@@ -1,0 +1,113 @@
+'use strict';
+/**
+ * GitHub za agente: čitanje koda i prijedlog izmjene kao pull request u zasebnoj grani.
+ * - Agent NIKAD ne piše u glavnu granu i ne spaja PR; to radi vlasnik na GitHubu.
+ * - PR se bez odobrenja otvara samo u repozitoriju baze znanja i samo za .md datoteke (ništa se ne objavljuje ni ne gradi).
+ *   Svaka druga izmjena (kod, javni repozitorij) prvo postaje zahtjev za odobrenje, jer PR pokreće gradnju pregleda
+ *   i, u javnom repozitoriju, vidljiv je svima.
+ * - Dopušteni su samo repozitoriji s popisa u postavkama. Mape .github i datoteke s tajnama se ne diraju.
+ */
+const E = process.env;
+const token = () => String(E.OFFICE_GITHUB_WRITE_TOKEN || '').trim();
+const readToken = () => token() || String(E.OFFICE_GITHUB_READ_TOKEN || '').trim();
+const canWrite = () => Boolean(token());
+
+class RepoError extends Error { constructor(code, message) { super(message || code); this.code = code; } }
+const REPO = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
+const enc = (p) => p.split('/').map(encodeURIComponent).join('/');
+
+async function gh(path, opts, write) {
+  const t = write ? token() : readToken();
+  if (!t) throw new RepoError('not_configured', 'Pristup GitHubu nije postavljen.');
+  let r;
+  try {
+    r = await fetch('https://api.github.com' + path, Object.assign({ signal: AbortSignal.timeout(12000) }, opts || {}, {
+      headers: Object.assign({ authorization: 'Bearer ' + t, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'MangAI-Office' }, (opts && opts.headers) || {}) }));
+  } catch (e) { throw new RepoError('network', 'GitHub nije dostupan.'); }
+  if (r.status === 404) throw new RepoError('not_found', 'GitHub: nije pronađeno ili token nema pristup (' + path.split('?')[0].slice(0, 80) + ').');
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new RepoError('github_' + r.status, 'GitHub ' + r.status + ': ' + String(d.message || '').slice(0, 140)); }
+  return r;
+}
+
+/** Put unutar repozitorija koji agent smije dirati. */
+function safePath(p) {
+  const s = String(p || '').trim().replace(/^\/+/, '');
+  if (!s || s.length > 200 || s.includes('..') || s.includes('\\') || /(^|\/)\./.test(s) || /[\u0000-\u001f]/.test(s)) return null; // bez skrivenih datoteka i mapa (.github, .env…)
+  if (/(^|\/)(node_modules|vendor)\//.test(s) || /\.(pem|key|p12|pfx)$/i.test(s)) return null;
+  return s;
+}
+
+const allowed = (repos, repo) => REPO.test(String(repo || '')) && (repos || []).some((r) => r.toLowerCase() === String(repo).toLowerCase());
+
+async function info(repo) {
+  const d = await (await gh('/repos/' + repo)).json();
+  return { branch: d.default_branch, isPrivate: Boolean(d.private) };
+}
+
+async function files(repo, folder) {
+  const i = await info(repo);
+  const tree = await (await gh('/repos/' + repo + '/git/trees/' + encodeURIComponent(i.branch) + '?recursive=1')).json();
+  const prefix = String(folder || '').replace(/^\/+|\/+$/g, '');
+  const rows = (tree.tree || []).filter((f) => f.type === 'blob' && safePath(f.path) && (!prefix || f.path === prefix || f.path.startsWith(prefix + '/')));
+  return { branch: i.branch, total: rows.length, rows: rows.slice(0, 300).map((f) => f.path + ' (' + Math.max(1, Math.round((f.size || 0) / 1024)) + ' kB)') };
+}
+
+async function read(repo, path) {
+  const p = safePath(path);
+  if (!p) throw new RepoError('bad_path', 'Taj put nije dopušten.');
+  const text = await (await gh('/repos/' + repo + '/contents/' + enc(p), { headers: { accept: 'application/vnd.github.raw+json' } })).text();
+  return text.length > 40000 ? text.slice(0, 40000) + '\n[… skraćeno, datoteka ima ' + text.length + ' znakova]' : text;
+}
+
+/** Provjera prijedloga prije ičega drugog. Vraća { ok, change } ili { ok: false, error }. */
+function check(repos, input) {
+  const repo = String(input.repo || '');
+  if (!allowed(repos, repo)) return { ok: false, error: 'Repozitorij nije na popisu dopuštenih.' };
+  const list = Array.isArray(input.datoteke) ? input.datoteke : [];
+  if (!list.length || list.length > 6) return { ok: false, error: 'Prijedlog mora imati jednu do šest datoteka.' };
+  const out = [];
+  for (const f of list) {
+    const p = safePath(f && f.put), c = f && typeof f.sadrzaj === 'string' ? f.sadrzaj : null;
+    if (!p || c === null) return { ok: false, error: 'Nedopušten put ili prazan sadržaj: ' + String(f && f.put).slice(0, 80) };
+    if (Buffer.byteLength(c, 'utf8') > 80000) return { ok: false, error: 'Datoteka je prevelika (najviše 80 kB): ' + p };
+    if (out.some((x) => x.path === p)) return { ok: false, error: 'Ista datoteka navedena dvaput: ' + p };
+    out.push({ path: p, content: c });
+  }
+  const title = String(input.naslov || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!title) return { ok: false, error: 'Prijedlog mora imati naslov.' };
+  return { ok: true, change: { repo, title, body: String(input.opis || '').trim().slice(0, 4000), files: out } };
+}
+
+/** Smije li PR nastati odmah: samo baza znanja i samo Markdown. Sve ostalo traži odobrenje. */
+const direct = (change, contextRepo) => Boolean(contextRepo) && change.repo.toLowerCase() === String(contextRepo).toLowerCase() && change.files.every((f) => /\.md$/i.test(f.path));
+
+/** Stvara granu, upisuje datoteke i otvara PR. Ne spaja ništa. */
+async function open(change, who) {
+  if (!canWrite()) throw new RepoError('not_configured', 'Token za pisanje na GitHub nije postavljen (OFFICE_GITHUB_WRITE_TOKEN).');
+  const i = await info(change.repo);
+  const base = await (await gh('/repos/' + change.repo + '/git/ref/heads/' + encodeURIComponent(i.branch), null, true)).json();
+  const slug = change.title.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'izmjena';
+  const branch = 'ured/' + String(who.agent || 'agent').replace(/[^a-z]/g, '') + '-' + Number(who.task || 0) + '-' + slug + '-' + Date.now().toString(36).slice(-4);
+  const post = (path, body, method) => gh(path, { method: method || 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, true);
+  await post('/repos/' + change.repo + '/git/refs', { ref: 'refs/heads/' + branch, sha: base.object.sha });
+  for (const f of change.files) {
+    let sha;
+    try { sha = (await (await gh('/repos/' + change.repo + '/contents/' + enc(f.path) + '?ref=' + encodeURIComponent(branch), null, true)).json()).sha; } catch (e) { if (e.code !== 'not_found') throw e; }
+    await post('/repos/' + change.repo + '/contents/' + enc(f.path), { message: change.title, content: Buffer.from(f.content, 'utf8').toString('base64'), branch, sha }, 'PUT');
+  }
+  const note = '\n\n---\nPrijedlog je pripremio agent ' + (who.agent || '') + ' u MangAI uredu (zadatak #' + Number(who.task || 0) + '). Nije pregledan ni testiran; spajanje je odluka vlasnika.';
+  const pr = await (await post('/repos/' + change.repo + '/pulls', { title: change.title, head: branch, base: i.branch, body: (change.body || '') + note })).json();
+  return { url: pr.html_url, number: pr.number, branch, isPrivate: i.isPrivate };
+}
+
+/** Provjera za sučelje: vidi li token repozitorije s popisa i smije li pisati. */
+async function probe(repos) {
+  const out = [];
+  for (const r of (repos || []).slice(0, 12)) {
+    try { const d = await (await gh('/repos/' + r)).json(); out.push({ repo: r, ok: true, isPrivate: Boolean(d.private), push: Boolean(d.permissions && d.permissions.push) }); }
+    catch (e) { out.push({ repo: r, ok: false, error: e.code }); }
+  }
+  return out;
+}
+
+module.exports = { RepoError, REPO, canWrite, allowed, files, read, check, direct, open, probe, _safePath: safePath };

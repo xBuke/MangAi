@@ -15,8 +15,11 @@ begin
   if cfg is null or not coalesce((cfg->>'enabled')::boolean, false) then return; end if;
   if not exists (select 1 from office.tasks
                   where status in ('QUEUED', 'WAITING_FOR_AGENT', 'REVIEW')
-                     or (status = 'IN_PROGRESS' and lease_until < now())) then
-    return;
+                     or (status = 'IN_PROGRESS' and lease_until < now()))
+     and not exists (select 1 from office.schedule s
+                      where s.enabled and (now() at time zone s.tz)::time >= s.local_time
+                        and (s.last_run is null or (s.last_run at time zone s.tz)::date < (now() at time zone s.tz)::date)) then
+    return; -- nema posla ni zakazane aktivnosti kojoj je došlo vrijeme
   end if;
   perform net.http_post(
     url := cfg->>'url',
