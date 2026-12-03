@@ -74,36 +74,50 @@ let pendingAccess = null;
 async function exchange(oidcToken) {
   const base = oidcToken || E.VERCEL_OIDC_TOKEN;
   if (!base) throw new ProviderError('auth', { message: 'nema Vercel OIDC tokena' });
-  // Vercelov OIDC token ima audience https://vercel.com/<tim>; Anthropic traži https://api.anthropic.com
-  const v = await fetch('https://oidc.vercel.com/~token', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ token: base, aud: A_API }),
-    signal: AbortSignal.timeout(8000)
-  });
-  const vd = await v.json().catch(() => ({}));
-  if (!v.ok || typeof vd.token !== 'string') throw new ProviderError('auth', { status: v.status, message: 'Vercel razmjena tokena nije uspjela' });
   const w = wif();
-  const body = {
-    grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-    assertion: vd.token,
-    federation_rule_id: w.ruleId,
-    organization_id: w.orgId,
-    service_account_id: w.serviceAccountId
-  };
-  if (w.workspaceId) body.workspace_id = w.workspaceId;
-  const r = await fetch(A_API + '/v1/oauth/token', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(8000)
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || typeof d.access_token !== 'string') {
-    throw new ProviderError('auth', { status: r.status, message: 'Anthropic razmjena tokena nije uspjela (' + r.status + ')' });
+  // Pravilo federacije može tražiti audience s kosom crtom na kraju ili bez nje; proba se oboje.
+  // Za svaki pokušaj uzima se novi Vercelov token (izdavatelj ima zaštitu od ponovne upotrebe istog tokena).
+  const audiences = Array.from(new Set([E.OFFICE_ANTHROPIC_AUDIENCE, A_API, A_API + '/'].filter(Boolean)));
+  let last = new ProviderError('auth', { message: 'razmjena tokena nije uspjela' });
+  for (const aud of audiences) {
+    // Vercelov OIDC token ima audience https://vercel.com/<tim>; Anthropic traži svoj
+    const v = await fetch('https://oidc.vercel.com/~token', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ token: base, aud }),
+      signal: AbortSignal.timeout(8000)
+    });
+    const vd = await v.json().catch(() => ({}));
+    if (!v.ok || typeof vd.token !== 'string') {
+      last = new ProviderError('auth', { status: v.status, message: 'Vercel razmjena tokena nije uspjela (' + v.status + ')' });
+      continue;
+    }
+    const body = {
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: vd.token,
+      federation_rule_id: w.ruleId,
+      organization_id: w.orgId,
+      service_account_id: w.serviceAccountId
+    };
+    if (w.workspaceId) body.workspace_id = w.workspaceId;
+    const r = await fetch(A_API + '/v1/oauth/token', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000)
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && typeof d.access_token === 'string') {
+      const life = Number(d.expires_in) > 0 ? Number(d.expires_in) : 300;
+      return { token: d.access_token, expiresAt: Date.now() + life * 1000 };
+    }
+    // razlog odbijanja (bez tajni) ide u poruku greške da se u uredu vidi što treba popraviti u pravilu
+    const why = [d.error && (d.error.type || d.error), d.error_description || (d.error && d.error.message)]
+      .filter((x) => typeof x === 'string').join(': ').slice(0, 220);
+    last = new ProviderError('auth', { status: r.status, message: 'Anthropic razmjena tokena nije uspjela (' + r.status + (why ? ', ' + why : '') + ')' });
+    if (r.status >= 500) break;
   }
-  const life = Number(d.expires_in) > 0 ? Number(d.expires_in) : 300;
-  return { token: d.access_token, expiresAt: Date.now() + life * 1000 };
+  throw last;
 }
 
 async function anthropicAuth(ctx) {

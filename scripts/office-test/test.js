@@ -632,3 +632,28 @@ test('/daily: jedan poziv orchestratora sa stanjem ureda; /reject s brojem; kole
   await drain();
   assert.deepEqual((await rows('select status from office.tasks order by id')).map((x) => x.status), ['COMPLETED', 'FAILED']);
 });
+
+test('federacija: audience s kosom crtom i bez nje; razlog odbijanja je vidljiv u grešci', async () => {
+  const saved = { key: process.env.OFFICE_ANTHROPIC_KEY, f: globalThis.fetch };
+  delete process.env.OFFICE_ANTHROPIC_KEY;
+  Object.assign(process.env, { OFFICE_ANTHROPIC_FEDERATION_RULE_ID: 'fdrl_test', OFFICE_ANTHROPIC_SERVICE_ACCOUNT_ID: 'svac_test', OFFICE_ANTHROPIC_WORKSPACE_ID: 'wrkspc_test', ANTHROPIC_ORGANIZATION_ID: 'org_test' });
+  const seen = []; let accept = 'https://api.anthropic.com/';
+  globalThis.fetch = async (url, opts) => {
+    const u = String(url); const b = opts && opts.body ? JSON.parse(opts.body) : {};
+    if (u === 'https://oidc.vercel.com/~token') { seen.push(b.aud); return json(200, { token: 'jwt-za-' + b.aud }); }
+    if (u.endsWith('/v1/oauth/token')) {
+      assert.deepEqual([b.federation_rule_id, b.service_account_id, b.workspace_id, b.organization_id], ['fdrl_test', 'svac_test', 'wrkspc_test', 'org_test']);
+      return b.assertion === 'jwt-za-' + accept ? json(200, { access_token: 'kratkotrajni', expires_in: 600 })
+        : json(400, { error: 'invalid_grant', error_description: 'audience does not match the federation rule' });
+    }
+    if (u.includes('/v1/models')) { assert.equal(opts.headers.authorization, 'Bearer kratkotrajni'); return json(200, { data: [{ id: 'mali-model' }] }); }
+    throw new Error('neočekivano: ' + u);
+  };
+  try {
+    assert.deepEqual(await adapters.anthropic.listModels({ oidcToken: 'vercel-oidc' }), ['mali-model']);
+    assert.deepEqual(seen, ['https://api.anthropic.com', 'https://api.anthropic.com/'], 'drugi pokušaj s kosom crtom je prošao');
+  } finally {
+    globalThis.fetch = saved.f; process.env.OFFICE_ANTHROPIC_KEY = saved.key;
+    for (const k of ['OFFICE_ANTHROPIC_FEDERATION_RULE_ID', 'OFFICE_ANTHROPIC_SERVICE_ACCOUNT_ID', 'OFFICE_ANTHROPIC_WORKSPACE_ID', 'ANTHROPIC_ORGANIZATION_ID']) delete process.env[k];
+  }
+});
