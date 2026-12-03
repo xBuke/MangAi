@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>MangAI Office</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101614;color:#e8eeeb;font:15px/1.55 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #34403b;padding-bottom:14px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:0 0 8px}p{margin:6px 0}.muted{color:#a7b6af;font-size:13px}.panel{background:#19221e;border:1px solid #34403b;border-radius:12px;padding:16px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid .panel{margin:0}button,input,textarea,select{font:inherit}button{background:#f5ca57;color:#151c18;border:0;border-radius:8px;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#26332c;color:#e8eeeb;border:1px solid #405047}button:disabled{opacity:.45;cursor:not-allowed}input,textarea,select{width:100%;background:#101614;color:#e8eeeb;border:1px solid #405047;border-radius:8px;padding:10px}textarea{resize:vertical;min-height:90px}label{display:block;font-size:13px;margin:8px 0 4px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.message{border-bottom:1px solid #34403b;padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.message:last-child{border:0}.speaker{font-weight:700;color:#f5ca57}.anthropic{color:#e4a181}.openai{color:#76d5ae}.error{color:#ffb4a9}.login{max-width:400px;margin:15vh auto}.login button{margin-top:12px;width:100%} [hidden]{display:none!important}progress{width:100%;height:8px;accent-color:#f5ca57}#history{max-height:55vh;overflow:auto}#status{min-height:22px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #f5ca57;outline-offset:2px}@media(max-width:500px){main{padding:12px}.controls{grid-template-columns:1fr}header{align-items:flex-start}}
+</style></head><body><main>
+<section id="login" class="panel login" hidden><h1>MangAI Office</h1><p class="muted">Privatni radni prostor. Prijava postojećom administratorskom lozinkom.</p><form id="loginForm"><label for="password">Lozinka</label><input id="password" type="password" autocomplete="current-password" required><button>Prijavi se</button></form><p id="loginError" class="error" role="alert"></p></section>
+<section id="office" hidden><header><div><h1>MangAI Office</h1><p class="muted">Privatni razgovor · ti, Claude i OpenAI</p></div><button id="logout" class="secondary">Odjava</button></header>
+<p id="setup" class="muted"></p><div class="grid" id="meters"></div>
+<section class="panel"><h2>Zajednički razgovor</h2><div id="history" aria-live="polite"></div></section>
+<form id="chat" class="panel"><div class="controls"><div><label for="target">Sudionici</label><select id="target"><option value="both">Oba agenta paralelno</option><option value="anthropic">Claude</option><option value="openai">OpenAI</option></select></div><div><label for="project">Projekt / kategorija</label><input id="project" maxlength="80" placeholder="npr. Prodaja, Spiso, EOJN"></div></div><label for="prompt">Poruka timu</label><textarea id="prompt" maxlength="6000" required placeholder="Što trebamo napraviti?"></textarea><div class="actions"><button id="send">Pošalji</button><button type="button" class="secondary" id="review">Zatraži reviziju zadnjih odgovora</button><button type="button" class="secondary" id="refresh">Osvježi</button></div><p id="status" role="status" class="muted"></p></form><p class="muted">MVP: ručno pokrenuti razgovori i revizije. Nema autonomnog izvršavanja, slanja poruka ni izmjene koda. Trošak je procjena prema konfiguriranim cijenama; ne uključuje ostale API projekte.</p></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), names={anthropic:'Claude',openai:'OpenAI'}, endpoint='/api/admin/office';
+let state=null,busy=false;
+async function request(url,body){const r=await fetch(url,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(d.error||'HTTP '+r.status),{status:r.status});return d}
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function showLogin(){state=null;$('office').hidden=true;$('login').hidden=false;$('history').replaceChildren();$('meters').replaceChildren();$('prompt').value='';$('project').value='';$('setup').textContent='';$('status').textContent=''}
+function money(n){return '$'+Number(n||0).toFixed(4)}
+function render(){
+ $('login').hidden=true;$('office').hidden=false;
+ $('setup').textContent=(state.database?'Baza povezana.':'Baza nije konfigurirana; razgovori su onemogućeni.')+' GitHub kontekst: '+(state.context?'token konfiguriran (dohvat pri upitu).':'nije povezan.');
+ $('meters').replaceChildren();
+ for(const p of ['anthropic','openai']){
+ const c=state.providers[p],u=state.usage.find(x=>x.provider===p)||{},card=el('div',undefined,'panel');
+ card.append(el('h2',names[p],p),el('p',c.ready?c.model:'Čeka konfiguraciju','muted'),el('p',money(u.spent_usd)+' / '+(c.budget?'$'+c.budget:'—')),el('p','Rezervirano '+money(u.held_usd)+' · '+(u.completed||0)+' odgovora','muted'));
+ if(c.budget){const bar=el('progress');bar.max=c.budget;bar.value=Math.min(c.budget,Number(u.spent_usd||0)+Number(u.held_usd||0));bar.setAttribute('aria-label','Potrošnja '+names[p]);card.append(bar)}
+ $('meters').append(card)}
+ const hist=$('history');hist.replaceChildren();const turns=new Map();
+ for(const r of [...state.runs].reverse()){if(!turns.has(r.turn_id))turns.set(r.turn_id,[]);turns.get(r.turn_id).push(r)}
+ if(!turns.size)hist.append(el('p','Još nema razgovora.','muted'));
+ for(const rows of turns.values()){
+ const m=el('div',undefined,'message');m.append(el('div','Ti · '+rows[0].project,'speaker'),el('div',rows[0].prompt));hist.append(m);
+ for(const r of rows){const a=el('div',undefined,'message');a.append(el('div',names[r.provider]+' · '+r.model,r.provider),el('div',r.reply||(r.status==='reserved'?'U obradi ili čeka provjeru.':'Poziv nije potvrđen; rezervacija ostaje do usklađivanja.')),el('div',r.status==='done'?money(r.cost_usd)+' · '+r.input_tokens+' ulaz / '+r.output_tokens+' izlaz · kontekst: '+r.context_status:'Status: '+r.status,'muted'));hist.append(a)}}
+ hist.scrollTop=hist.scrollHeight;controls();
+}
+function controls(){const t=$('target').value;const active=state&&state.database&&(t==='both'?Object.values(state.providers).some(x=>x.ready):state.providers[t].ready);$('send').disabled=busy||!active;$('review').disabled=busy||!active;$('refresh').disabled=busy}
+async function load(){try{state=await request(endpoint);render()}catch(e){if(e.status===401)showLogin();else{$('login').hidden=true;$('office').hidden=false;$('setup').textContent='Ured nije spreman: '+e.message;$('send').disabled=true;$('review').disabled=true}}}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';try{await request('/api/admin',{akcija:'prijava',lozinka:$('password').value});$('password').value='';await load()}catch(e){$('loginError').textContent='Prijava nije uspjela: '+e.message}});
+$('logout').onclick=async()=>{if(busy)return;try{await request('/api/admin',{akcija:'odjava'});showLogin()}catch(e){$('status').textContent='Odjava nije uspjela: '+e.message}};
+$('target').onchange=controls;$('refresh').onclick=load;
+$('review').onclick=()=>{$('prompt').value='Kritički pregledaj zadnje odgovore u razgovoru, navedi gdje se slažeš ili ne slažeš s kolegom i predloži sljedeći konkretan korak.';$('prompt').focus()};
+$('chat').addEventListener('submit',async e=>{e.preventDefault();if(busy||!state?.database)return;const prompt=$('prompt').value.trim();if(!prompt)return;const target=$('target').value,ps=(target==='both'?['anthropic','openai']:[target]).filter(p=>state.providers[p].ready);if(!ps.length)return;
+ busy=true;controls();$('logout').disabled=true;$('status').textContent='U obradi: '+ps.map(p=>names[p]).join(' i ')+(target==='both'&&ps.length===1?' (drugi agent nije konfiguriran)':'');const turn_id=crypto.randomUUID(),project=$('project').value||'Općenito';
+ const results=await Promise.allSettled(ps.map(provider=>request(endpoint,{provider,turn_id,project,prompt})));const errors=results.map((r,i)=>r.status==='rejected'?names[ps[i]]+': '+r.reason.message:null).filter(Boolean);
+ if(results.some(r=>r.status==='fulfilled'))$('prompt').value='';busy=false;$('logout').disabled=false;await load();$('status').textContent=errors.length?errors.join(' · '):'Odgovori spremljeni.';controls();
+});load();
+</script></body></html>
