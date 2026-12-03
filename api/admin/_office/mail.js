@@ -211,12 +211,12 @@ async function send(mail) {
   return { from: s.pub.email, to };
 }
 
-/** Javno stanje za sučelje: što je podešeno i što je spojeno (bez ikakvih tajni). */
-async function status() {
+/** Javno stanje za sučelje iz javnog dijela trezora (bez ikakvih tajni i bez dodatnih upita u bazu). */
+function status(pub) {
   const out = {};
   for (const p of Object.keys(PROVIDERS)) {
-    let v = null; try { v = await vault.get('mail:' + p); } catch (e) { v = null; }
-    out[p] = { label: PROVIDERS[p].label, configured: configured(p), connected: Boolean(v), email: v ? v.pub.email : null, connected_at: v ? v.pub.connected_at : null };
+    const v = (pub || {})['mail:' + p] || null;
+    out[p] = { label: PROVIDERS[p].label, configured: configured(p), connected: Boolean(v), email: v ? v.email || null : null, connected_at: v ? v.connected_at || null : null };
   }
   return out;
 }

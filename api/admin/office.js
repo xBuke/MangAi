@@ -238,7 +238,7 @@ async function action(b, req) {
       out.github = { status: ix.status, files: ix.files.length, commit: ix.commit, repo: ix.cfg.repo || null, error: ix.error || null,
         hint: ix.hint || (ix.error && context.WHY[ix.error]) || null,
         core_missing: (ix.cfg.core || []).filter((p) => !ix.files.some((f) => f.path === p)) };
-      out.mail = await mail.status();
+      out.mail = mail.status(base.vault);
       const av = ext.available(base);
       out.repos = repo.canWrite() ? await repo.probe(av.repos) : [];
       return [200, out];
@@ -325,7 +325,7 @@ module.exports = async function handler(req, res) {
       try { await context.index(); } catch (e) { /* stanje se vidi u context_status */ }
       try { await engine.due(); } catch (e) { /* raspored nije nužan za prikaz */ }
       const s = await engine.state(since);
-      try { s.mail = await mail.status(); } catch (e) { s.mail = {}; }
+      s.mail = mail.status(s.vault); delete s.vault;
       s.integrations = integrations(s.context_status, { mail: s.mail, tools: s.tools });
       s.github_write = repo.canWrite();
       try { s.tick = await db.q('select office.tick_status()'); } catch (e) { s.tick = { available: false }; }

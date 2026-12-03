@@ -321,9 +321,9 @@ async function decide(status, arg) {
 
 /** Zakazane aktivnosti kojima je došlo vrijeme (jednom dnevno po retku). Poziva se iz pozadinskog otkucaja i pri otvaranju ureda. */
 async function due() {
-  const b = await base();
-  if (b.paused === true) return 0;
+  // jedan upit: ništa se ne pokreće dok je ured pauziran (nakon /resume se propušteno pokrene jednom)
   const rows = await db.q(`with d as (update schedule s set last_run = now() where s.enabled
+      and coalesce((select value from settings where key = 'paused'), 'false'::jsonb) <> 'true'::jsonb
       and (now() at time zone s.tz)::time >= s.local_time
       and (s.last_run is null or (s.last_run at time zone s.tz)::date < (now() at time zone s.tz)::date)
       returning s.id, s.command, s.title) select coalesce(jsonb_agg(to_jsonb(d) order by d.id), '[]'::jsonb) from d`);
@@ -772,6 +772,7 @@ async function state(since) {
       'context_status', (select value from settings where key = 'ctx_status'),
       'owner_rules', coalesce((select value from settings where key = 'owner_rules'), '""'::jsonb),
       'tools', coalesce((select value from settings where key = 'tools'), '{}'::jsonb),
+      'vault', (select coalesce(jsonb_object_agg(substr(key, 7), value - 'box'), '{}'::jsonb) from settings where key like 'vault:%'),
       'schedule', (select coalesce(jsonb_agg(to_jsonb(s) order by s.local_time), '[]'::jsonb) from schedule s))`, { since: since || 0 });
 }
 
