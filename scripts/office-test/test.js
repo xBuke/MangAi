@@ -94,7 +94,7 @@ globalThis.fetch = async (url, opts) => {
 
 function reset(limits) {
   admin(`truncate office.messages, office.approvals, office.calls, office.tasks, office.context_cache restart identity cascade;
-    delete from office.settings where key in ('ctx_index', 'context', 'ctx_status');
+    delete from office.settings where key in ('ctx_index', 'context', 'ctx_status', 'owner_rules');
     update office.settings set value = 'false' where key = 'paused';
     update office.settings set value = '{}' where key = 'alerts';
     update office.settings set value = '${JSON.stringify(Object.assign({ monthly_usd: 100, daily_usd: 5, task_usd: 2, debate_rounds: 3, max_parallel: 2, max_iterations: 4, max_depth: 2, max_turn_tasks: 12, max_delegations: 2, tz: 'Europe/Zagreb' }, limits || {}))}' where key = 'limits';
@@ -708,4 +708,38 @@ test('dijagnoza tokena: krivi račun, classic bez repo, vidi druge repozitorije,
   assert.match(await why({ login: 'test', repos: [{ full_name: 'test/drugi', private: true }] }), /test\/drugi.*ali ne test\/znanje/);
   assert.match(await why({ login: 'Test', repos: [{ full_name: 'test/znanje', private: true }] }), /nedostaje dozvola Contents/);
   assert.match(await why(null), /ne prihvaća token/);
+});
+
+test('trošak i ton: zajednički početak zahtjeva je isti za sve agente, prilozi su kratki, trajne upute vlasnika stižu svima', async () => {
+  reset();
+  const h = { cookie: cookie(), origin: 'https://preview.vercel.app' };
+  assert.equal((await http('POST', { headers: h, body: { akcija: 'postavke', owner_rules: '  Uvijek počni s TL;DR. Nikad ne nudi cijenu u moje ime.  ' } })).status, 200);
+  assert.equal((await http('GET', { headers: h })).body.owner_rules, 'Uvijek počni s TL;DR. Nikad ne nudi cijenu u moje ime.');
+  mock.model = () => text('TL;DR: kratko.');
+  await send('@commercial @engineering gdje smo?');
+  await drain();
+  const by = (id) => mock.calls.find((c) => agentOf(c.body) === id).body;
+  const com = by('commercial'), eng = by('engineering');
+  assert.deepEqual(com.tools, eng.tools, 'isti alati, pa pružatelj kešira zajednički blok jednom za cijeli tim');
+  assert.equal(com.system[0].text, eng.system[0].text);
+  assert.ok(com.system[0].cache_control, 'zajednički blok je označen za keš');
+  assert.match(com.system[0].text, /Trajne upute vlasnika[^\n]*\nUvijek počni s TL;DR\. Nikad ne nudi cijenu u moje ime\./);
+  assert.match(com.system[0].text, /nikad „Vi”/);
+  assert.match(lastUser(com), /do oko 250 riječi/);
+  const syn = mock.calls.find((c) => /objedini rezultate/.test(lastUser(c.body))).body;
+  assert.doesNotMatch(lastUser(syn), /do oko 250 riječi/);
+  assert.match(lastUser(syn), /„TL;DR:”/);
+
+  // jedan agent sam: bez ograničenja duljine
+  mock.calls = [];
+  await send('@marketing napiši objavu');
+  await drain();
+  assert.doesNotMatch(lastUser(mock.calls[0].body), /do oko 250 riječi/);
+  // pitanje samome sebi se odbija pri izvršavanju, iako je na popisu
+  let n = 0; mock.calls = [];
+  mock.model = () => (++n === 1 ? tool('pitaj_agenta', { agent: 'marketing', vrsta: 'pitanje', sadrzaj: 'sam sebi' }, 'tu_self') : text('gotovo'));
+  await send('@marketing još jednom');
+  await drain();
+  assert.equal((await rows("select count(*)::int n from office.tasks where kind = 'answer'"))[0].n, 0);
+  assert.match(JSON.stringify(mock.calls[1].body.messages.slice(-1)), /Neispravan agent/);
 });

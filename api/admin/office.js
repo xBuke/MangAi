@@ -110,6 +110,10 @@ async function action(b, req) {
       let limits;
       try { limits = setLimits(b.limits || {}); } catch (e) { return [400, { error: String(e.message) }]; }
       await count("update settings set value = value || $1, updated_at = now() where key = 'limits'", limits);
+      if (typeof b.owner_rules === 'string') {
+        // trajne upute vlasnika agentima: običan tekst, ulazi u zajednički dio uputa svakog zadatka
+        await count("insert into settings (key, value) values ('owner_rules', $1->'v') on conflict (key) do update set value = excluded.value, updated_at = now()", { v: b.owner_rules.trim().slice(0, 3000) });
+      }
       return [200, { ok: true }];
     }
     case 'agent': {
