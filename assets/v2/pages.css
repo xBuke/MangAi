@@ -226,7 +226,7 @@
 .price-note { color: var(--gray); font-size: .9rem; }
 .price-box .btn { margin-top: 8px; }
 
-/* O meni */
+/* O nama */
 .about-plate-wrap { display: grid; gap: 28px; position: relative; isolation: isolate; }
 .portrait { border: 1px solid var(--ink); background: #fff; padding: 10px; }
 .portrait img { width: 100%; height: auto; filter: grayscale(.15) contrast(1.02); }

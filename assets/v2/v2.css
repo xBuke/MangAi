@@ -460,7 +460,7 @@ a:hover .arr i + i, a:focus-visible .arr i + i, button:hover .arr i + i { transf
 .light { padding-top: clamp(56px, 7vw, 96px); }
 .light .sec-head { border-top-color: var(--line); }
 
-/* O meni + koraci */
+/* O nama + koraci */
 .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); border-top: 1px solid var(--line); }
 .about > div { padding: clamp(24px, 2.4vw, 32px) var(--in) clamp(36px, 4vw, 56px); }
 .about > div + div { border-left: 1px solid var(--line); }

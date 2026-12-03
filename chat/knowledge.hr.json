@@ -2,7 +2,7 @@
   "faqs": [
     {
       "q": "Što sve radite?",
-      "a": "Web stranice i webshopove, AI asistente (chatbotove) za upite i rezervacije, automatizaciju ponavljajućih poslova, aplikacije po mjeri, održavanje postojećih stranica te savjetovanje i edukaciju o AI alatima. Radim za tvrtke, obrte, udruge i javne naručitelje.",
+      "a": "Web stranice i webshopove, AI asistente (chatbotove) za upite i rezervacije, automatizaciju ponavljajućih poslova, aplikacije po mjeri, održavanje postojećih stranica te savjetovanje i edukaciju o AI alatima. Radimo za tvrtke, obrte, udruge i javne naručitelje.",
       "tags": [
         "usluge",
         "sto radite",
@@ -34,7 +34,7 @@
     },
     {
       "q": "Radite li s javnim naručiteljima?",
-      "a": "Da. Javljam se na pozive za dostavu ponuda i natječaje u EOJN RH, izdajem e-račune, a naručitelj dobiva izvorni kod i dokumentaciju. Web stranice radim u skladu sa Zakonom o pristupačnosti mrežnih stranica (WCAG 2.1 AA). Poziv možete poslati na marko@mangai.hr.",
+      "a": "Da. Javljamo se na pozive za dostavu ponuda i natječaje u EOJN RH, izdajemo e-račune, a naručitelj dobiva izvorni kod i dokumentaciju. Web stranice radimo u skladu sa Zakonom o pristupačnosti mrežnih stranica (WCAG 2.1 AA). Poziv možete poslati na marko@mangai.hr.",
       "tags": [
         "javni",
         "nabava",
@@ -68,7 +68,7 @@
     },
     {
       "q": "Tko radi posao?",
-      "a": "Marko Škorić, vlasnik obrta MangAI. Nema posrednika ni podizvođača bez vašeg znanja. Koristim AI alate da bih radio brže, ali sve provjeravam prije predaje.",
+      "a": "Mi u MangAI-ju, izravno i bez posrednika. Nema podizvođača bez vašeg znanja. Koristimo AI alate da bismo radili brže, ali sve provjeravamo prije predaje.",
       "tags": [
         "tko",
         "marko",
@@ -77,7 +77,7 @@
     },
     {
       "q": "Gdje se nalazite?",
-      "a": "Sjedište obrta je u Pločama. Većinu posla radim na daljinu za cijelu Hrvatsku, a na sastanke uživo dolazim po dogovoru, bilo gdje u Hrvatskoj.",
+      "a": "Sjedište obrta je u Pločama. Većinu posla radimo na daljinu za cijelu Hrvatsku, a na sastanke uživo dolazimo po dogovoru, bilo gdje u Hrvatskoj.",
       "tags": [
         "gdje",
         "ploce",
@@ -131,7 +131,7 @@
         {
           "id": "welcome",
           "messages": [
-            "Dobar dan! U dva kratka pitanja pomoći ću vam opisati što trebate, a Marko vam zatim šalje prijedlog i ponudu.",
+            "Dobar dan! U dva kratka pitanja pomoći ću vam opisati što trebate, a mi vam zatim šaljemo prijedlog i ponudu.",
             "Za koga je projekt?"
           ],
           "options": [
@@ -222,7 +222,7 @@
         {
           "id": "rec_maint",
           "messages": [
-            "Preuzimam održavanje postojećih stranica: ažuriranja, sigurnosne kopije, hosting i sitne izmjene. Na početku pregledam stanje stranice i javim što bi trebalo popraviti."
+            "Preuzimamo održavanje postojećih stranica: ažuriranja, sigurnosne kopije, hosting i sitne izmjene. Na početku pregledamo stanje stranice i javimo što bi trebalo popraviti."
           ],
           "soft_cta": true
         },
@@ -236,10 +236,10 @@
         {
           "id": "rec_gov_web",
           "messages": [
-            "Izrađujem stranice u skladu sa Zakonom o pristupačnosti mrežnih stranica (WCAG 2.1 AA), s izjavom o pristupačnosti i sustavom za uređivanje za djelatnike. Nakon predaje dobivate izvorni kod, dokumentaciju i e-račun."
+            "Izrađujemo stranice u skladu sa Zakonom o pristupačnosti mrežnih stranica (WCAG 2.1 AA), s izjavom o pristupačnosti i sustavom za uređivanje za djelatnike. Nakon predaje dobivate izvorni kod, dokumentaciju i e-račun."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Želite li da vam Marko pošalje prijedlog ili ponudu za jednostavnu nabavu?"
+          "soft_cta_question": "Želite li da vam pošaljemo prijedlog ili ponudu za jednostavnu nabavu?"
         },
         {
           "id": "rec_gov_maint",
@@ -247,7 +247,7 @@
             "Održavanje uključuje ažuriranja, sigurnosne nadogradnje, sigurnosne kopije i nadzor dostupnosti. Stranicu mogu preuzeti od prethodnog izvođača, uz pregled stanja na početku."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Želite li da vam Marko pošalje prijedlog ili ponudu za jednostavnu nabavu?"
+          "soft_cta_question": "Želite li da vam pošaljemo prijedlog ili ponudu za jednostavnu nabavu?"
         },
         {
           "id": "rec_gov_eservices",
@@ -255,7 +255,7 @@
             "Digitalni obrasci i prijave koje stižu ravno u ured: prijave na natječaje i programe, komunalne prijave, rezervacije prostora. Podaci ostaju na hostingu u EU, uz ugovor o obradi podataka."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Želite li da vam Marko pošalje prijedlog ili ponudu za jednostavnu nabavu?"
+          "soft_cta_question": "Želite li da vam pošaljemo prijedlog ili ponudu za jednostavnu nabavu?"
         },
         {
           "id": "rec_gov_ai",
@@ -263,7 +263,7 @@
             "AI asistent odgovara na pitanja građana ili turista na temelju vaših službenih dokumenata, na hrvatskom i stranim jezicima. Kad ne zna odgovor, upućuje na nadležnu osobu ili službu."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Želite li da vam Marko pošalje prijedlog ili ponudu za jednostavnu nabavu?"
+          "soft_cta_question": "Želite li da vam pošaljemo prijedlog ili ponudu za jednostavnu nabavu?"
         },
         {
           "id": "rec_gov_edu",
@@ -271,12 +271,12 @@
             "Praktična radionica o sigurnom korištenju AI alata u radu ustanove, na lokaciji ili online, s pisanim uputama za djelatnike."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Želite li da vam Marko pošalje prijedlog ili ponudu za jednostavnu nabavu?"
+          "soft_cta_question": "Želite li da vam pošaljemo prijedlog ili ponudu za jednostavnu nabavu?"
         },
         {
           "id": "rec_gov_tender",
           "messages": [
-            "Poziv na dostavu ponude pošaljite na marko@mangai.hr, ili ostavite kontakt ispod pa vam se javim. Odgovaram s pitanjima ili ponudom u roku koji traži poziv."
+            "Poziv na dostavu ponude pošaljite na marko@mangai.hr, ili ostavite kontakt ispod pa vam se javimo. Odgovaramo s pitanjima ili ponudom u roku koji traži poziv."
           ],
           "soft_cta": true,
           "soft_cta_question": "Želite li ostaviti kontakt?"

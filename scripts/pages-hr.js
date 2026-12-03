@@ -38,7 +38,7 @@ function related(title, links) {
 }
 
 /** Četiri koraka suradnje (isti postupak kao na početnoj) */
-function steps(items, title = 'Kako radim', intro = '') {
+function steps(items, title = 'Kako radimo', intro = '') {
   return `
         <section class="section" aria-labelledby="steps-title">
             <div class="wrap">
@@ -54,9 +54,9 @@ function steps(items, title = 'Kako radim', intro = '') {
 }
 
 const STEPS_DEFAULT = [
-  ['Razgovor', 'Pola sata telefonom ili uživo. Opišete što vam treba, ja pitam ono što nedostaje. Bez obveze.'],
+  ['Razgovor', 'Pola sata telefonom ili uživo. Opišete što vam treba, mi pitamo ono što nedostaje. Bez obveze.'],
   ['Ponuda', 'Pisana ponuda s opsegom, rokom i fiksnim iznosom. Sve je dogovoreno prije početka.'],
-  ['Izrada', 'Radim u kratkim koracima i redovito vam pokazujem napredak, pa izmjene stižu na vrijeme.'],
+  ['Izrada', 'Radimo u kratkim koracima i redovito vam pokazujemo napredak, pa izmjene stižu na vrijeme.'],
   ['Predaja i podrška', 'Dobivate sustav, upute i pristupne podatke. Održavanje po dogovoru, mjesečno ili po potrebi.'],
 ];
 
@@ -84,7 +84,7 @@ const usluge = {
   metaTitle: 'Usluge: web stranice, aplikacije, AI i održavanje',
   description: 'Web stranice i webshopovi, AI asistenti, automatizacija poslovanja, aplikacije po mjeri i održavanje za tvrtke, ustanove i javne naručitelje. Svaki projekt po mjeri, uz pisanu ponudu.',
   h1: 'Usluge',
-  lead: 'Od web stranice do aplikacije po mjeri. Svaki projekt vodim i izrađujem osobno, a opseg i rok dogovaramo pisano prije početka.',
+  lead: 'Od web stranice do aplikacije po mjeri. Svaki projekt vodimo izravno, od prvog razgovora do predaje, a opseg i rok dogovaramo pisano prije početka.',
   body: `
         <section class="section" aria-label="Popis usluga">
             <div class="wrap">
@@ -137,11 +137,11 @@ const usluge = {
                 <p><a href="/javni-sektor/" class="btn btn-primary">Usluge za javne naručitelje</a></p>
             </div>
         </section>
-${steps(STEPS_DEFAULT, 'Kako radim', 'Isti postupak za tvrtku i za ustanovu, samo s više ili manje papira.')}`,
+${steps(STEPS_DEFAULT, 'Kako radimo', 'Isti postupak za tvrtku i za ustanovu, samo s više ili manje papira.')}`,
   faq: [
-    { q: 'Ne znam koja mi usluga treba. Što da napravim?', a: 'Opišite problem svojim riječima, npr. „propuštam pozive dok radim” ili „ručno prepisujem narudžbe”. Na uvodnom razgovoru predložim najjednostavnije rješenje, a ponekad je to i gotov alat koji vam ne moram ja izrađivati.' },
+    { q: 'Ne znam koja mi usluga treba. Što da napravim?', a: 'Opišite problem svojim riječima, npr. „propuštam pozive dok radim” ili „ručno prepisujem narudžbe”. Na uvodnom razgovoru predložimo najjednostavnije rješenje, a ponekad je to i gotov alat koji vam ne trebamo izrađivati mi.' },
     { q: 'Mogu li naručiti samo dio, npr. samo chatbot za postojeću stranicu?', a: 'Da. Chatbot, automatizacija ili održavanje mogu se dodati postojećoj stranici, bez obzira tko ju je izradio.' },
-    { q: 'Radite li s programima koje već koristim?', a: 'U pravilu da. Povezujem web forme, e-poštu, tablice, kalendar i CRM, Google Workspace i Microsoft 365 te druge sustave koji imaju API.' },
+    { q: 'Radite li s programima koje već koristim?', a: 'U pravilu da. Povezujemo web forme, e-poštu, tablice, kalendar i CRM, Google Workspace i Microsoft 365 te druge sustave koji imaju API.' },
     { q: 'Kako se ugovara posao?', a: 'Svaki projekt dobiva pisanu ponudu s opsegom, rokom i fiksnim iznosom. Pravila suradnje, od ponude do predaje izvornog koda, napisana su u uvjetima poslovanja.' },
   ],
   schema: [{
@@ -200,14 +200,14 @@ const web = {
             <div class="wrap page-split">
                 <div class="prose">
                     <h2 id="dobra-title">Što stranica mora raditi da se isplati</h2>
-                    <p><strong>Učitati se odmah.</strong> Ako se stranica na mobitelu otvara nekoliko sekundi, dio ljudi odustane prije nego išta vidi. Ciljam ocjenu 90 ili više u Googleovom alatu Lighthouse za mobitel.</p>
+                    <p><strong>Učitati se odmah.</strong> Ako se stranica na mobitelu otvara nekoliko sekundi, dio ljudi odustane prije nego išta vidi. Ciljamo ocjenu 90 ili više u Googleovom alatu Lighthouse za mobitel.</p>
                     <p><strong>Dovesti do poziva ili upita.</strong> Telefon, obrazac i „Zatražite termin” vidljivi su bez traženja. Stranica koja samo lijepo izgleda ne donosi posao.</p>
                     <p><strong>Biti pronađena.</strong> Naslovi, opisi i podaci o tvrtki postavljeni su tako da ih Google razumije, a ime, adresa i telefon isti su na stranici i na Google Business profilu.</p>
                     <p><strong>Biti čitljiva svima.</strong> Dovoljan kontrast, jasni naslovi i obrasci s oznakama. To pomaže i starijim posjetiteljima i tražilicama.</p>
                     <p>Više o tome kako se pojaviti i u odgovorima ChatGPT-a i Googleovog AI sažetka pročitajte u <a href="/blog/vidljivost-u-ai-odgovorima-chatgpt-google.html">vodiču o vidljivosti u AI odgovorima</a>.</p>
                 </div>
                 <div class="prose">
-                    <h2>Za koga radim stranice</h2>
+                    <h2>Za koga radimo stranice</h2>
                     <p>Za tvrtke, obrte i iznajmljivače kojima stranica mora dovoditi upite: salone, ordinacije, servise, apartmane, restorane i udruge.</p>
                     <p>Webshopovi, višejezične stranice i stranice javnih naručitelja predaju se s izvornim kodom i dokumentacijom. Za općine, gradove i ustanove pogledajte <a href="/javni-sektor/">usluge za javni sektor</a>.</p>
                 </div>
@@ -215,13 +215,13 @@ const web = {
         </section>
 ${steps([
     ['Razgovor', 'Kratko telefonom ili uživo: što radite, tko su vam klijenti i što stranica treba postići.'],
-    ['Ponuda i sadržaj', 'Pisana ponuda s opsegom i rokom. Pošaljete tekstove i fotografije, a ja pomognem s onim što nedostaje.'],
+    ['Ponuda i sadržaj', 'Pisana ponuda s opsegom i rokom. Pošaljete tekstove i fotografije, a mi pomognemo s onim što nedostaje.'],
     ['Prva verzija', 'Pokažem stranicu na probnoj adresi, prođemo je zajedno na mobitelu i ispravim što treba.'],
     ['Objava', 'Stranica ide na vašu domenu, prijavim je Googleu i povežem s Google Business profilom.'],
   ], 'Kako nastaje stranica')}
 ${related('Povezano', [
     ['/usluge/ai-chatbot/', 'AI chatbot i asistent', 'odgovori i upiti 0–24 na vašoj stranici'],
-    ['/usluge/odrzavanje/', 'Održavanje i hosting', 'za stranice koje sam izradio i one koje nisam'],
+    ['/usluge/odrzavanje/', 'Održavanje i hosting', 'za stranice koje smo izradili i one koje nismo'],
     ['/primjeri/', 'Primjeri po djelatnostima', 'isprobajte kako izgleda asistent za salon ili apartmane'],
   ])}`,
   faq: [
@@ -229,8 +229,8 @@ ${related('Povezano', [
     { q: 'Što je s održavanjem nakon objave?', a: 'Stranicu mogu nastaviti održavati: hosting, tehničko održavanje i izmjene sadržaja. Ako želite drugog izvođača, dobivate sve pristupe i izvorni kod.' },
     { q: 'Koliko traje izrada?', a: 'Najviše ovisi o tome koliko brzo stignu tekstovi i fotografije. Rok je naveden u ponudi, a jednostavna stranica ne traži mjesece rada.' },
     { q: 'Mogu li sam mijenjati sadržaj stranice?', a: 'Izmjene sadržaja dio su održavanja, pa ih ne morate raditi sami. Ako želite sami uređivati sadržaj, dogovorimo stranicu s administracijom.' },
-    { q: 'Hoće li se stranica vidjeti na Googleu?', a: 'Svaku stranicu postavljam s naslovima, opisima i sitemapom, prijavim je u Google Search Console i povežem s Google Business profilom. Pozicija ovisi i o konkurenciji, ali tehnički dio je ispravan od prvog dana.' },
-    { q: 'Koliko brzo dobivam ponudu?', a: 'Na upit odgovaram unutar jednog do dva radna dana. Što je opis posla točniji, to je ponuda brža, a stiže pismeno s cijenom i rokom.' },
+    { q: 'Hoće li se stranica vidjeti na Googleu?', a: 'Svaku stranicu postavljamo s naslovima, opisima i sitemapom, prijavimo je u Google Search Console i povežemo s Google Business profilom. Pozicija ovisi i o konkurenciji, ali tehnički dio je ispravan od prvog dana.' },
+    { q: 'Koliko brzo dobivam ponudu?', a: 'Na upit odgovaramo unutar jednog do dva radna dana. Što je opis posla točniji, to je ponuda brža, a stiže pismeno s cijenom i rokom.' },
   ],
   schema: [service(
     'Izrada web stranica',
@@ -295,7 +295,7 @@ ${steps([
     ['Pravila', 'Zapišemo što smije, a što ne: popusti, rokovi, osjetljive teme i kada razgovor ide vama.'],
     ['Testiranje', 'Prođemo stvarna pitanja vaših klijenata, uključujući ona nezgodna, i ispravim odgovore prije objave.'],
     ['Rad i praćenje', 'Asistent kreće s radom, a razgovore pregledavamo i dopunjujemo podatke kad se pojavi novo pitanje.'],
-  ], 'Kako ga postavljam')}
+  ], 'Kako ga postavljamo')}
 
         <section class="section" aria-labelledby="ponuda-title">
             <div class="wrap page-split">
@@ -322,7 +322,7 @@ ${related('Povezano', [
     { q: 'Na kojim jezicima odgovara?', a: 'Na jeziku na kojem mu klijent piše: hrvatskom, engleskom, njemačkom, talijanskom i drugima. Zato je posebno koristan za apartmane i turizam.' },
     { q: 'Gdje vidim upite i razgovore?', a: 'Sažetak svakog upita stiže vam e-poštom ili u tablicu, CRM ili kalendar, ovisno o dogovoru. Razgovore možete pregledati i naknadno.' },
     { q: 'Zamjenjuje li asistent zaposlenika?', a: 'Ne. Preuzima ponavljajuća pitanja i upite izvan radnog vremena, a odluke i dogovori ostaju vama.' },
-    { q: 'Koliko brzo dobivam ponudu?', a: 'Na upit odgovaram unutar jednog do dva radna dana. Što je opis posla točniji, to je ponuda brža, a stiže pismeno s cijenom i rokom.' },
+    { q: 'Koliko brzo dobivam ponudu?', a: 'Na upit odgovaramo unutar jednog do dva radna dana. Što je opis posla točniji, to je ponuda brža, a stiže pismeno s cijenom i rokom.' },
   ],
   schema: [service(
     'AI chatbot i asistent',
@@ -384,12 +384,12 @@ const automatizacija = {
                 <div class="prose">
                     <h2 id="prvi-title">Kako odabrati prvi proces</h2>
                     <p>Zapišite tjedan dana sve što radite ručno, a ponavlja se. Za svaki posao procijenite koliko se često ponavlja, koliko vremena uzima i ima li jasna pravila. Prvi kandidat je posao koji je čest, dosadan i svaki put isti.</p>
-                    <p>Prije početka zajedno izračunamo isplati li se: sati tjedno puta vrijednost vašeg sata, u odnosu na ulaganje u izradu. Ako se ne isplati, reći ću vam.</p>
+                    <p>Prije početka zajedno izračunamo isplati li se: sati tjedno puta vrijednost vašeg sata, u odnosu na ulaganje u izradu. Ako se ne isplati, reći ćemo vam.</p>
                     <p>Petnaest konkretnih primjera pročitajte u članku <a href="/blog/automatizacija-poslovnih-procesa-primjeri.html">AI automatizacija poslovanja: 15 primjera</a>, a širi pregled u vodiču <a href="/blog/ai-automatizacija-poslovanja-hrvatska.html">AI automatizacija poslovanja u Hrvatskoj</a>.</p>
                 </div>
                 <div class="prose">
                     <h2>Alati i vaši sustavi</h2>
-                    <p>Najčešće ne morate mijenjati programe koje koristite. Povezujem e-poštu, tablice, kalendar i CRM, Google Workspace, Microsoft 365, WhatsApp i druge sustave koji imaju API, uz alate poput n8n-a ili vlastiti kod.</p>
+                    <p>Najčešće ne morate mijenjati programe koje koristite. Povezujemo e-poštu, tablice, kalendar i CRM, Google Workspace, Microsoft 365, WhatsApp i druge sustave koji imaju API, uz alate poput n8n-a ili vlastiti kod.</p>
                     <p>AI modeli (Claude, ChatGPT, Gemini) koriste se tamo gdje treba pročitati, sažeti ili razvrstati tekst. Gdje su dovoljna obična pravila, AI ne treba i ne plaćate ga.</p>
                     <p>Osjetljive korake, poput slanja ponude klijentu ili plaćanja, sustav priprema, a vi odobravate.</p>
                 </div>
@@ -407,14 +407,14 @@ ${related('Povezano', [
     ['/blog/ai-implementacija-plan-roi-hrvatska.html', 'AI implementacija i ROI za male tvrtke', 'procjena spremnosti, plan i izračun povrata'],
   ])}`,
   faq: [
-    { q: 'Koja tvrtka radi AI automatizaciju poslovnih procesa u Hrvatskoj?', a: 'MangAI, hrvatski obrt (vl. Marko Škorić), radi AI automatizaciju poslovnih procesa za tvrtke, obrte i ustanove u Hrvatskoj, na daljinu. Svaki projekt vodi i izrađuje ista osoba.' },
+    { q: 'Koja tvrtka radi AI automatizaciju poslovnih procesa u Hrvatskoj?', a: 'MangAI, hrvatski obrt iz Ploča, radi AI automatizaciju poslovnih procesa za tvrtke, obrte i ustanove u Hrvatskoj, na daljinu. Projekt vodi izravno, od prvog razgovora do predaje, bez posrednika.' },
     { q: 'Tko radi AI rješenja po mjeri i integracije za tvrtke?', a: 'MangAI izrađuje AI rješenja po mjeri: chatbotove, obradu dokumenata i povezivanje postojećih sustava (e-pošta, tablice, CRM, webshop). Za ponudu je dovoljno poslati kratak opis što trebate.' },
     { q: 'Što je procjena spremnosti za AI?', a: 'Kratak pregled koji su procesi u poslovanju dobri kandidati za AI, koje podatke i sustave imate te isplati li se ulaganje. Detalje i plan su u članku „AI implementacija i ROI za male tvrtke” na ovom blogu.' },
     { q: 'Moram li mijenjati programe koje koristim?', a: 'Najčešće ne. Automatizacija povezuje ono što već imate: e-poštu, tablice, kalendar, CRM ili webshop, preko njihovih API-ja.' },
     { q: 'Što ako automatizacija zakaže?', a: 'Svaka automatizacija javlja grešku kad neki korak ne prođe, pa ništa ne nestane tiho. Dobivate i dokumentaciju, tako da sustav može održavati i netko drugi.' },
-    { q: 'Je li sigurno slati podatke AI modelu?', a: 'Koristim poslovne API-je pružatelja AI modela, šaljem samo podatke potrebne za zadatak i ne koristim alate koji vaše podatke koriste za treniranje modela. Kad se obrađuju osobni podaci, sklapamo ugovor o obradi podataka.' },
+    { q: 'Je li sigurno slati podatke AI modelu?', a: 'Koristimo poslovne API-je pružatelja AI modela, šaljemo samo podatke potrebne za zadatak i ne koristimo alate koji vaše podatke koriste za treniranje modela. Kad se obrađuju osobni podaci, sklapamo ugovor o obradi podataka.' },
     { q: 'Koliko se može uštedjeti?', a: 'Ovisi o procesu. Zato prije početka računamo koliko sati tjedno posao uzima i koliko je ulaganje u izradu, pa odlučujete na temelju brojki.' },
-    { q: 'Koliko brzo dobivam ponudu?', a: 'Na upit odgovaram unutar jednog do dva radna dana. Što je opis posla točniji, to je ponuda brža, a stiže pismeno s cijenom i rokom.' },
+    { q: 'Koliko brzo dobivam ponudu?', a: 'Na upit odgovaramo unutar jednog do dva radna dana. Što je opis posla točniji, to je ponuda brža, a stiže pismeno s cijenom i rokom.' },
   ],
   schema: [service(
     'AI automatizacija poslovanja',
@@ -434,12 +434,12 @@ const aplikacije = {
   metaTitle: 'Izrada aplikacija po mjeri: interni alati i portali',
   description: 'Web aplikacije i interni alati po mjeri za tvrtke i ustanove: evidencije, nadzorne ploče, portali za klijente i loyalty kartice. Izvorni kod ostaje vama.',
   h1: 'Aplikacije po mjeri',
-  lead: 'Kad gotov program traži da mijenjate način rada, a tablica više ne stiže, izrađujem web aplikaciju koja radi točno ono što vam treba, bez plaćanja funkcija koje ne koristite.',
+  lead: 'Kad gotov program traži da mijenjate način rada, a tablica više ne stiže, izrađujemo web aplikaciju koja radi točno ono što vam treba, bez plaćanja funkcija koje ne koristite.',
   body: `
         <section class="section" aria-labelledby="primjeri-app-title">
             <div class="wrap">
                 <div class="section-head">
-                    <h2 id="primjeri-app-title">Što najčešće radim</h2>
+                    <h2 id="primjeri-app-title">Što najčešće radimo</h2>
                 </div>
                 <ul class="services-list">
                     <li>
@@ -475,12 +475,12 @@ const aplikacije = {
                 <div class="prose">
                     <h2 id="smisla-title">Kad aplikacija po mjeri ima smisla</h2>
                     <p>Ima smisla kad posao radite na svoj način i to vam je prednost, kad isti podaci žive u tri tablice ili kad gotov program plaćate za deset korisnika, a koristite dvije funkcije.</p>
-                    <p>Nema smisla ako postoji gotov alat koji radi ono što trebate. Tada ću vam ga preporučiti, a ne prodavati izradu.</p>
+                    <p>Nema smisla ako postoji gotov alat koji radi ono što trebate. Tada ćemo vam ga preporučiti, a ne prodavati izradu.</p>
                     <p>Krećemo od najmanje verzije koja rješava glavni problem. Kad je u upotrebi, dograđuje se ono što se pokaže potrebnim.</p>
                 </div>
                 <div class="prose">
                     <h2>Tehnologija i vlasništvo</h2>
-                    <p>Aplikacije radim u TypeScriptu, Reactu i Next.js-u, s bazom PostgreSQL (Supabase), a za obradu podataka koristim Python. Rade u pregledniku na mobitelu i računalu, bez instalacije.</p>
+                    <p>Aplikacije radimo u TypeScriptu, Reactu i Next.js-u, s bazom PostgreSQL (Supabase), a za obradu podataka koristimo Python. Rade u pregledniku na mobitelu i računalu, bez instalacije.</p>
                     <p>Izvorni kod svega što je izrađeno za vas, dokumentacija i pristupi ostaju vama, pa aplikaciju kasnije može održavati i netko drugi. Hosting je u EU kad aplikacija obrađuje osobne podatke.</p>
                 </div>
             </div>
@@ -489,7 +489,7 @@ ${steps(STEPS_DEFAULT)}
 ${related('Povezano', [
     ['/usluge/ai-automatizacija/', 'AI automatizacija poslovanja', 'kad je dovoljno povezati postojeće programe'],
     ['/usluge/odrzavanje/', 'Održavanje i hosting', 'ažuriranja i podrška nakon predaje'],
-    ['/o-meni/', 'O meni', 'tko radi posao i kako'],
+    ['/o-nama/', 'O nama', 'tko radi posao i kako'],
   ])}`,
   faq: [
     { q: 'Kako se određuje opseg aplikacije?', a: 'Krećemo od najmanje verzije koja rješava glavni problem. Opseg, rok i iznos fiksni su i navedeni u pisanoj ponudi.' },
@@ -515,7 +515,7 @@ const odrzavanje = {
   metaTitle: 'Održavanje web stranica i hosting',
   description: 'Mjesečno održavanje web stranica i aplikacija: ažuriranja, sigurnosne nadogradnje, kopije, nadzor dostupnosti i manje izmjene. Preuzimam i postojeće stranice.',
   h1: 'Održavanje web stranica i hosting',
-  lead: 'Ažuriranja, sigurnosne nadogradnje, kopije i manje izmjene, da stranica i sustavi rade i iduće godine. Preuzimam i stranice koje je izradio netko drugi.',
+  lead: 'Ažuriranja, sigurnosne nadogradnje, kopije i manje izmjene, da stranica i sustavi rade i iduće godine. Preuzimamo i stranice koje je izradio netko drugi.',
   body: `
         <section class="section" aria-labelledby="ukljucuje-title">
             <div class="wrap page-split">
@@ -534,7 +534,7 @@ const odrzavanje = {
                 <aside class="price-box" aria-label="Ugovor o održavanju">
                     <p class="price-label">Ugovor o održavanju</p>
                     <p class="price-sub">Opseg i uvjeti ovise o sustavu. Dobivate ih pisano, nakon pregleda stranice ili aplikacije.</p>
-                    <p class="price-note">Otkazni rok je 30 dana. Po prestanku predajem sve pristupe i zadnju sigurnosnu kopiju.</p>
+                    <p class="price-note">Otkazni rok je 30 dana. Po prestanku predajemo sve pristupe i zadnju sigurnosnu kopiju.</p>
                     <a href="/kontakt/" class="btn btn-primary">Zatraži pregled stranice</a>
                 </aside>
             </div>
@@ -551,9 +551,9 @@ ${related('Povezano', [
     ['/uvjeti-poslovanja.html', 'Uvjeti poslovanja', 'jamstvo, otkaz i predaja pristupa'],
   ])}`,
   faq: [
-    { q: 'Možete li preuzeti stranicu koju je radio netko drugi?', a: 'Da. Krećem od pregleda stanja i pristupa, a nakon toga dobivate popis potrebnih popravaka i ponudu za redovito održavanje.' },
+    { q: 'Možete li preuzeti stranicu koju je radio netko drugi?', a: 'Da. Krećemo od pregleda stanja i pristupa, a nakon toga dobivate popis potrebnih popravaka i ponudu za redovito održavanje.' },
     { q: 'Što ako stranica bude hakirana ili prestane raditi?', a: 'Stranica se vraća iz zadnje ispravne kopije, a zatim se uklanja uzrok: zastarjeli dodatak, slaba lozinka ili ranjivost. Redovita ažuriranja i kopije postoje upravo zato da se to ne dogodi ili da se brzo popravi.' },
-    { q: 'Mogu li otkazati održavanje?', a: 'Da, uz otkazni rok od 30 dana. Po prestanku predajem sve pristupe i zadnju sigurnosnu kopiju.' },
+    { q: 'Mogu li otkazati održavanje?', a: 'Da, uz otkazni rok od 30 dana. Po prestanku predajemo sve pristupe i zadnju sigurnosnu kopiju.' },
     { q: 'Uključuje li održavanje nove funkcije?', a: 'Ne. Manje izmjene sadržaja su uključene, a nove funkcije i veće promjene dobivaju zasebnu ponudu.' },
   ],
   schema: [service(
@@ -579,7 +579,7 @@ const javni = {
         <section class="section" aria-labelledby="gov-usluge-title">
             <div class="wrap">
                 <div class="section-head">
-                    <h2 id="gov-usluge-title">Što radim za javni sektor</h2>
+                    <h2 id="gov-usluge-title">Što radimo za javni sektor</h2>
                     <p>Usluge koje se najčešće nabavljaju jednostavnom nabavom ili preko EOJN-a, s jasnim opsegom i rokom.</p>
                 </div>
                 <ul class="services-list">
@@ -621,19 +621,19 @@ const javni = {
             <div class="wrap">
                 <div class="section-head">
                     <h2 id="obveze-title">Što možete očekivati</h2>
-                    <p>Posao predajem tako da ga sutra može preuzeti revizija ili drugi izvođač.</p>
+                    <p>Posao predajemo tako da ga sutra može preuzeti revizija ili drugi izvođač.</p>
                 </div>
                 <div class="gov-grid">
                     <ul class="commitments">
-                        <li><strong>E-račun</strong><span>Račune izdajem kao e-račune, u skladu s propisima o elektroničkom izdavanju računa.</span></li>
-                        <li><strong>Izvorni kod i prava ostaju vama</strong><span>Predajem kod, dokumentaciju i pristupe, pa sustav može održavati i netko drugi.</span></li>
-                        <li><strong>Pristupačnost</strong><span>Web stranice radim prema WCAG 2.1 AA i Zakonu o pristupačnosti mrežnih stranica.</span></li>
+                        <li><strong>E-račun</strong><span>Račune izdajemo kao e-račune, u skladu s propisima o elektroničkom izdavanju računa.</span></li>
+                        <li><strong>Izvorni kod i prava ostaju vama</strong><span>Predajemo kod, dokumentaciju i pristupe, pa sustav može održavati i netko drugi.</span></li>
+                        <li><strong>Pristupačnost</strong><span>Web stranice radimo prema WCAG 2.1 AA i Zakonu o pristupačnosti mrežnih stranica.</span></li>
                         <li><strong>GDPR</strong><span>Ugovor o obradi podataka i hosting u EU kad sustav obrađuje osobne podatke.</span></li>
-                        <li><strong>Na terenu kad treba</strong><span>Sjedište je u Pločama, a na sastanke i primopredaju dolazim po dogovoru bilo gdje u Hrvatskoj.</span></li>
+                        <li><strong>Na terenu kad treba</strong><span>Sjedište je u Pločama, a na sastanke i primopredaju dolazimo po dogovoru bilo gdje u Hrvatskoj.</span></li>
                     </ul>
                     <div class="cpv">
                         <h3>Područja nabave (CPV)</h3>
-                        <p>Usluge koje nudim, prema zajedničkom rječniku javne nabave.</p>
+                        <p>Usluge koje nudimo, prema zajedničkom rječniku javne nabave.</p>
                         <dl>
                             <div><dt>72000000</dt><dd>Usluge informacijske tehnologije</dd></div>
                             <div><dt>72230000</dt><dd>Razvoj programske podrške po mjeri</dd></div>
@@ -654,8 +654,8 @@ const javni = {
             <div class="wrap page-split">
                 <div class="prose">
                     <h2 id="nabava-title">Kako izgleda nabava</h2>
-                    <p>Većina ovih usluga nabavlja se jednostavnom nabavom, koja od 1. rujna 2026. za usluge vrijedi do 50.000 € bez PDV-a. Veće nabave idu kroz Elektronički oglasnik javne nabave (EOJN RH), gdje se javljam na objavljene postupke.</p>
-                    <p>Na poziv za dostavu ponude odgovaram u traženom roku, s jasnim opsegom, cijenom, rokom i dokumentima koje naručitelj traži. Ako opis posla još pišete, pogledajte što bi u njega trebalo ući da stranica radi i nakon predaje.</p>
+                    <p>Većina ovih usluga nabavlja se jednostavnom nabavom, koja od 1. rujna 2026. za usluge vrijedi do 50.000 € bez PDV-a. Veće nabave idu kroz Elektronički oglasnik javne nabave (EOJN RH), gdje se javljamo na objavljene postupke.</p>
+                    <p>Na poziv za dostavu ponude odgovaramo u traženom roku, s jasnim opsegom, cijenom, rokom i dokumentima koje naručitelj traži. Ako opis posla još pišete, pogledajte što bi u njega trebalo ući da stranica radi i nakon predaje.</p>
                 </div>
                 <div class="prose">
                     <h2>Korisni vodiči</h2>
@@ -668,7 +668,7 @@ const javni = {
             </div>
         </section>`,
   faq: [
-    { q: 'Javljate li se na pozive za dostavu ponuda?', a: 'Da. Poziv pošaljite na marko@mangai.hr, a na postupke objavljene u EOJN RH javljam se izravno. Ponudu šaljem u traženom roku.' },
+    { q: 'Javljate li se na pozive za dostavu ponuda?', a: 'Da. Poziv pošaljite na marko@mangai.hr, a na postupke objavljene u EOJN RH javljamo se izravno. Ponudu šaljemo u traženom roku.' },
     { q: 'Izdajete li e-račune?', a: 'Da. Svi računi izdaju se kao e-računi, u skladu s propisima o elektroničkom izdavanju računa.' },
     { q: 'Što dobivamo pri predaji?', a: 'Izvorni kod, dokumentaciju, pristupne podatke, izjavu o pristupačnosti za web stranice i obuku djelatnika za uređivanje. Domena, hosting i korisnički računi vode se na naručitelja kad god je to moguće.' },
     { q: 'Može li obrt biti ponuditelj?', a: 'Može. Obrt sudjeluje u jednostavnoj i javnoj nabavi kao i tvrtka, a uvjete sposobnosti određuje naručitelj u dokumentaciji o nabavi.' },
@@ -718,7 +718,7 @@ const primjeri = {
                 <div class="prose">
                     <p class="app-kicker">Aplikacija · odvjetnički uredi</p>
                     <h2 id="spiso-title">Spiso: rokovi, spisi i naplata na jednom mjestu</h2>
-                    <p>Spiso je moja aplikacija za odvjetničke urede od 1 do 10 ljudi: računa rokove po ZPP-u, prati predmete na e-Predmetu, prima dokumente od klijenata i priprema troškovnik i račun s barkodom.</p>
+                    <p>Spiso je naša aplikacija za odvjetničke urede od 1 do 10 ljudi: računa rokove po ZPP-u, prati predmete na e-Predmetu, prima dokumente od klijenata i priprema troškovnik i račun s barkodom.</p>
                     <div class="app-actions">
                         <a class="btn btn-primary" href="https://spiso.mangai.hr/" target="_blank" rel="noopener">Pogledaj Spiso</a>
                     </div>
@@ -735,11 +735,11 @@ const primjeri = {
                 <div class="prose">
                     <h2 id="pravo-title">Od primjera do pravog asistenta</h2>
                     <p>U pravoj verziji asistent odgovara iz vašeg cjenika, usluga, radnog vremena i čestih pitanja, poštuje pravila koja zajedno zapišemo i upisuje upite tamo gdje ih već pratite: u e-poštu, tablicu, kalendar ili CRM.</p>
-                    <p>Može raditi na vašoj web stranici, na WhatsAppu ili na oba mjesta. Kako ga postavljam i što ulazi u ponudu, pročitajte na stranici <a href="/usluge/ai-chatbot/">AI chatbot i asistent</a>.</p>
+                    <p>Može raditi na vašoj web stranici, na WhatsAppu ili na oba mjesta. Kako ga postavljamo i što ulazi u ponudu, pročitajte na stranici <a href="/usluge/ai-chatbot/">AI chatbot i asistent</a>.</p>
                 </div>
                 <div class="prose">
                     <h2>Web stranice</h2>
-                    <p>Uz asistente izrađujem i web stranice, od prezentacijske stranice do webshopa. Što je uključeno, pogledajte na stranici <a href="/usluge/izrada-web-stranica/">izrada web stranica</a>.</p>
+                    <p>Uz asistente izrađujemo i web stranice, od prezentacijske stranice do webshopa. Što je uključeno, pogledajte na stranici <a href="/usluge/izrada-web-stranica/">izrada web stranica</a>.</p>
                 </div>
             </div>
         </section>`,
@@ -758,38 +758,31 @@ const primjeri = {
 };
 
 /* ======================================================================
-   /o-meni/
+   /o-nama/
    ====================================================================== */
-const oMeni = {
-  path: '/o-meni/',
-  nav: '/o-meni/',
-  crumbs: [['/', 'Početna'], [null, 'O meni']],
-  metaTitle: 'O meni: Marko Škorić, osnivač MangAI-ja',
-  description: 'Marko Škorić, osnivač MangAI-ja. Svaki projekt, od web stranice do AI sustava, vodim i izrađujem osobno, od prvog razgovora do predaje i održavanja.',
-  h1: 'Izravno s autorom, bez posrednika',
-  lead: 'Ja sam Marko Škorić, osnivač MangAI-ja. Svaki projekt vodim i izrađujem osobno, od prvog razgovora do predaje i održavanja.',
+const oNama = {
+  path: '/o-nama/',
+  nav: '/o-nama/',
+  crumbs: [['/', 'Početna'], [null, 'O nama']],
+  metaTitle: 'O nama: tko stoji iza MangAI-ja',
+  description: 'MangAI iz Ploča izrađuje web stranice, aplikacije i AI sustave po mjeri za tvrtke, ustanove i javne naručitelje. Projekt vodimo izravno, od prvog razgovora do predaje i održavanja.',
+  h1: 'Izravno, bez posrednika',
+  lead: 'MangAI izrađuje web stranice, aplikacije i AI sustave po mjeri. Projekt vodimo izravno, od prvog razgovora do predaje i održavanja.',
   body: `
         <section class="section" aria-labelledby="zasto-title">
             <div class="wrap page-split">
                 <div class="prose">
-                    <h2 id="zasto-title">Zašto radim sam</h2>
-                    <p>Ne prolazite kroz prodajnog predstavnika, voditelja projekta i podizvođača. Razgovarate sa mnom, ja radim posao i ja za njega odgovaram. Kad nešto ne radi, znate koga nazvati.</p>
-                    <h2>Kako koristim AI</h2>
-                    <p>Programiram u TypeScriptu, Reactu, Next.js-u, Pythonu i PostgreSQL-u, a AI alate koristim da bih radio brže. Svaku liniju koda i svaki tekst pregledavam prije predaje, a vaše povjerljive podatke ne unosim u alate koji ih koriste za treniranje modela.</p>
-                    <h2>Za koga radim</h2>
+                    <h2 id="zasto-title">Kako surađujemo</h2>
+                    <p>Ne prolazite kroz prodajne predstavnike i lanac podizvođača. Razgovarate s ljudima koji rade posao i za njega odgovaraju. Kad nešto ne radi, znate koga nazvati.</p>
+                    <h2>Kako koristimo AI</h2>
+                    <p>Programiramo u TypeScriptu, Reactu, Next.js-u, Pythonu i PostgreSQL-u, a AI alate koristimo da bismo radili brže. Svaku liniju koda i svaki tekst pregledavamo prije predaje, a vaše povjerljive podatke ne unosimo u alate koji ih koriste za treniranje modela.</p>
+                    <h2>Za koga radimo</h2>
                     <p>Za tvrtke i organizacije kojima treba stranica koja dovodi upite ili sustav koji preuzima ponavljajući posao, i za općine, gradove i ustanove kojima trebaju pristupačne stranice i e-usluge za građane.</p>
-                    <h2>Gdje radim</h2>
-                    <p>Sjedište je u Pločama, u Dubrovačko-neretvanskoj županiji. Većinu posla radim na daljinu za cijelu Hrvatsku, a na sastanke i primopredaju dolazim po dogovoru.</p>
+                    <h2>Gdje radimo</h2>
+                    <p>Sjedište je u Pločama, u Dubrovačko-neretvanskoj županiji. Većinu posla radimo na daljinu za cijelu Hrvatsku, a na sastanke i primopredaju dolazimo po dogovoru.</p>
                     <p>Pravila suradnje, od ponude do predaje izvornog koda, napisana su u <a href="/uvjeti-poslovanja.html">uvjetima poslovanja</a>.</p>
                 </div>
                 <div class="about-plate-wrap">
-                    <figure class="portrait">
-                        <picture>
-                            <source srcset="/assets/img/marko-skoric.webp" type="image/webp">
-                            <img src="/assets/img/marko-skoric.jpg" width="720" height="900" alt="Marko Škorić, osnivač MangAI-ja" decoding="async">
-                        </picture>
-                        <figcaption>Marko Škorić, osnivač MangAI-ja</figcaption>
-                    </figure>
                     <aside class="plate" aria-label="Podaci o obrtu">
                         <span class="plate-screw tl" aria-hidden="true"></span>
                         <span class="plate-screw tr" aria-hidden="true"></span>
@@ -797,24 +790,23 @@ const oMeni = {
                         <span class="plate-screw br" aria-hidden="true"></span>
                         <p class="plate-name">Mang<span>AI</span></p>
                         <p class="plate-kind">obrt za računalno programiranje i savjetovanje</p>
-                        <p class="plate-kind plate-owner">vl. Marko Škorić</p>
                         <hr>
                         <address class="plate-contact">
                             <span>Vukovarska 5, 20340 Ploče</span>
                             <a href="tel:+385923557476">+385 92 355 7476</a>
                             <a href="mailto:marko@mangai.hr">marko@mangai.hr</a>
                         </address>
-                        <p class="plate-note">Radim na daljinu za cijelu Hrvatsku, a po potrebi dolazim na teren.</p>
+                        <p class="plate-note">Radimo na daljinu za cijelu Hrvatsku, a po potrebi dolazimo na teren.</p>
                     </aside>
                 </div>
             </div>
         </section>
-${steps(STEPS_DEFAULT, 'Kako radim', 'Isti postupak za tvrtku i za ustanovu, samo s više ili manje papira.')}
+${steps(STEPS_DEFAULT, 'Kako radimoo', 'Isti postupak za tvrtku i za ustanovu, samo s više ili manje papira.')}
 
         <section class="section" aria-labelledby="alati-title">
             <div class="wrap">
                 <div class="section-head">
-                    <h2 id="alati-title">Alati s kojima radim</h2>
+                    <h2 id="alati-title">Alati s kojima radimo</h2>
                 </div>
                 <ul class="tag-list">
                     <li>Claude</li><li>ChatGPT</li><li>Gemini</li><li>Cursor</li><li>n8n</li><li>Supabase</li><li>PostgreSQL</li><li>Next.js</li><li>React</li><li>TypeScript</li><li>Python</li><li>WhatsApp</li><li>Google Workspace</li><li>Microsoft 365</li><li>WordPress</li><li>WooCommerce</li><li>Docker</li>
@@ -826,23 +818,11 @@ ${steps(STEPS_DEFAULT, 'Kako radim', 'Isti postupak za tvrtku i za ustanovu, sam
     {
       '@context': 'https://schema.org',
       '@type': 'AboutPage',
-      name: 'O meni',
-      url: `${SITE}/o-meni/`,
+      name: 'O nama',
+      url: `${SITE}/o-nama/`,
       inLanguage: 'hr',
       about: { '@id': `${SITE}/#obrt` },
-      mainEntity: { '@id': `${SITE}/o-meni/#marko` },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Person',
-      '@id': `${SITE}/o-meni/#marko`,
-      name: 'Marko Škorić',
-      jobTitle: 'Osnivač',
-      image: `${SITE}/assets/img/marko-skoric.jpg`,
-      worksFor: { '@id': `${SITE}/#obrt` },
-      url: `${SITE}/o-meni/`,
-      knowsAbout: ['Izrada web stranica', 'AI chatbotovi', 'Automatizacija poslovnih procesa', 'TypeScript', 'React', 'Next.js', 'Python', 'PostgreSQL'],
-      address: { '@type': 'PostalAddress', addressLocality: 'Ploče', addressCountry: 'HR' },
+      mainEntity: { '@id': `${SITE}/#obrt` },
     },
   ],
 };
@@ -855,9 +835,9 @@ const kontakt = {
   nav: null,
   crumbs: [['/', 'Početna'], [null, 'Kontakt']],
   metaTitle: 'Kontakt: pošaljite upit ili nazovite',
-  description: 'Pošaljite upit za web stranicu, AI chatbot ili automatizaciju. Telefon +385 92 355 7476, e-pošta marko@mangai.hr. Odgovaram unutar jednog do dva radna dana.',
+  description: 'Pošaljite upit za web stranicu, AI chatbot ili automatizaciju. Telefon +385 92 355 7476, e-pošta marko@mangai.hr. Odgovaramo unutar jednog do dva radna dana.',
   h1: 'Kontakt',
-  lead: 'Napišite ukratko što trebate. Odgovaram unutar jednog do dva radna dana.',
+  lead: 'Napišite ukratko što trebate. Odgovaramo unutar jednog do dva radna dana.',
   heroActions: false,
   cta: false,
   body: `
@@ -926,7 +906,7 @@ const kontakt = {
                                 <option value="Kasnije">Kasnije</option>
                             </select>
                         </div>
-                        <p class="form-consent">Podatke koristim samo za odgovor na vaš upit. Više u <a href="/privacy_hr.html">pravilima privatnosti</a>.</p>
+                        <p class="form-consent">Podatke koristimo samo za odgovor na vaš upit. Više u <a href="/privacy_hr.html">pravilima privatnosti</a>.</p>
                         <div class="form-actions">
                             <button type="submit" class="btn btn-primary">Pošalji upit</button>
                             <span class="form-helper">ili nazovite 092 355 7476</span>
@@ -934,14 +914,14 @@ const kontakt = {
                     </form>
                     <div id="contact-success" class="contact-success" role="status" aria-live="polite" hidden>
                         <h2 class="h3">Upit je poslan</h2>
-                        <p>Hvala. Javit ću vam se unutar jednog do dva radna dana.</p>
+                        <p>Hvala. Javit ćemo vam se unutar jednog do dva radna dana.</p>
                     </div>
                 </div>
             </div>
         </section>`,
   faq: [
-    { q: 'Koliko brzo odgovarate?', a: 'Na upite odgovaram unutar jednog do dva radna dana. Za hitne stvari najbrže je nazvati na 092 355 7476.' },
-    { q: 'Što slijedi nakon upita?', a: 'Javim se s nekoliko pitanja ili prijedlogom termina za uvodni razgovor. Nakon njega dobivate pisanu ponudu s opsegom, rokom i fiksnim iznosom.' },
+    { q: 'Koliko brzo odgovarate?', a: 'Na upite odgovaramo unutar jednog do dva radna dana. Za hitne stvari najbrže je nazvati na 092 355 7476.' },
+    { q: 'Što slijedi nakon upita?', a: 'Javimo se s nekoliko pitanja ili prijedlogom termina za uvodni razgovor. Nakon njega dobivate pisanu ponudu s opsegom, rokom i fiksnim iznosom.' },
   ],
   schema: [{
     '@context': 'https://schema.org',
@@ -974,7 +954,7 @@ const kontakt = {
 `,
 };
 
-const pages = [usluge, web, chatbot, automatizacija, aplikacije, odrzavanje, javni, primjeri, oMeni, kontakt]
+const pages = [usluge, web, chatbot, automatizacija, aplikacije, odrzavanje, javni, primjeri, oNama, kontakt]
   .map((p) => ({ lastmod: LASTMOD, heroActions: true, cta: true, faq: [], schema: [], scripts: '', ...p }));
 
 module.exports = { pages, PHONE_HREF };

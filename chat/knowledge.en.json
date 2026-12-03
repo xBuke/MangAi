@@ -2,7 +2,7 @@
   "faqs": [
     {
       "q": "What do you do?",
-      "a": "Websites and online shops, AI assistants (chatbots) for enquiries and bookings, automation of repetitive work, custom apps, maintenance of existing sites, and consulting and training on AI tools. I work with businesses, associations and public bodies.",
+      "a": "Websites and online shops, AI assistants (chatbots) for enquiries and bookings, automation of repetitive work, custom apps, maintenance of existing sites, and consulting and training on AI tools. We work with businesses, associations and public bodies.",
       "tags": [
         "services",
         "what do you do",
@@ -12,7 +12,7 @@
     },
     {
       "q": "How much does it cost?",
-      "a": "Every project is different, so I don't quote figures off the cuff. After an intro call you get a written proposal with a fixed scope, timeline and fee.",
+      "a": "Every project is different, so we don't quote figures off the cuff. After an intro call you get a written proposal with a fixed scope, timeline and fee.",
       "tags": [
         "price",
         "cost",
@@ -33,7 +33,7 @@
     },
     {
       "q": "Do you work with public bodies?",
-      "a": "Yes. I respond to requests for quotes and tenders in the Croatian e-procurement system (EOJN RH), issue e-invoices, and hand over source code and documentation. Websites are built to WCAG 2.1 AA in line with Croatian web accessibility law. Send requests to marko@mangai.hr.",
+      "a": "Yes. We respond to requests for quotes and tenders in the Croatian e-procurement system (EOJN RH), issue e-invoices, and hand over source code and documentation. Websites are built to WCAG 2.1 AA in line with Croatian web accessibility law. Send requests to marko@mangai.hr.",
       "tags": [
         "public",
         "procurement",
@@ -56,7 +56,7 @@
     },
     {
       "q": "Is my data safe?",
-      "a": "I use EU hosting and services wherever possible, and when a system handles personal data we sign a GDPR data processing agreement. You remain the owner of your data.",
+      "a": "We use EU hosting and services wherever possible, and when a system handles personal data we sign a GDPR data processing agreement. You remain the owner of your data.",
       "tags": [
         "gdpr",
         "security",
@@ -67,7 +67,7 @@
     },
     {
       "q": "Who does the work?",
-      "a": "Marko Škorić, the owner of MangAI. No middlemen and no subcontractors without your knowledge. I use AI tools to work faster, but everything is reviewed before handover.",
+      "a": "We do, at MangAI, directly and with no middlemen. No subcontractors without your knowledge. We use AI tools to work faster, but everything is reviewed before handover.",
       "tags": [
         "who",
         "marko",
@@ -76,7 +76,7 @@
     },
     {
       "q": "Where are you based?",
-      "a": "The business is registered in Ploče, Croatia. Most work is done remotely, and I meet in person by arrangement, anywhere in Croatia.",
+      "a": "The business is registered in Ploče, Croatia. Most work is done remotely, and we meet in person by arrangement, anywhere in Croatia.",
       "tags": [
         "where",
         "ploce",
@@ -116,7 +116,7 @@
         {
           "id": "welcome",
           "messages": [
-            "Hello! Two quick questions will help describe what you need, and Marko will then send you a proposal and a quote.",
+            "Hello! Two quick questions will help describe what you need, and we will then send you a proposal and a quote.",
             "Who is the project for?"
           ],
           "options": [
@@ -179,21 +179,21 @@
         {
           "id": "rec_web",
           "messages": [
-            "I'd suggest a fast, mobile-friendly site with a clear call to action and an enquiry or booking form. Basic SEO, a link to your Google profile and a short editing tutorial are included. A small site is usually done in two to four weeks."
+            "We'd suggest a fast, mobile-friendly site with a clear call to action and an enquiry or booking form. Basic SEO, a link to your Google profile and a short editing tutorial are included. A small site is usually done in two to four weeks."
           ],
           "soft_cta": true
         },
         {
           "id": "rec_leads",
           "messages": [
-            "I'd suggest an AI assistant on your site or WhatsApp that answers common questions, takes enquiries and bookings, and sends you a summary. Fewer missed calls, and you step in only when needed. You can try it in the Examples section."
+            "We'd suggest an AI assistant on your site or WhatsApp that answers common questions, takes enquiries and bookings, and sends you a summary. Fewer missed calls, and you step in only when needed. You can try it in the Examples section."
           ],
           "soft_cta": true
         },
         {
           "id": "rec_admin",
           "messages": [
-            "I'd suggest starting with the one task that takes most of your time, such as copying enquiries into a sheet, client reminders or weekly reports, and automating it. Once that works, we move to the next."
+            "We'd suggest starting with the one task that takes most of your time, such as copying enquiries into a sheet, client reminders or weekly reports, and automating it. Once that works, we move to the next."
           ],
           "soft_cta": true
         },
@@ -207,7 +207,7 @@
         {
           "id": "rec_maint",
           "messages": [
-            "I take over maintenance of existing sites: updates, backups, hosting and small changes. I start by reviewing the site and telling you what needs fixing."
+            "We take over maintenance of existing sites: updates, backups, hosting and small changes. We start by reviewing the site and telling you what needs fixing."
           ],
           "soft_cta": true
         },
@@ -221,18 +221,18 @@
         {
           "id": "rec_gov_web",
           "messages": [
-            "I build websites in line with Croatian web accessibility law (WCAG 2.1 AA), with an accessibility statement and an editing system for staff. After handover you receive the source code, documentation and an e-invoice."
+            "We build websites in line with Croatian web accessibility law (WCAG 2.1 AA), with an accessibility statement and an editing system for staff. After handover you receive the source code, documentation and an e-invoice."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Would you like Marko to send you a proposal or a quote for simple procurement?"
+          "soft_cta_question": "Would you like us to send you a proposal or a quote for simple procurement?"
         },
         {
           "id": "rec_gov_maint",
           "messages": [
-            "Maintenance covers updates, security patches, backups and uptime monitoring. I can take over a site from a previous contractor, starting with a review of its current state."
+            "Maintenance covers updates, security patches, backups and uptime monitoring. We can take over a site from a previous contractor, starting with a review of its current state."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Would you like Marko to send you a proposal or a quote for simple procurement?"
+          "soft_cta_question": "Would you like us to send you a proposal or a quote for simple procurement?"
         },
         {
           "id": "rec_gov_eservices",
@@ -240,7 +240,7 @@
             "Digital forms and applications that arrive straight in the office: grant and programme applications, utility reports, room bookings. Data stays on EU hosting, with a data processing agreement."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Would you like Marko to send you a proposal or a quote for simple procurement?"
+          "soft_cta_question": "Would you like us to send you a proposal or a quote for simple procurement?"
         },
         {
           "id": "rec_gov_ai",
@@ -248,7 +248,7 @@
             "The AI assistant answers questions from citizens or visitors based on your official documents, in Croatian and other languages. When it doesn't know, it refers people to the right person or office."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Would you like Marko to send you a proposal or a quote for simple procurement?"
+          "soft_cta_question": "Would you like us to send you a proposal or a quote for simple procurement?"
         },
         {
           "id": "rec_gov_edu",
@@ -256,12 +256,12 @@
             "A practical workshop on using AI tools safely in your institution's daily work, on site or online, with written guidelines for staff."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Would you like Marko to send you a proposal or a quote for simple procurement?"
+          "soft_cta_question": "Would you like us to send you a proposal or a quote for simple procurement?"
         },
         {
           "id": "rec_gov_tender",
           "messages": [
-            "Send the request for quotes to marko@mangai.hr, or leave your details below and I'll get in touch. I reply with questions or a quote within the deadline the request sets."
+            "Send the request for quotes to marko@mangai.hr, or leave your details below and we'll get in touch. We reply with questions or a quote within the deadline the request sets."
           ],
           "soft_cta": true,
           "soft_cta_question": "Would you like to leave your details?"

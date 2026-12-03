@@ -36,7 +36,7 @@ const SOURCES = {
     'javni-sektor/index.html',
     'pristupacnost/index.html',
     'izjava-o-pristupacnosti/index.html',
-    'o-meni/index.html',
+    'o-nama/index.html',
     'kontakt/index.html',
     'primjeri/index.html',
     'uvjeti-poslovanja.html',

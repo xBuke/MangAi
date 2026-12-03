@@ -138,7 +138,17 @@
     },
     {
       "source": "/o-meni",
-      "destination": "/o-meni/",
+      "destination": "/o-nama/",
+      "permanent": true
+    },
+    {
+      "source": "/o-meni/",
+      "destination": "/o-nama/",
+      "permanent": true
+    },
+    {
+      "source": "/o-nama",
+      "destination": "/o-nama/",
       "permanent": true
     },
     {

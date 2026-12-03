@@ -25,7 +25,7 @@
   var T = {
     hr: {
       title: 'Kolačići',
-      text: 'Uz vaš pristanak koristim Google Analytics da vidim koliko ljudi posjećuje stranicu i što čitaju. Bez pristanka se ne učitava.',
+      text: 'Uz vaš pristanak koristimo Google Analytics da vidimo koliko ljudi posjećuje stranicu i što čitaju. Bez pristanka se ne učitava.',
       accept: 'Prihvati',
       reject: 'Odbij',
       more: 'Pravila privatnosti',
@@ -35,7 +35,7 @@
     },
     en: {
       title: 'Cookies',
-      text: 'With your consent I use Google Analytics to see how many people visit the site and what they read. Nothing loads without consent.',
+      text: 'With your consent we use Google Analytics to see how many people visit the site and what they read. Nothing loads without consent.',
       accept: 'Accept',
       reject: 'Reject',
       more: 'Privacy policy',

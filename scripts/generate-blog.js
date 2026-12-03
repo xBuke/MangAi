@@ -8,7 +8,7 @@
  * Ulaz:  blog/posts.json (HR), en/blog/posts.json (EN)
  * Izlaz: blog/index.html, blog/<slug>.html, blog/post.html (stari linkovi),
  *        en/blog/index.html, en/blog/<slug>.html, en/blog/post.html, sitemap.xml
- *        + zasebne stranice iz scripts/pages-hr.js (usluge/, javni-sektor/, primjeri/, o-meni/, kontakt/)
+ *        + zasebne stranice iz scripts/pages-hr.js (usluge/, javni-sektor/, primjeri/, o-nama/, kontakt/)
  */
 
 const fs = require('fs');
@@ -125,15 +125,15 @@ const L = {
     homeAria: `${BRAND}, početna`,
     menu: 'Otvori izbornik',
     navAria: 'Glavni izbornik',
-    nav: [['/usluge/', 'Usluge'], ['/primjeri/', 'Primjeri'], ['/javni-sektor/', 'Javni sektor'], ['/o-meni/', 'O meni'], ['/blog/', 'Blog']],
+    nav: [['/usluge/', 'Usluge'], ['/primjeri/', 'Primjeri'], ['/javni-sektor/', 'Javni sektor'], ['/o-nama/', 'O nama'], ['/blog/', 'Blog']],
     cta: 'Pošalji upit',
     contact: '/kontakt/',
     tagline: 'Web stranice, aplikacije i AI sustavi po mjeri za tvrtke, ustanove i javne naručitelje.',
     bizTitle: 'Podaci o obrtu',
     country: '',
     pagesTitle: 'Stranice',
-    footerLinks: [['/primjeri/', 'Primjeri'], ['/javni-sektor/', 'Javni sektor'], ['/o-meni/', 'O meni'], ['/kontakt/', 'Kontakt'], ['/blog/', 'Blog'], ['/uvjeti-poslovanja.html', 'Uvjeti poslovanja'], ['/privacy_hr.html', 'Pravila privatnosti'], ['/terms_hr.html', 'Uvjeti korištenja']],
-    footerPages: [['/primjeri/', 'Primjeri'], ['/javni-sektor/', 'Javni sektor'], ['/o-meni/', 'O meni'], ['/kontakt/', 'Kontakt'], ['/blog/', 'Blog']],
+    footerLinks: [['/primjeri/', 'Primjeri'], ['/javni-sektor/', 'Javni sektor'], ['/o-nama/', 'O nama'], ['/kontakt/', 'Kontakt'], ['/blog/', 'Blog'], ['/uvjeti-poslovanja.html', 'Uvjeti poslovanja'], ['/privacy_hr.html', 'Pravila privatnosti'], ['/terms_hr.html', 'Uvjeti korištenja']],
+    footerPages: [['/primjeri/', 'Primjeri'], ['/javni-sektor/', 'Javni sektor'], ['/o-nama/', 'O nama'], ['/kontakt/', 'Kontakt'], ['/blog/', 'Blog']],
     footerLegal: [['/uvjeti-poslovanja.html', 'Uvjeti poslovanja'], ['/privacy_hr.html', 'Pravila privatnosti'], ['/terms_hr.html', 'Uvjeti korištenja']],
     legalTitle: 'Pravno',
     contactLabel: 'Kontakt',
@@ -456,7 +456,7 @@ function postPage(t, post, posts, otherLangUrl) {
       inLanguage: t.lang,
       mainEntityOfPage: canonical,
       image: `${SITE}/assets/og.png`,
-      author: { '@type': 'Person', name: 'Marko Škorić', url: SITE + t.home },
+      author: { '@type': 'Organization', name: 'MangAI', url: SITE + t.home },
       publisher: { '@id': `${SITE}/#obrt` },
       keywords: Array.isArray(post.keywords) ? post.keywords.join(', ') : post.keywords || undefined,
     },
