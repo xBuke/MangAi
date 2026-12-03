@@ -14,12 +14,30 @@ const DEFAULTS = { repo: '', branch: 'main', core: [], max_doc_chars: 30000, ind
 
 let memo = null; // { at, value } kratko pamćenje indeksa unutar jedne instance funkcije
 
-function configured() { return Boolean(E.OFFICE_GITHUB_READ_TOKEN); }
+const ghToken = () => String(E.OFFICE_GITHUB_READ_TOKEN || '').trim(); // zalijepljen token često ima razmak ili novi red na kraju
+
+function configured() { return Boolean(ghToken()); }
+
+const WHY = {
+  github_401: 'GitHub ne prihvaća token (istekao, opozvan ili krivo zalijepljen).',
+  github_403: 'Token nema dozvolu za čitanje sadržaja (treba Contents: Read-only) ili je dosegnut GitHubov limit zahtjeva.',
+  github_404: 'Token ne vidi repozitorij: kod izrade tokena pod Repository access mora biti odabran baš taj privatni repozitorij.',
+  github_409: 'Repozitorij je prazan ili grana ne postoji.'
+};
+
+/** Zadnji ishod dohvaćanja baze znanja, da sučelje pokaže stvarno stanje, a ne samo postoji li token. */
+async function note(status, error) {
+  const v = { status, error: error || null, hint: (error && WHY[error]) || null, at: new Date().toISOString() };
+  try {
+    await db.q("with u as (insert into settings (key, value) values ('ctx_status', $1) on conflict (key) do update set value = excluded.value, updated_at = now() returning 1) select to_jsonb(count(*)) from u", v);
+  } catch (e) { /* stanje je samo informativno */ }
+  return v;
+}
 
 async function gh(path, accept) {
   const r = await fetch('https://api.github.com' + path, {
     headers: {
-      authorization: 'Bearer ' + E.OFFICE_GITHUB_READ_TOKEN,
+      authorization: 'Bearer ' + ghToken(),
       accept: accept || 'application/vnd.github+json',
       'x-github-api-version': '2022-11-28',
       'user-agent': 'MangAI-Office'
@@ -33,15 +51,19 @@ async function gh(path, accept) {
 const enc = (p) => p.split('/').map(encodeURIComponent).join('/');
 
 async function settings() {
-  const s = await db.q("select coalesce(jsonb_object_agg(key, value), '{}'::jsonb) from settings where key in ('context', 'ctx_index')");
-  return { cfg: Object.assign({}, DEFAULTS, s.context || {}), idx: s.ctx_index || null };
+  const s = await db.q("select coalesce(jsonb_object_agg(key, value), '{}'::jsonb) from settings where key in ('context', 'ctx_index', 'ctx_status')");
+  return { cfg: Object.assign({}, DEFAULTS, s.context || {}), idx: s.ctx_index || null, last: s.ctx_status || null };
 }
 
 /** Popis datoteka baze znanja na zadnjem commitu (iz baze ako je svjež, inače s GitHuba). */
 async function index(force) {
   if (!force && memo && Date.now() - memo.at < 60000) return memo.value;
-  const { cfg, idx } = await settings();
+  const { cfg, idx, last } = await settings();
   if (!configured() || !cfg.repo) return { status: 'not_configured', cfg, files: [], commit: null };
+  // nakon neuspjeha ne zovi GitHub pri svakom zahtjevu: novi pokušaj tek nakon dvije minute (ili na izričitu provjeru)
+  if (!force && last && last.status !== 'ready' && Date.now() - Date.parse(last.at) < 120000) {
+    return { status: idx && idx.repo === cfg.repo ? 'stale' : 'unavailable', cfg, files: idx && idx.repo === cfg.repo ? idx.files : [], commit: idx ? idx.commit : null, error: last.error };
+  }
   const fresh = idx && idx.repo === cfg.repo && Date.now() - Date.parse(idx.fetched_at) < cfg.index_ttl_s * 1000;
   if (fresh && !force) {
     const value = { status: 'ready', cfg, files: idx.files, commit: idx.commit };
@@ -61,11 +83,15 @@ async function index(force) {
     await db.q("with u as (insert into settings (key, value) values ('ctx_index', $1) on conflict (key) do update set value = excluded.value, updated_at = now() returning 1) select to_jsonb(count(*)) from u", next);
     const value = { status: 'ready', cfg, files, commit: sha };
     memo = { at: Date.now(), value };
+    if (!last || last.status !== 'ready') await note('ready');
     return value;
   } catch (e) {
+    const code = /^github_\d+$/.test(String(e.message)) ? e.message : (e.name === 'TimeoutError' ? 'github_timeout' : 'github_network');
+    console.error('office: baza znanja nedostupna:', code);
+    await note('unavailable', code);
     // GitHub nedostupan: radi s posljednjim poznatim indeksom ako postoji, i to jasno označi
-    if (idx && idx.repo === cfg.repo) return { status: 'stale', cfg, files: idx.files, commit: idx.commit, error: String(e.message) };
-    return { status: 'unavailable', cfg, files: [], commit: null, error: String(e.message) };
+    if (idx && idx.repo === cfg.repo) return { status: 'stale', cfg, files: idx.files, commit: idx.commit, error: code };
+    return { status: 'unavailable', cfg, files: [], commit: null, error: code };
   }
 }
 
@@ -112,4 +138,4 @@ async function forAgent(agentPaths) {
   return out;
 }
 
-module.exports = { configured, index, doc, forAgent, _reset: () => { memo = null; } };
+module.exports = { configured, index, doc, forAgent, WHY, _reset: () => { memo = null; } };

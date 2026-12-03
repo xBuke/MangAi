@@ -60,16 +60,19 @@ const isUuid = (s) => typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f
 const count = (sql, params) => db.q('with u as (' + sql + ' returning 1) select to_jsonb(count(*)) from u', params);
 
 /** Što je stvarno spojeno. Ništa se ne prikazuje kao dostupno ako nije. */
-function integrations() {
+function integrations(ctx) {
   const mode = anthropicMode();
+  const kb = !context.configured() ? { status: 'missing', detail: 'postavi OFFICE_GITHUB_READ_TOKEN (samo čitanje sadržaja privatnog repozitorija)' }
+    : ctx && ctx.status === 'ready' ? { status: 'ok', detail: 'baza znanja se čita; token je samo na poslužitelju' }
+      : ctx ? { status: 'error', detail: (ctx.hint || 'GitHub trenutačno nije dostupan.') + ' (' + ctx.error + ')' }
+        : { status: 'pending', detail: 'token je postavljen; prvi dohvat još nije napravljen' };
   const later = (name) => ({ name, status: 'unavailable', detail: 'nije implementirano u ovoj fazi' });
   return [
     { name: 'Supabase (razgovori, zadaci, potrošnja)', status: 'ok', detail: 'privatna shema office' },
     { name: 'Anthropic API', status: mode ? 'ok' : 'missing',
       detail: mode === 'wif' ? 'Workload Identity Federation, bez ključa' : mode === 'key' ? 'API ključ na poslužitelju'
         : 'postavi OFFICE_ANTHROPIC_FEDERATION_RULE_ID, OFFICE_ANTHROPIC_SERVICE_ACCOUNT_ID i OFFICE_ANTHROPIC_WORKSPACE_ID' },
-    { name: 'GitHub baza znanja (čitanje)', status: context.configured() ? 'ok' : 'missing',
-      detail: context.configured() ? 'token samo na poslužitelju' : 'postavi OFFICE_GITHUB_READ_TOKEN (samo čitanje sadržaja privatnog repozitorija)' },
+    { name: 'GitHub baza znanja (čitanje)', status: kb.status, detail: kb.detail },
     { name: 'OpenAI API', status: adapters.openai.configured() ? 'ok' : 'unavailable', detail: adapters.openai.configured() ? 'ključ postavljen; adapter bez alata, neprovjeren uživo' : 'nije potreban; adapter postoji za kasnije' },
     later('GitHub rad na kodu (grane, commitovi)'), later('Izolirani terminal i testovi'), later('Web pretraživanje'),
     later('EOJN i postojeći radari'), later('Zoho Mail'), later('Google Search Console'), later('Vercel deploymenti'),
@@ -182,7 +185,8 @@ async function action(b, req) {
         } catch (e) { out.anthropic.ok = false; out.anthropic.error = e.code + (e.status ? ' ' + e.status : ''); }
       }
       const ix = await context.index(true);
-      out.github = { status: ix.status, files: ix.files.length, commit: ix.commit, repo: ix.cfg.repo || null,
+      out.github = { status: ix.status, files: ix.files.length, commit: ix.commit, repo: ix.cfg.repo || null, error: ix.error || null,
+        hint: (ix.error && context.WHY[ix.error]) || null,
         core_missing: (ix.cfg.core || []).filter((p) => !ix.files.some((f) => f.path === p)) };
       return [200, out];
     }
@@ -244,8 +248,10 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'GET') {
       const since = Number(new URL(req.url, 'https://mangai.hr').searchParams.get('od')) || 0;
+      // indeks baze znanja se osvježava i uz pregled stanja, pa se problem s tokenom vidi odmah, a ne tek u odgovoru agenta
+      try { await context.index(); } catch (e) { /* stanje se vidi u context_status */ }
       const s = await engine.state(since);
-      s.integrations = integrations();
+      s.integrations = integrations(s.context_status);
       try { s.tick = await db.q('select office.tick_status()'); } catch (e) { s.tick = { available: false }; }
       s.production = (req.headers.host || '') === 'mangai.hr';
       return send(res, 200, s);
