@@ -641,6 +641,7 @@ function viewMore() {
       : 'ne radi. ' + (check.github.hint || 'GitHub nije dostupan.') + (check.github.error ? ' (' + check.github.error + ')' : '')),
     check.github.core_missing && check.github.core_missing.length ? 'Nedostaju temeljni dokumenti: ' + check.github.core_missing.join(', ') : null,
     check.anthropic.models ? 'Modeli: ' + check.anthropic.models.map((m) => m.model + (m.available ? ' ✓' : ' ✗ nije na popisu')).join(', ') : null,
+    ...(check.agents || []).map(a => 'Agent ' + a.name + ': ' + a.provider + (a.enabled ? '' : ' (isključen)')),
     ...Object.values(check.mail || {}).filter((m) => m.configured).map((m) => m.label + ': ' + (m.connected ? 'spojen ' + m.email : 'nije spojen')),
     ...(check.repos || []).map((r) => 'GitHub ' + r.repo + ': ' + (r.ok ? (r.isPrivate ? 'privatan' : 'JAVAN') + (r.push ? ', pisanje dopušteno' : ', samo čitanje') : 'token ga ne vidi'))].filter(Boolean).join('\n') });
   const links = sec('veze', 'Veze', broken ? broken + ' ne radi' : 'osnovno radi', ...live.map(row),
@@ -666,14 +667,17 @@ function viewMore() {
   const limits = sec('limiti', 'Budžet i ograničenja', '$' + L.daily_usd + ' dnevno', limBox,
     el('div', { class: 'acts' }, el('button', { class: 'btn pri sm', type: 'button', text: 'Spremi ograničenja', onclick: () => post({ akcija: 'postavke', limits: collect(limBox) }, 'limiti') })));
 
-  const agents = sec('agenti', 'Agenti', S.agents.filter((a) => a.enabled).length + ' uključeno', ...S.agents.map((a) => {
+  const agents = sec('agenti', 'Agenti', S.agents.filter((a) => a.enabled).length + ' uključeno',
+    el('p', { class: 'note', text: 'Anthropic: ' + S.agents.filter(a => a.provider === 'anthropic').length + '/' + S.agents.length + ' agenata. OpenAI nije potreban.' }),
+    ...(S.agents.some(a => a.provider !== 'anthropic') ? [el('button', { class: 'btn sm', type: 'button', text: 'Sve agente prebaci na Anthropic', onclick: () => post({ akcija: 'anthropic_team' }, 'agenti') })] : []),
+    ...S.agents.map((a) => {
     const tiers = el('div', { class: 'grid2' }, ...TASK_KINDS.map(([k, name]) => el('div', {}, el('label', { text: name }),
       el('select', { 'data-t': k }, ...['economy', 'standard', 'premium'].map((t) => el('option', { value: t, text: t, selected: (a.tiers[k] || (k === 'critical' ? 'premium' : a.tiers.default || 'standard')) === t }))))));
     const prompt = el('textarea', { rows: 8, value: a.system_prompt, maxLength: 12000 });
     const on = el('input', { type: 'checkbox', checked: a.enabled });
     const out = el('input', { value: a.max_output_tokens, inputMode: 'numeric' });
     const bud = el('input', { value: a.monthly_budget_usd === null ? '' : a.monthly_budget_usd, placeholder: 'bez posebnog limita', inputMode: 'decimal' });
-    return el('details', { class: 'sub-sec', 'data-key': 'a-' + a.id }, el('summary', {}, el('i', { style: '--c:' + color(a) }), a.name, el('span', { class: 'meta', text: a.enabled ? a.role : 'isključen' })),
+    return el('details', { class: 'sub-sec', 'data-key': 'a-' + a.id }, el('summary', {}, el('i', { style: '--c:' + color(a) }), a.name, el('span', { class: 'meta', text: a.enabled ? a.role + ' · ' + a.provider : 'isključen · ' + a.provider })),
       el('label', { style: 'color:var(--text);font-size:16px' }, on, 'Uključen'),
       el('label', { text: 'Razina modela po vrsti zadatka' }), tiers,
       el('div', { class: 'grid2' }, el('div', {}, el('label', { text: 'Najveći izlaz (tokena)' }), out), el('div', {}, el('label', { text: 'Mjesečni budžet (USD)' }), bud)),

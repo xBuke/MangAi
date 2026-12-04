@@ -11,6 +11,7 @@ const E = process.env;
 const token = () => String(E.OFFICE_GITHUB_WRITE_TOKEN || '').trim();
 const readToken = () => token() || String(E.OFFICE_GITHUB_READ_TOKEN || '').trim();
 const canWrite = () => Boolean(token());
+const canRead = () => Boolean(readToken());
 
 class RepoError extends Error { constructor(code, message) { super(message || code); this.code = code; } }
 const REPO = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
@@ -104,10 +105,10 @@ async function open(change, who) {
 async function probe(repos) {
   const out = [];
   for (const r of (repos || []).slice(0, 12)) {
-    try { const d = await (await gh('/repos/' + r)).json(); out.push({ repo: r, ok: true, isPrivate: Boolean(d.private), push: Boolean(d.permissions && d.permissions.push) }); }
+    try { const d = await (await gh('/repos/' + r)).json(); out.push({ repo: r, ok: true, isPrivate: Boolean(d.private), push: canWrite() && Boolean(d.permissions && d.permissions.push) }); }
     catch (e) { out.push({ repo: r, ok: false, error: e.code }); }
   }
   return out;
 }
 
-module.exports = { RepoError, REPO, canWrite, allowed, files, read, check, direct, open, probe, _safePath: safePath };
+module.exports = { RepoError, REPO, canRead, canWrite, allowed, files, read, check, direct, open, probe, _safePath: safePath };

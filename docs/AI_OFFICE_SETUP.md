@@ -12,7 +12,7 @@ Adresa: `/admin/office/` (kratica `/ured`). Generički kod; **u ovaj javni repoz
 - Zajednička memorija: privatni GitHub repozitorij čita se selektivno (jezgra + popis; ostalo alatom `ucitaj_dokument`), uz keš po sha vrijednosti. Uz svaki poziv bilježe se commit i korišteni dokumenti.
 - Svaka poruka s autorom-agentom nastaje iz stvarnog API poziva (`call_id`). Sve ostalo je autor `system`.
 
-U ovoj fazi agenti samo čitaju i pripremaju (READ/PREPARE). Nema slanja pošte, izmjene koda, web pretrage, EOJN-a, deploya ni zakazanog pokretanja; sučelje te integracije prikazuje kao nedostupne.
+Svi agenti mogu raditi preko Anthropic API-ja; OpenAI nije preduvjet. Više → Agenti prikazuje stvarnog pružatelja svakog agenta i omogućuje prebacivanje cijelog tima na Anthropic (ako nema nedovršenih zadataka drugog pružatelja). Agenti koriste stvarno dostupne alate: web, GitHub i poštu kada su povezani; PR i slanje pošte podliježu odobrenjima opisanim niže. Izolirani terminal, namjenski EOJN adapter i samostalni produkcijski deploy još nisu implementirani.
 
 ## Datoteke
 
