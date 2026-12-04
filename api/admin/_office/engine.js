@@ -565,7 +565,8 @@ async function facts(b) {
   return L.join('\n');
 }
 
-const depsText = (b, deps) => deps.filter((d) => d.result).map((d) => '## ' + who(b, d.agent_id) + ' — ' + d.title + '\n' + d.result).join('\n\n');
+// vlastiti raniji prilog (npr. mišljenje iz prvog kruga rasprave) označen je kao „Ti”, da agent u reviziji ne raspravlja sam sa sobom u trećem licu
+const depsText = (b, deps, self) => deps.filter((d) => d.result).map((d) => '## ' + (self && d.agent_id === self ? 'Ti (' + who(b, d.agent_id) + '), tvoj raniji prilog' : who(b, d.agent_id)) + ' — ' + d.title + '\n' + d.result).join('\n\n');
 
 async function instruction(b, c, hist, fx) {
   const t = c.task; const st = t.state || {}; const body = t.description || t.title;
@@ -590,18 +591,18 @@ async function instruction(b, c, hist, fx) {
       parts.push('# Zadatak: rasprava, krug 1 — neovisno mišljenje\nDaj svoje stručno mišljenje iz perspektive svoje uloge. Ne vidiš mišljenja kolega (' + others + ') i ne pokušavaj ih pogoditi. Budi određen: preporuka, razlozi, rizici, što ne znaš. Do 350 riječi.\n\n# Tema\n' + body);
       break;
     case 'review':
-      parts.push('# Zadatak: rasprava, krug ' + st.round + ' — međusobna revizija\nPročitaj mišljenja kolega ispod. Reci gdje se slažeš, gdje ne i zašto; ospori tvrdnje koje nisu utemeljene; reci mijenjaš li svoj stav. Ne ponavljaj svoje prvo mišljenje. Do 250 riječi.\nZavrši s dva retka točno ovako:\nSLAGANJE: da ili ne (postoji li sada zajednički zaključak)\nPOMAK: da ili ne (je li ovaj krug išta promijenio)\n\n# Tema\n' + body + '\n\n# Mišljenja iz prethodnog kruga\n' + depsText(b, c.deps));
+      parts.push('# Zadatak: rasprava, krug ' + st.round + ' — međusobna revizija\nPročitaj mišljenja kolega ispod. Reci gdje se slažeš, gdje ne i zašto; ospori tvrdnje koje nisu utemeljene; reci mijenjaš li svoj stav. Ne ponavljaj svoje prvo mišljenje. Do 250 riječi.\nZavrši s dva retka točno ovako:\nSLAGANJE: da ili ne (postoji li sada zajednički zaključak)\nPOMAK: da ili ne (je li ovaj krug išta promijenio)\n\n# Tema\n' + body + '\n\n# Mišljenja iz prethodnog kruga\n' + depsText(b, c.deps, t.agent_id));
       break;
     case 'synthesis':
       parts.push('# Zadatak: objedini rezultate u jedan odgovor vlasniku\nAko neki rezultat sadrži „Zapis izvršenja”, to je zapis koji je ured sam izveo iz izvršne sesije: usporedi tvrdnje kolege s tim zapisom (naredbe i njihov ishod, predane datoteke, upozorenja), kao izvršeno navedi samo ono što zapis potvrđuje, istakni svaku razliku i navedi potrošnju izvršenja.\nNa temelju rezultata kolega ispod napiši: (1) „TL;DR:” sa zaključkom u dvije-tri rečenice, (2) konkretne aktivnosti poredane po redoslijedu, svaka s nositeljem, (3) što traži vlasnikovu odluku ili odobrenje, (4) otvorena neslaganja i blokade — ' +
         (st.debate ? 'ako se kolege nisu usuglasili, nemoj izmišljati konsenzus nego prijavi blokadu i reci koja informacija ili odluka bi je razriješila' : 'ako ih ima') +
-        '. Ne dodaji tvrdnje kojih nema u rezultatima ili bazi znanja. Ako je neki kolega izostao ili nije uspio, reci to.\n\n# Zahtjev vlasnika\n' + body + '\n\n# Rezultati kolega\n' + (depsText(b, c.deps) || '(nijedan kolega nije dostavio rezultat)'));
+        '. Ne dodaji tvrdnje kojih nema u rezultatima ili bazi znanja. Ako je neki kolega izostao ili nije uspio, reci to.\n\n# Zahtjev vlasnika\n' + body + '\n\n# Rezultati kolega\n' + (depsText(b, c.deps, t.agent_id) || '(nijedan kolega nije dostavio rezultat)'));
       break;
     case 'answer':
       parts.push('# Zadatak: ' + ({ pitanje: 'odgovori na pitanje kolege', revizija: 'stručno pregledaj rad kolege i navedi konkretne primjedbe', osporavanje: 'kolega osporava tvoj ili zajednički zaključak — odgovori argumentima, priznaj ako je u pravu' })[st.relation] + '\nObraća ti se ' + who(b, st.from) + '. Odgovori njemu, sažeto i konkretno.\n\n# Poruka kolege\n' + body);
       break;
     case 'subtask':
-      parts.push('# Zadatak' + (st.from ? ' (dodijelio ' + who(b, st.from) + ')' : ' (dio plana)') + '\n' + body + (c.deps.length ? '\n\n# Rezultati koraka o kojima ovisiš\n' + depsText(b, c.deps) : ''));
+      parts.push('# Zadatak' + (st.from ? ' (dodijelio ' + who(b, st.from) + ')' : ' (dio plana)') + '\n' + body + (c.deps.length ? '\n\n# Rezultati koraka o kojima ovisiš\n' + depsText(b, c.deps, t.agent_id) : ''));
       break;
     case 'daily':
       if (st.morning) {
