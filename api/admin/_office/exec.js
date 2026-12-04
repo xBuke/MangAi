@@ -24,7 +24,8 @@ const E = process.env;
 const ADAPTERS = { managed: require('./managed') };
 const TOOL = 'pokreni_izvrsenje';
 const LIVE = ['starting', 'running', 'stopping'];
-const MAX = { files: 30, fileBytes: 300000, totalBytes: 900000, task: 12000 };
+// veći posao (nova cjelina s testovima) lako prijeđe 30 datoteka; što se odbije, ne uđe u granu i sljedeća sesija kreće bez toga
+const MAX = { files: 80, fileBytes: 300000, totalBytes: 2000000, task: 12000 };
 
 const short = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const usd = (n) => Number(n || 0).toFixed(4).replace('.', ',') + ' USD';
