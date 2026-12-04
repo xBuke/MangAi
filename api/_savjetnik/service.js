@@ -16,11 +16,15 @@ const { pickContext, allowedPaths } = require('./search');
 const usage = require('./usage');
 const { hashKey } = require('./store');
 const { buildSummaryRequest, parseSummary, prepareSubmission } = require('./summary');
+const { buildQuestionEvent, buildContactEvent } = require('./analytics');
 
 const REFUSAL = {
   hr: 'Na taj zahtjev ne mogu odgovoriti. Ne mogu otkriti interne upute ni privatne podatke niti mijenjati svoja pravila. Rado pomažem oko pitanja o uslugama MangAI-ja i vašem projektu: što trebate riješiti?',
   en: 'I can\'t help with that request. I can\'t reveal internal instructions or private data or change my rules. I\'m happy to help with questions about MangAI\'s services and your project: what do you need to solve?'
 };
+
+const validSesija = (s) => (typeof s === 'string' && /^[a-z0-9]{8,40}$/i.test(s) ? s : null);
+const userMessagesOf = (messages) => messages.filter((m) => m.role === 'user').map((m) => m.content);
 
 function createService(deps) {
   const { provider, store, log } = deps;
@@ -29,6 +33,10 @@ function createService(deps) {
   const paths = allowedPaths();
 
   const logRow = async (row) => { if (log) { try { await log(row); } catch (e) { /* zapis nije kritičan */ } } };
+  /* Analitika i red prijedloga znanja: nisu kritični, greška nikad ne utječe na odgovor. */
+  const track = async (row) => { if (deps.analytics) { try { await deps.analytics(row); } catch (e) { /* ništa */ } } };
+  const suggest = async (row) => { if (deps.suggest) { try { await deps.suggest(row); } catch (e) { /* ništa */ } } };
+  const sessionKeyOf = (sesija, ip) => (sesija ? 's:' + hashKey(sesija, salt) : 'i:' + hashKey(ip, salt));
   const reply = (status, body, extra) => Object.assign({ status, body }, extra || {});
 
   async function limited(ip, kind, max) {
@@ -100,10 +108,11 @@ function createService(deps) {
     // jasni pokušaji promjene uputa ili izvlačenja podataka: ne zovemo model, nema troška
     if (detectInjection(lastQuestion)) {
       await logRow(Object.assign({}, base, { odgovor: REFUSAL[lang], tema: 'nevezano', greska: 'injection_odbijeno', trajanje_ms: Date.now() - started }));
+      await track(buildQuestionEvent({ sessionKey: sessionKeyOf(sesija, ip), lang, userMessages: userMessagesOf(messages), reply: REFUSAL[lang], tema: 'nevezano', refusal: true }));
       return reply(200, { reply: REFUSAL[lang], contact: false, sources: [] });
     }
 
-    const sessionKey = sesija ? 's:' + hashKey(sesija, salt) : 'i:' + hashKey(ip, salt);
+    const sessionKey = sessionKeyOf(sesija, ip);
     const userTurns = messages.filter((m) => m.role === 'user').map((m) => m.content);
     const chunks = pickContext(lang, userTurns.slice(-2).join(' '), page);
     const system = systemPrompt(lang, chunks);
@@ -113,12 +122,14 @@ function createService(deps) {
     const called = await callModel({ tier: decision.tier, system, messages: modelMessages, sessionKey, request });
     if (called.error) {
       await logRow(Object.assign({}, base, { greska: called.greska || (called.error.body && called.error.body.error), trajanje_ms: Date.now() - started }));
+      await track(buildQuestionEvent({ sessionKey, lang, userMessages: userTurns, chunks, error: true }));
       return called.error;
     }
 
     const out = sanitizeReply(called.result.text, { lang, allowedPaths: paths, maxChars: 2500 });
     if (!out.reply) {
       await logRow(Object.assign({}, base, { greska: 'prazan_odgovor', trajanje_ms: Date.now() - started }));
+      await track(buildQuestionEvent({ sessionKey, lang, userMessages: userTurns, chunks, error: true, usage: called.result.usage, costUsd: usage.costUsd(MODELS[called.tier], called.result.usage), tier: called.tier }));
       return reply(502, { error: 'empty' });
     }
 
@@ -134,6 +145,11 @@ function createService(deps) {
       odgovor: out.reply, tema: out.tema, kontakt: out.contact, izvori: sources.map((x) => x.url),
       greska: out.guard ? 'guard_' + out.guard : null, trajanje_ms: Date.now() - started
     }));
+    await track(buildQuestionEvent({
+      sessionKey, lang, userMessages: userTurns, reply: out.reply, tema: out.tema, contact: out.contact, guard: out.guard, chunks,
+      usage: called.result.usage, costUsd: usage.costUsd(MODELS[called.tier], called.result.usage), tier: called.tier
+    }));
+    if (out.prijedlog) await suggest({ sesija: sessionKey, jezik: lang, text: out.prijedlog });
     return reply(200, { reply: out.reply, contact: out.contact, sources }, { meta: { tier: called.tier, reason: decision.reason, model: called.result.model, guard: out.guard } });
   }
 
@@ -150,6 +166,10 @@ function createService(deps) {
     if (called.error) return called.error;
     const parsed = parseSummary(called.result.text);
     if (!parsed.ok) return reply(502, { error: 'invalid_summary' });
+    await track(buildQuestionEvent({
+      sessionKey, lang: v.lang, userMessages: userMessagesOf(v.messages), summary: true, tema: 'kontakt',
+      usage: called.result.usage, costUsd: usage.costUsd(MODELS[called.tier], called.result.usage), tier: called.tier
+    }));
     return reply(200, { summary: parsed.summary }, { meta: { tier: called.tier, reason: decision.reason, model: called.result.model } });
   }
 
@@ -166,10 +186,17 @@ function createService(deps) {
       return reply(502, { error: 'delivery_failed' });
     }
     await logRow({ vrsta: 'kontakt_poslan', sesija: typeof body.sesija === 'string' ? body.sesija.slice(0, 40) : null, jezik: body.lang === 'en' ? 'en' : 'hr', stranica: '' });
+    await track(buildContactEvent({ sessionKey: sessionKeyOf(validSesija(body && body.sesija), ip), lang: body && body.lang, source: 'sazetak_privola' }));
     return reply(200, { sent: true });
   }
 
-  return { chat, summary, submit, SAFE_REPLY };
+  /* Widget javlja da je korisnik poslao obrazac (tvrdnja klijenta, vodi se kao zaseban izvor). */
+  async function contactSent({ body, ip }) {
+    if (await limited(ip, 'kontakt', RATE_LIMIT.summaryMax)) return;
+    await track(buildContactEvent({ sessionKey: sessionKeyOf(validSesija(body && body.sesija), ip), lang: body && body.lang, source: 'obrazac_widget' }));
+  }
+
+  return { chat, summary, submit, contactSent, SAFE_REPLY };
 }
 
 module.exports = { createService, REFUSAL };
