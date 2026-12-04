@@ -145,7 +145,7 @@
         '<div class="foot-cols">' + footCols.map(function (c) {
           return '<div><h2>' + c[0] + '</h2><ul>' + c[1].map(function (l) { return '<li><a href="' + l[0] + '">' + l[1] + '</a></li>'; }).join('') + '</ul></div>';
         }).join('') + '</div></div>' +
-      '<div class="foot-bottom"><p class="foot-word" aria-hidden="true">MangAI</p><p class="foot-legal">MangAI, obrt za računalno programiranje i savjetovanje, vl. Marko Škorić · Vukovarska 5, 20340 Ploče · MBO: 99415437<br>&copy; ' + new Date().getFullYear() + ' MangAI</p></div>' +
+      '<div class="foot-bottom"><p class="foot-word" aria-hidden="true">MangAI</p><p class="foot-legal">MangAI, obrt za računalno programiranje i savjetovanje, vl. Marko Škorić · Vukovarska 5, 20340 Ploče<br>&copy; ' + new Date().getFullYear() + ' MangAI</p></div>' +
     '</div></footer>';
 
   root.innerHTML =
