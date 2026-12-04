@@ -3,7 +3,7 @@
  * MangAI Office — privatni ured s pet AI agenata (mangai.hr/admin/office, kratica mangai.hr/ured).
  *
  * GET  /api/admin/office                 stanje ureda (poruke, zadaci, potrošnja, postavke) — samo uz admin sesiju
- * POST /api/admin/office { akcija }      posalji | radi | postavke | agent | model | pozadina | provjera | uskladi | alati | spoji | odspoji | raspored | izvrsenje | arhiva | tijek
+ * POST /api/admin/office { akcija }      posalji | radi | postavke | agent | model | pozadina | provjera | uskladi | alati | spoji | odspoji | raspored | izvrsenje | arhiva | tijek | kvaliteta | ocjena | ocijeni | pouka
  * GET  /api/admin/office?code=&state=   povratak s OAuth prijave (Zoho, Google); vrijedi samo uz potpisano, jednokratno stanje
  * POST s zaglavljem x-office-tick        pozadinski otkucaj iz baze (pg_cron); token provjerava baza
  *
@@ -268,6 +268,29 @@ async function action(b, req) {
       // sve o jednom poslu, o zadnjim zadacima jednog agenta ili o jednom zadatku: zadaci, poruke, trag rada, pozivi
       const r = await engine.flow({ turn_id: b.turn_id, agent: b.agent, task_id: b.task_id });
       return r ? [200, r] : [400, { error: 'bad_request' }];
+    }
+    case 'kvaliteta': {
+      // pregled kvalitete i pamćenja; uz „judge” ili „lessons” prvo sprema postavku (sudac nakon svakog posla, pouke u uputama agenata)
+      const set = {};
+      if (typeof b.judge === 'boolean') { set.judge = b.judge; if (b.judge) set.since = new Date().toISOString(); }
+      if (typeof b.lessons === 'boolean') set.lessons = b.lessons;
+      if (Object.keys(set).length) await count("insert into settings (key, value) values ('quality', $1) on conflict (key) do update set value = settings.value || excluded.value, updated_at = now()", set);
+      return [200, await engine.quality.overview(await engine.base())];
+    }
+    case 'ocjena': {
+      // vlasnikova ocjena posla: glas 1 (dobro), -1 (loše) ili 0 (ukloni); napomena se po želji pamti kao pouka
+      const r = await engine.quality.rate({ turn_id: b.turn_id, glas: b.glas, napomena: typeof b.napomena === 'string' ? b.napomena : '', zapamti: b.zapamti === true, agent: b.agent });
+      return r.ok ? [200, r] : [400, { error: r.error }];
+    }
+    case 'ocijeni': {
+      // nova sučeva ocjena jednog posla, odmah (npr. nakon neuspjele ocjene)
+      const r = await engine.quality.rejudge(b.turn_id, { deadline: req.started + MAX_MS, oidcToken: req.headers['x-vercel-oidc-token'] }, await engine.base());
+      return r ? [200, r] : [400, { error: 'bad_request' }];
+    }
+    case 'pouka': {
+      // pouke: dodaj (tekst, agent), izmijeni, uključi ili isključi (enabled), obriši (obrisi)
+      const r = await engine.quality.lesson(b);
+      return r.ok ? [200, r] : [400, { error: r.error }];
     }
     case 'uskladi': {
       // rezervacije poziva nepoznatog ishoda: nakon provjere u konzoli pružatelja oslobađaju se ručno
