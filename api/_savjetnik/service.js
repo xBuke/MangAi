@@ -165,7 +165,7 @@ function createService(deps) {
     const rl = await limited(ip, 'sazetak', RATE_LIMIT.summaryMax);
     if (rl) return rl;
     const sessionKey = v.sesija ? 's:' + hashKey(v.sesija, salt) : 'i:' + hashKey(ip, salt);
-    const req = buildSummaryRequest(v.messages);
+    const req = buildSummaryRequest(v.messages, v.lang);
     const decision = route({ messages: v.messages, task: 'summary' });
     const called = await callModel({ tier: decision.tier, system: req.system, messages: req.messages, sessionKey, request });
     if (called.error) return called.error;
