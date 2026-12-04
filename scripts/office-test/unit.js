@@ -32,6 +32,24 @@ test('čitanje u dijelovima: predugi redak se skraćuje i čitanje napreduje na 
   assert.equal(next, '[retci 2–2 od 2; kraj datoteke]\nkraj');
 });
 
+test('čitanje u dijelovima: brojevi=true daje stvarni broj retka i tabulator, bez opcije izlaz je isti', () => {
+  const big = Array.from({ length: 5000 }, (_, i) => 'redak ' + (i + 1)).join('\n');
+  const body = (s) => s.split('\n').filter((l) => !l.startsWith('[retci '));
+  const small = repo.slice('a\nb', null, null, undefined, true);
+  assert.equal(small, '1\ta\n2\tb');
+  const first = repo.slice(big, null, null, 1000, true);
+  assert.ok(body(first).every((l, i) => l === (i + 1) + '\tredak ' + (i + 1)));
+  const from = repo.slice(big, 4990, 5, undefined, true);
+  assert.equal(from, '[retci 4990–4994 od 5000; nastavak: od=4995]\n4990\tredak 4990\n4991\tredak 4991\n4992\tredak 4992\n4993\tredak 4993\n4994\tredak 4994');
+  const text = 'x'.repeat(50) + '\nkraj';
+  assert.equal(repo.slice(text, 2, null, 10, true), '[retci 2–2 od 2; kraj datoteke]\n2\tkraj');
+  assert.equal(repo.slice(text, null, null, 10, true), '[retci 1–1 od 2; nastavak: od=2]\n1\t' + 'x'.repeat(10) + ' […redak skraćen]');
+  for (const args of [[big], [big, null, null, 1000], [big, 4990, 5], [text, null, null, 10], [text, 2, null, 10], ['a\nb']]) {
+    assert.equal(repo.slice(...args, undefined, false), repo.slice(...args));
+    assert.equal(repo.slice(...args, undefined), repo.slice(...args));
+  }
+});
+
 test('putovi koje agent smije dirati', () => {
   for (const bad of ['../x', '.env', '.github/workflows/a.yml', 'a/.git/config', 'k.pem', 'node_modules/x.js', '']) assert.equal(repo._safePath(bad), null, bad);
   assert.equal(repo._safePath('/api/admin/office.js'), 'api/admin/office.js');

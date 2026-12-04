@@ -65,10 +65,11 @@ async function files(repo, folder, ref) {
 /**
  * Dio teksta po retcima, da se velika datoteka može pročitati cijela u više poziva.
  * from: prvi redak (1 = početak), count: najviše redaka. Bez from vraća cijeli tekst ako stane, inače prvi dio s uputom za nastavak.
+ * numbers: svaki redak počinje svojim stvarnim brojem u datoteci i tabulatorom.
  */
-function slice(text, from, count, maxChars) {
+function slice(text, from, count, maxChars, numbers) {
   const max = maxChars || 40000;
-  if (!from && !count && text.length <= max) return text;
+  if (!from && !count && text.length <= max) return numbers ? text.split('\n').map((l, k) => (k + 1) + '\t' + l).join('\n') : text;
   const lines = text.split('\n');
   const start = Math.min(Math.max(1, Math.round(Number(from)) || 1), Math.max(1, lines.length));
   const want = Math.min(2000, Math.max(1, Math.round(Number(count)) || 2000));
@@ -80,15 +81,15 @@ function slice(text, from, count, maxChars) {
     out.push(line); size += line.length + 1;
   }
   const end = start - 1 + out.length;
-  return '[retci ' + start + '–' + end + ' od ' + lines.length + (end < lines.length ? '; nastavak: od=' + (end + 1) : '; kraj datoteke') + ']\n' + out.join('\n');
+  return '[retci ' + start + '–' + end + ' od ' + lines.length + (end < lines.length ? '; nastavak: od=' + (end + 1) : '; kraj datoteke') + ']\n' + (numbers ? out.map((l, k) => (start + k) + '\t' + l) : out).join('\n');
 }
 
-async function read(repo, path, from, count, ref) {
+async function read(repo, path, from, count, ref, numbers) {
   const p = safePath(path);
   if (!p) throw new RepoError('bad_path', 'Taj put nije dopušten.');
   const r = refOf(ref);
   const text = await (await gh('/repos/' + repo + '/contents/' + enc(p) + (r ? '?ref=' + encodeURIComponent(r) : ''), { headers: { accept: 'application/vnd.github.raw+json' } })).text();
-  return slice(text, from, count);
+  return slice(text, from, count, undefined, numbers);
 }
 
 /** Provjera prijedloga prije ičega drugog. Vraća { ok, change } ili { ok: false, error }. */
