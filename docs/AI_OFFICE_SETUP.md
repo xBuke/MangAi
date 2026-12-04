@@ -11,6 +11,8 @@ Adresa: `/admin/office/` (kratica `/ured`). Generički kod; **u ovaj javni repoz
 - Budžet: atomska rezervacija prije svakog poziva (dnevno, mjesečno, po zadatku, po agentu), upozorenja na 50/75/90 %, poziv koji bi probio limit se ne šalje.
 - Zajednička memorija: privatni GitHub repozitorij čita se selektivno (jezgra + popis; ostalo alatom `ucitaj_dokument`), uz keš po sha vrijednosti. Uz svaki poziv bilježe se commit i korišteni dokumenti.
 - Svaka poruka s autorom-agentom nastaje iz stvarnog API poziva (`call_id`). Sve ostalo je autor `system`.
+- Stanje ureda: uz svaki zadatak (osim mišljenja u raspravi i odgovora kolegi) agent dobiva blok koji ured izvede iz postavki i baze: alati po agentu, zahtjevi koji čekaju, zadnje vlasnikove odluke i zadnja izvršenja s pull requestovima. Orchestrator zato pri raspodjeli i planu ne ovisi o onome što piše u starim porukama.
+- Nakon odluke: opći zahtjev koji vlasnik odobri vraća posao agentu koji ga je tražio (zadatak „Nastavak nakon odobrenja”); odbijanje uz napomenu vraća mu prijedlog na doradu. Tijekom pauze se nastavak ne pokreće. Zahtjev s točnom radnjom (pošta, PR) i dalje izvršava sam ured.
 
 Svi agenti mogu raditi preko Anthropic API-ja; OpenAI nije preduvjet. Više → Agenti prikazuje stvarnog pružatelja svakog agenta i omogućuje prebacivanje cijelog tima na Anthropic (ako nema nedovršenih zadataka drugog pružatelja). Agenti koriste stvarno dostupne alate: web, GitHub i poštu kada su povezani; PR i slanje pošte podliježu odobrenjima opisanim niže. Terminal, build i testovi postoje kroz izvršni sloj opisan niže. Namjenski EOJN adapter ne postoji, a produkcijski deploy agenti ne mogu pokrenuti.
 

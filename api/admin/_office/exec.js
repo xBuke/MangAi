@@ -64,16 +64,16 @@ function definition(b, agentId) {
   if (!a.ok) return null;
   return { name: TOOL,
     description: 'Delegiraj JEDAN konkretan razvojni zadatak izvršnom agentu koji radi u izoliranom sandboxu s terminalom: klonira repozitorij, čita cijeli kod, mijenja i stvara datoteke, instalira ovisnosti, pokreće build i testove te ispravlja greške. '
-      + 'Tvoj zadatak čeka njegov rezultat (obično nekoliko minuta) i zatim se nastavlja. Rezultat sadrži stvarno izvršene naredbe, diff i potrošnju. Izmjene se NE objavljuju: postaju zahtjev za pull request koji odobrava vlasnik; sandbox nema pristup produkciji, bazama ni tajnama. '
+      + 'Tvoj zadatak čeka njegov rezultat (obično nekoliko minuta) i zatim se nastavlja. Rezultat sadrži stvarno izvršene naredbe, diff i potrošnju. Izmjene se nikad ne spajaju same u glavnu granu; sandbox nema pristup produkciji, bazama ni tajnama. '
       + 'Koristi kad zadatak stvarno traži izmjenu ili pokretanje koda; za čitanje jedne datoteke koristi repo_procitaj. Strop po pokretanju: ' + a.usd + ' USD i ' + a.minutes + ' min. '
-      + 'Pokretanje NE traži vlasnikovo odobrenje: vlasnik ga je unaprijed odobrio unutar tog stropa, pa ga ne pitaj smiješ li, nego pokreni; njegovo odobrenje treba tek pull request, a taj zahtjev nastaje sam. '
+      + 'Pokretanje NE traži vlasnikovo odobrenje: vlasnik ga je unaprijed odobrio unutar tog stropa, pa ga ne pitaj smiješ li, nego pokreni; ' + (b.tools && b.tools.pr_auto === true ? 'provjerene izmjene same postaju pull request u novoj grani (bez odobrenja); spajanje u glavnu granu radi samo vlasnik. ' : 'njegovo odobrenje treba tek pull request, a taj zahtjev nastaje sam. ')
       + 'Izvršni agent sam čita kod na traženoj grani, pa ne moraš prije toga sve pročitati: ako je vlasnik naveo granu, prenesi je u „grana”, a u zadatak prenesi njegovu naredbu za provjeru. '
       + 'U zadatak NE stavljaj podatke klijenata, sadržaj pošte ni dokumente iz baze znanja: samo tehnički opis.',
     input_schema: { type: 'object', properties: {
       repo: { type: 'string', enum: a.repos },
       zadatak: { type: 'string', description: 'Potpun, samostalan tehnički zadatak: što promijeniti, u kojim datotekama (ako znaš), kojom naredbom provjeriti i što je kriterij završetka' },
       naslov: { type: 'string', description: 'Kratak naslov izmjene (postaje naslov pull requesta)' },
-      grana: { type: 'string', description: 'Polazna grana; izostavi za glavnu' }
+      grana: { type: 'string', description: 'Polazna grana SAMO ako je vlasnik u ovoj poruci izričito traži; inače izostavi (glavna grana). Ne prenosi granu iz ranijih razgovora.' }
     }, required: ['repo', 'zadatak'] } };
 }
 
@@ -174,6 +174,8 @@ function evidence(all) {
   const messages = all.filter((e) => e.type === 'message' && e.text);
   return {
     reads: new Set(all.filter((e) => e.type === 'read').map((e) => e.path)).size,
+    // kod se često čita i naredbama (cat, sed, grep): i to je čitanje, pa se broji zasebno
+    looks: all.filter((e) => e.type === 'search' || (e.type === 'bash' && e.kind === 'cmd' && /(^|[\s;&|(])(cat|sed|grep|rg|head|tail|less|ls|find|wc|awk)\s/.test(e.cmd))).length,
     edits: Array.from(new Set(all.filter((e) => e.type === 'edit').map((e) => e.path).filter(Boolean))),
     commands: cmds.slice(-14).map((e) => ({ kind: e.kind, cmd: short(e.cmd, 160), done: e.done, failed: e.failed, tail: short(tail(e.output, 260), 280) })),
     checks: cmds.filter((e) => e.kind === 'test' || e.kind === 'check').length,
@@ -198,7 +200,7 @@ function report(o) {
   const { t, row, ev, u, outcome, files, rejected, bundle, approval } = o;
   const L = ['[IZVRŠENJE #' + t.id + ' · ' + row.repo + ' · ' + o.label + ' · sesija ' + (row.session_id || 'nije pokrenuta') + ']', 'Ishod: ' + outcome];
   L.push('', 'PROVJERENO IZ ZAPISA SESIJE (stvarni koraci, ne tvrdnje agenta):');
-  L.push('- Pročitano datoteka: ' + ev.reads + '; alatom izmijenjeno: ' + (ev.edits.length ? ev.edits.slice(0, 12).join(', ') : 'ništa'));
+  L.push('- Čitanje koda: alatom ' + ev.reads + ' datoteka, naredbama i pretragom ' + ev.looks + ' puta; alatom izmijenjeno: ' + (ev.edits.length ? ev.edits.slice(0, 12).join(', ') : 'ništa'));
   if (ev.commands.length) {
     L.push('- Naredbe:');
     ev.commands.forEach((c) => L.push('  · [' + ({ install: 'instalacija', test: 'test', check: 'provjera', cmd: 'naredba' })[c.kind] + '] ' + c.cmd + ' → ' + (!c.done ? 'bez ishoda u zapisu' : c.failed ? 'GREŠKA' : 'završeno') + (c.tail ? ': ' + c.tail : '')));
@@ -216,6 +218,7 @@ function report(o) {
   if (files && files.length && !ev.checks) warn.push('izmjene nisu provjerene nijednim testom ni buildom');
   if (warn.length) L.push('UPOZORENJA: ' + warn.join('; ') + '.');
   L.push(costLine(row, u));
+  if (o.pr) L.push('Pull request: ' + o.pr.url + ' (otvorio ured sam, prema postavci vlasnika; nije spojen).');
   if (approval) L.push('Zahtjev za odobrenje: ' + approval + ' (PR se otvara tek kad vlasnik odobri).');
   if (ev.summary) L.push('', 'TVRDNJE IZVRŠNOG AGENTA (njegov sažetak; vrijedi samo ono što potvrđuje zapis iznad):', short(ev.summary, 1500));
   return L.join('\n');
@@ -470,15 +473,29 @@ async function run(x) {
     total += bytes;
     files.push({ path: p, status: f.status === 'A' ? 'A' : 'M', b64: f.b64, bytes });
   }
-  const approvals = []; let approvalText = null;
+  const approvals = []; let approvalText = null; let pr = null; let prNote = '';
   if (files.length) {
     const title = short(job.title || job.task, 110);
     const body = ['Zadatak (zadao ' + agent.name + ', zadatak ureda #' + t.id + '):', short(job.task, 1500), '',
       'Izvršeno u izoliranom sandboxu (' + adapter.label + ', sesija ' + row.session_id + ').',
       ev.commands.length ? 'Naredbe iz zapisa sesije:\n' + ev.commands.map((c) => '- `' + c.cmd + '` → ' + (c.failed ? 'greška' : c.done ? 'završeno' : 'bez ishoda')).join('\n') : 'U zapisu sesije nema naredbe za test ni build.',
       rejected.length ? '\nNije uključeno: ' + rejected.map((r) => r.path + ' (' + r.why + ')').join(', ') : ''].join('\n');
-    const key = await vault.stash({ type: 'github_pr', exec: row.id, agent: agent.id, task: t.id,
-      change: { repo: job.repo, title, body, base: bundle.base || null, baseBranch: job.ref || null, files: files.map((f) => (f.delete ? { path: f.path, delete: true } : { path: f.path, b64: f.b64 })) } });
+    const change = { repo: job.repo, title, body, base: bundle.base || null, baseBranch: job.ref || null, files: files.map((f) => (f.delete ? { path: f.path, delete: true } : { path: f.path, b64: f.b64 })) };
+    // samostalni PR (postavka vlasnika): samo kad je zadnja provjera u zapisu prošla; inače izmjena čeka vlasnika kao i prije
+    if (b.tools && b.tools.pr_auto === true && repo.canWrite()) {
+      if (!ev.checks || ev.lastCheckFailed) prNote = ev.checks ? 'zadnja provjera u zapisu je pala, pa PR nije otvoren sam' : 'u zapisu nema nijedne provjere, pa PR nije otvoren sam';
+      else {
+        try { pr = await repo.open(change, { agent: agent.id, task: t.id, exec: true }); await prOpened(row.id, pr); }
+        catch (e) { prNote = 'samostalno otvaranje PR-a nije uspjelo (' + short(e && e.message, 140) + ')'; }
+      }
+    }
+  }
+  if (files.length && !pr) {
+    const title = short(job.title || job.task, 110);
+    const change = { repo: job.repo, title, body: '', base: bundle.base || null, baseBranch: job.ref || null, files: files.map((f) => (f.delete ? { path: f.path, delete: true } : { path: f.path, b64: f.b64 })) };
+    change.body = ['Zadatak (zadao ' + agent.name + ', zadatak ureda #' + t.id + '):', short(job.task, 1500), '', 'Izvršeno u izoliranom sandboxu (' + adapter.label + ', sesija ' + row.session_id + ').',
+      ev.commands.length ? 'Naredbe iz zapisa sesije:\n' + ev.commands.map((c) => '- `' + c.cmd + '` → ' + (c.failed ? 'greška' : c.done ? 'završeno' : 'bez ishoda')).join('\n') : 'U zapisu sesije nema naredbe za test ni build.'].join('\n');
+    const key = await vault.stash({ type: 'github_pr', exec: row.id, agent: agent.id, task: t.id, change });
     approvalText = 'Otvoriti pull request u ' + job.repo + ': ' + title;
     approvals.push({ level: 'EXECUTE:' + key, action: approvalText,
       details: 'Izmjene iz izvršne sesije (zadatak #' + t.id + '):\n' + files.map((f) => '- ' + (f.delete ? 'briše ' : f.status === 'A' ? 'nova ' : 'mijenja ') + f.path + (f.delete ? '' : ' (' + kb(f.bytes) + ')')).join('\n')
@@ -488,9 +505,10 @@ async function run(x) {
         + (bundle.patch ? '\n\nDiff:\n' + String(bundle.patch).slice(0, 5000) + (String(bundle.patch).length > 5000 ? '\n[… skraćeno]' : '') : '') });
   }
   const outcome = !bundle ? 'agent je završio BEZ predaje rezultata' + (row.flags.timed ? ' (prekinut zbog vremenskog ograničenja)' : '') + '; nema izmjena za pregled.'
-    : files.length ? 'predane izmjene (' + files.length + ' datoteka) čekaju vlasnikovo odobrenje za pull request' + (row.flags.timed ? '; rad je prekinut zbog vremenskog ograničenja, pa može biti nedovršen' : '') + '.'
+    : pr ? 'izmjene (' + files.length + ' datoteka) su provjerene i predane kao pull request ' + pr.url + ' (grana ' + pr.branch + '). PR NIJE spojen: spajanje u glavnu granu i produkcija ostaju vlasniku.'
+    : files.length ? 'predane izmjene (' + files.length + ' datoteka) čekaju vlasnikovo odobrenje za pull request' + (prNote ? ' (' + prNote + ')' : '') + (row.flags.timed ? '; rad je prekinut zbog vremenskog ograničenja, pa može biti nedovršen' : '') + '.'
       : 'završeno bez izmjena koda' + (rejected.length ? ' koje se smiju predložiti' : '') + '.';
-  const text = report({ t, row, ev, u: s.usage, label: adapter.label, outcome, files: bundle ? files : null, rejected, bundle, approval: approvalText });
+  const text = report({ t, row, ev, u: s.usage, label: adapter.label, outcome, files: bundle ? files : null, rejected, bundle, approval: approvalText, pr });
   const full = text + (bundle && bundle.patch && files.length ? DIFF_MARK + String(bundle.patch).slice(0, 5000) : '');
   await upd(row.id, { status: 'done', stop_reason: row.flags.timed ? 'time_limit' : 'end_turn', finished: 1, flags: { idles: idles.length },
     result: { report: full, files: files.map((f) => ({ path: f.path, status: f.status, bytes: f.bytes })), rejected, base: bundle ? bundle.base : null, checks: ev.checks, handoff: Boolean(bundle) } });

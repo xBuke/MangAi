@@ -18,7 +18,9 @@ begin
                      or (status = 'IN_PROGRESS' and lease_until < now()))
      and not exists (select 1 from office.schedule s
                       where s.enabled and (now() at time zone s.tz)::time >= s.local_time
-                        and (s.last_run is null or (s.last_run at time zone s.tz)::date < (now() at time zone s.tz)::date)) then
+                        and (s.last_run is null or (s.last_run at time zone s.tz)::date < (now() at time zone s.tz)::date)
+                        -- dok je ured pauziran zakazano se ne pokreće, pa ni otkucaj ne zove funkciju svake minute uprazno
+                        and coalesce((select value from office.settings where key = 'paused'), 'false'::jsonb) <> 'true'::jsonb) then
     return; -- nema posla ni zakazane aktivnosti kojoj je došlo vrijeme
   end if;
   perform net.http_post(
