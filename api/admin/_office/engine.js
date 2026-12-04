@@ -865,7 +865,8 @@ async function finalize(x) {
     const follow = steps.map((s, i) => task(b, { key: s.key, agent: s.agent, kind: 'subtask', title: s.title, project: t.project,
       description: s.opis + '\n\n(Dio plana za zahtjev vlasnika: ' + t.description + ')',
       deps: s.deps.filter((d) => keys.indexOf(d) !== -1 && keys.indexOf(d) < i), state: { origin: 'plan', important: false } }));
-    follow.push(task(b, { key: '__syn', agent: 'orchestrator', kind: 'synthesis', title: 'Rezultat: ' + t.description, description: t.description, project: t.project,
+    // plan s jednim korakom nema što objedinjavati: odgovor tog agenta (uz zapis izvršenja) već je rezultat, pa se ne plaća još jedan poziv koji ga prepričava
+    if (steps.length > 1) follow.push(task(b, { key: '__syn', agent: 'orchestrator', kind: 'synthesis', title: 'Rezultat: ' + t.description, description: t.description, project: t.project,
       priority: 2, deps: keys, state: { origin: 'user', important: st.important } }));
     say('plan', (j.sazetak ? short(j.sazetak, 600) + '\n' : '') + steps.map((s, i) => (i + 1) + '. ' + who(b, s.agent) + ': ' + short(s.title, 200) +
       (follow[i].deps.length ? ' (nakon: ' + follow[i].deps.join(', ') + ')' : '')).join('\n'));
