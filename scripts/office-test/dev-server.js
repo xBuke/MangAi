@@ -47,7 +47,7 @@ globalThis.fetch = async (url, opts) => {
   if (/ISKLJUČIVO JSON/.test(user) && /koraci/.test(user)) text = '{"sazetak": "Lažni plan za pregled sučelja.", "koraci": [{"oznaka": "k1", "agent": "commercial", "naslov": "Revizija ponuda", "opis": "Pregled", "ovisi_o": []}, {"oznaka": "k2", "agent": "engineering", "naslov": "Provjera izvedivosti", "opis": "Provjera", "ovisi_o": ["k1"]}]}';
   else if (/ISKLJUČIVO JSON/.test(user) && /sudionici/.test(user)) text = '{"sudionici": ["commercial", "marketing"], "obrazlozenje": "Lažni odabir."}';
   else if (/ISKLJUČIVO JSON/.test(user)) text = '{"odgovor": null, "agenti": [{"agent": "commercial", "zadatak": "Lažni zadatak za prodaju"}, {"agent": "engineering", "zadatak": "Lažni zadatak za tehniku"}], "objedini": true, "obrazlozenje": "Lažna raspodjela."}';
-  else if (body.tools && body.tools.some((t) => t.name === 'zatrazi_odobrenje') && /odobrenj/i.test(user) && !/tool_result/.test(user)) {
+  else if (body.tools && body.tools.some((t) => t.name === 'zatrazi_odobrenje') && /# Poruka vlasnika[^#]*odobrenj/i.test(user) && !/tool_result/.test(user)) {
     return json({ id: 'm', model: body.model, content: [{ type: 'tool_use', id: 'tu' + n, name: 'zatrazi_odobrenje', input: { radnja: 'Lažna radnja za pregled sučelja', obrazlozenje: 'Samo prikaz kartice odobrenja.' } }], stop_reason: 'tool_use', usage: { input_tokens: 2500, output_tokens: 60 } });
   }
   return json({ id: 'm', model: body.model, content: [{ type: 'text', text }], stop_reason: 'end_turn', usage: { input_tokens: 6000, output_tokens: 350, cache_read_input_tokens: 4000 } });

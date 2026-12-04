@@ -414,7 +414,7 @@ test('agent pita kolegu: podzadatak, čekanje, nastavak s odgovorom; dokument se
   assert.equal((await context.doc('../../etc/passwd')).ok, false, 'dopušteni su samo putovi s popisa');
 });
 
-test('zahtjev za odobrenje: zadatak čeka vlasnika; /approve ga zatvara i ništa se ne izvršava', async () => {
+test('zahtjev za odobrenje: zadatak čeka vlasnika; /approve ga zatvara, ured sam ništa ne izvršava, a agent nastavlja posao', async () => {
   reset();
   let n = 0;
   mock.model = () => (++n === 1 ? tool('zatrazi_odobrenje', { radnja: 'Poslati val od 25 mailova', obrazlozenje: 'Očekujem 2 odgovora.' }) : text('Nacrt je spreman i čeka tvoje odobrenje.'));
@@ -423,12 +423,73 @@ test('zahtjev za odobrenje: zadatak čeka vlasnika; /approve ga zatvara i ništa
   assert.equal((await rows('select status from office.tasks'))[0].status, 'WAITING_FOR_APPROVAL');
   const [a] = await rows('select * from office.approvals');
   assert.deepEqual([a.status, a.agent_id, a.action], ['PENDING', 'marketing', 'Poslati val od 25 mailova']);
-  await send('/approve');
+  await send('/approve samo SDŽ');
   assert.equal((await rows('select status from office.approvals'))[0].status, 'APPROVED');
-  assert.equal((await rows('select status from office.tasks'))[0].status, 'COMPLETED');
+  assert.equal((await rows('select status from office.tasks order by id'))[0].status, 'COMPLETED');
   const note = (await rows("select content from office.messages where author = 'system' order by id desc limit 1"))[0].content;
-  assert.match(note, /ODOBREN/); assert.match(note, /ne izvršava sam/);
-  assert.equal(mock.calls.length, 2, 'odobrenje ne pokreće nikakav poziv ni radnju');
+  assert.match(note, /ODOBREN/); assert.match(note, /Marketing nastavlja s odobrenom radnjom/);
+  assert.equal(mock.calls.length, 2, 'sama odluka ne zove model i ne izvršava nikakvu radnju');
+  assert.deepEqual(mock.sent, []);
+
+  // odluka nije kraj posla: agent koji je tražio odobrenje dobiva zadatak s odlukom, napomenom i stvarnim stanjem ureda
+  const [f] = await rows('select agent_id, kind, status, title, state from office.tasks order by id desc limit 1');
+  assert.deepEqual([f.agent_id, f.kind, f.status, f.state.origin], ['marketing', 'chat', 'QUEUED', 'approval']);
+  assert.match(f.title, /^Nastavak nakon odobrenja #1/);
+  mock.model = (body) => {
+    const u = lastUser(body);
+    assert.match(u, /Nastavak nakon vlasnikove odluke/);
+    assert.match(u, /Vlasnik je ODOBRIO tvoj zahtjev #1: „Poslati val od 25 mailova”/);
+    assert.match(u, /Napomena vlasnika uz odobrenje: samo SDŽ/);
+    assert.match(u, /# Stanje ureda/);
+    assert.match(u, /Zadnje vlasnikove odluke: #1 ODOBREN \(marketing: Poslati val od 25 mailova\) — samo SDŽ/);
+    assert.match(u, /odluka vlasnika\] Zahtjev #1/, 'odluka je u povijesti razgovora');
+    assert.match(u, /\[Ti \(Marketing\)/, 'vlastite poruke agent vidi kao svoje');
+    return text('Nastavljam: popis primatelja za SDŽ je spreman.');
+  };
+  assert.equal(await drain(), 1);
+  assert.match((await rows("select content from office.messages where author = 'marketing' order by id desc limit 1"))[0].content, /popis primatelja/);
+
+  // pauza: odluka se bilježi, ali se nastavak ne pokreće
+  reset();
+  n = 0;
+  mock.model = () => (++n === 1 ? tool('zatrazi_odobrenje', { radnja: 'Objaviti ljestvicu', obrazlozenje: 'Vidljivost.' }) : text('Čeka odobrenje.'));
+  await send('@marketing ljestvica');
+  await drain();
+  await send('/pause');
+  await send('/approve 1');
+  assert.equal((await rows('select count(*)::int n from office.tasks'))[0].n, 1, 'tijekom pauze nema novog zadatka');
+  assert.match((await rows("select content from office.messages where author = 'system' order by id desc limit 1"))[0].content, /nastavak nije pokrenut/);
+});
+
+test('stanje ureda: orchestrator pri raspodjeli zna stvarne alate tima, odluke i izvršenja, a ne samo ono što piše u starim porukama', async () => {
+  reset();
+  process.env.OFFICE_GITHUB_WRITE_TOKEN = 'gh-write';
+  admin(`insert into office.settings (key, value) values ('tools', '{"repos": ["test/kod"], "exec_repos": ["test/kod"], "pr_auto": true}') on conflict (key) do update set value = excluded.value`);
+  const fx = await engine._internal.facts(await engine.base());
+  assert.match(fx, /Alati po agentu:/);
+  assert.match(fx, /- orchestrator, commercial, intelligence, marketing: .*Web pretraga.*GitHub: čitanje koda \(test\/znanje, test\/kod\).*GitHub: pull request/);
+  assert.match(fx, /- engineering: .*Izvršenje: terminal, ovisnosti, build, testovi \(/);
+  assert.match(fx, /Nitko nema: Pošta: čitanje \(nijedan račun nije spojen\); Pošta: slanje/);
+  assert.match(fx, /Zahtjevi koji čekaju vlasnikovu odluku: nema\./);
+  assert.match(fx, /Zadnja izvršenja u sandboxu: nema\./);
+
+  // pitanje o stanju ureda bez oznake: uputa za raspodjelu nosi stanje, pa odgovor ne ovisi o sjećanju iz razgovora
+  mock.model = (body) => {
+    const u = lastUser(body);
+    assert.match(u, /# Stanje ureda/);
+    assert.match(u, /odgovaraj isključivo iz bloka „Stanje ureda”/);
+    assert.ok(u.indexOf('# Stanje ureda') < u.indexOf('# Poruka vlasnika'), 'stanje stoji ispred poruke');
+    return text('{"odgovor": "Svi imamo web i čitanje koda; izvršenje ima Engineering.", "agenti": [], "objedini": false, "obrazlozenje": "Odgovaram sam."}');
+  };
+  await send('koje alate imate?');
+  assert.equal(await drain(), 1);
+  assert.match((await rows("select content from office.messages where author = 'orchestrator'"))[0].content, /izvršenje ima Engineering/);
+
+  // mišljenja u raspravi ostaju bez tog bloka (traži se samo stručni sud)
+  reset();
+  mock.model = (body) => { if (/krug 1/.test(lastUser(body))) assert.doesNotMatch(lastUser(body), /# Stanje ureda/); return text('SLAGANJE: da\nPOMAK: ne'); };
+  await send('/debate @commercial @engineering cijena');
+  await drain();
 });
 
 test('budžet: poziv se ne šalje kad bi limit bio prekoračen; zadatak je BLOCKED uz obavijest', async () => {
@@ -709,6 +770,17 @@ test('/daily: jedan poziv orchestratora sa stanjem ureda; /reject s brojem; kole
   const [a] = await rows('select status, note from office.approvals');
   assert.deepEqual([a.status, a.note], ['REJECTED', 'preskupo']);
   assert.match((await rows("select content from office.messages where author = 'system' order by id desc limit 1"))[0].content, /ODBIJEN/);
+  // odbijanje uz napomenu vraća prijedlog agentu na doradu; odbijanje bez napomene ne pokreće ništa
+  const [fix] = await rows('select agent_id, title, description from office.tasks order by id desc limit 1');
+  assert.equal(fix.agent_id, 'commercial'); assert.match(fix.title, /^Dorada nakon odbijanja #1/); assert.match(fix.description, /uz napomenu: preskupo/);
+  assert.match((await rows("select content from office.messages where author = 'system' order by id desc limit 1"))[0].content, /Commercial dorađuje prijedlog/);
+  reset();
+  n = 0;
+  mock.model = () => (++n === 1 ? tool('zatrazi_odobrenje', { radnja: 'Predati ponudu', obrazlozenje: 'rok sutra' }) : text('čeka odobrenje'));
+  await send('@commercial ponuda');
+  await drain();
+  await send('/reject 1');
+  assert.equal((await rows('select count(*)::int n from office.tasks'))[0].n, 1);
 
   reset();
   n = 0;
