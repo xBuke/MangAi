@@ -126,7 +126,7 @@ function createService(deps) {
       return called.error;
     }
 
-    const out = sanitizeReply(called.result.text, { lang, allowedPaths: paths, maxChars: 2500 });
+    const out = sanitizeReply(called.result.text, { lang, allowedPaths: paths, maxChars: 4000 });
     if (!out.reply) {
       await logRow(Object.assign({}, base, { greska: 'prazan_odgovor', trajanje_ms: Date.now() - started }));
       await track(buildQuestionEvent({ sessionKey, lang, userMessages: userTurns, chunks, error: true, usage: called.result.usage, costUsd: usage.costUsd(MODELS[called.tier], called.result.usage), tier: called.tier }));
@@ -150,7 +150,12 @@ function createService(deps) {
       usage: called.result.usage, costUsd: usage.costUsd(MODELS[called.tier], called.result.usage), tier: called.tier
     }));
     if (out.prijedlog) await suggest({ sesija: sessionKey, jezik: lang, text: out.prijedlog });
-    return reply(200, { reply: out.reply, contact: out.contact, sources }, { meta: { tier: called.tier, reason: decision.reason, model: called.result.model, guard: out.guard } });
+    return reply(200, { reply: out.reply, contact: out.contact, sources }, {
+      meta: {
+        tier: called.tier, reason: decision.reason, model: called.result.model, guard: out.guard,
+        usage: called.result.usage, costUsd: usage.costUsd(MODELS[called.tier], called.result.usage)
+      }
+    });
   }
 
   /* Generiranje projektnog sažetka (ekonomičan model). Ništa se ne šalje i ne sprema. */
