@@ -74,7 +74,7 @@ function modelFor(b, agent, kind, important, pinned) {
 
 function maxTokensFor(agent, kind) {
   if (kind === 'route') return 3000; // odgovor u JSON-u + kratko razmišljanje modela; premalo prostora reže JSON
-  if (kind === 'plan') return Math.min(3000, agent.max_output_tokens);
+  if (kind === 'plan') return 12000; // plan je JSON s opisima koraka, a jači model dio izlaza potroši na razmišljanje: premalo prostora reže plan pa se ništa ne pokrene
   return agent.max_output_tokens;
 }
 
@@ -588,6 +588,7 @@ async function instruction(b, c, hist, fx) {
     case 'plan':
       parts.push('# Zadatak\nVlasnik traži razradu i izvršenje zadatka ispod. Podijeli ga na najviše šest koraka. Neovisne korake ostavi bez ovisnosti da se mogu raditi paralelno; korak koji treba tuđi rezultat neka ovisi o njemu. Gdje ponuda ili plan ovise o izvedivosti ili isplativosti, predvidi korak međusobne provjere (npr. engineering provjerava commercial i obrnuto).' +
         (st.only && st.only.length ? '\nKoristi samo ove agente: ' + st.only.join(', ') + '.' : '') +
+        '\nOpis svakog koraka neka bude sažet (najviše oko 150 riječi): cijeli vlasnikov zahtjev agent ionako dobiva uz svoj korak, pa ga ne prepisuj.' + (st.replan ? ' Prethodni plan je bio predug i odrezan prije kraja: sada piši kraće.' : '') +
         '\nPlaniraj konkretne rezultate i korištenje dostupnih alata u podzadacima: čitanje, istraživanje, priprema koda ili nacrta. Ako alat za PR ili poštu postoji, zadatak može pripremiti stvarni zahtjev za odobrenje.' + execNote(b) + ' Nema produkcijskog deploya. Ne obećavaj izvršenje bez provjere alata i odobrenja.\nOdgovori ISKLJUČIVO JSON objektom:\n{"sazetak": "što će se napraviti, u dvije rečenice", "koraci": [{"oznaka": "k1", "agent": "commercial", "naslov": "kratak naslov", "opis": "precizan zadatak i očekivani rezultat", "ovisi_o": []}]}\nDopušteni agenti: ' + AGENTS.slice(1).join(', ') + '.\n\n# Zadatak vlasnika\n' + body);
       break;
     case 'opinion':
@@ -860,6 +861,11 @@ async function finalize(x) {
         steps.push({ key: String(s.oznaka || 'k' + (i + 1)), agent: s.agent, title: s.naslov || s.opis, opis: String(s.opis || s.naslov), deps: Array.isArray(s.ovisi_o) ? s.ovisi_o.map(String) : [] });
       }
     });
+    if (!steps.length && out.stopReason === 'max_tokens' && !st.replan) {
+      // plan je odrezan na ograničenju duljine: jedan ponovni pokušaj s uputom da bude kraći, umjesto da cijeli zahtjev propadne
+      return done(Object.assign({}, common, { status: 'QUEUED', state: Object.assign({}, state, { replan: true }),
+        messages: messages.concat([x.sys('Plan za zadatak #' + t.id + ' bio je predug i odrezan; tražim kraći.')]) }));
+    }
     if (!steps.length) {
       say('chat', text + cut);
       return done(Object.assign({}, common, { status: 'FAILED', result: text, error: 'Plan nije stigao u očekivanom obliku; ništa nije pokrenuto.',

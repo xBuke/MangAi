@@ -667,6 +667,23 @@ test('/execute: plan s ovisnostima, paralelni koraci, pa objedinjeni rezultat; n
   await drain();
   assert.deepEqual((await rows('select kind, status from office.tasks')).map((x) => x.kind + ':' + x.status), ['plan:FAILED']);
 
+  // odrezan plan (ograničenje duljine) se jednom ponavlja s uputom da bude kraći, i tek tada pokreće korake
+  reset();
+  let tries = 0;
+  mock.model = (body) => {
+    const u = lastUser(body);
+    if (!/Podijeli ga na najviše šest koraka/.test(u)) return text('Gotovo.');
+    assert.equal(body.max_tokens, 12000);
+    if (++tries === 1) return { content: [{ type: 'text', text: '{"sazetak": "Dug plan", "koraci": [{"oznaka": "k1", "agent": "marketing", "naslov": "Tekst", "opis": "Vrlo dug opis koji' }], stop_reason: 'max_tokens', usage: { input_tokens: 1000, output_tokens: 12000 } };
+    assert.match(u, /Prethodni plan je bio predug i odrezan/);
+    return text('{"sazetak": "Kraći plan.", "koraci": [{"oznaka": "k1", "agent": "marketing", "naslov": "Tekst", "opis": "Napiši", "ovisi_o": []}, {"oznaka": "k2", "agent": "engineering", "naslov": "Kod", "opis": "Ugradi", "ovisi_o": ["k1"]}]}');
+  };
+  await send('/execute veliki zadatak');
+  await drain();
+  assert.equal(tries, 2);
+  assert.deepEqual((await rows('select kind, status from office.tasks order by id')).map((x) => x.kind + ':' + x.status), ['plan:COMPLETED', 'subtask:COMPLETED', 'subtask:COMPLETED', 'synthesis:COMPLETED']);
+  assert.match((await rows("select content from office.messages where author = 'system' order by id limit 1"))[0].content, /bio je predug i odrezan/);
+
   // plan s jednim korakom: odgovor tog agenta je rezultat, bez dodatnog objedinjavanja
   reset();
   mock.model = (body) => (/Podijeli ga na najviše šest koraka/.test(lastUser(body))
