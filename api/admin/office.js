@@ -123,7 +123,7 @@ const TIERS = ['economy', 'standard', 'premium'];
 async function action(b, req) {
   switch (b.akcija) {
     case 'posalji': {
-      if (typeof b.tekst !== 'string' || !b.tekst.trim() || b.tekst.length > 8000 || !isUuid(b.turn_id)) return [400, { error: 'bad_request' }];
+      if (typeof b.tekst !== 'string' || !b.tekst.trim() || b.tekst.length > 30000 || !isUuid(b.turn_id)) return [400, { error: 'bad_request' }];
       const r = await engine.submit({ text: b.tekst, turnId: b.turn_id, project: typeof b.projekt === 'string' ? b.projekt : '', oidcToken: req.headers['x-vercel-oidc-token'] });
       return [200, { ok: true, duplicate: Boolean(r && r.duplicate) }];
     }

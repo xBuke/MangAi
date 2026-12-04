@@ -53,6 +53,20 @@ function refOf(ref) {
   return r;
 }
 
+/**
+ * Radna grana ureda: zajednička grana za posao u više koraka, da se izmjene nadovezuju i ostane jedan pull request.
+ * Uvijek pod „ured/” (mala slova, brojke, crtice); glavna i tuđe grane se tako ne mogu ni navesti.
+ */
+function workBranch(name) {
+  const s = String(name || '').trim().toLowerCase();
+  return /^ured\/[a-z0-9][a-z0-9-]{1,60}$/.test(s) ? s : null;
+}
+
+async function branchExists(repo, branch, write) {
+  try { return (await (await gh('/repos/' + repo + '/git/ref/heads/' + enc(branch), null, write)).json()).object.sha || true; }
+  catch (e) { if (e.code === 'not_found') return false; throw e; }
+}
+
 async function files(repo, folder, ref) {
   const i = await info(repo);
   if (refOf(ref)) i.branch = refOf(ref);
@@ -108,33 +122,62 @@ function check(repos, input) {
   }
   const title = String(input.naslov || '').replace(/\s+/g, ' ').trim().slice(0, 120);
   if (!title) return { ok: false, error: 'Prijedlog mora imati naslov.' };
-  return { ok: true, change: { repo, title, body: String(input.opis || '').trim().slice(0, 4000), files: out } };
+  const work = input.radna_grana ? workBranch(input.radna_grana) : null;
+  if (input.radna_grana && !work) return { ok: false, error: 'Radna grana mora počinjati s „ured/” (mala slova, brojke i crtice), npr. ured/naziv-projekta.' };
+  return { ok: true, change: Object.assign({ repo, title, body: String(input.opis || '').trim().slice(0, 4000), files: out }, work ? { work } : {}) };
 }
 
 /** Smije li PR nastati odmah: samo baza znanja i samo Markdown. Sve ostalo traži odobrenje. */
 const direct = (change, contextRepo) => Boolean(contextRepo) && change.repo.toLowerCase() === String(contextRepo).toLowerCase() && change.files.every((f) => /\.md$/i.test(f.path));
 
-/** Stvara granu, upisuje datoteke i otvara PR. Ne spaja ništa. */
+/**
+ * Stvara granu, upisuje datoteke i otvara PR. Ne spaja ništa.
+ * Uz change.work izmjene idu na zajedničku radnu granu ured/…: prvi put nastaju grana i PR, kasnije se na isti PR samo nadovezuju novi commitovi.
+ */
 async function open(change, who) {
   if (!canWrite()) throw new RepoError('not_configured', 'Token za pisanje na GitHub nije postavljen (OFFICE_GITHUB_WRITE_TOKEN).');
   const i = await info(change.repo);
-  // grana uvijek nastaje kao NOVA grana ured/…: glavna grana se nikad ne dira, ništa se ne spaja i ne briše
-  const target = change.baseBranch || i.branch;
-  const base = change.base && /^[0-9a-f]{40}$/.test(change.base) ? { object: { sha: change.base } } // izmjene iz izvršne sesije: od commita na kojem su nastale
-    : await (await gh('/repos/' + change.repo + '/git/ref/heads/' + encodeURIComponent(target), null, true)).json();
-  const slug = change.title.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'izmjena';
-  const branch = 'ured/' + String(who.agent || 'agent').replace(/[^a-z]/g, '') + '-' + Number(who.task || 0) + '-' + slug + '-' + Date.now().toString(36).slice(-4);
   const post = (path, body, method) => gh(path, { method: method || 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, true);
-  await post('/repos/' + change.repo + '/git/refs', { ref: 'refs/heads/' + branch, sha: base.object.sha });
+  const sha40 = change.base && /^[0-9a-f]{40}$/.test(change.base) ? change.base : null; // izmjene iz izvršne sesije: commit na kojem su nastale
+  let target = change.baseBranch || i.branch;
+  let work = change.work ? workBranch(change.work) : null;
+  if (change.work && !work) throw new RepoError('bad_ref', 'Radna grana mora počinjati s „ured/”.');
+  let branch; let reuse = false;
+  if (work) {
+    const tip = await branchExists(change.repo, work, true);
+    if (!tip) {
+      const from = sha40 || (await (await gh('/repos/' + change.repo + '/git/ref/heads/' + enc(target), null, true)).json()).object.sha;
+      await post('/repos/' + change.repo + '/git/refs', { ref: 'refs/heads/' + work, sha: from });
+      branch = work;
+    } else if (sha40 && tip !== true && tip !== sha40) {
+      // radna grana se promijenila otkako je sesija krenula: ništa se ne prepisuje, izmjene idu u zasebnu granu s PR-om prema radnoj grani
+      target = work; work = null;
+    } else { branch = work; reuse = true; }
+  }
+  if (!branch) {
+    // grana uvijek nastaje kao NOVA grana ured/…: glavna grana se nikad ne dira, ništa se ne spaja i ne briše
+    const base = sha40 ? { object: { sha: sha40 } } : await (await gh('/repos/' + change.repo + '/git/ref/heads/' + enc(target), null, true)).json();
+    const slug = change.title.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'izmjena';
+    branch = 'ured/' + String(who.agent || 'agent').replace(/[^a-z]/g, '') + '-' + Number(who.task || 0) + '-' + slug + '-' + Date.now().toString(36).slice(-4);
+    await post('/repos/' + change.repo + '/git/refs', { ref: 'refs/heads/' + branch, sha: base.object.sha });
+  }
   for (const f of change.files) {
     let sha;
     try { sha = (await (await gh('/repos/' + change.repo + '/contents/' + enc(f.path) + '?ref=' + encodeURIComponent(branch), null, true)).json()).sha; } catch (e) { if (e.code !== 'not_found') throw e; }
     if (f.delete) { if (sha) await post('/repos/' + change.repo + '/contents/' + enc(f.path), { message: change.title, branch, sha }, 'DELETE'); continue; }
     await post('/repos/' + change.repo + '/contents/' + enc(f.path), { message: change.title, content: typeof f.b64 === 'string' ? f.b64 : Buffer.from(f.content, 'utf8').toString('base64'), branch, sha }, 'PUT');
   }
-  const note = '\n\n---\nPrijedlog je pripremio agent ' + (who.agent || '') + ' u MangAI uredu (zadatak #' + Number(who.task || 0) + '). ' + (who.exec ? 'Provjere je pokrenuo izvršni agent u sandboxu; pregled i spajanje' : 'Nije pregledan ni testiran; spajanje') + ' je odluka vlasnika.';
+  if (reuse) {
+    // jedan PR za cijelu radnu granu: ako je već otvoren, ove izmjene su novi commitovi na njemu
+    let list = [];
+    try { list = await (await gh('/repos/' + change.repo + '/pulls?state=open&per_page=5&head=' + encodeURIComponent(change.repo.split('/')[0] + ':' + branch), null, true)).json(); } catch (e) { if (e.code !== 'not_found') throw e; }
+    const cur = Array.isArray(list) ? list.find((x) => x && x.number) : null;
+    if (cur) return { url: cur.html_url, number: cur.number, branch, isPrivate: i.isPrivate, reused: true };
+  }
+  const note = '\n\n---\nPrijedlog je pripremio agent ' + (who.agent || '') + ' u MangAI uredu (zadatak #' + Number(who.task || 0) + '). ' + (who.exec ? 'Provjere je pokrenuo izvršni agent u sandboxu; pregled i spajanje' : 'Nije pregledan ni testiran; spajanje') + ' je odluka vlasnika.'
+    + (work ? ' Ovo je radna grana ureda: daljnje izmjene istog posla stižu kao novi commitovi na ovaj PR.' : '');
   const pr = await (await post('/repos/' + change.repo + '/pulls', { title: change.title, head: branch, base: target, body: (change.body || '') + note })).json();
-  return { url: pr.html_url, number: pr.number, branch, isPrivate: i.isPrivate };
+  return { url: pr.html_url, number: pr.number, branch, isPrivate: i.isPrivate, reused: false };
 }
 
 /**
@@ -170,4 +213,4 @@ async function probe(repos) {
   return out;
 }
 
-module.exports = { RepoError, REPO, canRead, canWrite, allowed, info, files, read, slice, check, direct, open, probe, deployments, _safePath: safePath };
+module.exports = { RepoError, REPO, canRead, canWrite, allowed, info, files, read, slice, check, direct, open, probe, deployments, workBranch, branchExists, _safePath: safePath };

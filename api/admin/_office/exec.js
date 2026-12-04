@@ -24,7 +24,7 @@ const E = process.env;
 const ADAPTERS = { managed: require('./managed') };
 const TOOL = 'pokreni_izvrsenje';
 const LIVE = ['starting', 'running', 'stopping'];
-const MAX = { files: 30, fileBytes: 300000, totalBytes: 900000, task: 6000 };
+const MAX = { files: 30, fileBytes: 300000, totalBytes: 900000, task: 12000 };
 
 const short = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const usd = (n) => Number(n || 0).toFixed(4).replace('.', ',') + ' USD';
@@ -73,7 +73,8 @@ function definition(b, agentId) {
       repo: { type: 'string', enum: a.repos },
       zadatak: { type: 'string', description: 'Potpun, samostalan tehnički zadatak: što promijeniti, u kojim datotekama (ako znaš), kojom naredbom provjeriti i što je kriterij završetka' },
       naslov: { type: 'string', description: 'Kratak naslov izmjene (postaje naslov pull requesta)' },
-      grana: { type: 'string', description: 'Polazna grana SAMO ako je vlasnik u ovoj poruci izričito traži; inače izostavi (glavna grana). Ne prenosi granu iz ranijih razgovora.' }
+      grana: { type: 'string', description: 'Polazna grana SAMO ako je vlasnik u ovoj poruci izričito traži; inače izostavi (glavna grana). Ne prenosi granu iz ranijih razgovora.' },
+      radna_grana: { type: 'string', description: 'Za posao u više koraka: naziv zajedničke radne grane, počinje s „ured/” (npr. ured/naziv-projekta). Ako grana već postoji, izvršni agent nastavlja na njoj; izmjene se nadovezuju i ostaje JEDAN pull request s jednim pregledom. Isti naziv navedi u svakom pokretanju istog posla (i onaj koji ti je zadan u opisu koraka). Izostavi za jednokratnu izmjenu.' }
     }, required: ['repo', 'zadatak'] } };
 }
 
@@ -90,7 +91,9 @@ function check(b, agentId, input) {
   if (/\bHR\d{19}\b/.test(task) || /(^|\D)\d{11}(\D|$)/.test(task)) return { ok: false, error: 'Zadatak sadrži nešto što izgleda kao OIB ili IBAN. Stvarni podaci klijenata ne šalju se u izvršno okruženje: ukloni ih i opiši zadatak tehnički.' };
   const ref = String(input.grana || '').trim();
   if (ref && !/^[A-Za-z0-9][A-Za-z0-9._\/-]{0,100}$/.test(ref)) return { ok: false, error: 'Neispravan naziv grane.' };
-  return { ok: true, job: { repo: r, task, ref: ref || null, title: short(input.naslov || task.split('\n')[0], 90), usd: a.usd, minutes: a.minutes, provider: a.provider } };
+  const work = input.radna_grana ? repo.workBranch(input.radna_grana) : null;
+  if (input.radna_grana && !work) return { ok: false, error: 'Radna grana mora počinjati s „ured/” (mala slova, brojke i crtice), npr. ured/naziv-projekta.' };
+  return { ok: true, job: Object.assign({ repo: r, task, ref: ref || null, title: short(input.naslov || task.split('\n')[0], 90), usd: a.usd, minutes: a.minutes, provider: a.provider }, work ? { work } : {}) };
 }
 
 /* ---------------------------------------------------------------- čitanje zapisa sesije */
@@ -298,9 +301,11 @@ async function run(x) {
     const a = available(b, agent.id);
     if (!a.ok) return end('BLOCKED', { error: 'Izvršenje nije dostupno: ' + a.why + '.', messages: [sys('Izvršenje #' + t.id + ' nije pokrenuto: ' + a.why + '. Nakon ispravka: /retry ' + t.id)] });
     if (!repo.allowed(a.repos, job.repo)) return end('BLOCKED', { error: 'Repozitorij ' + job.repo + ' više nije odobren za izvršenje.' });
-    let token = null;
+    let token = null; let from = job.ref || null;
     try {
       const info = await repo.info(job.repo);
+      // posao u više koraka: ako radna grana već postoji, izvršni agent nastavlja na njoj (inače kreće s polazne, a grana nastaje pri predaji)
+      if (job.work && await repo.branchExists(job.repo, job.work)) from = job.work;
       if (info.isPrivate) {
         token = String(E.OFFICE_GITHUB_EXEC_TOKEN || '').trim();
         if (!token || token === String(E.OFFICE_GITHUB_WRITE_TOKEN || '').trim()) {
@@ -313,7 +318,7 @@ async function run(x) {
     const res = await reserve(a.usd);
     if (!res) return null;
     const title = 'ured-' + t.id + '-' + crypto.randomBytes(5).toString('hex');
-    const p = { t: t.id, agent: agent.id, provider: a.provider, call: res.call_id, title, repo: job.repo, ref: job.ref || null, model: model.model, usd: a.usd, min: a.minutes };
+    const p = { t: t.id, agent: agent.id, provider: a.provider, call: res.call_id, title, repo: job.repo, ref: from, model: model.model, usd: a.usd, min: a.minutes };
     const mine = row
       ? await db.q(`with u as (update exec_sessions set status = 'starting', session_id = null, call_id = ($1->>'call')::uuid, title = $1->>'title', model = $1->>'model',
             budget_usd = ($1->>'usd')::numeric, max_minutes = ($1->>'min')::int, seen = 0, flags = '{}'::jsonb, usage = '{}'::jsonb, cost_usd = 0, settled_usd = 0,
@@ -330,7 +335,7 @@ async function run(x) {
       return again(10);
     }
     try {
-      const s = await adapter.start({ ctx, model: model.model, repo: job.repo, ref: job.ref, title, task: job.task, minutes: a.minutes, budgetCents: Math.round(a.usd * 100), token });
+      const s = await adapter.start({ ctx, model: model.model, repo: job.repo, ref: from, title, task: job.task, minutes: a.minutes, budgetCents: Math.round(a.usd * 100), token });
       await upd(row.id, { status: 'running', session_id: s.session_id, started: 1, minutes: a.minutes });
       row.session_id = s.session_id;
     } catch (e) {
@@ -341,7 +346,7 @@ async function run(x) {
       return end(e && ['auth', 'permission', 'not_found', 'not_configured'].includes(e.code) ? 'BLOCKED' : 'FAILED',
         { error: text, result: text, messages: [sys('Izvršenje #' + t.id + ': ' + text + ' Ništa nije potrošeno. Ponovi: /retry ' + t.id)] });
     }
-    return again(15, [say('pokrenuta izolirana sesija (' + adapter.label + ', model ' + model.model + '). Strop ' + usd(a.usd) + ', najviše ' + a.minutes + ' min. Sandbox nema pristup produkciji ni tajnama; '
+    return again(15, [say('pokrenuta izolirana sesija (' + adapter.label + ', model ' + model.model + (from ? ', grana ' + from : '') + (job.work && from !== job.work ? ', nova radna grana ' + job.work : '') + '). Strop ' + usd(a.usd) + ', najviše ' + a.minutes + ' min. Sandbox nema pristup produkciji ni tajnama; '
       + (b.tools && b.tools.pr_auto === true ? 'provjerene izmjene postaju pull request u novoj grani, a spajanje ostaje tebi.' : 'izmjene čekaju tvoje odobrenje.'), row)]);
   }
 
@@ -481,7 +486,7 @@ async function run(x) {
       'Izvršeno u izoliranom sandboxu (' + adapter.label + ', sesija ' + row.session_id + ').',
       ev.commands.length ? 'Naredbe iz zapisa sesije:\n' + ev.commands.map((c) => '- `' + c.cmd + '` → ' + (c.failed ? 'greška' : c.done ? 'završeno' : 'bez ishoda')).join('\n') : 'U zapisu sesije nema naredbe za test ni build.',
       rejected.length ? '\nNije uključeno: ' + rejected.map((r) => r.path + ' (' + r.why + ')').join(', ') : ''].join('\n');
-    const change = { repo: job.repo, title, body, base: bundle.base || null, baseBranch: job.ref || null, files: files.map((f) => (f.delete ? { path: f.path, delete: true } : { path: f.path, b64: f.b64 })) };
+    const change = { repo: job.repo, title, body, base: bundle.base || null, baseBranch: job.ref || null, work: job.work || undefined, files: files.map((f) => (f.delete ? { path: f.path, delete: true } : { path: f.path, b64: f.b64 })) };
     // samostalni PR (postavka vlasnika): samo kad je zadnja provjera u zapisu prošla; inače izmjena čeka vlasnika kao i prije
     if (b.tools && b.tools.pr_auto === true && repo.canWrite()) {
       if (!ev.checks || ev.lastCheckFailed) prNote = ev.checks ? 'zadnja provjera u zapisu je pala, pa PR nije otvoren sam' : 'u zapisu nema nijedne provjere, pa PR nije otvoren sam';
@@ -493,7 +498,7 @@ async function run(x) {
   }
   if (files.length && !pr) {
     const title = short(job.title || job.task, 110);
-    const change = { repo: job.repo, title, body: '', base: bundle.base || null, baseBranch: job.ref || null, files: files.map((f) => (f.delete ? { path: f.path, delete: true } : { path: f.path, b64: f.b64 })) };
+    const change = { repo: job.repo, title, body: '', base: bundle.base || null, baseBranch: job.ref || null, work: job.work || undefined, files: files.map((f) => (f.delete ? { path: f.path, delete: true } : { path: f.path, b64: f.b64 })) };
     change.body = ['Zadatak (zadao ' + agent.name + ', zadatak ureda #' + t.id + '):', short(job.task, 1500), '', 'Izvršeno u izoliranom sandboxu (' + adapter.label + ', sesija ' + row.session_id + ').',
       ev.commands.length ? 'Naredbe iz zapisa sesije:\n' + ev.commands.map((c) => '- `' + c.cmd + '` → ' + (c.failed ? 'greška' : c.done ? 'završeno' : 'bez ishoda')).join('\n') : 'U zapisu sesije nema naredbe za test ni build.'].join('\n');
     const key = await vault.stash({ type: 'github_pr', exec: row.id, agent: agent.id, task: t.id, change });
@@ -506,7 +511,8 @@ async function run(x) {
         + (bundle.patch ? '\n\nDiff:\n' + String(bundle.patch).slice(0, 5000) + (String(bundle.patch).length > 5000 ? '\n[… skraćeno]' : '') : '') });
   }
   const outcome = !bundle ? 'agent je završio BEZ predaje rezultata' + (row.flags.timed ? ' (prekinut zbog vremenskog ograničenja)' : '') + '; nema izmjena za pregled.'
-    : pr ? 'izmjene (' + files.length + ' datoteka) su provjerene i predane kao pull request ' + pr.url + ' (grana ' + pr.branch + '). PR NIJE spojen: spajanje u glavnu granu i produkcija ostaju vlasniku.'
+    : pr ? 'izmjene (' + files.length + ' datoteka) su provjerene i ' + (pr.reused ? 'dodane na radnu granu ' + pr.branch + '; pull request za cijeli posao je ' + pr.url + '.' : 'predane kao pull request ' + pr.url + ' (grana ' + pr.branch + ').')
+      + ' PR NIJE spojen: spajanje u glavnu granu i produkcija ostaju vlasniku.'
     : files.length ? 'predane izmjene (' + files.length + ' datoteka) čekaju vlasnikovo odobrenje za pull request' + (prNote ? ' (' + prNote + ')' : '') + (row.flags.timed ? '; rad je prekinut zbog vremenskog ograničenja, pa može biti nedovršen' : '') + '.'
       : 'završeno bez izmjena koda' + (rejected.length ? ' koje se smiju predložiti' : '') + '.';
   const text = report({ t, row, ev, u: s.usage, label: adapter.label, outcome, files: bundle ? files : null, rejected, bundle, approval: approvalText, pr });
