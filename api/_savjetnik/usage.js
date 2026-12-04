@@ -26,15 +26,21 @@ function budgetDay(now) {
 
 /**
  * Rezervira procijenjeni trošak prije poziva. Ako bi dnevni budžet bio prekoračen, poziv se NE radi.
- * @returns {Promise<{ok:true, nearLimit:boolean} | {ok:false, reason:'daily_budget'|'conversation_budget'|'conversation_turns'}>}
+ * nearLimit: dnevni budžet je pri kraju; nearConversationLimit: razgovor je potrošio većinu svog budžeta.
+ * ignoreConversationLimits (projektni sažetak): zaključak razgovora ne smije blokirati sažetak; dnevni budžet i dalje vrijedi.
+ * @returns {Promise<{ok:true, nearLimit:boolean, nearConversationLimit:boolean} | {ok:false, reason:'daily_budget'|'conversation_budget'|'conversation_turns'}>}
  */
-async function reserve(store, { day, sessionKey, estimateUsd, limits }) {
-  const conv = await store.conversationState(sessionKey);
-  if (conv.queries >= limits.maxConversationTurns) return { ok: false, reason: 'conversation_turns' };
-  if (conv.costUsd + estimateUsd > BUDGET.conversationUsd) return { ok: false, reason: 'conversation_budget' };
+async function reserve(store, { day, sessionKey, estimateUsd, limits, ignoreConversationLimits }) {
+  let nearConversationLimit = false;
+  if (!ignoreConversationLimits) {
+    const conv = await store.conversationState(sessionKey);
+    if (conv.queries >= limits.maxConversationTurns) return { ok: false, reason: 'conversation_turns' };
+    if (conv.costUsd + estimateUsd > BUDGET.conversationUsd) return { ok: false, reason: 'conversation_budget' };
+    nearConversationLimit = conv.costUsd + estimateUsd >= BUDGET.conversationUsd * BUDGET.softStopRatio;
+  }
   const res = await store.reserveBudget(day, estimateUsd, BUDGET.dailyUsd);
   if (!res.allowed) return { ok: false, reason: 'daily_budget' };
-  return { ok: true, nearLimit: res.spentUsd >= BUDGET.dailyUsd * BUDGET.softStopRatio };
+  return { ok: true, nearLimit: res.spentUsd >= BUDGET.dailyUsd * BUDGET.softStopRatio, nearConversationLimit };
 }
 
 /** Nakon poziva: ispravlja rezervaciju na stvarni trošak i zbraja tokene razgovora. */
