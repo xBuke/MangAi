@@ -33,7 +33,7 @@
     },
     {
       "q": "Do you work with public bodies?",
-      "a": "Yes. We respond to requests for quotes and tenders in the Croatian e-procurement system (EOJN RH), issue e-invoices, and hand over source code and documentation. Websites are built to WCAG 2.1 AA in line with Croatian web accessibility law. Send requests to marko@mangai.hr.",
+      "a": "Yes. We respond to requests for quotes and tenders in the Croatian e-procurement system (EOJN RH), and hand over source code and documentation. E-invoicing and other contract terms are agreed with the quote. Websites are built to WCAG 2.1 AA in line with Croatian web accessibility law. Send requests to marko@mangai.hr.",
       "tags": [
         "public",
         "procurement",
@@ -56,7 +56,7 @@
     },
     {
       "q": "Is my data safe?",
-      "a": "We use EU hosting and services wherever possible, and when a system handles personal data we sign a GDPR data processing agreement. You remain the owner of your data.",
+      "a": "We use EU hosting and services wherever possible, and if a system handles personal data, a data processing agreement is arranged with the quote, depending on the project. You remain the owner of your data.",
       "tags": [
         "gdpr",
         "security",
@@ -86,18 +86,13 @@
       ]
     },
     {
-      "q": "Do you have examples of websites you have built?",
-      "a": "Yes. MangAI has built sites for the family winery **Vina Govorko**, **Vinarija Điko** and **Orguljarstvo Kvaternik** (pipe organ builder), and took part in the design and build of **Light a Nation** (lightanation.com). See them on the [Examples](/primjeri/#izradene-stranice) page (in Croatian).",
+      "q": "Do you have examples?",
+      "a": "We don't name clients in the advisor. On the [Examples](/primjeri/) page (in Croatian) you can try demo AI assistants for different industries; they are demos, not delivered solutions. For questions about previous work, use the form on the [Contact](/en/#contact) section.",
       "tags": [
         "references",
         "portfolio",
         "websites you have built",
-        "previous work",
-        "vina govorko",
-        "govorko", "diko",
-        "kvaternik",
-        "light a nation",
-        "lightanation"
+        "previous work"
       ]
     }
   ],
@@ -108,7 +103,7 @@
     "Do you work with public bodies?",
     "What is an AI assistant?",
     "Is my data safe?",
-    "Do you have examples of websites you have built?"
+    "Do you have examples?"
   ],
   "flows": {
     "savjetnik": {
@@ -221,7 +216,7 @@
         {
           "id": "rec_gov_web",
           "messages": [
-            "We build websites in line with Croatian web accessibility law (WCAG 2.1 AA), with an accessibility statement and an editing system for staff. After handover you receive the source code, documentation and an e-invoice."
+            "We build websites in line with Croatian web accessibility law (WCAG 2.1 AA), with an accessibility statement and an editing system for staff. After handover you receive the source code and documentation; e-invoicing and other terms are agreed with the quote."
           ],
           "soft_cta": true,
           "soft_cta_question": "Would you like us to send you a proposal or a quote for simple procurement?"
@@ -237,7 +232,7 @@
         {
           "id": "rec_gov_eservices",
           "messages": [
-            "Digital forms and applications that arrive straight in the office: grant and programme applications, utility reports, room bookings. Data stays on EU hosting, with a data processing agreement."
+            "Digital forms and applications that arrive straight in the office: grant and programme applications, utility reports, room bookings. Data stays on EU hosting where possible; a data processing agreement is arranged with the quote."
           ],
           "soft_cta": true,
           "soft_cta_question": "Would you like us to send you a proposal or a quote for simple procurement?"
