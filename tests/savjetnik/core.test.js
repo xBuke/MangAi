@@ -446,17 +446,18 @@ test('ispravci: nema tvrdnji o izdavanju e-računa i potpisivanju ugovora o obra
   assert.ok(!/izdajemo e-ra[cč]une|potpisujemo ugovor o obradi|dobivate [^;.]*e-ra[cč]un\b|issue e-invoices|we sign a GDPR|an e-invoice\./i.test(text));
   assert.match(text, /uz ponudu|with the quote/);
   const prompt = require('../../api/_savjetnik/prompt').systemPrompt('hr', []);
-  assert.match(prompt, /uz dogovor/);
+  assert.match(prompt, /dogovaraju uz ponudu/);
   assert.ok(!/izdaje e-ra[cč]une|potpisuje ugovor o obradi/i.test(prompt));
 });
 
 test('system prompt: razumijevanje problema, moguće rješenje, bez izmišljanja i forsiranja kontakta', () => {
   const p = require('../../api/_savjetnik/prompt').systemPrompt('hr', []);
   assert.match(p, /potpitanja/);
-  assert.match(p, /podložno tehničkoj provjeri/);
-  assert.match(p, /Ne izmišljaj/);
-  assert.match(p, /Ne forsiraj kontakt/);
-  assert.match(p, /nemaš alata/);
+  assert.match(p, /o izvedivosti odlučuje tehnička provjera/);
+  assert.match(p, /Nikad ne tvrdi da MangAI već ima/);
+  assert.match(p, /bez forsiranja/);
+  assert.match(p, /najviše jednom i samo kad je razgovor to opravdao/);
+  assert.match(p, /Nemaš alata/);
   assert.ok(!/\d+\s?(€|eur)/i.test(p));
 });
 
