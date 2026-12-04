@@ -67,6 +67,14 @@ Agent s ovlašću (zadano samo `engineering`) alatom `pokreni_izvrsenje` delegir
 - **Radna grana.** Za posao u više koraka agent alatu predaje `radna_grana` (uvijek `ured/…`): prva sesija stvara granu i PR, svaka sljedeća kreće s te grane i dodaje commitove na isti PR, pa ostaje jedan pregled. Ako se grana u međuvremenu promijenila, izmjene idu u zasebnu granu s PR-om prema radnoj grani (ništa se ne prepisuje). Isto vrijedi za `repo_prijedlog`.
 - **Drugi pružatelj.** `exec.js` poznaje samo sučelje iz `managed.js` (`start`, `get`, `events`, `interrupt`, `budget`, `files`…); novi pružatelj je novi modul u `ADAPTERS` i postavka `tools.exec_provider`.
 
+### Što izvršni agent dobiva uz zadatak
+
+Agent ureda zadatak za sandbox piše sam i pritom ga sažima. Da se zahtjevi i gotovi tekstovi kolega ne izgube, alat `pokreni_izvrsenje` ima dvije zastavice: `izvorni_zahtjev` (vlasnikov zahtjev iz tog razgovora, doslovno) i `prilozi_kolega` (rezultati koraka o kojima zadatak ovisi). Prilozi idu u sandbox samo kad ih agent uključi, najviše 60 000 znakova, a dio koji izgleda kao da nosi OIB ili IBAN se ne šalje. Što je poslano piše u poruci o pokretanju sesije.
+
+### Provjera prema zahtjevu i dorada
+
+Kad `/execute` ima više koraka, orchestrator u završnom izvještaju prolazi vlasnikov zahtjev cjelinu po cjelinu i provjerava ga alatima, ne samo iz sažetaka kolega. Ako nešto bitno nije ispunjeno, a agenti to mogu napraviti, sam pokreće doradu (najviše četiri koraka) i nakon nje piše novi izvještaj. Dopušten je jedan krug dorade, uz `!vazno` dva. Ono što čeka vlasnikovu odluku, ključ ili trošak ne ide u doradu, nego u popis za vlasnika.
+
 ## Trošak
 
 Sustav računa procjenu: stvarni tokeni iz odgovora API-ja (ulaz, izlaz, pisanje i čitanje keša) × cijena iz `office.models`. Službeni obračun je kod pružatelja; uz to treba postaviti i limit na strani pružatelja. Poziv nepoznatog ishoda (istek vremena) drži rezervaciju dok se ručno ne uskladi.
