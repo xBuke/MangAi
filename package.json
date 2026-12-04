@@ -3,7 +3,7 @@
   "private": true,
   "description": "mangai.hr – statična stranica i Vercel funkcije (api/)",
   "scripts": {
-    "build": "node scripts/build-chat-index.js && node --check api/chat.js && node --check chat-widget.js",
+    "build:chat": "node scripts/build-chat-index.js && node --check api/chat.js && node --check chat-widget.js",
     "test": "node --test tests/savjetnik/*.test.js"
   },
   "engines": {
