@@ -223,6 +223,9 @@ function report(o) {
   if (warn.length) L.push('UPOZORENJA: ' + warn.join('; ') + '.');
   L.push(costLine(row, u));
   if (o.pr) L.push('Pull request: ' + o.pr.url + ' (otvorio ured sam, prema postavci vlasnika; nije spojen).');
+  // izvršni agent u sandboxu ne commita, pa u sažetku zna napisati da „nije commitano”; bez ove napomene agent ureda to prenese vlasniku kao sumnju
+  if (o.pr) L.push('Datoteke je na granu ' + o.pr.branch + ' predao ured, izvan sandboxa: ako izvršni agent piše da izmjene „nisu commitane”, to vrijedi za sandbox, ne za granu.'
+    + ' Prije nego javiš da je posao gotov, alatom repo_pregled provjeri gradnju pregleda (Vercel preview) te grane. Ako je uspjela, navedi adresu pregleda; ako pada, to je tvoj posao, ne vlasnikov: nađi uzrok i popravi ga na istoj radnoj grani (manju izmjenu alatom repo_prijedlog, veću novim izvršenjem).');
   if (approval) L.push('Zahtjev za odobrenje: ' + approval + ' (PR se otvara tek kad vlasnik odobri).');
   if (ev.summary) L.push('', 'TVRDNJE IZVRŠNOG AGENTA (njegov sažetak; vrijedi samo ono što potvrđuje zapis iznad):', short(ev.summary, 1500));
   return L.join('\n');

@@ -1326,6 +1326,7 @@ test('radna grana: posao u više koraka ide na istu granu ured/… i jedan pull 
   const second = (await rows("select * from office.tasks where kind = 'exec' order by id"))[1];
   assert.equal(second.status, 'COMPLETED');
   assert.match(second.result, /dodane na radnu granu ured\/redizajn; pull request za cijeli posao je https:\/\/github\.com\/pr\/7/);
+  assert.match(second.result, /predao ured, izvan sandboxa[\s\S]*repo_pregled provjeri gradnju pregleda/, 'izvještaj kaže tko je predao datoteke i da agent sam provjerava preview');
   assert.deepEqual(mock.gh.map((x) => x.method + ' ' + x.path.replace('/repos/test/web', '')), ['PUT /contents/lib/razlika.js']);
   assert.equal(mock.gh[0].body.branch, 'ured/redizajn');
   await drain();
