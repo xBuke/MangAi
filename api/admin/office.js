@@ -298,8 +298,8 @@ module.exports = async function handler(req, res) {
       let msg = 'spojeno';
       try {
         if (q.get('error') || !q.get('code')) throw new mail.MailError('denied', 'Prijava je prekinuta ili odbijena.');
-        await mail.finishConnect(q.get('state'), q.get('code'), redirectUri(req));
-      } catch (e) { console.error('office: spajanje pošte:', e && e.code, e && e.message); msg = 'greska:' + String((e && e.message) || 'nepoznato').slice(0, 160); }
+        await mail.finishConnect(q.get('state'), q.get('code'), redirectUri(req), q.get('accounts-server'));
+      } catch (e) { console.error('office: spajanje pošte:', e && e.code, e && e.message); msg = 'greska:' + String((e && e.message) || 'nepoznato').slice(0, 220); }
       res.statusCode = 302;
       res.setHeader('Location', '/admin/office/#veze=' + encodeURIComponent(msg));
       res.setHeader('Cache-Control', 'private, no-store');

@@ -58,7 +58,7 @@ function admin(sql) {
 
 /* ---------------------------------------------------------------- lažni vanjski svijet */
 
-const mock = { calls: [], model: null, github: 0, githubStatus: 0, githubUser: null, sent: [], sendStatus: 200, gh: [], publicRepos: [], docs: { 'core/STANJE.md': 'Stanje: prihod 0 EUR.', 'prodaja/PIPELINE.md': 'Pipeline: tri otvorene ponude.' } };
+const mock = { hosts: [], calls: [], model: null, github: 0, githubStatus: 0, githubUser: null, sent: [], sendStatus: 200, gh: [], publicRepos: [], docs: { 'core/STANJE.md': 'Stanje: prihod 0 EUR.', 'prodaja/PIPELINE.md': 'Pipeline: tri otvorene ponude.' } };
 const text = (t, usage) => ({ content: [{ type: 'text', text: t }], stop_reason: 'end_turn', usage: usage || { input_tokens: 1000, output_tokens: 200 } });
 const tool = (name, input, id) => ({ content: [{ type: 'thinking', thinking: 'razmišljam', signature: 'sig' }, { type: 'tool_use', id: id || 'tu_' + name, name, input }], stop_reason: 'tool_use', usage: { input_tokens: 1200, output_tokens: 80 } });
 const json = (status, body, headers) => new Response(JSON.stringify(body), { status, headers: Object.assign({ 'content-type': 'application/json' }, headers || {}) });
@@ -76,6 +76,8 @@ globalThis.fetch = async (url, opts) => {
     return json(200, Object.assign({ id: 'msg_' + mock.calls.length, model: body.model, type: 'message', role: 'assistant' }, r), { 'request-id': 'req_' + mock.calls.length });
   }
   if (u.startsWith('https://api.anthropic.com/v1/models')) return json(200, { data: [{ id: 'mali-model' }, { id: 'srednji-model' }] });
+  mock.hosts.push(new URL(u).host);
+  if (u.startsWith('https://accounts.zoho.com/oauth/v2/token')) return json(200, { error: 'invalid_client' });
   if (u.startsWith('https://accounts.zoho.eu/oauth/v2/token') || u === 'https://oauth2.googleapis.com/token') {
     const form = new URLSearchParams(opts.body);
     if (form.get('client_secret') !== 'tajna') return json(400, { error: 'invalid_client' });
@@ -815,6 +817,37 @@ test('trezor: šifrat u bazi, jednokratno potpisano stanje, ništa tajno u stanj
   assert.equal(vault._unseal(Object.assign(vault._seal({ a: 1 }), { tag: Buffer.alloc(16).toString('base64') })), null, 'izmijenjen šifrat se odbija');
   assert.equal((await http('POST', { headers: H(), body: { akcija: 'odspoji', racun: 'zoho' } })).status, 200);
   assert.equal((await http('GET', { headers: H() })).body.mail.zoho.connected, false);
+});
+
+test('Zoho: račun u drugom podatkovnom centru od upisanog; vrijedi ono što Zoho javi, ali samo ako je to Zohov poslužitelj', async () => {
+  reset();
+  process.env.OFFICE_ZOHO_CLIENT_ID = ' klijent\n'; process.env.OFFICE_ZOHO_CLIENT_SECRET = 'tajna \n'; process.env.OFFICE_ZOHO_DC = 'com';
+  try {
+    const start = async () => { const r = await http('POST', { headers: H(), body: { akcija: 'spoji', racun: 'zoho' } }); const u = new URL(r.body.url); assert.equal(u.host, 'accounts.zoho.com'); assert.equal(u.searchParams.get('client_id'), 'klijent', 'razmaci oko zalijepljene vrijednosti se odbacuju'); return u.searchParams.get('state'); };
+
+    // bez podatka o centru ide u upisani (.com), gdje klijent nije poznat: poruka kaže što provjeriti
+    const bad = await callback('state=' + encodeURIComponent(await start()) + '&code=kod-1');
+    assert.match(decodeURIComponent(bad.location), /#veze=greska:Zoho Mail: Zoho ne poznaje taj Client ID/);
+
+    // tuđi poslužitelj u odgovoru se ne koristi: tajna klijenta ne smije otići izvan Zoha
+    mock.hosts.length = 0;
+    await callback('state=' + encodeURIComponent(await start()) + '&code=kod-2&location=eu&accounts-server=' + encodeURIComponent('https://accounts.zoho.eu.zlo.example'));
+    await callback('state=' + encodeURIComponent(await start()) + '&code=kod-3&accounts-server=' + encodeURIComponent('https://zlo.example/accounts.zoho.eu'));
+    assert.deepEqual(Array.from(new Set(mock.hosts)), ['accounts.zoho.com']);
+
+    // Zoho javi da je račun u EU: zamjena koda, račun i kasnije čitanje pošte idu u EU
+    mock.hosts.length = 0;
+    const ok = await callback('state=' + encodeURIComponent(await start()) + '&code=kod-4&location=eu&accounts-server=' + encodeURIComponent('https://accounts.zoho.eu'));
+    assert.equal(ok.location, '/admin/office/#veze=spojeno');
+    assert.deepEqual(Array.from(new Set(mock.hosts)), ['accounts.zoho.eu', 'mail.zoho.eu']);
+    const v = await vault.get('mail:zoho');
+    assert.equal(v.pub.dc, 'zoho.eu');
+    await vault.put('mail:zoho', Object.assign({}, v.secret, { exp: 0 }), v.pub); // istekao pristup: obnova mora u isti centar
+    mock.hosts.length = 0;
+    const list = await mail.list('zoho', { limit: 5 });
+    assert.ok(list.rows.length > 0 && list.account === 'marko@test.hr');
+    assert.deepEqual(Array.from(new Set(mock.hosts)), ['accounts.zoho.eu', 'mail.zoho.eu']);
+  } finally { delete process.env.OFFICE_ZOHO_DC; process.env.OFFICE_ZOHO_CLIENT_ID = 'klijent'; process.env.OFFICE_ZOHO_CLIENT_SECRET = 'tajna'; }
 });
 
 test('pošta: agent čita i priprema nacrt; slanje tek nakon odobrenja, jednom, i ostaje otvoreno ako ne uspije', async () => {
