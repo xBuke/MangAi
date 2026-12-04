@@ -194,6 +194,31 @@
         <button type="button" class="btn btn-ghost more" id="more" hidden>Prikaži još</button>
       </section>
 
+      <section class="panel" style="margin-top:20px" id="analitika-panel" aria-label="Analitika savjetnika">
+        <h2 class="px">Analitika savjetnika</h2>
+        <p class="sub">Razgovori su razvrstani u oznake bez teksta posjetitelja. Stvarni kontakti i AI procjena leada prikazuju se odvojeno i nikad se ne zbrajaju.</p>
+        <p class="empty" id="an-state">Učitavam analitiku…</p>
+        <div id="an-body" hidden>
+          <section class="cards" aria-label="Analitika, brojke">
+            <div class="card"><h2>Započeti razgovori</h2><span class="num px" id="an-razgovori">–</span><p>Sažeci generirani: <span id="an-sazeci">–</span></p></div>
+            <div class="card"><h2>Stvarni kontakti</h2><span class="num px" id="an-kontakti">–</span><p>Poslani obrascem uz privolu (potvrdio korisnik)</p></div>
+            <div class="card"><h2>AI procjena: kvalificirani</h2><span class="num px" id="an-lead">–</span><p>Automatska procjena pravilima, nije kontakt</p></div>
+            <div class="card"><h2>Tokeni</h2><span class="num px" id="an-tokeni">–</span><p id="an-trosak"></p></div>
+          </section>
+          <div class="two" style="margin-top:20px">
+            <div><h3>Najčešći problemi</h3><ul class="list" id="an-problemi"></ul></div>
+            <div><h3>Industrije</h3><ul class="list" id="an-industrije"></ul></div>
+            <div><h3>Tehnologije i integracije</h3><ul class="list" id="an-tehnologije"></ul></div>
+            <div><h3>Odustajanja po fazama</h3><ul class="list" id="an-faze"></ul></div>
+          </div>
+          <h3 style="margin-top:20px">Pitanja bez potvrđenog odgovora</h3>
+          <ul class="list" id="an-neodgovorena"></ul>
+          <h3 style="margin-top:20px">Prijedlozi za bazu znanja (na čekanju, ručna provjera)</h3>
+          <p class="sub">Ništa se ne upisuje u javnu bazu znanja automatski.</p>
+          <ul class="list" id="an-prijedlozi"></ul>
+        </div>
+      </section>
+
       <p class="foot" id="foot"></p>
     </div>
   </main>
@@ -288,6 +313,7 @@
         }
         state.data = res.d;
         state.shown = PAGE;
+        loadAnalytics();
         $('state').hidden = true;
         $('content').hidden = false;
         render();
@@ -529,6 +555,50 @@
     clearTimeout(rt);
     rt = setTimeout(function () { if (state.data) drawDays(state.data.po_danu || []); }, 200);
   });
+
+  /* ---------- analitika savjetnika ---------- */
+
+  function fillList(id, items, label) {
+    var ul = $(id);
+    ul.replaceChildren();
+    if (!items.length) { ul.append(el('li', null, 'Nema podataka')); return; }
+    items.forEach(function (it) {
+      var li = el('li');
+      li.append(el('span', null, label(it)), el('span', 'n', it.broj !== undefined ? num(it.broj) : ''));
+      ul.append(li);
+    });
+  }
+
+  function loadAnalytics() {
+    $('an-state').hidden = false;
+    $('an-state').textContent = 'Učitavam analitiku…';
+    $('an-body').hidden = true;
+    fetch('/api/admin?pogled=analitika&dana=' + state.dana, { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; }); })
+      .then(function (res) {
+        if (res.status === 401) { showLogin(''); return; }
+        if (res.status !== 200 || !res.d.metrike) { $('an-state').textContent = 'Analitika nije dostupna (baza još nema funkcije iz scripts/sql/savjetnik_analitika.sql).'; return; }
+        var m = res.d.metrike;
+        $('an-state').hidden = true;
+        $('an-body').hidden = false;
+        $('an-razgovori').textContent = num(m.razgovori_zapoceti);
+        $('an-sazeci').textContent = num(m.sazeci_generirani);
+        $('an-kontakti').textContent = num(m.kontakti.poslano_uz_privolu);
+        $('an-lead').textContent = num(m.ai_procjena.kvalificirani_leadovi);
+        $('an-tokeni').textContent = num(m.tokeni.ukupno);
+        var usd = function (v) { return v === null || v === undefined ? '–' : '$' + Number(v).toFixed(4); };
+        $('an-trosak').textContent = 'Ukupno ' + usd(m.trosak.ukupno_usd) + ' · po razgovoru ' + usd(m.trosak.po_razgovoru_usd) +
+          ' · po AI-kvalificiranom leadu ' + usd(m.trosak.po_kvalificiranom_leadu_usd) + ' · po stvarnom kontaktu ' + usd(m.trosak.po_potvrdenom_kontaktu_usd);
+        var key = function (it) { return it.kljuc.replace(/_/g, ' '); };
+        fillList('an-problemi', m.najcesci_problemi, key);
+        fillList('an-industrije', m.industrije, key);
+        fillList('an-tehnologije', m.tehnologije_i_integracije, key);
+        fillList('an-faze', Object.keys(m.odustajanja_po_fazama).map(function (k) { return { kljuc: k, broj: m.odustajanja_po_fazama[k] }; }), key);
+        fillList('an-neodgovorena', m.neodgovorena_pitanja.najnovija, function (it) { return (it.pitanje || '(bez teksta)') + ' [' + (it.razlog || '') + ']'; });
+        fillList('an-prijedlozi', res.d.prijedlozi_znanja.stavke, function (it) { return it.tekst; });
+      })
+      .catch(function () { $('an-state').textContent = 'Analitika nije dostupna.'; });
+  }
 
   load();
 })();

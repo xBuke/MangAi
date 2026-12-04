@@ -4,6 +4,7 @@
  * POST /api/admin { akcija: "prijava", lozinka }  → postavlja kolačić sesije
  * POST /api/admin { akcija: "odjava" }            → briše kolačić
  * GET  /api/admin?dana=30                         → statistika i zadnja pitanja (uz valjanu sesiju)
+ * GET  /api/admin?pogled=analitika&dana=30        → analitika savjetnika i prijedlozi znanja na čekanju (uz valjanu sesiju)
  *
  * Podatke čita Supabase funkcija pregled_chat_upita (scripts/sql/pregled_chat_upita.sql)
  * s tokenom za čitanje; preglednik nikad ne vidi ni token ni ključeve.
@@ -16,6 +17,8 @@
  */
 
 const crypto = require('crypto');
+const { fetchAnalyticsRows } = require('./_savjetnik/analytics-store');
+const { computeMetrics } = require('./_savjetnik/metrics');
 
 const COOKIE = 'mangai_admin';
 const SESSION_DAYS = 14;
@@ -165,6 +168,18 @@ module.exports = async function handler(req, res) {
     if (!CFG.url || !CFG.key || !CFG.readToken) return send(res, 503, { error: 'nije_postavljeno' });
     const q = new URL(req.url, 'https://mangai.hr').searchParams;
     const dana = Math.min(365, Math.max(1, parseInt(q.get('dana'), 10) || 30));
+    if (q.get('pogled') === 'analitika') {
+      try {
+        const raw = await fetchAnalyticsRows({ env: process.env, days: dana });
+        return send(res, 200, {
+          metrike: computeMetrics((raw && raw.redovi) || [], { days: dana }),
+          prijedlozi_znanja: { status: 'na_cekanju', stavke: (raw && raw.prijedlozi) || [] }
+        });
+      } catch (e) {
+        console.error('analitika nije uspjela:', e && e.message);
+        return send(res, 502, { error: 'baza' });
+      }
+    }
     const r = await fetchStats(dana);
     if (r.error) return send(res, 502, { error: r.error });
     return send(res, 200, r.data);

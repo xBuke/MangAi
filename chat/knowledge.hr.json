@@ -34,7 +34,7 @@
     },
     {
       "q": "Radite li s javnim naručiteljima?",
-      "a": "Da. Javljamo se na pozive za dostavu ponuda i natječaje u EOJN RH, izdajemo e-račune, a naručitelj dobiva izvorni kod i dokumentaciju. Web stranice radimo u skladu sa Zakonom o pristupačnosti mrežnih stranica (WCAG 2.1 AA). Poziv možete poslati na marko@mangai.hr.",
+      "a": "Da. Javljamo se na pozive za dostavu ponuda i natječaje u EOJN RH, a naručitelj dobiva izvorni kod i dokumentaciju. E-račun i ostali ugovorni uvjeti dogovaraju se uz ponudu. Web stranice radimo u skladu sa Zakonom o pristupačnosti mrežnih stranica (WCAG 2.1 AA). Poziv možete poslati na marko@mangai.hr.",
       "tags": [
         "javni",
         "nabava",
@@ -58,7 +58,7 @@
     },
     {
       "q": "Je li to sigurno za podatke?",
-      "a": "Koristim hosting i servise u EU kad god je moguće, a kad sustav obrađuje osobne podatke, potpisujemo ugovor o obradi podataka u skladu s GDPR-om. Vi ostajete vlasnik podataka.",
+      "a": "Koristim hosting i servise u EU kad god je moguće, a ako sustav obrađuje osobne podatke, ugovor o obradi podataka dogovara se uz ponudu, ovisno o projektu. Vi ostajete vlasnik podataka.",
       "tags": [
         "gdpr",
         "sigurnost",
@@ -97,8 +97,8 @@
       ]
     },
     {
-      "q": "Imate li primjere izrađenih stranica?",
-      "a": "Da. MangAI je izradio stranice za obiteljsku vinariju **Vina Govorko**, **Vinarija Điko** i **Orguljarstvo Kvaternik**, a sudjelovao je u dizajnu i izradi stranice **Light a Nation** (lightanation.com). Pogledajte ih na stranici [Primjeri](/primjeri/#izradene-stranice).",
+      "q": "Imate li primjere?",
+      "a": "Imena klijenata ne navodimo u savjetniku. Na stranici [Primjeri](/primjeri/) možete isprobati ogledne AI asistente po djelatnostima; to su primjeri, a ne isporučena rješenja. Za pitanja o prethodnom radu obratite se MangAI-ju putem obrasca na [Kontakt](/kontakt/).",
       "tags": [
         "reference",
         "referenci",
@@ -106,14 +106,7 @@
         "izradene stranice",
         "izradenih stranica",
         "prethodni rad",
-        "dosadasnji radovi",
-        "vina govorko",
-        "govorko",
-        "diko",
-        "vinarija diko",
-        "kvaternik",
-        "light a nation",
-        "lightanation"
+        "dosadasnji radovi"
       ]
     }
   ],
@@ -123,7 +116,7 @@
     "Radite li s javnim naručiteljima?",
     "Što mora imati web stranica općine?",
     "Kako izgleda suradnja?",
-    "Imate li primjere izrađenih stranica?"
+    "Imate li primjere?"
   ],
   "flows": {
     "savjetnik": {
@@ -194,7 +187,7 @@
         {
           "id": "rec_web",
           "messages": [
-            "Predlažem brzu stranicu prilagođenu mobitelu, s jasnim pozivom na kontakt i obrascem ili rezervacijom. Uključeni su osnovni SEO, povezivanje s Google profilom i kratka obuka za uređivanje. Manja stranica obično je gotova za dva do četiri tjedna. Primjere izrađenih stranica (Vina Govorko, Vinarija Điko, Orguljarstvo Kvaternik, Light a Nation) možete pogledati na stranici [Primjeri](/primjeri/#izradene-stranice)."
+            "Predlažem brzu stranicu prilagođenu mobitelu, s jasnim pozivom na kontakt i obrascem ili rezervacijom. Uključeni su osnovni SEO, povezivanje s Google profilom i kratka obuka za uređivanje. Manja stranica obično je gotova za dva do četiri tjedna. Ogledne primjere možete pogledati na stranici [Primjeri](/primjeri/)."
           ],
           "soft_cta": true
         },
@@ -236,7 +229,7 @@
         {
           "id": "rec_gov_web",
           "messages": [
-            "Izrađujemo stranice u skladu sa Zakonom o pristupačnosti mrežnih stranica (WCAG 2.1 AA), s izjavom o pristupačnosti i sustavom za uređivanje za djelatnike. Nakon predaje dobivate izvorni kod, dokumentaciju i e-račun."
+            "Izrađujemo stranice u skladu sa Zakonom o pristupačnosti mrežnih stranica (WCAG 2.1 AA), s izjavom o pristupačnosti i sustavom za uređivanje za djelatnike. Nakon predaje dobivate izvorni kod i dokumentaciju; e-račun i ostali uvjeti dogovaraju se uz ponudu."
           ],
           "soft_cta": true,
           "soft_cta_question": "Želite li da vam pošaljemo prijedlog ili ponudu za jednostavnu nabavu?"
@@ -252,7 +245,7 @@
         {
           "id": "rec_gov_eservices",
           "messages": [
-            "Digitalni obrasci i prijave koje stižu ravno u ured: prijave na natječaje i programe, komunalne prijave, rezervacije prostora. Podaci ostaju na hostingu u EU, uz ugovor o obradi podataka."
+            "Digitalni obrasci i prijave koje stižu ravno u ured: prijave na natječaje i programe, komunalne prijave, rezervacije prostora. Podaci ostaju na hostingu u EU kad god je moguće; ugovor o obradi podataka dogovara se uz ponudu."
           ],
           "soft_cta": true,
           "soft_cta_question": "Želite li da vam pošaljemo prijedlog ili ponudu za jednostavnu nabavu?"

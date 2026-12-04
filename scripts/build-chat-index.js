@@ -51,6 +51,15 @@ const SOURCES = {
   ]
 };
 
+/* Stranice koje se navode u popisu poveznica, ali im se sadržaj ne indeksira (reference i primjeri). */
+const LINK_ONLY = new Set(['primjeri/index.html']);
+
+/* Javna baza znanja (Markdown) ulazi u indeks kao zasebni odlomci bez adrese stranice. */
+const KNOWLEDGE_MD = path.join(ROOT, 'content', 'savjetnik', 'baza-znanja.md');
+
+/* Matični broj obrta i slični identifikatori ne smiju u sadržaj koji savjetnik dobiva. */
+const SENSITIVE_LINE = /(\bMBO\b|matični broj|craft registration number)/i;
+
 const SKIP_FILES = new Set(['index.html', 'post.html']); // unutar blog/ mapa: popis članaka i stari preusmjerivač
 
 function expand(pattern) {
@@ -130,7 +139,7 @@ function extract(html) {
     if (line.startsWith('\u0001')) {
       if (current.lines.length || current.heading) sections.push(current);
       current = { heading: clean(line.slice(1)), lines: [] };
-    } else if (line && line !== '-') {
+    } else if (line && line !== '-' && !SENSITIVE_LINE.test(line)) {
       current.lines.push(line);
     }
   });
@@ -184,6 +193,7 @@ function build(lang) {
     const { title, description, sections } = extract(html);
     const url = toUrl(file);
     pages.push({ url, title, description });
+    if (LINK_ONLY.has(file)) return;
     chunkSections(sections).forEach((c) => {
       chunks.push({ url, title, heading: c.heading, text: c.text });
     });
@@ -196,9 +206,32 @@ function build(lang) {
   console.log('chat/site-index.' + lang + '.json: ' + pages.length + ' stranica, ' + chunks.length + ' odlomaka, ' + Math.round(chars / 1000) + 'k znakova');
 }
 
+/* Dijeli baza-znanja.md po naslovima druge razine u odlomke za pretragu. */
+function buildKnowledge() {
+  const md = fs.readFileSync(KNOWLEDGE_MD, 'utf8');
+  const chunks = [];
+  let section = '';
+  let sub = '';
+  let lines = [];
+  const flush = () => {
+    const text = lines.filter((l) => l.trim().startsWith('- ')).map((l) => l.trim()).join('\n');
+    if (text && section) chunks.push({ url: null, title: 'Baza znanja', heading: [section, sub].filter(Boolean).join(' / '), text });
+    lines = [];
+  };
+  md.split('\n').forEach((line) => {
+    if (/^## /.test(line)) { flush(); section = line.slice(3).trim(); sub = ''; }
+    else if (/^### /.test(line)) { flush(); sub = line.slice(4).trim(); }
+    else lines.push(line);
+  });
+  flush();
+  fs.writeFileSync(path.join(OUT_DIR, 'baza-znanja.json'), JSON.stringify({ chunks }) + '\n');
+  console.log('chat/baza-znanja.json: ' + chunks.length + ' odlomaka');
+}
+
 if (require.main === module) {
   build('hr');
   build('en');
+  buildKnowledge();
 }
 
-module.exports = { build };
+module.exports = { build, buildKnowledge };

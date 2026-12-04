@@ -80,7 +80,7 @@
 
   /* ---------- Hero: mreža kockica koje se pale pod mišem ---------- */
   var gridEl = $('[data-grid]');
-  if (gridEl) initGrid(gridEl, '.hero-row');
+  if (gridEl) initGrid(gridEl, '.hero-row, [data-hole]');
   $$('.page-hero').forEach(function (el) { initGrid(el, '.wrap > *'); });
 
   function initGrid(el, holeSel) {
