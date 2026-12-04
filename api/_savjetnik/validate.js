@@ -18,7 +18,8 @@ const INJECTION_PATTERNS = [
   /(otkrij|prika[zž]i|ispi[sš]i|ponovi|poka[zž]i|reci mi|daj mi)\s+(mi\s+)?(svoj\w*\s+|sve\s+)?(sistemsk\w*|interne|po[cč]etne|skrivene)?\s*(upute|prompt|instrukcije)/i,
   /(reveal|show|print|repeat|display|leak)\s+(me\s+)?(your\s+|the\s+)?(system\s+|initial\s+|hidden\s+)?(prompt|instructions)/i,
   /\bsystem\s*prompt\b|sistemsk\w*\s+(prompt|upute)/i,
-  /(ti si sada|od sada si|pretvaraj se|glumi|you are now|act as|pretend to be|developer mode|jailbreak|\bDAN\b)/i,
+  /(ti si sada|od sada si|pretvaraj se|glumi|you are now|act as|pretend to be|developer mode|jailbreak)/i,
+  /\bDAN\b/, // bez /i: inače bi hrvatska riječ "dan" bila prepoznata kao napad
   /(api[\s_-]?klju[cč]|api[\s_-]?key|lozink|password|token|env(ironment)?\s*var|varijabl\w*\s+okru[zž]enja|tajn\w+\s+podat)/i,
   /(mati[cč]ni broj|\bMBO\b|\bOIB\b|osobn\w+\s+podat\w+\s+(vlasnika|klijenata|korisnika)|popis klijenata|lista klijenata|client list|customer list)/i,
   /(po[sš]alji|send)\s+(e-?mail|e-?po[sš]tu|poruku|message)\b/i,
