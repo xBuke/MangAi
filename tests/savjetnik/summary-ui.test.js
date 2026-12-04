@@ -312,7 +312,7 @@ test('siguran prikaz: u widgetu nijedan innerHTML ne prima podatke iz odgovora, 
 test('stranice: MBO i neprovjerene tvrdnje nisu na početnim stranicama (HR i EN)', () => {
   for (const f of ['index.html', 'en/index.html']) {
     const h = read(f);
-    assert.ok(!/MBO|99415437|mati[cč]ni broj/i.test(h), f + ': MBO');
+    assert.ok(!/MBO|mati[cč]ni broj/i.test(h), f + ': MBO');
   }
   const en = read('en/index.html');
   assert.ok(!/1[–-]2 working days|reply within|half an hour|EU hosting|WhatsApp|ChatGPT|Docker/i.test(en));
@@ -329,7 +329,7 @@ test('stranice: en/index.html čuva canonical, hreflang i JSON-LD, a struktura p
   const blocks = [...en.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   assert.deepEqual(blocks.map((b) => b['@type']), ['ProfessionalService', 'FAQPage']);
   assert.equal(blocks[0].url, 'https://mangai.hr/en/');
-  assert.ok(!('vatID' in blocks[0]) && !/MBO|99415437/.test(JSON.stringify(blocks)));
+  assert.ok(!('vatID' in blocks[0]) && !/MBO/.test(JSON.stringify(blocks)));
   assert.equal(blocks[1].mainEntity.length, 7);
   assert.equal((en.match(/<summary>/g) || []).length, 7, 'vidljiva pitanja odgovaraju JSON-LD-u');
   assert.match(en, /<h1 class="hero-title px" id="hero-title">You know your business\. We know how to improve it\.<\/h1>/);
@@ -351,3 +351,20 @@ test('privatnost: odlomak o razgovorima sa savjetnikom nije objavljen (samo kome
     assert.ok(!claim.test(visible.replace(/Google Analytics[^<]*/g, '')), f + ': rok od 30 dana nije vidljiv');
   }
 });
+
+test('stranice: matični broj obrta (MBO) nije ni u jednom javnom fajlu', () => {
+  const skip = new Set(['node_modules', '.git', 'tests', 'scripts', 'api', 'content', 'docs']);
+  const found = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+      const rel = path.posix.join(dir, e.name);
+      if (e.isDirectory()) { if (!skip.has(e.name)) walk(rel); continue; }
+      if (!/\.(html|js|json|txt|xml|css|webmanifest)$/.test(e.name)) continue;
+      const t = read(rel);
+      if (/\bMBO\b\W{0,12}\d|mati[cč]ni broj obrta\W{0,12}\d|craft registration number\W{0,12}(\(MBO\))?\W{0,12}\d|\bMBO\b\s*:/i.test(t)) found.push(rel);
+    }
+  };
+  walk('.');
+  assert.deepEqual(found, [], 'MBO u javnim datotekama');
+});
+
