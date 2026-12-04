@@ -5,7 +5,7 @@ const { MODELS } = require('../../api/_savjetnik/config');
 
 /* Imena koja se nikad ne smiju pojaviti u uputama, indeksu i bazi znanja (dio je izmišljen, služi kao provjera). */
 const CLIENT_NAMES = ['Govorko', 'Vinarija Primjerak', 'Hotel Testni'];
-const MBO = '99415437';
+const MBO = '12345678';
 
 const user = (content) => ({ role: 'user', content });
 const body = (messages, extra) => Object.assign({ messages, lang: 'hr', page: '/', sesija: 'testsesija01' }, extra || {});
