@@ -289,6 +289,28 @@ const anthropic = {
   }
 };
 
+/**
+ * Opći poziv Claude API-ja izvan Messages (Managed Agents, Files): ista prijava kao za modele.
+ * o: { method, body, beta, raw, timeoutMs, oidcToken }. Vraća JSON (ili Buffer uz raw). Greške su ProviderError.
+ */
+async function anthropicRequest(path, o) {
+  o = o || {};
+  try {
+    const auth = await anthropicAuth(o);
+    const headers = Object.assign({ 'anthropic-version': A_VERSION() }, o.beta ? { 'anthropic-beta': o.beta } : {},
+      o.body !== undefined ? { 'content-type': 'application/json' } : {}, auth);
+    const r = await fetch(A_API + path, { method: o.method || (o.body !== undefined ? 'POST' : 'GET'), headers,
+      body: o.body !== undefined ? JSON.stringify(o.body) : undefined, signal: AbortSignal.timeout(o.timeoutMs || 20000) });
+    if (r.status === 401) cachedAccess = null;
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      throw fromStatus(r.status, d && d.error && d.error.type, d && d.error && d.error.message, num(r.headers.get('retry-after')));
+    }
+    if (o.raw) return Buffer.from(await r.arrayBuffer());
+    return await r.json().catch(() => ({}));
+  } catch (e) { throw fromThrown(e); }
+}
+
 /* ------------------------------------------------------------------ OpenAI (opcionalno; bez ključa ostaje isključen) */
 
 function flatten(messages) {
@@ -380,4 +402,4 @@ function estimate(m, promptBytes, maxTokens) {
 
 const adapters = { anthropic, openai };
 
-module.exports = { adapters, ProviderError, cost, estimate, anthropicMode };
+module.exports = { adapters, ProviderError, cost, estimate, anthropicMode, anthropicRequest };

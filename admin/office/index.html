@@ -307,11 +307,12 @@ details>summary::-webkit-details-marker{display:none}
 const API = '/api/admin/office';
 const $ = (id) => document.getElementById(id);
 const ROOT = document.documentElement;
-const KIND = { question: 'pitanje', review_request: 'traži reviziju', challenge: 'osporava', subtask: 'podzadatak', opinion: 'mišljenje', review: 'revizija', result: 'rezultat', answer: 'odgovor', plan: 'plan', approval: 'traži odobrenje' };
-const TASK_KINDS = [['route', 'raspodjela'], ['plan', 'plan'], ['chat', 'izravni odgovor'], ['opinion', 'mišljenje'], ['review', 'revizija'], ['synthesis', 'objedinjavanje'], ['subtask', 'podzadatak'], ['answer', 'odgovor kolegi'], ['daily', 'dnevni izvještaj'], ['critical', 'uz !vazno']];
+const KIND = { question: 'pitanje', review_request: 'traži reviziju', challenge: 'osporava', subtask: 'podzadatak', opinion: 'mišljenje', review: 'revizija', result: 'rezultat', answer: 'odgovor', plan: 'plan', approval: 'traži odobrenje', exec: 'izvršenje' };
+const TASK_KINDS = [['route', 'raspodjela'], ['plan', 'plan'], ['chat', 'izravni odgovor'], ['opinion', 'mišljenje'], ['review', 'revizija'], ['synthesis', 'objedinjavanje'], ['subtask', 'podzadatak'], ['answer', 'odgovor kolegi'], ['daily', 'dnevni izvještaj'], ['exec', 'izvršenje u sandboxu'], ['critical', 'uz !vazno']];
 const ST = { BACKLOG: ['na čekanju', 'mut'], QUEUED: ['u redu', 'act'], IN_PROGRESS: ['radi', 'act'], WAITING_FOR_AGENT: ['čeka kolegu', 'info'], WAITING_FOR_APPROVAL: ['čeka tvoje odobrenje', 'info'],
   BLOCKED: ['blokiran', 'bad'], REVIEW: ['na reviziji', 'info'], COMPLETED: ['gotovo', 'ok'], FAILED: ['nije uspio', 'bad'], CANCELLED: ['zaustavljen', 'mut'],
   PENDING: ['čeka tebe', 'act'], APPROVED: ['odobreno', 'ok'], REJECTED: ['odbijeno', 'bad'] };
+const EX = { starting: ['pokreće se', 'act'], running: ['radi', 'act'], budget: ['stalo na budžetu', 'bad'], stopping: ['zaustavlja se', 'info'], done: ['završeno', 'ok'], failed: ['nije uspjelo', 'bad'], stopped: ['zaustavljeno', 'mut'] };
 const LINK = { idle: ['nije spojeno', 'info'], ok: ['spojeno', 'ok'], missing: ['nedostaje', 'bad'], error: ['ne radi', 'bad'], pending: ['čeka prvu provjeru', 'info'], unavailable: ['nije u ovoj fazi', 'mut'] };
 let S = null, M = [], lastId = 0, tab = 'chat', viewTab = null, busy = 0, timer = null, sending = false, check = null, idleUntil = 0;
 let shown = 0, lastDay = '', stick = true, pinned = true, offline = false, taskFilter = null, loading = null, again = null, openSec = null, tray = null, toastTimer = null, viewSig = '';
@@ -466,7 +467,7 @@ function renderChrome() {
 /* ---------- razgovor: poruke se dodaju, ne crtaju iznova, pa čitanje i pomicanje ostaju mirni ---------- */
 /* Kad na poruku odgovara više agenata pa slijedi objedinjeni odgovor, pojedinačni prilozi su međukorak:
    prikazuju se skraćeno (TL;DR), a puni tekst ima objedinjeni odgovor. */
-const midTurn = (m) => m.kind !== 'result' && S.tasks.some((t) => t.turn_id === m.turn_id && t.kind === 'synthesis');
+const midTurn = (m) => m.kind === 'exec' || (m.kind !== 'result' && S.tasks.some((t) => t.turn_id === m.turn_id && t.kind === 'synthesis')); // koraci izvršenja i prilozi kolega su međukoraci, ne završni odgovor
 
 function node(m, old) {
   if (m.author === 'user') {
@@ -568,7 +569,39 @@ function viewTasks() {
         isOpen(t) ? el('button', { class: 'btn sm', type: 'button', text: 'Zaustavi', onclick: () => command('/stop ' + t.id) }) : null,
         ['BLOCKED', 'FAILED', 'CANCELLED'].includes(t.status) ? el('button', { class: 'btn sm', type: 'button', text: 'Ponovi', onclick: () => command('/retry ' + t.id) }) : null) : null);
   });
-  return [el('h2', { text: 'Zadaci' }), seg, ...(cards.length ? cards : [el('p', { class: 'note', text: filter === 'open' ? 'Nema otvorenih zadataka. Novi nastaje čim pošalješ poruku u Razgovoru.' : 'Još nema zadataka.' })])];
+  return [el('h2', { text: 'Zadaci' }), ...execCards(), seg, ...(cards.length ? cards : [el('p', { class: 'note', text: filter === 'open' ? 'Nema otvorenih zadataka. Novi nastaje čim pošalješ poruku u Razgovoru.' : 'Još nema zadataka.' })])];
+}
+
+/* ---------- izvršne sesije (sandbox s terminalom) ---------- */
+async function execOp(op, id) {
+  try { const r = await call({ akcija: 'izvrsenje', op, id }); if (r.poruka) toast(r.poruka.length > 260 ? r.poruka.slice(0, 260) + '…' : r.poruka); await load(); renderView(true); return r; }
+  catch (e) { toast('Nije uspjelo: ' + e.message, true); }
+}
+function execCards() {
+  const list = (S.exec || []).filter((e) => ['starting', 'running', 'budget', 'stopping'].includes(e.status) || Date.now() - Date.parse(e.created_at) < 7 * 864e5).slice(0, 6);
+  if (!list.length) return [];
+  return [el('details', { class: 'sec', 'data-key': 'izvrsenja', open: openSec === 'izvrsenja' || list.some((e) => ['starting', 'running', 'budget', 'stopping'].includes(e.status)) },
+    el('summary', {}, el('span', { text: 'Izvršenja' }), el('small', { text: list.filter((e) => ['starting', 'running'].includes(e.status)).length ? 'radi' : list.length + ' nedavno' })),
+    el('div', { class: 'in' }, ...list.map((e) => {
+      const u = e.usage || {}, live = ['starting', 'running'].includes(e.status), r = e.result || {};
+      const out = el('div', { class: 'out', hidden: true });
+      return el('div', { class: 'card' },
+        el('div', { class: 'line' }, pill(EX, e.status), el('span', { class: 'meta', text: 'zadatak #' + e.task_id + ' · ' + who(e.agent_id) }),
+          el('span', { class: 'sp meta', text: usd(e.cost_usd) + ' od ' + usd(e.budget_usd) })),
+        el('h3', { text: e.repo }),
+        el('div', { class: 'meta', text: [e.model, e.started_at ? 'početak ' + when(e.started_at) : 'upisano ' + when(e.created_at), live && e.deadline_at ? 'najkasnije do ' + when(e.deadline_at) : e.finished_at ? 'kraj ' + when(e.finished_at) : null,
+          u.seconds ? 'rad ' + Math.round(u.seconds) + ' s' : null, u.input !== undefined ? 'ulaz ' + kilo(u.input) + ' · izlaz ' + kilo(u.output) + (u.cacheRead ? ' · iz keša ' + kilo(u.cacheRead) : '') : null,
+          u.searches ? 'web pretrage ' + u.searches : null, e.stop_reason === 'time_limit' ? 'prekinuto zbog vremena' : null].filter(Boolean).join(' · ') }),
+        r.files ? el('div', { class: 'meta', text: r.files.length ? 'Izmjene: ' + r.files.map((f) => f.path).join(', ') + (r.checks ? ' · provjera u zapisu: ' + r.checks : ' · BEZ provjere u zapisu') : (r.handoff ? 'Bez izmjena koda.' : 'Rezultat nije predan.') }) : null,
+        e.error ? el('div', { class: 'err', text: e.error }) : null,
+        e.pr ? el('div', { class: 'meta' }, 'PR: ', el('a', { href: e.pr.url, target: '_blank', rel: 'noopener noreferrer', text: '#' + e.pr.number + ' (' + e.pr.branch + ')' })) : null,
+        out,
+        el('div', { class: 'acts' },
+          live || e.status === 'budget' ? el('button', { class: 'btn sm', type: 'button', text: 'Zaustavi', onclick: () => execOp('stop', e.id) }) : null,
+          ['budget', 'failed', 'stopped'].includes(e.status) ? el('button', { class: 'btn pri sm', type: 'button', text: e.status === 'budget' ? 'Nastavi (novi budžet)' : 'Pokreni ponovno', onclick: () => execOp('nastavi', e.id) }) : null,
+          e.status === 'done' && r.files && r.files.length && !e.pr ? el('button', { class: 'btn pri sm', type: 'button', text: 'Otvori odobrenje', onclick: () => setTab('approvals') }) : null,
+          e.pr ? el('button', { class: 'btn sm', type: 'button', text: 'Stanje pregleda (Vercel)', onclick: async () => { const x = await call({ akcija: 'izvrsenje', op: 'pregled', id: e.id }).catch((er) => ({ poruka: er.message })); out.textContent = x.poruka || ''; out.hidden = false; } }) : null));
+    })))];
 }
 
 /* ---------- trošak ---------- */
@@ -585,7 +618,7 @@ function viewCost() {
       max ? el('div', { class: 'bar' + (p >= 90 ? ' bad' : p >= 75 ? ' warn' : '') }, el('i', { style: 'width:' + (v > 0 ? Math.max(p, 2) : 0) + '%' })) : null); };
   return [el('h2', { text: 'Trošak' }),
     el('div', { class: 'meters' }, meter('Danas', u.day, L.daily_usd), meter('Tjedan', u.week), meter('Mjesec', u.month, L.monthly_usd)),
-    el('p', { class: 'note', text: 'Procjena ureda: stvarni tokeni iz odgovora API-ja pomnoženi cijenom upisanom pod Više. Službeni obračun je u Claude Consoleu. Jedan zadatak smije potrošiti najviše $' + L.task_usd + '; poziv koji bi probio limit se ne šalje.' }),
+    el('p', { class: 'note', text: 'Procjena ureda: stvarni tokeni iz odgovora API-ja pomnoženi cijenom upisanom pod Više. Službeni obračun je u Claude Consoleu. Jedan zadatak smije potrošiti najviše $' + L.task_usd + '; poziv koji bi probio limit se ne šalje. Izvršne sesije (anthropic-managed) knjiže se po cjeniku pružatelja: tokeni, keš, vrijeme rada sandboxa i web pretrage; dok sesija radi, računa se cijeli njezin strop.' }),
     u.uncertain ? el('div', { class: 'card' }, el('div', { class: 'err', text: 'Poziva nepoznatog ishoda: ' + u.uncertain + '. Njihova rezervacija računa se kao potrošena dok je ne oslobodiš (provjeri u Claude Consoleu).' }),
       el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Oslobodi rezervacije', onclick: () => post({ akcija: 'uskladi' }) }))) : null,
     usageSec('ca', 'Po agentu', u.by_agent, true), usageSec('cm', 'Po modelu', u.by_model), usageSec('cp', 'Po projektu', u.by_project), usageSec('ct', 'Najskuplji zadaci', u.by_task),
@@ -630,11 +663,17 @@ function viewMore() {
   const T = S.tools || {};
   const webOn = el('input', { type: 'checkbox', checked: T.web_search !== false });
   const reposBox = el('textarea', { rows: 3, value: (T.repos || []).join('\n'), placeholder: 'npr. xBuke/MangAi (jedan po retku)' });
+  const execOn = el('input', { type: 'checkbox', checked: T.exec !== false });
+  const execBox = el('textarea', { rows: 2, value: (T.exec_repos || []).join('\n'), placeholder: 'npr. xBuke/MangAi (jedan po retku)' });
   const toolBox = el('details', { class: 'fold', 'data-key': 'alati' }, el('summary', { text: 'Postavke alata' }),
     el('label', { style: 'color:var(--text);font-size:16px' }, webOn, 'Web pretraga (oko 1 cent po pretrazi)'),
     el('label', { text: 'Repozitoriji koje agenti smiju čitati i predlagati izmjene (uz bazu znanja)' }), reposBox,
     el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Izmjena koda uvijek prvo čeka tvoje odobrenje; pull request s Markdownom u bazi znanja otvara se odmah. Ništa se ne spaja u glavnu granu.' }),
-    el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Spremi alate', onclick: () => post({ akcija: 'alati', web_search: webOn.checked, repos: reposBox.value.split('\n').map((x) => x.trim()).filter(Boolean) }, 'veze') })));
+    el('label', { style: 'color:var(--text);font-size:16px;margin-top:14px' }, execOn, 'Izvršenje u sandboxu (terminal, ovisnosti, build, testovi)'),
+    el('label', { text: 'Repozitoriji koje izvršni agent smije klonirati' }), execBox,
+    el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Izvršni agent radi u izoliranom okruženju kod Anthropica: nema pristup produkciji, bazama ni tajnama i ne može sam objaviti izmjene. Baza znanja se nikad ne klonira. Ne upisuj repozitorije sa stvarnim podacima klijenata. Privatni repozitorij traži OFFICE_GITHUB_EXEC_TOKEN (samo čitanje). Strop po sesiji je pod Budžet i ograničenja.' }),
+    el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Spremi alate', onclick: () => post({ akcija: 'alati', web_search: webOn.checked, repos: reposBox.value.split('\n').map((x) => x.trim()).filter(Boolean),
+      exec: execOn.checked, exec_repos: execBox.value.split('\n').map((x) => x.trim()).filter(Boolean) }, 'veze') })));
   const checkOut = !check ? null : el('div', { class: 'out', text: check.error ? 'Provjera nije uspjela: ' + check.error : [
     'Anthropic: ' + (check.anthropic.mode ? (check.anthropic.ok ? 'radi' : 'ne radi. ' + check.anthropic.error) : 'nije postavljen'),
     'Baza znanja: ' + (check.github.status === 'ready' ? 'čita se, ' + check.github.files + ' dokumenata' : check.github.status === 'not_configured' ? 'token nije postavljen'
@@ -642,6 +681,7 @@ function viewMore() {
     check.github.core_missing && check.github.core_missing.length ? 'Nedostaju temeljni dokumenti: ' + check.github.core_missing.join(', ') : null,
     check.anthropic.models ? 'Modeli: ' + check.anthropic.models.map((m) => m.model + (m.available ? ' ✓' : ' ✗ nije na popisu')).join(', ') : null,
     ...(check.agents || []).map(a => 'Agent ' + a.name + ': ' + a.provider + (a.enabled ? '' : ' (isključen)')),
+    ...(check.capabilities || []).map((c) => c.name + ' smije: ' + (c.on.join(', ') || 'ništa') + (c.off.length ? ' | ne može: ' + c.off.join('; ') : '')),
     ...Object.values(check.mail || {}).filter((m) => m.configured).map((m) => m.label + ': ' + (m.connected ? 'spojen ' + m.email : 'nije spojen')),
     ...(check.repos || []).map((r) => 'GitHub ' + r.repo + ': ' + (r.ok ? (r.isPrivate ? 'privatan' : 'JAVAN') + (r.push ? ', pisanje dopušteno' : ', samo čitanje') : 'token ga ne vidi'))].filter(Boolean).join('\n') });
   const links = sec('veze', 'Veze', broken ? broken + ' ne radi' : 'osnovno radi', ...live.map(row),
@@ -663,7 +703,8 @@ function viewMore() {
     field('Po zadatku (USD)', 'task_usd', L.task_usd, { inputMode: 'decimal' }), field('Krugova rasprave', 'debate_rounds', L.debate_rounds, { inputMode: 'numeric' }),
     field('Istodobnih zadataka', 'max_parallel', L.max_parallel, { inputMode: 'numeric' }), field('Poziva po zadatku', 'max_iterations', L.max_iterations, { inputMode: 'numeric' }),
     field('Dubina prosljeđivanja', 'max_depth', L.max_depth, { inputMode: 'numeric' }), field('Pitanja kolegama', 'max_delegations', L.max_delegations, { inputMode: 'numeric' }),
-    field('Zadataka po poruci', 'max_turn_tasks', L.max_turn_tasks, { inputMode: 'numeric' }));
+    field('Zadataka po poruci', 'max_turn_tasks', L.max_turn_tasks, { inputMode: 'numeric' }),
+    field('Izvršna sesija, strop (USD)', 'exec_usd', L.exec_usd === undefined ? 1 : L.exec_usd, { inputMode: 'decimal' }), field('Izvršna sesija, najviše minuta', 'exec_minutes', L.exec_minutes === undefined ? 20 : L.exec_minutes, { inputMode: 'numeric' }));
   const limits = sec('limiti', 'Budžet i ograničenja', '$' + L.daily_usd + ' dnevno', limBox,
     el('div', { class: 'acts' }, el('button', { class: 'btn pri sm', type: 'button', text: 'Spremi ograničenja', onclick: () => post({ akcija: 'postavke', limits: collect(limBox) }, 'limiti') })));
 
@@ -672,13 +713,16 @@ function viewMore() {
     ...(S.agents.some(a => a.provider !== 'anthropic') ? [el('button', { class: 'btn sm', type: 'button', text: 'Sve agente prebaci na Anthropic', onclick: () => post({ akcija: 'anthropic_team' }, 'agenti') })] : []),
     ...S.agents.map((a) => {
     const tiers = el('div', { class: 'grid2' }, ...TASK_KINDS.map(([k, name]) => el('div', {}, el('label', { text: name }),
-      el('select', { 'data-t': k }, ...['economy', 'standard', 'premium'].map((t) => el('option', { value: t, text: t, selected: (a.tiers[k] || (k === 'critical' ? 'premium' : a.tiers.default || 'standard')) === t }))))));
+      el('select', { 'data-t': k }, ...['economy', 'standard', 'premium'].map((t) => el('option', { value: t, text: t, selected: (a.tiers[k] || (k === 'critical' ? 'premium' : k === 'exec' ? 'standard' : a.tiers.default || 'standard')) === t }))))));
     const prompt = el('textarea', { rows: 8, value: a.system_prompt, maxLength: 12000 });
     const on = el('input', { type: 'checkbox', checked: a.enabled });
     const out = el('input', { value: a.max_output_tokens, inputMode: 'numeric' });
     const bud = el('input', { value: a.monthly_budget_usd === null ? '' : a.monthly_budget_usd, placeholder: 'bez posebnog limita', inputMode: 'decimal' });
     return el('details', { class: 'sub-sec', 'data-key': 'a-' + a.id }, el('summary', {}, el('i', { style: '--c:' + color(a) }), a.name, el('span', { class: 'meta', text: a.enabled ? a.role + ' · ' + a.provider : 'isključen · ' + a.provider })),
       el('label', { style: 'color:var(--text);font-size:16px' }, on, 'Uključen'),
+      (() => { const c = (S.capabilities || []).find((x) => x.id === a.id); const LV = { READ: 'čita', APPROVAL: 'uz tvoje odobrenje', EXECUTE: 'izvršava' };
+        return c ? el('div', { style: 'margin:10px 0 4px' }, el('label', { text: 'Stvarno dostupne ovlasti (izvedeno iz alata koje agent dobiva)' }),
+          ...c.list.map((x) => el('div', { class: 'rowi' }, el('div', { class: 'k' }, el('div', { text: x.name }), el('div', { class: 'sub', text: (x.on ? LV[x.level] + (x.detail ? ' · ' : '') : 'nema · ') + x.detail })), el('span', { class: 'pill ' + (x.on ? 'ok' : 'mut'), text: x.on ? 'ima' : 'nema' })))) : null; })(),
       el('label', { text: 'Razina modela po vrsti zadatka' }), tiers,
       el('div', { class: 'grid2' }, el('div', {}, el('label', { text: 'Najveći izlaz (tokena)' }), out), el('div', {}, el('label', { text: 'Mjesečni budžet (USD)' }), bud)),
       el('label', { text: 'Uloga i upute' }), prompt,
@@ -728,7 +772,7 @@ function renderView(force) {
   const typing = view.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   const editing = tab === 'more' || typing || (tab === 'approvals' && Array.from(view.querySelectorAll('input')).some((i) => i.value));
   if (editing && !force && !changed && view.childElementCount) return;
-  const sig = tab + taskFilter + JSON.stringify(tab === 'tasks' ? S.tasks.map((t) => [t.id, t.status, t.actual_cost_usd, t.error, t.finished_at]) : tab === 'cost' ? [S.usage, S.limits] : tab === 'approvals' ? S.approvals : 0);
+  const sig = tab + taskFilter + JSON.stringify(tab === 'tasks' ? [S.tasks.map((t) => [t.id, t.status, t.actual_cost_usd, t.error, t.finished_at]), (S.exec || []).map((e) => [e.id, e.status, e.cost_usd, e.pr && e.pr.number])] : tab === 'cost' ? [S.usage, S.limits] : tab === 'approvals' ? S.approvals : 0);
   if (sig === viewSig && !force && !changed && tab !== 'more') return;
   viewSig = sig;
   const open = new Set(Array.from(view.querySelectorAll('details[open][data-key]')).map((d) => d.dataset.key));

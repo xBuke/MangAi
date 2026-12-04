@@ -176,6 +176,40 @@ create table if not exists office.schedule (
   last_run timestamptz
 );
 
+-- izvršne sesije: izolirano okruženje s terminalom i repozitorijem (trenutačno Claude Managed Agents) vezano uz jedan zadatak
+-- jedan zadatak = najviše jedna sesija (unique task_id): isti zadatak ne može pokrenuti dvije
+create table if not exists office.exec_sessions (
+  id bigint generated always as identity primary key,
+  task_id bigint not null unique references office.tasks(id),
+  agent_id text,
+  provider text not null default 'managed',
+  call_id uuid references office.calls(id),            -- trenutačna rezervacija budžeta
+  session_id text,                                     -- oznaka sesije kod pružatelja
+  title text not null unique,                          -- jedinstveni naslov: po njemu se sesija pronalazi ako ishod pokretanja nije poznat
+  repo text not null,
+  base_ref text,
+  model text,
+  status text not null default 'starting' check (status in (
+    'starting', 'running', 'budget', 'stopping', 'done', 'failed', 'stopped')),
+  stop_reason text,
+  budget_usd numeric not null check (budget_usd > 0),  -- strop potrošnje postavljen i kod pružatelja
+  max_minutes int not null check (max_minutes > 0),
+  seen int not null default 0,                         -- koliko je događaja sesije već prikazano u razgovoru
+  flags jsonb not null default '{}'::jsonb,
+  usage jsonb not null default '{}'::jsonb,            -- zadnja poznata potrošnja prema pružatelju (tokeni, keš, runtime, pretrage)
+  cost_usd numeric not null default 0,                 -- zadnji poznati trošak sesije po cjeniku pružatelja
+  settled_usd numeric not null default 0,              -- dio troška koji je već proknjižen u office.calls
+  result jsonb,
+  pr jsonb,
+  error text,
+  created_at timestamptz not null default now(),
+  started_at timestamptz,
+  deadline_at timestamptz,
+  finished_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+create index if not exists exec_sessions_status_idx on office.exec_sessions (status);
+
 -- ---------------------------------------------------------------- prava
 
 alter table office.private enable row level security;
@@ -188,9 +222,10 @@ alter table office.messages enable row level security;
 alter table office.approvals enable row level security;
 alter table office.context_cache enable row level security;
 alter table office.schedule enable row level security;
+alter table office.exec_sessions enable row level security;
 
 do $$ declare t text; begin
-  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule'] loop
+  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule', 'exec_sessions'] loop
     execute format('revoke all on office.%I from public', t);
     execute format('grant select, insert, update, delete on office.%I to office_app', t);
     execute format('drop policy if exists office_app_all on office.%I', t);
@@ -231,8 +266,10 @@ begin
   if v_res is null or v_res <= 0 then return jsonb_build_object('ok', false, 'reason', 'invalid'); end if;
   perform pg_advisory_xact_lock(7701, 1);
   -- rezervacije bez ishoda starije od 20 min: poziv je prekinut, ishod nepoznat (rezervacija ostaje uračunata)
+  -- (rezervacija žive izvršne sesije traje koliko i sesija: nju zatvara izvršni sloj stvarnim troškom)
   update calls set status = 'uncertain', finished_at = now(), error = coalesce(error, 'bez potvrde ishoda')
-   where status = 'reserved' and created_at < now() - interval '20 minutes';
+   where status = 'reserved' and created_at < now() - interval '20 minutes'
+     and not exists (select 1 from exec_sessions e where e.call_id = calls.id and e.status in ('starting', 'running', 'stopping'));
   select value into lim from settings where key = 'limits';
   tz := coalesce(lim->>'tz', 'Europe/Zagreb');
   d0 := date_trunc('day', now() at time zone tz) at time zone tz;

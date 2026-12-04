@@ -3,7 +3,7 @@
  * MangAI Office — privatni ured s pet AI agenata (mangai.hr/admin/office, kratica mangai.hr/ured).
  *
  * GET  /api/admin/office                 stanje ureda (poruke, zadaci, potrošnja, postavke) — samo uz admin sesiju
- * POST /api/admin/office { akcija }      posalji | radi | postavke | agent | model | pozadina | provjera | uskladi | alati | spoji | odspoji | raspored
+ * POST /api/admin/office { akcija }      posalji | radi | postavke | agent | model | pozadina | provjera | uskladi | alati | spoji | odspoji | raspored | izvrsenje
  * GET  /api/admin/office?code=&state=   povratak s OAuth prijave (Zoho, Google); vrijedi samo uz potpisano, jednokratno stanje
  * POST s zaglavljem x-office-tick        pozadinski otkucaj iz baze (pg_cron); token provjerava baza
  *
@@ -19,6 +19,7 @@ const { adapters, anthropicMode } = require('./_office/providers');
 const mail = require('./_office/mail');
 const repo = require('./_office/repo');
 const ext = require('./_office/tools');
+const exec = require('./_office/exec');
 
 const E = process.env;
 const MAX_MS = (Number(E.OFFICE_MAX_SECONDS) || 280) * 1000; // ispod maxDuration iz vercel.json
@@ -91,14 +92,22 @@ function integrations(ctx, x) {
     { name: 'GitHub izmjene (grana i pull request)', optional: true, status: repo.canWrite() ? 'ok' : 'missing',
       detail: repo.canWrite() ? 'token za pisanje postavljen; repozitoriji: ' + (repos.length ? repos.join(', ') : 'samo baza znanja') : 'postavi OFFICE_GITHUB_WRITE_TOKEN (Contents i Pull requests: Read and write, samo odabrani repozitoriji)' },
     { name: 'Web pretraga', optional: true, status: web ? 'ok' : 'unavailable', detail: web ? 'uključena; naplaćuje je Anthropic po pretrazi' : 'isključena u postavkama ureda' },
-    later('Izolirani terminal i testovi'), later('EOJN i postojeći radari'), later('Google Search Console'), later('Vercel deploymenti'),
+    (() => {
+      const e = exec.settings({ limits: x.limits, tools: x.tools, context_repo: x.context_repo });
+      const ok = Boolean(mode) && e.enabled && e.repos.length > 0 && x.exec_ready !== false;
+      return { name: 'Izvršenje: izolirani terminal i testovi (Claude Managed Agents)', optional: true, status: ok ? 'ok' : !mode || x.exec_ready === false ? 'missing' : e.enabled ? 'pending' : 'unavailable',
+        detail: x.exec_ready === false ? 'baza još nema tablicu izvršnih sesija: primijeni migraciju (scripts/sql/office.sql)' : ok ? 'repozitoriji: ' + e.repos.join(', ') + ' · strop ' + e.usd + ' USD i ' + e.minutes + ' min po sesiji · sandbox bez tajni; PR tek nakon odobrenja'
+          : !mode ? 'traži Anthropic pristup' : e.enabled ? 'upiši barem jedan repozitorij pod Postavke alata → Repozitoriji za izvršenje' : 'isključeno u postavkama alata' };
+    })(),
+    { name: 'Vercel pregledi (stanje gradnje grane)', optional: true, status: repo.canRead() ? 'ok' : 'missing', detail: repo.canRead() ? 'čita se preko GitHuba; samo čitanje, produkcijski deploy nije moguć' : 'traži GitHub token' },
+    later('EOJN i postojeći radari'), later('Google Search Console'),
     later('Telegram / e-mail obavijesti')
   ];
 }
 
 function setLimits(input) {
   const ranges = { monthly_usd: [0, 10000], daily_usd: [0, 1000], task_usd: [0.01, 100], debate_rounds: [2, 6], max_parallel: [1, 5],
-    max_iterations: [1, 8], max_depth: [0, 3], max_turn_tasks: [1, 30], max_delegations: [0, 5] };
+    max_iterations: [1, 8], max_depth: [0, 3], max_turn_tasks: [1, 30], max_delegations: [0, 5], exec_usd: [0.05, 20], exec_minutes: [2, 120] };
   const out = {};
   for (const [k, [lo, hi]] of Object.entries(ranges)) {
     if (input[k] === undefined || input[k] === '') continue;
@@ -115,7 +124,7 @@ async function action(b, req) {
   switch (b.akcija) {
     case 'posalji': {
       if (typeof b.tekst !== 'string' || !b.tekst.trim() || b.tekst.length > 8000 || !isUuid(b.turn_id)) return [400, { error: 'bad_request' }];
-      const r = await engine.submit({ text: b.tekst, turnId: b.turn_id, project: typeof b.projekt === 'string' ? b.projekt : '' });
+      const r = await engine.submit({ text: b.tekst, turnId: b.turn_id, project: typeof b.projekt === 'string' ? b.projekt : '', oidcToken: req.headers['x-vercel-oidc-token'] });
       return [200, { ok: true, duplicate: Boolean(r && r.duplicate) }];
     }
     case 'radi': {
@@ -204,6 +213,15 @@ async function action(b, req) {
         if (list.length > 12 || !list.every((r) => repo.REPO.test(r))) return [400, { error: 'bad_request' }];
         v.repos = list;
       }
+      // izvršenje (sandbox s terminalom): uključeno/isključeno i repozitoriji koje se smije klonirati; baza znanja nikad
+      if (typeof b.exec === 'boolean') v.exec = b.exec;
+      if (Array.isArray(b.exec_repos)) {
+        const list = b.exec_repos.map((r) => String(r).trim()).filter(Boolean);
+        const kb = String((await db.q("select to_jsonb(value->>'repo') from settings where key = 'context'")) || '').toLowerCase();
+        if (list.length > 12 || !list.every((r) => repo.REPO.test(r))) return [400, { error: 'bad_request' }];
+        if (kb && list.some((r) => r.toLowerCase() === kb)) return [400, { error: 'baza_znanja_se_ne_izvrsava' }];
+        v.exec_repos = list;
+      }
       await count("insert into settings (key, value) values ('tools', $1) on conflict (key) do update set value = settings.value || excluded.value, updated_at = now()", v);
       return [200, { ok: true }];
     }
@@ -224,6 +242,22 @@ async function action(b, req) {
       const n = await count("update schedule set enabled = ($1->>'on')::boolean, local_time = ($1->>'time')::time where command = '/jutro'", p);
       if (!n) await count("insert into schedule (local_time, title, command, enabled) values (($1->>'time')::time, 'Jutarnji pregled pošte i rokova', '/jutro', ($1->>'on')::boolean)", p);
       return [200, { ok: true }];
+    }
+    case 'izvrsenje': {
+      // upravljanje izvršnom sesijom iz sučelja: zaustavi, nastavi (nakon budžeta ili neuspjeha), stanje gradnje pregleda
+      const id = Math.round(Number(b.id));
+      if (!(id > 0)) return [400, { error: 'bad_request' }];
+      const row = await db.q("select to_jsonb(e) from exec_sessions e where e.id = ($1->>'id')::bigint", { id }).catch(() => null);
+      if (!row) return [404, { error: 'nema' }];
+      const env = { oidcToken: req.headers['x-vercel-oidc-token'] };
+      if (b.op === 'stop') return [200, { ok: true, poruka: await engine.stop(String(row.task_id), env) }];
+      if (b.op === 'nastavi') return [200, { ok: true, poruka: await engine.retry(String(row.task_id)) }];
+      if (b.op === 'pregled') {
+        if (!row.pr || !row.pr.branch) return [200, { ok: true, poruka: 'Pull request još nije otvoren (čeka tvoje odobrenje).' }];
+        try { return [200, { ok: true, pr: row.pr.url, poruka: ext.previewText(await repo.deployments(row.repo, row.pr.branch), row.pr.branch) }]; }
+        catch (e) { return [200, { ok: true, poruka: 'Stanje gradnje nije dostupno: ' + String((e && e.message) || e).slice(0, 160) }]; }
+      }
+      return [400, { error: 'bad_request' }];
     }
     case 'uskladi': {
       // rezervacije poziva nepoznatog ishoda: nakon provjere u konzoli pružatelja oslobađaju se ručno
@@ -249,6 +283,7 @@ async function action(b, req) {
       const av = ext.available(base);
       out.repos = repo.canRead() ? await repo.probe(av.repos) : [];
       out.agents = base.agents.map(a => ({ id: a.id, name: a.name, enabled: a.enabled, provider: a.provider }));
+      out.capabilities = engine.capabilities(base).map((c) => ({ id: c.id, name: c.name, on: c.list.filter((x) => x.on).map((x) => x.name), off: c.list.filter((x) => !x.on).map((x) => x.name + (x.detail ? ' (' + x.detail + ')' : '')) }));
       return [200, out];
     }
     default:
@@ -333,8 +368,17 @@ module.exports = async function handler(req, res) {
       try { await context.index(); } catch (e) { /* stanje se vidi u context_status */ }
       try { await engine.due(); } catch (e) { /* raspored nije nužan za prikaz */ }
       const s = await engine.state(since);
-      s.mail = mail.status(s.vault); delete s.vault;
-      s.integrations = integrations(s.context_status, { mail: s.mail, tools: s.tools });
+      s.mail = mail.status(s.vault);
+      const kbRepo = (s.context && s.context.repo) || '';
+      // stvarne ovlasti svakog agenta, izvedene iz istog koda koji agentu sastavlja popis alata
+      s.capabilities = engine.capabilities(Object.assign({}, s, { context_repo: kbRepo })).map((c) => ({ id: c.id, list: c.list }));
+      delete s.vault;
+      s.integrations = integrations(s.context_status, { mail: s.mail, tools: s.tools, limits: s.limits, context_repo: kbRepo, exec_ready: s.exec_ready });
+      // izvršna sesija bez živog zadatka ne smije ostati raditi: čistač nakon odgovora
+      if ((s.exec || []).some((e) => ['starting', 'running', 'stopping'].includes(e.status))) {
+        const job = exec.reap({ oidcToken: req.headers['x-vercel-oidc-token'] }).catch(() => 0);
+        if (!background(job)) await job;
+      }
       s.github_write = repo.canWrite();
       try { s.tick = await db.q('select office.tick_status()'); } catch (e) { s.tick = { available: false }; }
       s.production = (req.headers.host || '') === 'mangai.hr';

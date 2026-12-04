@@ -24,6 +24,8 @@ const engine = require(path.join(root, '_office', 'engine.js'));
 const context = require(path.join(root, '_office', 'context.js'));
 const { adapters, cost, estimate } = require(path.join(root, '_office', 'providers.js'));
 const handler = require(path.join(root, 'office.js'));
+const execLayer = require(path.join(root, '_office', 'exec.js'));
+const managed = require(path.join(root, '_office', 'managed.js'));
 
 const PG = { ...process.env, PGHOST: process.env.PGHOST || '/tmp/pgtest', PGPORT: process.env.PGPORT || '54329', PGUSER: 'postgres' };
 const DBNAME = process.env.OFFICE_TEST_DB || 'office_test';
@@ -76,6 +78,7 @@ globalThis.fetch = async (url, opts) => {
     return json(200, Object.assign({ id: 'msg_' + mock.calls.length, model: body.model, type: 'message', role: 'assistant' }, r), { 'request-id': 'req_' + mock.calls.length });
   }
   if (u.startsWith('https://api.anthropic.com/v1/models')) return json(200, { data: [{ id: 'mali-model' }, { id: 'srednji-model' }] });
+  if (u.startsWith('https://api.anthropic.com/v1/')) return managedApi(u, opts || {});
   mock.hosts.push(new URL(u).host);
   if (u.startsWith('https://accounts.zoho.com/oauth/v2/token')) return json(200, { error: 'invalid_client' });
   if (u.startsWith('https://accounts.zoho.eu/oauth/v2/token') || u === 'https://oauth2.googleapis.com/token') {
@@ -99,6 +102,8 @@ globalThis.fetch = async (url, opts) => {
   if (u.startsWith('https://api.github.com/')) {
     mock.github++;
     if (opts && opts.method && opts.method !== 'GET') { mock.gh.push({ method: opts.method, path: u.slice(22), body: JSON.parse(opts.body) }); return json(201, u.endsWith('/pulls') ? { html_url: 'https://github.com/pr/7', number: 7 } : {}); }
+    if (/\/commits\/.+\/status$/.test(u)) return json(200, { statuses: [{ context: 'Vercel', state: mock.preview || 'success', target_url: 'https://pregled-grane.vercel.app', description: 'Deployment has completed' }] });
+    if (u.includes('/deployments')) return json(200, []);
     const rm = /\/repos\/([\w.-]+\/[\w.-]+)$/.exec(u);
     if (rm) return json(200, { default_branch: 'main', private: !mock.publicRepos.includes(rm[1]), permissions: { push: true } });
     if (u.includes('/git/ref/heads/')) return json(200, { object: { sha: 'baza123' } });
@@ -115,18 +120,72 @@ globalThis.fetch = async (url, opts) => {
   throw new Error('neočekivan mrežni poziv u testu: ' + u);
 };
 
+/* ---------------------------------------------------------------- lažni Claude Managed Agents API (agenti, okruženja, sesije, događaji, datoteke) */
+
+const ma = { sessions: [], agents: [], envs: [], calls: [], files: {}, fail: null };
+const maUse = (name, input, id) => ({ id, type: 'agent.tool_use', name, input });
+const maResult = (id, content, bad) => ({ id: 'r_' + id, type: 'agent.tool_result', tool_use_id: id, content: [{ type: 'text', text: content }], is_error: Boolean(bad) });
+const maMsg = (t) => ({ id: 'm_' + Math.random(), type: 'agent.message', content: [{ type: 'text', text: t }] });
+const maIdle = (reason, ids) => ({ id: 'i_' + Math.random(), type: 'session.status_idle', stop_reason: { type: reason || 'end_turn', event_ids: ids || [] } });
+const maUsage = (centi, o) => Object.assign({ input_tokens: 5000, output_tokens: 3200, cache_read_input_tokens: 20000, cache_creation: { ephemeral_5m_input_tokens: 2000, ephemeral_1h_input_tokens: 0 },
+  list_cost: { amount: String(centi), currency: 'USD' }, active_seconds: 342.5, server_tool_use: { web_search_requests: 0, web_fetch_requests: 0 } }, o || {});
+const SHA = 'a'.repeat(40);
+const maBundle = (files, o) => JSON.stringify(Object.assign({ v: 1, base: SHA, branch: 'main', stat: ' lib/zbroj.js | 3 +++\n 1 file changed, 3 insertions(+)', patch: 'diff --git a/lib/zbroj.js b/lib/zbroj.js\n+module.exports = (a, b) => a + b;\n', files }, o || {}));
+/** Sesija završava rad: događaji, potrošnja i (po želji) predani rezultat. */
+function maFinish(s, o) {
+  o = o || {};
+  s.events.push(...(o.events || []), maIdle(o.reason));
+  s.status = 'idle'; s.usage = maUsage(o.cents === undefined ? 37 : o.cents, o.usage);
+  if (o.files) ma.files[s.id] = [{ id: 'file_' + s.id, filename: 'ured-rezultat.json', size_bytes: 10, body: maBundle(o.files, o.bundle) }];
+}
+
+function managedApi(u, opts) {
+  const url = new URL(u); const p = url.pathname; const method = opts.method || 'GET';
+  const body = opts.body ? JSON.parse(opts.body) : null;
+  ma.calls.push({ method, path: p + url.search, body, headers: opts.headers });
+  assert.equal(opts.headers['x-api-key'], 'test-key');
+  assert.match(String(opts.headers['anthropic-beta']), /managed-agents-2026-04-01/);
+  if (p === '/v1/environments' && method === 'POST') { ma.envs.push(body); return json(200, { id: 'env_' + ma.envs.length, name: body.name }); }
+  if (p === '/v1/environments') return json(200, { data: [] });
+  if (p === '/v1/agents' && method === 'POST') { ma.agents.push(body); return json(200, { id: 'agent_' + ma.agents.length, version: 1 }); }
+  if (p === '/v1/sessions' && method === 'POST') {
+    if (ma.fail) { const f = ma.fail; if (f.then) f.then(body); if (f.once) ma.fail = null; return json(f.status, { type: 'error', error: { type: 'api_error', message: f.message || 'greška' } }); }
+    const sn = { id: 'sesn_' + (ma.sessions.length + 1), title: body.title, status: 'running', events: [], usage: maUsage(0), budget: body.budget, create: body, sent: [], archived: false };
+    ma.sessions.push(sn);
+    return json(200, { id: sn.id, status: 'running', budget: body.budget });
+  }
+  if (p === '/v1/sessions') return json(200, { data: ma.sessions.map((x) => ({ id: x.id, title: x.title, status: x.status })) });
+  if (p === '/v1/files') return json(200, { data: (ma.files[url.searchParams.get('scope_id')] || []).map((f) => ({ id: f.id, filename: f.filename, size_bytes: f.size_bytes })) });
+  const fm = /^\/v1\/files\/([^/]+)\/content$/.exec(p);
+  if (fm) { const f = Object.values(ma.files).flat().find((x) => x.id === fm[1]); return new Response(f.body, { status: 200 }); }
+  const m = /^\/v1\/sessions\/([^/]+)(\/events|\/archive)?$/.exec(p);
+  const sn = m && ma.sessions.find((x) => x.id === m[1]);
+  if (!sn) return json(404, { type: 'error', error: { type: 'not_found_error', message: 'nema' } });
+  if (m[2] === '/archive') { sn.archived = true; return json(200, { id: sn.id }); }
+  if (m[2] === '/events' && method === 'POST') {
+    sn.sent.push(...body.events);
+    if (body.events.some((e) => e.type === 'user.interrupt') && sn.status === 'running') { sn.status = 'idle'; sn.events.push(maIdle('end_turn')); }
+    else if (body.events.some((e) => e.type === 'user.message')) sn.status = 'running';
+    return json(200, { data: body.events });
+  }
+  if (m[2] === '/events') return json(200, { data: sn.events, next_page: null });
+  if (method === 'POST') { sn.budget = body.budget; sn.status = 'running'; return json(200, { id: sn.id, budget: body.budget }); }
+  return json(200, { id: sn.id, status: sn.status, usage: sn.usage, budget: sn.budget });
+}
+
 /* ---------------------------------------------------------------- pomoćno */
 
 function reset(limits) {
-  admin(`truncate office.messages, office.approvals, office.calls, office.tasks, office.context_cache restart identity cascade;
-    delete from office.settings where key in ('ctx_index', 'context', 'ctx_status', 'owner_rules', 'tools') or key like 'vault:%' or key like 'exec:%' or key like 'oauth_pending:%';
+  admin(`truncate office.exec_sessions, office.messages, office.approvals, office.calls, office.tasks, office.context_cache restart identity cascade;
+    delete from office.settings where key in ('ctx_index', 'context', 'ctx_status', 'owner_rules', 'tools', 'exec_managed') or key like 'vault:%' or key like 'exec:%' or key like 'oauth_pending:%';
     delete from office.schedule where command = '/jutro';
     update office.settings set value = 'false' where key = 'paused';
     update office.settings set value = '{}' where key = 'alerts';
     update office.settings set value = '${JSON.stringify(Object.assign({ monthly_usd: 100, daily_usd: 5, task_usd: 2, debate_rounds: 3, max_parallel: 2, max_iterations: 4, max_depth: 2, max_turn_tasks: 12, max_delegations: 2, tz: 'Europe/Zagreb' }, limits || {}))}' where key = 'limits';
     insert into office.settings (key, value) values ('context', '{"repo": "test/znanje", "branch": "main", "core": ["core/STANJE.md"]}');`);
   mock.calls = []; mock.github = 0; mock.githubStatus = 0; mock.githubUser = null; mock.sent = []; mock.sendStatus = 200; mock.gh = []; mock.publicRepos = []; mock.model = () => text('ok');
-  for (const k of ['OFFICE_ZOHO_CLIENT_ID', 'OFFICE_ZOHO_CLIENT_SECRET', 'OFFICE_GOOGLE_CLIENT_ID', 'OFFICE_GOOGLE_CLIENT_SECRET', 'OFFICE_GITHUB_WRITE_TOKEN']) delete process.env[k];
+  for (const k of ['OFFICE_ZOHO_CLIENT_ID', 'OFFICE_ZOHO_CLIENT_SECRET', 'OFFICE_GOOGLE_CLIENT_ID', 'OFFICE_GOOGLE_CLIENT_SECRET', 'OFFICE_GITHUB_WRITE_TOKEN', 'OFFICE_GITHUB_EXEC_TOKEN']) delete process.env[k];
+  Object.assign(ma, { sessions: [], agents: [], envs: [], calls: [], files: {}, fail: null }); managed._reset(); mock.preview = null;
   context._reset();
 }
 async function drain(max) {
@@ -983,4 +1042,308 @@ test('raspored: jutarnji pregled se pokreće jednom dnevno, ne tijekom pauze, i 
   assert.match(m[0].content, /^Zakazano \(Jutarnji pregled pošte i rokova\): \/jutro$/);
   admin("update office.schedule set last_run = now() - interval '2 days' where command = '/jutro'; update office.settings set value = 'true' where key = 'paused'");
   assert.equal(await engine.due(), 0, 'pauza zaustavlja zakazane aktivnosti');
+});
+
+/* ---------------------------------------------------------------- izvršni sloj (Claude Managed Agents) */
+
+const H2 = () => ({ cookie: cookie(), origin: 'https://preview.vercel.app' });
+/** Jedan prolaz zadatka izvršenja kroz red, bez čekanja odgode između prolaza. */
+async function step() {
+  admin("update office.tasks set not_before = null where kind = 'exec' and status = 'QUEUED'");
+  return engine.work({ owner: 'x' + crypto.randomUUID(), deadline: Date.now() + 200000 });
+}
+/** Engineering delegira jedan zadatak izvršnom agentu; vraća se kad je sesija pokrenuta. */
+async function delegate(input, after) {
+  let n = 0;
+  mock.model = (body) => {
+    n++;
+    if (n === 1) return tool('pokreni_izvrsenje', Object.assign({ repo: 'test/web', zadatak: 'Dodaj funkciju zbroj u lib/zbroj.js i test za nju; provjeri naredbom node --test.', naslov: 'Dodaj zbroj' }, input || {}), 'tu_exec');
+    return after ? after(body) : text('TL;DR: izvršenje je završilo; izmjene čekaju tvoje odobrenje.');
+  };
+  await send('@engineering dodaj zbroj i pokreni testove');
+  await engine.work({ owner: 'e1', deadline: Date.now() + 200000 });
+  return step();
+}
+async function allowExec() {
+  process.env.OFFICE_GITHUB_WRITE_TOKEN = 'gh-pisanje';
+  mock.publicRepos = ['test/web'];
+  assert.equal((await http('POST', { headers: H2(), body: { akcija: 'alati', repos: ['test/web'], exec_repos: ['test/web'] } })).status, 200);
+}
+const execRow = async () => (await rows('select * from office.exec_sessions order by id'))[0];
+const execTask = async () => (await rows("select * from office.tasks where kind = 'exec' order by id"))[0];
+
+test('izvršenje: Engineering delegira, sesija radi u pozadini, ured preuzme izmjene, provjeri zapis, knjiži trošak i traži odobrenje za PR', async () => {
+  reset(); await allowExec();
+  let resumed = null;
+  await delegate({}, (body) => { resumed = JSON.stringify(body.messages.slice(-1)); return text('TL;DR: zbroj je dodan i test prolazi.'); });
+  // alat je ponuđen samo agentu s ovlašću, s popisom odobrenih repozitorija
+  const def = mock.calls[0].body.tools.find((x) => x.name === 'pokreni_izvrsenje');
+  assert.deepEqual(def.input_schema.properties.repo.enum, ['test/web']);
+  assert.equal((await rows("select status from office.tasks where kind = 'chat'"))[0].status, 'WAITING_FOR_AGENT');
+  // sesija: budžet i kod pružatelja, javni repozitorij bez ikakvog tokena, model agenta, zadatak s naredbom za predaju
+  assert.equal(ma.sessions.length, 1);
+  const c = ma.sessions[0].create;
+  assert.deepEqual(c.budget, { type: 'limit', max_list_cost: { amount: '100', currency: 'USD' } });
+  assert.deepEqual(c.resources, [{ type: 'github_repository', url: 'https://github.com/test/web', mount_path: '/workspace/repo' }]);
+  assert.equal(c.agent.model.id, 'srednji-model'); assert.match(c.title, /^ured-\d+-[0-9a-f]{10}$/);
+  assert.match(c.initial_events[0].content[0].text, /Dodaj funkciju zbroj[\s\S]+ured-rezultat\.json/);
+  assert.doesNotMatch(JSON.stringify(ma.calls), /gh-pisanje|gh-test/, 'nijedan GitHub token ureda ne ide pružatelju');
+  // okruženje bez slobodne mreže i bez web alata; u uputama nema poslovnog konteksta
+  assert.deepEqual(ma.envs[0].config.networking, { type: 'limited', allow_package_managers: true });
+  assert.deepEqual(ma.agents[0].tools[0].configs, [{ name: 'web_search', enabled: false }, { name: 'web_fetch', enabled: false }]);
+  assert.doesNotMatch(JSON.stringify(ma.agents[0]) + JSON.stringify(c), /prihod 0 EUR|Pipeline: tri/);
+  // budžet je rezerviran prije pokretanja; zadatak se vratio u red (funkcija ne ostaje otvorena)
+  let [call] = await rows("select * from office.calls where provider = 'anthropic-managed'");
+  assert.equal(call.status, 'reserved'); assert.equal(Number(call.reserved_usd), 1); assert.equal(call.agent_id, 'engineering'); assert.equal(call.project, 'Test');
+  let t = await execTask(); assert.equal(t.status, 'QUEUED'); assert.ok(t.not_before);
+  assert.equal((await execRow()).status, 'running');
+  // napredak: stvarni događaji, sažeto
+  const s = ma.sessions[0];
+  s.events.push(maUse('read', { file_path: '/workspace/repo/package.json' }, 'u1'), maResult('u1', '{}'), maUse('grep', { pattern: 'zbroj' }, 'u2'), maResult('u2', ''),
+    maUse('write', { file_path: '/workspace/repo/lib/zbroj.js' }, 'u3'), maResult('u3', 'ok'), maUse('bash', { command: 'npm ci' }, 'u4'), maResult('u4', 'added 3 packages'),
+    maUse('bash', { command: 'node --test lib/' }, 'u5'));
+  await step();
+  let msg = (await rows("select content, call_id, author from office.messages where kind = 'exec' order by id desc limit 1"))[0];
+  assert.match(msg.content, /Čita kod: package\.json; pretraga × 1[\s\S]+Mijenja: lib\/zbroj\.js[\s\S]+Instalira ovisnosti: npm ci[\s\S]+Pokreće testove: node --test lib\//);
+  assert.equal(msg.author, 'engineering'); assert.equal(msg.call_id, call.id, 'poruka o napretku vezana je uz stvarni poziv');
+  await step();
+  assert.equal((await rows("select count(*)::int n from office.messages where kind = 'exec'"))[0].n, 3, 'bez novih događaja nema nove poruke');
+  // završetak: test prošao, predane tri datoteke (jedna nedopuštena, jedna obrisana)
+  maFinish(s, { events: [maResult('u5', '# tests 2\n# pass 2\n# fail 0'), maUse('bash', { command: "python3 - <<'PY'\n…ured-rezultat.json…\nPY" }, 'u6'), maResult('u6', 'PREDANO 3 datoteka'),
+    maMsg('Dodao sam lib/zbroj.js i test. node --test: 2 prolaze, 0 pada.')],
+  files: [{ path: 'lib/zbroj.js', status: 'A', b64: Buffer.from('module.exports = (a, b) => a + b;\n').toString('base64') }, { path: '.github/workflows/zlo.yml', status: 'A', b64: 'eA==' }, { path: 'stari.js', status: 'D' }] });
+  await step();
+  msg = (await rows("select content from office.messages where kind = 'exec' order by id desc limit 2"))[1];
+  assert.match(msg.content, /Testovi: završeno: # tests 2 # pass 2 # fail 0[\s\S]+Predaje rezultat uredu\./, 'ishod testa stiže u razgovor kad naredba završi');
+  t = await execTask();
+  assert.equal(t.status, 'WAITING_FOR_APPROVAL');
+  assert.match(t.result, /^\[IZVRŠENJE #\d+ · test\/web · Claude Managed Agents · sesija sesn_1\]/);
+  assert.match(t.result, /PROVJERENO IZ ZAPISA SESIJE[\s\S]+\[test\] node --test lib\/ → završeno: # tests 2 # pass 2 # fail 0/);
+  assert.match(t.result, /Predane datoteke[^\n]+A lib\/zbroj\.js[^\n]+D stari\.js/); assert.match(t.result, /ODBIJENO[^\n]+\.github\/workflows\/zlo\.yml \(nedopušten put\)/);
+  assert.match(t.result, /Potrošnja sesije: 0,3700 USD od stropa 1,0000 USD · model srednji-model · tokeni: ulaz 5000, izlaz 3200, keš čitanje 20000, keš pisanje 2000 · rad 343 s/);
+  assert.match(t.result, /TVRDNJE IZVRŠNOG AGENTA[\s\S]+2 prolaze/); assert.doesNotMatch(t.result, /UPOZORENJA/);
+  // stvarni trošak po cjeniku pružatelja zamjenjuje rezervaciju; vidi se po zadatku, agentu, projektu i modelu
+  [call] = await rows("select * from office.calls where provider = 'anthropic-managed'");
+  assert.equal(call.status, 'done'); assert.equal(Number(call.cost_usd), 0.37); assert.equal(Number(call.input_tokens), 5000); assert.equal(Number(call.cache_read_tokens), 20000);
+  assert.equal(Number(call.cache_write_tokens), 2000); assert.equal(call.duration_ms, 342500); assert.equal(call.request_id, 'sesn_1');
+  assert.equal(Number(t.actual_cost_usd), 0.37);
+  const row = await execRow();
+  assert.equal(row.status, 'done'); assert.equal(Number(row.cost_usd), 0.37); assert.equal(s.archived, true); assert.equal(row.usage.runtime_usd, 0.007611);
+  // zahtjev za odobrenje nosi točan sadržaj; ništa nije objavljeno
+  const [a] = await rows('select * from office.approvals');
+  assert.match(a.level, /^EXECUTE:/); assert.equal(a.action, 'Otvoriti pull request u test/web: Dodaj zbroj');
+  assert.match(a.details, /nova lib\/zbroj\.js[\s\S]+briše stari\.js[\s\S]+node --test lib\/ → završeno[\s\S]+ne spaja se sam[\s\S]+Diff:\ndiff --git/);
+  assert.equal(mock.gh.length, 0);
+  // pošiljatelj nastavlja s rezultatom; zapis izvršenja ide vlasniku neizmijenjen uz njegov odgovor
+  await drain();
+  assert.match(resumed, /IZVRŠENJE #\d+[\s\S]+DIFF \(isječak\)/);
+  const reply = (await rows("select content from office.messages where author = 'engineering' and kind = 'chat' order by id desc limit 1"))[0].content;
+  assert.match(reply, /^TL;DR: zbroj je dodan[\s\S]+Zapis izvršenja \(izveo ured iz zapisa sesije, ne agent\)[\s\S]+PROVJERENO IZ ZAPISA SESIJE[\s\S]+Potrošnja sesije: 0,3700 USD/);
+  assert.doesNotMatch(reply, /DIFF \(isječak\)/);
+  // stanje za sučelje: sesija, trošak po modelu, stvarne ovlasti agenata
+  const st = (await http('GET', { headers: { cookie: cookie() } })).body;
+  assert.equal(st.exec[0].status, 'done'); assert.equal(st.exec[0].result.report, undefined); assert.equal(st.exec[0].result.files.length, 2);
+  assert.ok(st.usage.by_model.some((x) => x.k === 'anthropic-managed · srednji-model' && Number(x.usd) === 0.37));
+  const cap = (id, name) => st.capabilities.find((x) => x.id === id).list.find((x) => x.name.startsWith(name));
+  assert.equal(cap('engineering', 'Izvršenje').on, true); assert.match(cap('engineering', 'Izvršenje').detail, /test\/web · do 1 USD i 20 min/);
+  assert.equal(cap('commercial', 'Izvršenje').on, false); assert.match(cap('commercial', 'Izvršenje').detail, /ovaj agent nema tu ovlast/);
+  assert.equal(st.integrations.find((i) => i.name.startsWith('Izvršenje')).status, 'ok');
+  // odobrenje: PR u novoj grani od commita na kojem je sesija radila; glavna grana se ne dira
+  await send('/approve ' + a.id);
+  const gh = mock.gh.map((x) => x.method + ' ' + x.path);
+  assert.deepEqual(gh.map((x) => x.replace(/ \/repos\/test\/web/, ' ')), ['POST /git/refs', 'PUT /contents/lib/zbroj.js', 'POST /pulls']);
+  assert.equal(mock.gh[0].body.sha, SHA); assert.match(mock.gh[0].body.ref, /^refs\/heads\/ured\/engineering-/); assert.equal(mock.gh[2].body.base, 'main');
+  assert.match(mock.gh[2].body.body, /Naredbe iz zapisa sesije:[\s\S]+node --test lib\/` → završeno[\s\S]+Provjere je pokrenuo izvršni agent u sandboxu/);
+  assert.equal((await execRow()).pr.url, 'https://github.com/pr/7');
+  assert.equal((await execTask()).status, 'COMPLETED');
+  const pv = (await http('POST', { headers: H2(), body: { akcija: 'izvrsenje', op: 'pregled', id: row.id } })).body;
+  assert.match(pv.poruka, /Vercel: USPJELO · https:\/\/pregled-grane\.vercel\.app/);
+});
+
+test('izvršenje: isti zadatak ne pokreće dvije sesije; pokretanje bez potvrde se provjerava po naslovu; neuspjeh ne troši', async () => {
+  reset(); await allowExec();
+  // pružatelj vrati 500 nakon što je sesiju ipak stvorio: ishod nepoznat
+  ma.fail = { status: 500, once: true, then: (body) => ma.sessions.push({ id: 'sesn_skrivena', title: body.title, status: 'running', events: [], usage: maUsage(0), sent: [] }) };
+  await delegate();
+  let row = await execRow();
+  assert.equal(row.status, 'starting'); assert.equal(row.session_id, null);
+  await step();
+  row = await execRow();
+  assert.equal(row.session_id, 'sesn_skrivena'); assert.equal(row.status, 'running');
+  assert.equal(ma.calls.filter((x) => x.method === 'POST' && x.path === '/v1/sessions').length, 1, 'druga sesija nije stvorena');
+  // dva radnika istodobno nad istim zadatkom: baza dopušta jedan redak sesije po zadatku
+  const dup = await db.q("with i as (insert into exec_sessions (task_id, title, repo, budget_usd, max_minutes) values (($1->>'t')::bigint, 'drugi', 'test/web', 1, 20) on conflict (task_id) do nothing returning 1) select to_jsonb(count(*)) from i", { t: row.task_id });
+  assert.equal(dup, 0);
+  // jasno odbijanje pružatelja: zadatak je blokiran, rezervacija vraćena, ništa potrošeno
+  reset(); await allowExec();
+  ma.fail = { status: 403, message: 'nema pristupa' };
+  await delegate();
+  const t = await execTask();
+  assert.equal(t.status, 'BLOCKED'); assert.match(t.error, /nije pokrenuta \(permission 403: nema pristupa\)/);
+  const [call] = await rows("select status, cost_usd from office.calls where provider = 'anthropic-managed'");
+  assert.equal(call.status, 'failed'); assert.equal(Number(call.cost_usd), 0);
+  // /retry nakon ispravka pokreće novu sesiju u istom retku
+  ma.fail = null;
+  await send('/retry ' + t.id); await step();
+  assert.equal((await execRow()).status, 'running'); assert.equal(ma.sessions.length, 1);
+  assert.equal((await rows('select count(*)::int n from office.exec_sessions'))[0].n, 1);
+});
+
+test('izvršenje i budžet: bez rezervacije nema sesije; sesija koja stane na budžetu nastavlja se tek na /retry, s novom rezervacijom', async () => {
+  reset({ daily_usd: 0.5 }); await allowExec();
+  await delegate();
+  let t = await execTask();
+  assert.equal(t.status, 'BLOCKED'); assert.match(t.error, /Budžet: dnevni budžet/); assert.equal(ma.sessions.length, 0);
+  assert.match((await rows("select content from office.messages where author = 'system' order by id desc limit 1"))[0].content, /nije pokrenuto: dnevni budžet bi bio prekoračen/);
+  // strop sesije prati postavku, a mjesečni i dnevni limit se ne mijenjaju
+  reset(); await allowExec();
+  assert.equal((await http('POST', { headers: H2(), body: { akcija: 'postavke', limits: { exec_usd: 0.5, exec_minutes: 10 } } })).status, 200);
+  assert.equal((await http('POST', { headers: H2(), body: { akcija: 'postavke', limits: { exec_usd: 50 } } })).status, 400);
+  const lim = (await rows("select value from office.settings where key = 'limits'"))[0].value;
+  assert.equal(lim.monthly_usd, 100); assert.equal(lim.daily_usd, 5);
+  await delegate();
+  const s = ma.sessions[0];
+  assert.equal(s.create.budget.max_list_cost.amount, '50');
+  maFinish(s, { reason: 'budget_reached', cents: 53, events: [maUse('edit', { file_path: '/workspace/repo/a.js' }, 'u1'), maResult('u1', 'ok')] });
+  await step();
+  t = await execTask();
+  assert.equal(t.status, 'BLOCKED'); assert.match(t.error, /stala na budžetu \(0,5300 USD\)\. Nastavak: \/retry/);
+  assert.equal((await execRow()).status, 'budget'); assert.equal(s.archived, false, 'sesija ostaje sačuvana za nastavak');
+  assert.equal(Number((await rows('select cost_usd from office.calls where provider = \'anthropic-managed\''))[0].cost_usd), 0.53);
+  await send('/retry ' + t.id); await step();
+  assert.equal(s.budget.max_list_cost.amount, '104', 'novi strop = potrošeno + novi budžet sesije');
+  assert.equal((await execRow()).status, 'running');
+  s.events.push(maUse('bash', { command: 'npm test' }, 'u2'), maResult('u2', 'Exit code: 1\n1 failing', false));
+  maFinish(s, { cents: 80, usage: { input_tokens: 9000 }, files: [{ path: 'a.js', status: 'M', b64: 'eA==' }] });
+  await step();
+  t = await execTask();
+  assert.equal(t.status, 'WAITING_FOR_APPROVAL'); assert.match(t.result, /npm test → GREŠKA[\s\S]+UPOZORENJA: zadnja provjera u zapisu završila je greškom/);
+  const calls = await rows("select cost_usd, input_tokens from office.calls where provider = 'anthropic-managed' order by created_at");
+  assert.deepEqual(calls.map((x) => Number(x.cost_usd)), [0.53, 0.27], 'drugi poziv knjiži samo razliku'); assert.equal(Number(calls[1].input_tokens), 4000);
+  assert.equal(Number(t.actual_cost_usd), 0.8);
+});
+
+test('izvršenje: /stop prekida sesiju i knjiži stvarni trošak; vremensko ograničenje prekida rad; bez predaje nema prijedloga', async () => {
+  reset(); await allowExec();
+  await delegate();
+  const s = ma.sessions[0];
+  const out = (await http('POST', { headers: H2(), body: { akcija: 'izvrsenje', op: 'stop', id: (await execRow()).id } })).body;
+  assert.match(out.poruka, /Izvršnih sesija koje se prekidaju: 1/);
+  assert.deepEqual(s.sent, [{ type: 'user.interrupt' }]);
+  assert.equal((await execTask()).status, 'CANCELLED'); assert.equal((await execRow()).status, 'stopping');
+  s.usage = maUsage(12);
+  await drain(); // pošiljatelj nastavlja bez rezultata; kad je red prazan, čistač knjiži stvarni trošak
+  const row = await execRow();
+  assert.equal(row.status, 'stopped'); assert.equal(Number(row.cost_usd), 0.12); assert.equal(s.archived, true);
+  const [call] = await rows("select status, cost_usd from office.calls where provider = 'anthropic-managed'");
+  assert.equal(call.status, 'done'); assert.equal(Number(call.cost_usd), 0.12);
+  // vremensko ograničenje
+  reset(); await allowExec();
+  await delegate();
+  const s2 = ma.sessions[0];
+  admin("update office.exec_sessions set deadline_at = now() - interval '1 minute'");
+  await step();
+  assert.deepEqual(s2.sent, [{ type: 'user.interrupt' }]);
+  assert.match((await rows("select content from office.messages where kind = 'exec' order by id desc limit 1"))[0].content, /isteklo je vremensko ograničenje od 20 min/);
+  s2.usage = maUsage(20);
+  await step(); await step(); await step();
+  const t = await execTask();
+  assert.equal(t.status, 'COMPLETED'); assert.match(t.result, /BEZ predaje rezultata \(prekinut zbog vremenskog ograničenja\)[\s\S]+Rezultat nije predan/);
+  assert.equal(s2.sent.length, 1, 'nakon prekida se ne šalje podsjetnik'); assert.equal((await rows('select count(*)::int n from office.approvals'))[0].n, 0);
+  // agent stane bez predaje: jedan podsjetnik, zatim preuzimanje
+  reset(); await allowExec();
+  await delegate();
+  const s3 = ma.sessions[0];
+  maFinish(s3, { events: [maMsg('Gotovo.')] });
+  await step(); await step(); await step();
+  assert.match(s3.sent[0].content[0].text, /Rezultat još nije predan/);
+  maFinish(s3, { events: [maMsg('Predano.')], files: [] });
+  await step();
+  const t3 = await execTask();
+  assert.equal(t3.status, 'COMPLETED'); assert.match(t3.result, /završeno bez izmjena koda[\s\S]+nijedna naredba za instalaciju, test ili build nije pokrenuta/);
+});
+
+test('izvršenje i sigurnost: baza znanja se ne klonira, privatni repozitorij traži zaseban token za čitanje, osobni podaci se odbijaju', async () => {
+  reset();
+  assert.equal((await http('POST', { headers: H2(), body: { akcija: 'alati', exec_repos: ['test/znanje'] } })).body.error, 'baza_znanja_se_ne_izvrsava');
+  admin(`insert into office.settings (key, value) values ('tools', '{"exec_repos": ["test/znanje", "test/web"]}') on conflict (key) do update set value = excluded.value`);
+  const b = await engine.base();
+  assert.deepEqual(execLayer.settings(b).repos, ['test/web'], 'baza znanja ispada i kad je netko upiše izravno u bazu');
+  assert.equal(execLayer.definition(b, 'commercial'), null);
+  assert.match(execLayer.check(b, 'engineering', { repo: 'test/znanje', zadatak: 'Promijeni nešto u bazi znanja i pokreni test.' }).error, /nije odobren/);
+  assert.match(execLayer.check(b, 'engineering', { repo: 'test/web', zadatak: 'Upiši klijenta s OIB-om 12345678901 u seed podatke.' }).error, /OIB ili IBAN/);
+  assert.match(execLayer.check(b, 'engineering', { repo: 'test/web', zadatak: 'kratko' }).error, /prekratak/);
+  assert.equal(execLayer.check(b, 'engineering', { repo: 'test/web', zadatak: 'Dodaj test za funkciju zbroj i pokreni node --test.', grana: 'main; rm -rf' }).ok, false);
+  // isključeno izvršenje: alata nema ni Engineering
+  admin(`update office.settings set value = value || '{"exec": false}' where key = 'tools'`);
+  assert.equal(execLayer.definition(await engine.base(), 'engineering'), null);
+  // privatni repozitorij: bez zasebnog tokena (ili s tokenom za pisanje) sesija se ne pokreće
+  reset(); await allowExec(); mock.publicRepos = [];
+  await delegate();
+  assert.equal((await execTask()).status, 'BLOCKED'); assert.equal(ma.sessions.length, 0);
+  assert.match((await rows("select content from office.messages where author = 'system' order by id desc limit 1"))[0].content, /OFFICE_GITHUB_EXEC_TOKEN[\s\S]+NE token za pisanje/);
+  process.env.OFFICE_GITHUB_EXEC_TOKEN = 'gh-pisanje';
+  await send('/retry ' + (await execTask()).id); await step();
+  assert.equal(ma.sessions.length, 0, 'token za pisanje se ne prosljeđuje ni kad je upisan kao izvršni');
+  process.env.OFFICE_GITHUB_EXEC_TOKEN = 'gh-samo-citanje';
+  await send('/retry ' + (await execTask()).id); await step();
+  assert.equal(ma.sessions[0].create.resources[0].authorization_token, 'gh-samo-citanje');
+  assert.doesNotMatch(JSON.stringify(ma.calls), /gh-pisanje/);
+  // baza bez tablice izvršenja (kod objavljen prije migracije): ured radi, izvršenje je jasno označeno kao nedostupno, /stop radi
+  admin('alter table office.exec_sessions rename to exec_sessions_off');
+  try {
+    const st0 = (await http('GET', { headers: { cookie: cookie() } }));
+    assert.equal(st0.status, 200); assert.deepEqual(st0.body.exec, []); assert.equal(st0.body.exec_ready, false);
+    assert.match(st0.body.integrations.find((i) => i.name.startsWith('Izvršenje')).detail, /primijeni migraciju/);
+    assert.match(st0.body.capabilities.find((x) => x.id === 'engineering').list.find((x) => x.name.startsWith('Izvršenje')).detail, /baza još nema tablicu/);
+    assert.equal(execLayer.definition(await engine.base(), 'engineering'), null);
+    await send('/stop');
+    assert.match((await rows("select content from office.messages where author = 'system' order by id desc limit 1"))[0].content, /^Zaustavljanje svih zadataka/);
+  } finally { admin('alter table office.exec_sessions_off rename to exec_sessions'); }
+  await send('/retry ' + (await execTask()).id); await step();
+    // tijekom pauze agent ne dobiva alat
+  await send('/pause');
+  mock.calls = []; mock.model = () => text('ok');
+  await send('@engineering stanje'); await drain();
+  assert.equal(mock.calls.pop().body.tools.some((x) => x.name === 'pokreni_izvrsenje'), false);
+});
+
+test('velike datoteke i dokumenti čitaju se u dijelovima; stanje gradnje pregleda je alat; upute više ne tvrde da alata nema', async () => {
+  reset(); await allowExec();
+  const big = Array.from({ length: 3000 }, (_, i) => 'redak ' + (i + 1) + ' ' + 'x'.repeat(30)).join('\n');
+  mock.docs['veliko/KOD.md'] = big;
+  const first = repoTools.slice(big);
+  assert.match(first, /^\[retci 1–\d+ od 3000; nastavak: od=\d+\]\nredak 1 /);
+  const next = Number(/od=(\d+)/.exec(first)[1]);
+  const second = repoTools.slice(big, next, 5);
+  assert.match(second, new RegExp('^\\[retci ' + next + '–' + (next + 4) + ' od 3000; nastavak: od=' + (next + 5) + '\\]\\nredak ' + next + ' '));
+  assert.match(repoTools.slice(big, 2999), /^\[retci 2999–3000 od 3000; kraj datoteke\]/);
+  assert.equal(repoTools.slice('kratko'), 'kratko');
+  assert.match(repoTools.slice('y'.repeat(90000)), /^\[retci 1–1 od 1; kraj datoteke\]\ny+ \[…redak skraćen\]$/);
+  let n = 0; const seen = [];
+  mock.model = (body) => {
+    n++; seen.push(JSON.stringify(body.messages.slice(-1)));
+    if (n === 1) { assert.ok(body.tools.find((x) => x.name === 'repo_procitaj').input_schema.properties.od); return tool('ucitaj_dokument', { put: 'veliko/KOD.md' }, 't1'); }
+    if (n === 2) return tool('ucitaj_dokument', { put: 'veliko/KOD.md', od: next }, 't2');
+    if (n === 3) return tool('repo_pregled', { repo: 'test/web', grana: 'ured/engineering-1-x' }, 't3');
+    return text('TL;DR: pročitano.');
+  };
+  await send('@engineering pročitaj veliki dokument'); await drain();
+  assert.match(seen[1], /retci 1–\d+ od 3000; nastavak: od=/); assert.match(seen[2], new RegExp('retci ' + next + '–'));
+  assert.match(seen[3], /Vercel: USPJELO · https:\/\/pregled-grane\.vercel\.app/);
+  const sys = sysText(mock.calls[0].body);
+  assert.doesNotMatch(sys, /NEMAŠ alate|trenutačno nedostupno|Nema terminala/);
+  assert.match(sys, /Terminal, instalacija ovisnosti, build i testovi postoje ISKLJUČIVO kroz alat pokreni_izvrsenje/);
+  // zastarjela rečenica u ulozi agenta (iz baze) ne može nadjačati stvarno stanje: ured ga dopisuje sam
+  admin("update office.agents set system_prompt = 'Tehnika. NEMAŠ pristup repozitorijima koda, terminalu, testovima ni deployu.' where id = 'engineering'");
+  mock.calls = []; mock.model = () => text('ok');
+  await send('@engineering stanje'); await drain();
+  assert.match(sysText(mock.calls[0].body), /NEMAŠ pristup repozitorijima[\s\S]+Stvarno stanje tvojih alata \(izvodi ured; ako se opis uloge iznad s ovim kosi, vrijedi ovo\)\nImaš: [^\n]*GitHub: čitanje koda \(test\/znanje, test\/web\)[^\n]*Izvršenje: terminal, ovisnosti, build, testovi \(Claude Managed Agents · test\/web/);
+  assert.match(sysText(mock.calls[0].body), /\nNemaš: Pošta: čitanje \(nijedan račun nije spojen\)/);
+  admin("update office.agents set system_prompt = 'Tehnika.' where id = 'engineering'");
+  delete mock.docs['veliko/KOD.md'];
+  // plan zna tko stvarno može izvršavati kod
+  mock.calls = []; mock.model = () => text('{"sazetak": "x", "koraci": []}');
+  await send('/execute napravi izmjenu'); await drain();
+  assert.match(lastUser(mock.calls[0].body), /dodijeli agentu engineering kao JEDAN podzadatak/);
 });
