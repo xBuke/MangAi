@@ -91,6 +91,8 @@
     formErrorName: 'Enter your full name.',
     formErrorEmail: 'Enter a valid email address.',
     formErrorMessage: 'Describe briefly what you need.',
+    formConsent: 'I agree that my details and enquiry are sent to MangAI so they can contact me.',
+    formErrorConsent: 'Please tick the box to agree before sending.',
     sendError: 'The enquiry could not be sent. Please email marko@mangai.hr or call +385 92 355 7476.',
     footerText: 'Prefer to talk?',
     footerPhone: '+385 92 355 7476',
@@ -134,6 +136,8 @@
     formErrorName: 'Upišite ime i prezime.',
     formErrorEmail: 'Upišite ispravnu adresu e-pošte.',
     formErrorMessage: 'Ukratko opišite što trebate.',
+    formConsent: 'Pristajem da se moji podaci i upit pošalju MangAI-ju kako bi me kontaktirali.',
+    formErrorConsent: 'Označite privolu prije slanja.',
     sendError: 'Upit nije poslan. Pošaljite ga na marko@mangai.hr ili nazovite 092 355 7476.',
     footerText: 'Radije razgovarate?',
     footerPhone: '092 355 7476',
@@ -318,6 +322,7 @@
         '<input type="tel" id="mangai-chat-phone" autocomplete="tel">' +
         '<label for="mangai-chat-message">' + esc(STRINGS.formMessage) + '</label>' +
         '<textarea id="mangai-chat-message" rows="4" required></textarea>' +
+        '<label class="mangai-chat-consent"><input type="checkbox" id="mangai-chat-consent"> <span>' + esc(STRINGS.formConsent) + '</span></label>' +
         '<p class="mangai-chat-form-error" id="mangai-chat-form-error" role="alert" hidden></p>' +
         '<button type="submit" class="mangai-chat-submit">' + esc(STRINGS.submitBtn) + '</button>' +
       '</form>' +
@@ -538,6 +543,7 @@
     var error = !name ? STRINGS.formErrorName
       : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? STRINGS.formErrorEmail
       : !message ? STRINGS.formErrorMessage
+      : !document.getElementById('mangai-chat-consent').checked ? STRINGS.formErrorConsent
       : '';
     if (error) {
       errorEl.textContent = error;
