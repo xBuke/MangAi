@@ -227,7 +227,19 @@ grant execute on function public.savjetnik_budzet_uskladi(text, date, numeric) t
 grant execute on function public.savjetnik_razgovor_stanje(text, text) to anon;
 grant execute on function public.savjetnik_razgovor_zapisi(text, text, integer, integer, numeric) to anon;
 
--- Zakazano čišćenje (po želji, nakon pregleda):
---   select cron.schedule('savjetnik-ocisti', '17 3 * * *', $$select public.savjetnik_ocisti(30)$$);
+-- ------------------------------------------------------------ zakazano čišćenje (pg_cron, jednom dnevno)
+-- Briše upite i podatke o razgovorima starije od 30 dana (isto kao CHAT_RETENTION_DAYS u api/_savjetnik/config.js;
+-- ako se on promijeni, promijeniti i broj ovdje). Svaki dan u 03:17 UTC. Idempotentno: stari posao istog naziva se zamjenjuje.
+-- pg_cron mora biti uključen u Supabaseu (Database > Extensions). Posao se pokreće tek kad vlasnik primijeni ovu datoteku.
+-- Za provjeru: select jobname, schedule, active from cron.job where jobname = 'savjetnik-ocisti';
+-- Za zaustavljanje: select cron.unschedule('savjetnik-ocisti');
+create extension if not exists pg_cron with schema pg_catalog;
+
+do $$
+begin
+  perform cron.unschedule(jobid) from cron.job where jobname = 'savjetnik-ocisti';
+  perform cron.schedule('savjetnik-ocisti', '17 3 * * *', 'select public.savjetnik_ocisti(30)');
+end
+$$;
 
 commit;
