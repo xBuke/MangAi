@@ -76,9 +76,9 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 390px;
+  width: 440px;
   max-width: calc(100vw - 40px);
-  height: min(640px, calc(100vh - 40px));
+  height: min(700px, calc(100vh - 40px));
   display: flex;
   flex-direction: column;
   background: var(--c-paper);
@@ -338,7 +338,8 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
 #mangai-chat-root .mangai-chat-md p + p,
 #mangai-chat-root .mangai-chat-md ul + p,
 #mangai-chat-root .mangai-chat-md p + ul { margin-top: 8px; }
-#mangai-chat-root .mangai-chat-md ul { margin: 0; padding-left: 18px; }
+#mangai-chat-root .mangai-chat-md ul { margin: 0; padding-left: 18px; list-style: square outside; }
+#mangai-chat-root .mangai-chat-md li { display: list-item; }
 #mangai-chat-root .mangai-chat-md li + li { margin-top: 3px; }
 #mangai-chat-root .mangai-chat-md li::marker { color: var(--c-accent-deep); }
 #mangai-chat-root .mangai-chat-md strong { font-weight: 600; }

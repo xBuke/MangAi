@@ -18,7 +18,7 @@ const MODELS = {
   economy: {
     provider: 'anthropic',
     id: process.env.CHAT_MODEL_ECONOMY || process.env.CHAT_MODEL || 'claude-haiku-5-5',
-    maxOutputTokens: num('CHAT_MAX_OUTPUT_ECONOMY', 500),
+    maxOutputTokens: num('CHAT_MAX_OUTPUT_ECONOMY', 800),   // savjetodavni odgovor s potpitanjem ne stane u 500
     price: { inputPerMTok: num('CHAT_PRICE_IN_ECONOMY', 1), outputPerMTok: num('CHAT_PRICE_OUT_ECONOMY', 5) }
   },
   advanced: {

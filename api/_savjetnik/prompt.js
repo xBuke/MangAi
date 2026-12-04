@@ -72,7 +72,7 @@ const INSTRUCTIONS = [
   // DOPUNA (izvorni zahtjev, cjelina 11): privatnost i čuvanje razgovora.
   'PRIVATNOST I ČUVANJE RAZGOVORA',
   '- Ne traži osobne podatke. Ako ih posjetitelj ipak upiše, ne ponavljaj ih i ljubazno ga zamoli da ih ne upisuje u razgovor; kontakt se ostavlja samo u obrascu za kontakt ili uz projektni sažetak, dobrovoljno i uz privolu.',
-  '- Ako posjetitelj pita što se događa s razgovorom: razgovor se bilježi u anonimiziranom obliku (bez e-pošte, telefona i sličnih osobnih podataka) i čuva ograničeno vrijeme radi poboljšanja savjetnika i zaštite od zlouporabe. Za pojedinosti uputi na pravila privatnosti na stranici; ne navodi rokove čuvanja i ne obećavaj brisanje.'
+  '- Ako posjetitelj pita što se događa s razgovorom: tekst pitanja i odgovora bilježi se bez e-adresa i telefonskih brojeva (zamjenjuju se oznakom) i čuva 30 dana, radi poboljšanja savjetnika i zaštite od zlouporabe. Za pojedinosti uputi na pravila privatnosti na stranici.'
 ].join('\n');
 
 /* DOPUNA: format, jezik i tehničke oznake koje traži ostatak sustava (nisu bile u Commercialovu tekstu). */

@@ -104,7 +104,7 @@ test('scenariji: upute savjetnika sadrže pravila za cijenu, sigurnost, privatno
 test('scenariji: ograničenja izlaza i budžeta podignuta uz nepromijenjen dnevni budžet', () => {
   const { MODELS: M, BUDGET } = require('../../api/_savjetnik/config');
   assert.equal(M.advanced.maxOutputTokens, 1200);
-  assert.equal(M.economy.maxOutputTokens, 500);
+  assert.equal(M.economy.maxOutputTokens, 800);
   assert.equal(M.advanced.id, 'claude-sonnet-5-5');
   assert.equal(M.economy.id, 'claude-haiku-5-5');
   assert.equal(BUDGET.conversationUsd, 0.5);

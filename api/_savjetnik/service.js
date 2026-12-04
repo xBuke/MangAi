@@ -29,7 +29,7 @@ const userMessagesOf = (messages) => messages.filter((m) => m.role === 'user').m
 function createService(deps) {
   const { provider, store, log } = deps;
   const now = deps.now || (() => new Date());
-  const salt = deps.salt || (deps.env && deps.env.CHAT_HASH_SALT) || process.env.CHAT_HASH_SALT || '';
+  const salt = deps.salt || (deps.env && deps.env.CHAT_HASH_SALT) || process.env.CHAT_HASH_SALT || process.env.CHATLOG_TOKEN || '';
   const paths = allowedPaths();
 
   const logRow = async (row) => { if (log) { try { await log(row); } catch (e) { /* zapis nije kritičan */ } } };

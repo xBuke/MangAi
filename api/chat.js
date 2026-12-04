@@ -80,7 +80,7 @@ async function deliverSummary(payload) {
   ];
   const r = await fetch('https://formsubmit.co/ajax/info@mangai.hr', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: 'https://mangai.hr', Referer: 'https://mangai.hr/' },
     body: JSON.stringify({
       ime: payload.kontakt.ime, email: payload.kontakt.email, telefon: payload.kontakt.telefon,
       upit: lines.join('\n'), _subject: 'MangAI – projektni sažetak iz savjetnika (uz privolu)', _template: 'table', _captcha: 'false'

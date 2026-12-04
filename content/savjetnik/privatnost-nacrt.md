@@ -1,6 +1,6 @@
 # NACRT: odlomak o razgovorima sa savjetnikom (privatnost)
 
-**Status: NACRT. Ne objavljivati.** Odlomak se smije prenijeti u `privacy_hr.html` i `privacy.html` tek kad vlasnik primijeni
+**Status: objavljeno u `privacy_hr.html` i `privacy.html` (4. 12. 2026.), uz dopunu o sažetku IP adrese i analitici.** Objava vrijedi samo uz aktivan zakazani posao `savjetnik-ocisti`. Izvorna napomena: Odlomak se smije prenijeti u `privacy_hr.html` i `privacy.html` tek kad vlasnik primijeni
 `scripts/sql/savjetnik_sigurnost.sql` u Supabaseu (zakazani posao pg_cron `savjetnik-ocisti`, jednom dnevno) i provjeri da posao radi
 (`select jobname, schedule, active from cron.job where jobname = 'savjetnik-ocisti';`). Do tada je brisanje po roku samo datoteka, a ne stvarnost,
 pa javni tekst ne smije tvrditi da se razgovori brišu nakon 30 dana.

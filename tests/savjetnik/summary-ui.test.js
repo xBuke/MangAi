@@ -341,15 +341,21 @@ test('stranice: en/index.html čuva canonical, hreflang i JSON-LD, a struktura p
   assert.match(en, /<script src="\/chat-widget\.js" defer>/);
 });
 
-test('privatnost: odlomak o razgovorima sa savjetnikom nije objavljen (samo komentar) dok brisanje po roku nije potvrđeno', () => {
-  for (const [f, title, claim] of [['privacy_hr.html', 'Razgovori s AI savjetnikom', /30 dana/], ['privacy.html', 'Conversations with the AI advisor', /30 days/]]) {
-    const html = read(f);
-    const comments = [...html.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1]).join('\n');
-    const visible = html.replace(/<!--[\s\S]*?-->/g, '');
-    assert.ok(comments.includes(title) && claim.test(comments), f + ': nacrt u komentaru');
-    assert.ok(/NIJE OBJAVLJENO/.test(comments));
-    assert.ok(!visible.includes(title), f + ': naslov nije vidljiv');
-    assert.ok(!claim.test(visible.replace(/Google Analytics[^<]*/g, '')), f + ': rok od 30 dana nije vidljiv');
+test('privatnost: odlomak o razgovorima sa savjetnikom je objavljen, s rokom od 30 dana koji odgovara zakazanom brisanju', () => {
+  // Objava vrijedi samo uz aktivan pg_cron posao savjetnik-ocisti (scripts/sql/savjetnik_sigurnost.sql); rok u tekstu, u pozivu posla i u konfiguraciji mora biti isti.
+  const sql = read('scripts/sql/savjetnik_sigurnost.sql');
+  assert.match(sql, /cron\.schedule\('savjetnik-ocisti', '[^']+', 'select public\.savjetnik_ocisti\(30\)'\)/);
+  assert.match(sql, /delete from public\.savjetnik_analitika where created_at </, 'isti rok vrijedi i za analitiku');
+  assert.equal(require('../../api/_savjetnik/config').RETENTION.days, 30);
+  for (const [f, title, claim, hash, old] of [
+    ['privacy_hr.html', 'Razgovori s AI savjetnikom', /čuvaju se 30 dana, a zatim se automatski brišu/, /skraćeni sažetak \(hash\), najdulje dva dana/, /Pitanja savjetniku: 12 mjeseci/],
+    ['privacy.html', 'Conversations with the AI advisor', /kept for 30 days and then deleted automatically/, /shortened hash of it is kept briefly, for two days at most/, /Questions to the advisor: 12 months/]]) {
+    const visible = read(f).replace(/<!--[\s\S]*?-->/g, '');
+    assert.ok(visible.includes('<h2>' + title + '</h2>'), f + ': naslov je vidljiv');
+    assert.ok(claim.test(visible), f + ': rok od 30 dana');
+    assert.ok(hash.test(visible), f + ': sažetak IP adrese je naveden');
+    assert.ok(!old.test(visible), f + ': stari rok od 12 mjeseci je uklonjen');
+    assert.ok(!/NIJE OBJAVLJENO/.test(read(f)));
   }
 });
 

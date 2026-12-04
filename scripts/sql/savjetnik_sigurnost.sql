@@ -210,6 +210,13 @@ begin
   delete from public.savjetnik_razgovor where azurirano < now() - make_interval(days => d);
   get diagnostics n_razgovori = row_count;
   delete from public.savjetnik_rate_limit where prozor_pocetak < now() - interval '2 days';
+  -- analitika i prijedlozi znanja (scripts/sql/savjetnik_analitika.sql) imaju isti rok; tablice ne moraju postojati
+  if to_regclass('public.savjetnik_analitika') is not null then
+    delete from public.savjetnik_analitika where created_at < now() - make_interval(days => d);
+  end if;
+  if to_regclass('public.savjetnik_prijedlozi_znanja') is not null then
+    delete from public.savjetnik_prijedlozi_znanja where created_at < now() - make_interval(days => d);
+  end if;
   return json_build_object('upiti', n_upiti, 'razgovori', n_razgovori, 'dana', d);
 end;
 $$;
