@@ -770,7 +770,7 @@ async function run(c, env) {
           if (chk.ok && room) asks.push({ tc, exec: chk.job });
           else reply(chk.ok ? 'Dosegnut je limit izvršenja za ovaj zadatak (ili je ured pauziran); dovrši s onim što imaš i navedi što ostaje otvoreno.' : chk.error);
         } else if (ext.handles(tc.name)) {
-          const r = await ext.call(tc.name, tc.input, { available: ext.available(b), agent: agent.id, task: t.id, contextRepo: b.context_repo });
+          const r = await ext.call(tc.name, tc.input, { available: ext.available(b), agent: agent.id, task: t.id, contextRepo: b.context_repo, deadline: env.deadline });
           if (r.used) docs.add('↗ ' + short(r.used, 120));
           if (r.approval) {
             approvals.push(r.approval);
