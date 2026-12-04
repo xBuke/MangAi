@@ -135,6 +135,12 @@ module.exports = async function handler(req, res) {
   else out = await service.chat({ body, ip, request: req });
 
   const headers = out.retryAfter ? { 'Retry-After': String(out.retryAfter) } : {};
+  /* Razina modela i potrošnja odgovora (bez tajni); koristi ih scripts/savjetnik-scenariji.js. */
+  if (out.meta && out.meta.usage) {
+    headers['X-Savjetnik-Tier'] = String(out.meta.tier);
+    headers['X-Savjetnik-Tokens'] = (out.meta.usage.inputTokens || 0) + '/' + (out.meta.usage.outputTokens || 0);
+    headers['X-Savjetnik-Cost-Usd'] = Number(out.meta.costUsd || 0).toFixed(6);
+  }
   return send(res, out.status, out.body, headers);
 };
 
