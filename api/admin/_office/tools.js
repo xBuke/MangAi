@@ -37,10 +37,10 @@ function definitions(a, kind, noWeb) {
         required: ['racun', 'prima', 'naslov', 'tekst'] } });
   }
   if (a.repos.length) {
-    t.push({ name: 'repo_datoteke', description: 'Popis datoteka u repozitoriju (po želji samo jedne mape).',
-      input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, mapa: { type: 'string' } }, required: ['repo'] } });
-    t.push({ name: 'repo_procitaj', description: 'Pročitaj jednu datoteku iz repozitorija. Velika datoteka stiže u dijelovima: odgovor počinje s „[retci A–B od N; nastavak: od=…]”, a sljedeći dio dobiješ istim pozivom uz taj „od”.',
-      input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, put: { type: 'string' }, od: { type: 'integer', description: 'Prvi redak (za nastavak čitanja)' }, redaka: { type: 'integer', description: 'Najviše redaka u ovom dijelu' } }, required: ['repo', 'put'] } });
+    t.push({ name: 'repo_datoteke', description: 'Popis datoteka u repozitoriju (po želji samo jedne mape). Bez „grana” čita glavnu granu; kod koji još nije spojen čitaš tako da navedeš granu.',
+      input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, mapa: { type: 'string' }, grana: { type: 'string', description: 'Grana; izostavi za glavnu' } }, required: ['repo'] } });
+    t.push({ name: 'repo_procitaj', description: 'Pročitaj jednu datoteku iz repozitorija. Velika datoteka stiže u dijelovima: odgovor počinje s „[retci A–B od N; nastavak: od=…]”, a sljedeći dio dobiješ istim pozivom uz taj „od”. Bez „grana” čita glavnu granu.',
+      input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, put: { type: 'string' }, grana: { type: 'string', description: 'Grana; izostavi za glavnu' }, od: { type: 'integer', description: 'Prvi redak (za nastavak čitanja)' }, redaka: { type: 'integer', description: 'Najviše redaka u ovom dijelu' } }, required: ['repo', 'put'] } });
     t.push({ name: 'repo_pregled', description: 'Stanje gradnje pregleda (Vercel preview) za granu ili pull request granu: gradi se, uspjelo ili palo, i adresa pregleda. Samo čitanje; produkciju ne može pokrenuti nitko iz ureda.',
       input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, grana: { type: 'string', description: 'Naziv grane (npr. ured/…) ili commit' } }, required: ['repo', 'grana'] } });
     if (a.write) t.push({ name: 'repo_prijedlog', description: 'Predloži izmjenu kao pull request u novoj grani: navedi CIJELI novi sadržaj svake datoteke. Ništa se ne spaja u glavnu granu. Izmjena koda ili javnog repozitorija prvo čeka vlasnikovo odobrenje; Markdown u bazi znanja otvara PR odmah.',
@@ -79,8 +79,8 @@ async function call(name, input, x) {
     if (name.startsWith('repo_')) {
       const r = String(input.repo || '');
       if (!repo.allowed(a.repos, r)) return { text: 'Repozitorij nije na popisu dopuštenih.' };
-      if (name === 'repo_datoteke') { const f = await repo.files(r, input.mapa); return { used: r + ': popis', text: 'Grana ' + f.branch + ', ' + f.total + ' datoteka' + (f.total > f.rows.length ? ' (prikazano prvih ' + f.rows.length + ')' : '') + ':\n' + f.rows.join('\n') }; }
-      if (name === 'repo_procitaj') return { used: r + '/' + String(input.put || '') + (input.od ? ' (od retka ' + Number(input.od) + ')' : ''), text: DATA + await repo.read(r, input.put, input.od, input.redaka) };
+      if (name === 'repo_datoteke') { const f = await repo.files(r, input.mapa, input.grana); return { used: r + ': popis', text: 'Grana ' + f.branch + ', ' + f.total + ' datoteka' + (f.total > f.rows.length ? ' (prikazano prvih ' + f.rows.length + ')' : '') + ':\n' + f.rows.join('\n') }; }
+      if (name === 'repo_procitaj') return { used: r + '/' + String(input.put || '') + (input.od ? ' (od retka ' + Number(input.od) + ')' : ''), text: DATA + (input.grana ? '[grana ' + String(input.grana).slice(0, 80) + ']\n' : '') + await repo.read(r, input.put, input.od, input.redaka, input.grana) };
       if (name === 'repo_pregled') return { used: r + ': pregled ' + String(input.grana || '').slice(0, 60), text: DATA + previewText(await repo.deployments(r, input.grana), input.grana) };
       const c = repo.check(a.repos, input);
       if (!c.ok) return { text: c.error };

@@ -66,6 +66,8 @@ function definition(b, agentId) {
     description: 'Delegiraj JEDAN konkretan razvojni zadatak izvršnom agentu koji radi u izoliranom sandboxu s terminalom: klonira repozitorij, čita cijeli kod, mijenja i stvara datoteke, instalira ovisnosti, pokreće build i testove te ispravlja greške. '
       + 'Tvoj zadatak čeka njegov rezultat (obično nekoliko minuta) i zatim se nastavlja. Rezultat sadrži stvarno izvršene naredbe, diff i potrošnju. Izmjene se NE objavljuju: postaju zahtjev za pull request koji odobrava vlasnik; sandbox nema pristup produkciji, bazama ni tajnama. '
       + 'Koristi kad zadatak stvarno traži izmjenu ili pokretanje koda; za čitanje jedne datoteke koristi repo_procitaj. Strop po pokretanju: ' + a.usd + ' USD i ' + a.minutes + ' min. '
+      + 'Pokretanje NE traži vlasnikovo odobrenje: vlasnik ga je unaprijed odobrio unutar tog stropa, pa ga ne pitaj smiješ li, nego pokreni; njegovo odobrenje treba tek pull request, a taj zahtjev nastaje sam. '
+      + 'Izvršni agent sam čita kod na traženoj grani, pa ne moraš prije toga sve pročitati: ako je vlasnik naveo granu, prenesi je u „grana”, a u zadatak prenesi njegovu naredbu za provjeru. '
       + 'U zadatak NE stavljaj podatke klijenata, sadržaj pošte ni dokumente iz baze znanja: samo tehnički opis.',
     input_schema: { type: 'object', properties: {
       repo: { type: 'string', enum: a.repos },

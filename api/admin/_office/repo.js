@@ -45,8 +45,17 @@ async function info(repo) {
   return { branch: d.default_branch, isPrivate: Boolean(d.private) };
 }
 
-async function files(repo, folder) {
+/** Naziv grane (ili commit) koji agent smije zatražiti; prazno znači glavnu granu. */
+function refOf(ref) {
+  const r = String(ref || '').trim();
+  if (!r) return null;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._\/-]{0,120}$/.test(r) || r.includes('..')) throw new RepoError('bad_ref', 'Neispravan naziv grane.');
+  return r;
+}
+
+async function files(repo, folder, ref) {
   const i = await info(repo);
+  if (refOf(ref)) i.branch = refOf(ref);
   const tree = await (await gh('/repos/' + repo + '/git/trees/' + encodeURIComponent(i.branch) + '?recursive=1')).json();
   const prefix = String(folder || '').replace(/^\/+|\/+$/g, '');
   const rows = (tree.tree || []).filter((f) => f.type === 'blob' && safePath(f.path) && (!prefix || f.path === prefix || f.path.startsWith(prefix + '/')));
@@ -74,10 +83,11 @@ function slice(text, from, count, maxChars) {
   return '[retci ' + start + '–' + end + ' od ' + lines.length + (end < lines.length ? '; nastavak: od=' + (end + 1) : '; kraj datoteke') + ']\n' + out.join('\n');
 }
 
-async function read(repo, path, from, count) {
+async function read(repo, path, from, count, ref) {
   const p = safePath(path);
   if (!p) throw new RepoError('bad_path', 'Taj put nije dopušten.');
-  const text = await (await gh('/repos/' + repo + '/contents/' + enc(p), { headers: { accept: 'application/vnd.github.raw+json' } })).text();
+  const r = refOf(ref);
+  const text = await (await gh('/repos/' + repo + '/contents/' + enc(p) + (r ? '?ref=' + encodeURIComponent(r) : ''), { headers: { accept: 'application/vnd.github.raw+json' } })).text();
   return slice(text, from, count);
 }
 

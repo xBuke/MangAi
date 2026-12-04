@@ -25,6 +25,7 @@ const context = require(path.join(root, '_office', 'context.js'));
 const { adapters, cost, estimate } = require(path.join(root, '_office', 'providers.js'));
 const handler = require(path.join(root, 'office.js'));
 const execLayer = require(path.join(root, '_office', 'exec.js'));
+const ext = require(path.join(root, '_office', 'tools.js'));
 const managed = require(path.join(root, '_office', 'managed.js'));
 
 const PG = { ...process.env, PGHOST: process.env.PGHOST || '/tmp/pgtest', PGPORT: process.env.PGPORT || '54329', PGUSER: 'postgres' };
@@ -1337,7 +1338,8 @@ test('velike datoteke i dokumenti čitaju se u dijelovima; stanje gradnje pregle
   let n = 0; const seen = [];
   mock.model = (body) => {
     n++; seen.push(JSON.stringify(body.messages.slice(-1)));
-    if (n === 1) { assert.ok(body.tools.find((x) => x.name === 'repo_procitaj').input_schema.properties.od); return tool('ucitaj_dokument', { put: 'veliko/KOD.md' }, 't1'); }
+    if (n === 1) { assert.ok(body.tools.find((x) => x.name === 'repo_procitaj').input_schema.properties.od); assert.ok(body.tools.find((x) => x.name === 'repo_procitaj').input_schema.properties.grana);
+      return tool('ucitaj_dokument', { put: 'veliko/KOD.md' }, 't1'); }
     if (n === 2) return tool('ucitaj_dokument', { put: 'veliko/KOD.md', od: next }, 't2');
     if (n === 3) return tool('repo_pregled', { repo: 'test/web', grana: 'ured/engineering-1-x' }, 't3');
     return text('TL;DR: pročitano.');
@@ -1355,9 +1357,23 @@ test('velike datoteke i dokumenti čitaju se u dijelovima; stanje gradnje pregle
   assert.match(sysText(mock.calls[0].body), /NEMAŠ pristup repozitorijima[\s\S]+Stvarno stanje tvojih alata \(izvodi ured; ako se opis uloge iznad s ovim kosi, vrijedi ovo\)\nImaš: [^\n]*GitHub: čitanje koda \(test\/znanje, test\/web\)[^\n]*Izvršenje: terminal, ovisnosti, build, testovi \(Claude Managed Agents · test\/web/);
   assert.match(sysText(mock.calls[0].body), /\nNemaš: Pošta: čitanje \(nijedan račun nije spojen\)/);
   admin("update office.agents set system_prompt = 'Tehnika.' where id = 'engineering'");
+  // kod koji još nije spojen čita se s navedene grane; koje je alate agent stvarno dobio piše uz svaki poziv
+  const urls = []; const realFetch = globalThis.fetch;
+  globalThis.fetch = (u, o) => { urls.push(String(u)); return realFetch(u, o); };
+  try {
+    const av = { available: ext.available(await engine.base()) };
+    const out = await ext.call('repo_procitaj', { repo: 'test/web', put: 'veliko/KOD.md', grana: 'razvoj', od: 2990 }, av);
+    assert.match(out.text, /\[grana razvoj\]\n\[retci 2990–3000 od 3000; kraj datoteke\]/);
+    assert.ok(urls.some((u) => u.endsWith('/repos/test/web/contents/veliko/KOD.md?ref=razvoj')));
+    await ext.call('repo_datoteke', { repo: 'test/web', grana: 'razvoj' }, av);
+    assert.ok(urls.some((u) => u.includes('/repos/test/web/git/trees/razvoj?recursive=1')));
+    assert.match((await ext.call('repo_procitaj', { repo: 'test/web', put: 'a.js', grana: '../x y' }, av)).text, /Neispravan naziv grane/);
+  } finally { globalThis.fetch = realFetch; }
+  assert.ok((await rows("select context from office.calls where context ? 'tools' order by created_at desc limit 1"))[0].context.tools.includes('pokreni_izvrsenje'));
   delete mock.docs['veliko/KOD.md'];
   // plan zna tko stvarno može izvršavati kod
   mock.calls = []; mock.model = () => text('{"sazetak": "x", "koraci": []}');
   await send('/execute napravi izmjenu'); await drain();
-  assert.match(lastUser(mock.calls[0].body), /dodijeli agentu engineering kao JEDAN podzadatak/);
+  assert.match(lastUser(mock.calls[0].body), /TOČNO JEDAN korak za agenta engineering[\s\S]+NE dijeli[\s\S]+ne traži vlasnikovo odobrenje/);
+  assert.match(sys, /Pokretanje izvršenja u sandboxu \(pokreni_izvrsenje\) vlasnik je unaprijed odobrio/);
 });
