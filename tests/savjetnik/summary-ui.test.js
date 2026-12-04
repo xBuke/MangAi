@@ -256,8 +256,9 @@ test('povijest za poslužitelj: duljina odgovora savjetnika ne smije srušiti sl
   h.push({ role: 'assistant', content: 'z'.repeat(3500) });
   api.setHistory(h);
   const msgs = api.apiMessages({ role: 'user', content: api.strings.summaryBtn });
-  assert.ok(msgs.every((m) => m.content.length <= 1000));
-  assert.ok(msgs.reduce((n, m) => n + m.content.length, 0) <= 5800);
+  assert.ok(msgs.every((m) => m.content.length <= (m.role === 'assistant' ? 5000 : 1000)));
+  assert.ok(msgs.some((m) => m.role === 'assistant' && m.content.length > 1000), 'odgovor savjetnika nije rezan na 1000 znakova');
+  assert.ok(msgs.reduce((n, m) => n + m.content.length, 0) <= 23800);
   assert.equal(msgs[msgs.length - 1].role, 'user');
   const v = validateChatBody({ messages: msgs, lang: 'hr', sesija: 'testsesija01' });
   assert.equal(v.ok, true, JSON.stringify(v));
