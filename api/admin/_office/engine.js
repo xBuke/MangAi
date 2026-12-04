@@ -15,6 +15,7 @@ const ctx = require('./context');
 const ext = require('./tools');
 const vault = require('./vault');
 const exec = require('./exec');
+const repo = require('./repo');
 const { adapters, cost, estimate } = require('./providers');
 
 const AGENTS = ['orchestrator', 'commercial', 'engineering', 'intelligence', 'marketing'];
@@ -25,6 +26,67 @@ const MSG_KIND = { opinion: 'opinion', review: 'review', synthesis: 'result', an
 const bytes = (s) => Buffer.byteLength(typeof s === 'string' ? s : JSON.stringify(s), 'utf8');
 const short = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const usd = (n) => Number(n || 0).toFixed(4).replace('.', ',') + ' USD';
+
+/* ------------------------------------------------------------------ trag rada */
+
+const clip = (s, n) => { const t = String(s === null || s === undefined ? '' : s).trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+const TOOL_HR = { ucitaj_dokument: 'Čita dokument iz baze znanja', pitaj_agenta: 'Obraća se kolegi', zatrazi_odobrenje: 'Traži odobrenje', web_search: 'Pretražuje web', web_fetch: 'Čita web stranicu',
+  posta_popis: 'Pregledava poštu', posta_procitaj: 'Čita poruku', posta_nacrt: 'Priprema nacrt poruke', repo_datoteke: 'Lista datoteke repozitorija', repo_procitaj: 'Čita kod',
+  repo_pregled: 'Provjerava stanje gradnje', repo_prijedlog: 'Predlaže izmjenu (pull request)', pokreni_izvrsenje: 'Pokreće izvršenje u sandboxu' };
+
+/** Ulaz alata u čitljivom obliku: bez sadržaja datoteka i tijela poruka (oni su u rezultatu, a trag ostaje kratak). */
+function inputText(input) {
+  const out = [];
+  for (const [k, v] of Object.entries(input || {})) {
+    if (k === 'datoteke' && Array.isArray(v)) { out.push('datoteke: ' + v.map((f) => f && f.put).filter(Boolean).slice(0, 12).join(', ')); continue; }
+    out.push(k + ': ' + clip(typeof v === 'string' ? v : JSON.stringify(v), 300));
+  }
+  return out.join('\n');
+}
+
+/**
+ * Trag rada jednog zadatka: koraci redom kojim su nastali (što je agent dobio, što je mislio, koje je alate zvao i što su
+ * vratili, kome se obratio, što je odgovorio). Služi samo prikazu (karta, tok rada, arhiva), pa upis nikad ne smije zaustaviti
+ * posao: greška (npr. baza u kojoj tablica još ne postoji) se jednom zabilježi u zapisnik i zanemari.
+ */
+function tracer(t) {
+  const rows = [];
+  const add = (kind, title, body, meta, callId) => { rows.push({ kind, title: short(title, 200), body: body ? clip(body, 4000) : null, meta: meta || {}, call_id: callId || null }); };
+  const flush = async () => {
+    if (!rows.length) return;
+    const batch = rows.splice(0, rows.length);
+    try {
+      await db.q(`with i as (insert into trace (task_id, turn_id, agent_id, call_id, kind, title, body, meta)
+        select ($1->>'task')::bigint, ($1->>'turn')::uuid, $1->>'agent', (x.r->>'call_id')::uuid, x.r->>'kind', coalesce(x.r->>'title', ''), x.r->>'body', coalesce(x.r->'meta', '{}'::jsonb)
+          from jsonb_array_elements($1->'rows') with ordinality as x(r, ord) order by x.ord returning 1) select to_jsonb(count(*)) from i`, { task: t.id, turn: t.turn_id, agent: t.agent_id, rows: batch });
+    } catch (e) { if (!tracer.warned) { tracer.warned = true; console.error('office: trag rada se ne upisuje:', e && e.message); } }
+  };
+  return { add, flush };
+}
+
+/** Koraci jednog odgovora modela koji nisu tekst ni poziv lokalnog alata: razmišljanje i poslužiteljski alati (web pretraga). */
+function traceBlocks(tr, out, callId) {
+  for (const blk of out.content || []) {
+    if (blk.type === 'thinking' && blk.thinking) tr.add('think', 'Razmišljanje', blk.thinking, {}, callId);
+    else if (blk.type === 'server_tool_use') tr.add('tool', TOOL_HR[blk.name] || blk.name, inputText(blk.input), { name: blk.name, server: true }, callId);
+    else if (blk.type === 'web_search_tool_result' && Array.isArray(blk.content)) {
+      tr.add('tool', 'Rezultati pretrage', blk.content.filter((r) => r && r.title).slice(0, 8).map((r) => '- ' + short(r.title, 110) + (r.url ? ' (' + String(r.url).replace(/^https?:\/\//, '').slice(0, 70) + ')' : '')).join('\n'), { name: 'web_search', result: true }, callId);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ jedna radna grana po poslu */
+
+/**
+ * Naziv radne grane za cijeli zahtjev vlasnika: ured/<nekoliko riječi zahtjeva>-<oznaka zahtjeva>. Izveden je iz zahtjeva,
+ * pa ga svaki zadatak istog zahtjeva dobije jednakog bez dogovaranja: sve izmjene završe na istoj grani i u jednom pull requestu.
+ */
+function turnBranch(text, turnId) {
+  const words = String(text || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/(^|\s)[@/!][a-z]+/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w.length >= 3).slice(0, 4);
+  const slug = words.join('-').slice(0, 32).replace(/-+$/, '') || 'posao';
+  return 'ured/' + slug + '-' + String(turnId || '').replace(/[^0-9a-f]/gi, '').slice(0, 6).toLowerCase();
+}
 
 /* ------------------------------------------------------------------ poruka vlasnika */
 
@@ -406,7 +468,7 @@ const RULES = [
 function execNote(b) {
   const who = b.agents.filter((a) => a.enabled && exec.available(b, a.id).ok).map((a) => a.id);
   return who.length ? ' Razvojni zadatak (izmjena koda, testovi, build) je TOČNO JEDAN korak za agenta ' + who.join(' ili ') + ': on ga alatom pokreni_izvrsenje predaje izvršnom agentu koji sam čita kod na traženoj grani, mijenja ga, pokreće provjere i sam stvara zahtjev za pull request. Zato ga NE dijeli na zasebne korake „pročitaj kod”, „napiši test” i „pripremi PR”, i ne dodaji korake drugim agentima ako ih vlasnik nije tražio. U opis koraka doslovno prenesi repozitorij, granu, datoteke i naredbu za provjeru iz vlasnikova zahtjeva. Pokretanje izvršenja ne traži vlasnikovo odobrenje (odobreno je unutar stropa budžeta).'
-    + ' Iznimka je veći razvojni projekt od više cjelina (npr. redizajn stranice, nova funkcija i njezini testovi): njega podijeli na dva do četiri uzastopna koraka za agenta ' + who.join(' ili ') + ', svaki jedna zaokružena cjelina koja se može provjeriti i svaki ovisi o prethodnom. U opis SVAKOG takvog koraka upiši isti naziv radne grane koji počinje s „ured/” (npr. ured/naziv-projekta) i uputu da ga agent preda alatu kao „radna_grana”: tako se izmjene nadovezuju na istoj grani i ostaje jedan pull request s jednim pregledom. Sadržaj i odluke koje razvoj treba (pozicioniranje, tekstovi, pravila ponašanja, redoslijed prioriteta) neka drugi agenti pripreme u ranijim koracima o kojima razvojni koraci ovise, a u opis razvojnog koraka upiši da agent pri pokretanju izvršenja uključi „izvorni_zahtjev” i „prilozi_kolega”: izvršni agent tada vlasnikov zahtjev i radove kolega dobiva doslovno, a ne prepričane.'
+    + ' Iznimka je veći razvojni projekt od više cjelina (npr. redizajn stranice, nova funkcija i njezini testovi): njega podijeli na dva do četiri uzastopna koraka za agenta ' + who.join(' ili ') + ', svaki jedna zaokružena cjelina koja se može provjeriti i svaki ovisi o prethodnom. Radnu granu ne smišljaj i ne upisuj: ured svim izmjenama istog zahtjeva sam dodjeljuje jednu radnu granu, pa se nadovezuju na istoj grani i ostaje jedan pull request s jednim pregledom. Sadržaj i odluke koje razvoj treba (pozicioniranje, tekstovi, pravila ponašanja, redoslijed prioriteta) neka drugi agenti pripreme u ranijim koracima o kojima razvojni koraci ovise, a u opis razvojnog koraka upiši da agent pri pokretanju izvršenja uključi „izvorni_zahtjev” i „prilozi_kolega”: izvršni agent tada vlasnikov zahtjev i radove kolega dobiva doslovno, a ne prepričane.'
     : ' Terminal i testovi trenutačno nisu dostupni nijednom agentu.';
 }
 
@@ -580,7 +642,7 @@ function acceptance(b, st) {
   const can = b.paused !== true && (st.round || 0) < reworkRounds(st);
   return '\n(5) „Provjera prema zahtjevu”: prođi vlasnikov zahtjev cjelinu po cjelinu (njegove naslove ili nabrojane zahtjeve) i za svaku u jednom retku napiši je li ispunjena, djelomično ispunjena ili nije, s dokazom (datoteka na grani, zapis izvršenja, stanje pregleda). Ne oslanjaj se samo na sažetke kolega: ono što je vlasniku najvažnije provjeri sam alatima koje imaš (npr. repo_procitaj na radnoj grani, repo_pregled). Posao nije gotov zato što su koraci završili, nego kad rezultat odgovara zahtjevu.'
     + (can
-      ? '\nAko nešto bitno nije ispunjeno, a agenti ureda to mogu napraviti svojim alatima, NE ostavljaj to vlasniku kao sljedeći korak: na sam kraj odgovora dodaj redak koji počinje s „DORADA:” i iza njega JSON objekt {"koraci": [{"oznaka": "d1", "agent": "engineering", "naslov": "kratak naslov", "opis": "što točno nedostaje u odnosu na zahtjev, gdje, i po čemu se vidi da je gotovo", "ovisi_o": []}]} s najviše četiri koraka. Ured ih pokreće odmah, a nakon njih ponovno traži tvoj izvještaj; vlasniku u tekstu samo reci da je dorada pokrenuta i što obuhvaća. Svaki korak dobiva tvoj izvještaj i radove kolega. Razvojni koraci su uzastopni (svaki ovisi o prethodnom) i u opisu nose isti naziv radne grane kao dosadašnja izvršenja (predaje se kao „radna_grana”) te uputu da se uključe „izvorni_zahtjev” i „prilozi_kolega”. Doradu ne traži za ono što čeka vlasnikovu odluku, ključ, pristup ili trošak: to navedi pod točkom (3).'
+      ? '\nAko nešto bitno nije ispunjeno, a agenti ureda to mogu napraviti svojim alatima, NE ostavljaj to vlasniku kao sljedeći korak: na sam kraj odgovora dodaj redak koji počinje s „DORADA:” i iza njega JSON objekt {"koraci": [{"oznaka": "d1", "agent": "engineering", "naslov": "kratak naslov", "opis": "što točno nedostaje u odnosu na zahtjev, gdje, i po čemu se vidi da je gotovo", "ovisi_o": []}]} s najviše četiri koraka. Ured ih pokreće odmah, a nakon njih ponovno traži tvoj izvještaj; vlasniku u tekstu samo reci da je dorada pokrenuta i što obuhvaća. Svaki korak dobiva tvoj izvještaj i radove kolega. Razvojni koraci su uzastopni (svaki ovisi o prethodnom) i u opisu nose uputu da se uključe „izvorni_zahtjev” i „prilozi_kolega”; izmjene ured sam stavlja na istu radnu granu kao dosadašnja izvršenja ovog zahtjeva. Doradu ne traži za ono što čeka vlasnikovu odluku, ključ, pristup ili trošak: to navedi pod točkom (3).'
       : '\nNovu doradu više ne možeš pokrenuti' + ((st.round || 0) ? ' (ovo je izvještaj nakon dorade)' : '') + ': što je ostalo neispunjeno navedi jasno, zajedno s onim što je potrebno da se dovrši.');
 }
 
@@ -597,13 +659,16 @@ async function instruction(b, c, hist, fx) {
       if (st.mode === 'debate') {
         parts.push('# Zadatak\nVlasnik traži raspravu o temi ispod. Odaberi dva do četiri agenta čija je stručnost stvarno potrebna.\nOdgovori ISKLJUČIVO JSON objektom: {"sudionici": ["commercial", "engineering"], "obrazlozenje": "jedna rečenica"}\nDopušteni agenti: ' + AGENTS.slice(1).join(', ') + '.\n\n# Tema\n' + body);
       } else {
-        parts.push('# Zadatak\nVlasnik je poslao poruku bez oznake agenta. Odluči tko je potreban. Ne uključuj agente bez stvarne potrebe; jednostavna pitanja, pozdrave i pitanja o stanju ureda riješi sam. Na pitanja o alatima, odobrenjima, izvršenjima i pull requestovima odgovaraj isključivo iz bloka „Stanje ureda” iznad, ne iz ranijih poruka; ono što traži stvarnu provjeru (kod, web, pošta) dodijeli agentu koji za to ima alat.\nOdgovori ISKLJUČIVO JSON objektom, bez teksta izvan njega:\n{"odgovor": "tvoj potpuni odgovor vlasniku ako nitko drugi nije potreban, inače null", "agenti": [{"agent": "commercial", "zadatak": "precizan zadatak za tog agenta"}], "objedini": true, "obrazlozenje": "najviše petnaest riječi, vlasniku u drugom licu, npr. Treba ti pregled prodaje i tehnike."}\n„objedini” je true kad sudjeluje više agenata i vlasniku treba jedan zajednički rezultat. Dopušteni agenti: ' + AGENTS.slice(1).join(', ') + '. Najviše četiri.\n\n# Poruka vlasnika\n' + body);
+        parts.push('# Zadatak\nVlasnik je poslao poruku bez oznake agenta. Odluči tko je potreban. Ne uključuj agente bez stvarne potrebe; jednostavna pitanja, pozdrave i pitanja o stanju ureda riješi sam. Na pitanja o alatima, odobrenjima, izvršenjima i pull requestovima odgovaraj isključivo iz bloka „Stanje ureda” iznad, ne iz ranijih poruka; ono što traži stvarnu provjeru (kod, web, pošta) dodijeli agentu koji za to ima alat.'
+          + '\nOdmjeri trud prema zadatku: (a) pozdrav, jednostavno pitanje ili stanje ureda: odgovori sam; (b) pitanje iz jednog područja: jedan agent; (c) odluka ili usporedba koja traži više pogleda: dva do tri agenta i objedinjeni odgovor; (d) veći zadatak od više cjelina, s koracima koji ovise jedan o drugome ili s izmjenom koda u više koraka: postavi "plan" na true i ostavi "agenti" prazno. Ured tada sam pokreće razradu plana, podjelu posla i završnu provjeru rezultata, kao kod naredbe /execute.' + (b.paused === true ? ' Ured je trenutačno pauziran, pa se plan ne može pokrenuti.' : '')
+          + '\nSvaki „zadatak” je nalog koji agent mora razumjeti bez dodatnog konteksta: cilj (što i zašto), očekivani rezultat (oblik i opseg), čime se služiti (alati, dokumenti) i granice (što ne raditi i što ostaje kolegi). Dva agenta ne smiju dobiti isti posao.'
+          + '\nOdgovori ISKLJUČIVO JSON objektom, bez teksta izvan njega:\n{"odgovor": "tvoj potpuni odgovor vlasniku ako nitko drugi nije potreban, inače null", "plan": false, "agenti": [{"agent": "commercial", "zadatak": "precizan zadatak za tog agenta: cilj, očekivani rezultat, granice"}], "objedini": true, "obrazlozenje": "najviše petnaest riječi, vlasniku u drugom licu, npr. Treba ti pregled prodaje i tehnike."}\n„objedini” je true kad sudjeluje više agenata i vlasniku treba jedan zajednički rezultat. Dopušteni agenti: ' + AGENTS.slice(1).join(', ') + '. Najviše četiri.\n\n# Poruka vlasnika\n' + body);
       }
       break;
     case 'plan':
       parts.push('# Zadatak\nVlasnik traži razradu i izvršenje zadatka ispod. Podijeli ga na najviše šest koraka. Neovisne korake ostavi bez ovisnosti da se mogu raditi paralelno; korak koji treba tuđi rezultat neka ovisi o njemu. Gdje ponuda ili plan ovise o izvedivosti ili isplativosti, predvidi korak međusobne provjere (npr. engineering provjerava commercial i obrnuto).' +
         (st.only && st.only.length ? '\nKoristi samo ove agente: ' + st.only.join(', ') + '.' : '') +
-        '\nOpis svakog koraka neka bude sažet (najviše oko 150 riječi): cijeli vlasnikov zahtjev agent ionako dobiva uz svoj korak, pa ga ne prepisuj.' + (st.replan ? ' Prethodni plan je bio predug i odrezan prije kraja: sada piši kraće.' : '') +
+        '\nOpis svakog koraka neka bude sažet (najviše oko 150 riječi): cijeli vlasnikov zahtjev agent ionako dobiva uz svoj korak, pa ga ne prepisuj. Svaki opis je nalog s tri dijela: cilj koraka, očekivani rezultat (oblik, opseg i po čemu se vidi da je gotov) i granice (što korak ne obuhvaća i što radi drugi korak). Dva koraka ne smiju raditi isti posao. Broj koraka prilagodi zadatku: jednostavan zadatak su jedan ili dva koraka, a šest samo kad zadatak stvarno ima toliko zasebnih cjelina.' + (st.replan ? ' Prethodni plan je bio predug i odrezan prije kraja: sada piši kraće.' : '') +
         '\nPlaniraj konkretne rezultate i korištenje dostupnih alata u podzadacima: čitanje, istraživanje, priprema koda ili nacrta. Ako alat za PR ili poštu postoji, zadatak može pripremiti stvarni zahtjev za odobrenje.' + execNote(b) + ' Nema produkcijskog deploya. Ne obećavaj izvršenje bez provjere alata i odobrenja.\nOdgovori ISKLJUČIVO JSON objektom:\n{"sazetak": "što će se napraviti, u dvije rečenice", "koraci": [{"oznaka": "k1", "agent": "commercial", "naslov": "kratak naslov", "opis": "precizan zadatak i očekivani rezultat", "ovisi_o": []}]}\nDopušteni agenti: ' + AGENTS.slice(1).join(', ') + '.\n\n# Zadatak vlasnika\n' + body);
       break;
     case 'opinion':
@@ -664,8 +729,23 @@ async function run(c, env) {
   const t = c.task; const agent = c.agent;
   const b = await base();
   const st = Object.assign({}, t.state);
-  const done = (o) => db.fn('finish', Object.assign({ task_id: t.id, owner: env.owner }, o));
+  const tr = tracer(t);
+  const done = async (o) => { await tr.flush(); return db.fn('finish', Object.assign({ task_id: t.id, owner: env.owner }, o)); };
   const sys = (content) => ({ author: 'system', kind: 'notice', content });
+  // jedna radna grana po zahtjevu i repozitoriju: prva koja je u ovom zahtjevu upotrijebljena vrijedi za sve njegove zadatke;
+  // ako je još nema, vrijedi grana koju je agent naveo (nastavak ranijeg posla), a inače grana izvedena iz zahtjeva
+  const workFor = async (name, asked) => {
+    const r = String(name || '').toLowerCase();
+    if (!r || (asked && !repo.workBranch(asked))) return asked; // neispravan naziv odbija sam alat, s razlogom
+    st.branches = st.branches || {};
+    if (!st.branches[r]) {
+      const row = await db.q(`select jsonb_build_object(
+          'used', (select k.state->'branches'->>($1->>'r') from tasks k where k.turn_id = ($1->>'t')::uuid and k.state->'branches' ? ($1->>'r') order by k.id limit 1),
+          'text', (select m.content from messages m where m.turn_id = ($1->>'t')::uuid and m.author = 'user' limit 1))`, { t: t.turn_id, r }).catch(() => ({}));
+      st.branches[r] = row.used || repo.workBranch(asked) || turnBranch(row.text || t.description || t.title, t.turn_id);
+    }
+    return st.branches[r];
+  };
   const blocked = (why) => done({ status: 'BLOCKED', error: why, messages: [sys('Zadatak #' + t.id + ' (' + agent.name + ') je blokiran: ' + why)] });
 
   const adapter = adapters[agent.provider];
@@ -686,6 +766,8 @@ async function run(c, env) {
     // stanje ureda ne ide u neovisna mišljenja, revizije i odgovore kolegi: ondje se traži samo stručni sud
     const lean = ['opinion', 'review', 'answer'].includes(t.kind);
     thread = [{ role: 'user', content: await instruction(b, c, await history(b, t), lean ? '' : await facts(b)) }];
+    tr.add('start', 'Primio zadatak', t.description || t.title, { kind: t.kind, from: st.from || null, origin: st.origin || null, relation: st.relation || null, model: model.model,
+      deps: (c.deps || []).map((d) => ({ id: d.id, agent: d.agent_id, title: short(d.title, 120) })), docs: context.docs.slice(0, 20) });
   } else if (st.pending) {
     // nastavak nakon odgovora kolega: rezultati se vraćaju modelu kao rezultati alata
     const kids = c.children;
@@ -700,6 +782,8 @@ async function run(c, env) {
       return { type: 'tool_result', tool_use_id: p.tool_use_id, content: text };
     }));
     thread = thread.concat([{ role: 'user', content: results }]);
+    tr.add('resume', 'Stigli odgovori', kids.map((k) => who(b, k.agent_id) + ': ' + (k.result ? short(k.result, 280) : 'bez odgovora (' + k.status + ')')).join('\n'),
+      { children: kids.map((k) => ({ id: k.id, agent: k.agent_id, status: k.status })) });
     delete st.pending; delete st.local_results; delete st.awaiting;
   }
 
@@ -729,6 +813,7 @@ async function run(c, env) {
     const res = await db.fn('reserve', { agent: agent.id, task_id: t.id, project: t.project, provider: agent.provider, model: model.model,
       reserve_usd: reserve, context: { repo: context.repo, commit: context.commit, status: context.status, docs: Array.from(docs), tools: tools.map((x) => x.name) } });
     if (!res.ok) {
+      tr.add('error', 'Zaustavljeno prije poziva: budžet', 'Razlog: ' + res.reason + ' · potrošeno ' + usd(res.used) + ' · limit ' + res.limit, { reason: res.reason });
       const names = { task: 'limit po zadatku', agent: 'mjesečni limit agenta', daily: 'dnevni budžet', monthly: 'mjesečni budžet', invalid: 'neispravna procjena' };
       return done({ status: 'BLOCKED', state: save(), iterations, links: links(),
         error: 'Budžet: ' + names[res.reason] + ' (' + usd(res.used) + ' potrošeno, limit ' + res.limit + ', poziv traži do ' + usd(reserve) + ').',
@@ -743,6 +828,7 @@ async function run(c, env) {
       await db.fn('settle', { call_id: res.call_id, status: e.uncertain ? 'uncertain' : 'failed', cost_usd: e.uncertain ? null : 0, error: short(e.code + ': ' + e.message, 300) });
       if (e.status === 400 && /web.?search/i.test(String(e.message)) && !st.no_web) { st.no_web = true; continue; } // web pretraga isključena u organizaciji: nastavi bez nje
       const text = 'Poziv modelu nije uspio (' + e.code + (e.status ? ' ' + e.status : '') + '): ' + short(e.message, 200);
+      tr.add('error', 'Poziv modelu nije uspio', text, { code: e.code, status: e.status || null }, res.call_id);
       if (e.retryable && t.attempts < t.max_attempts) {
         return done({ status: 'QUEUED', state: save(), iterations, error: text + ' — ponavljam.', retry_in_seconds: Math.min(120, e.retryAfter || 20), count_attempt: true });
       }
@@ -756,6 +842,9 @@ async function run(c, env) {
     iterations++;
     const callId = res.call_id;
     if (out.usage.searches) docs.add('↗ web pretraga × ' + out.usage.searches);
+    tr.add('call', 'Poziv modelu ' + iterations, null, { n: iterations, model: out.model || model.model, in: out.usage.input, out: out.usage.output, cache_read: out.usage.cacheRead,
+      usd: price.usd, ms: out.durationMs, stop: out.stopReason }, callId);
+    traceBlocks(tr, out, callId);
 
     // poslužiteljski alat (web pretraga) pauzirao je dug korak: vrati isti sadržaj i nastavi
     if (out.stopReason === 'pause_turn' && !last) { thread = thread.concat([{ role: 'assistant', content: out.content }]); continue; }
@@ -766,6 +855,7 @@ async function run(c, env) {
     if (out.stopReason === 'max_tokens' && !['route', 'plan'].includes(t.kind) && !out.toolCalls.length && !last) {
       if (out.text && (st.cont || 0) < 2) {
         st.cont = (st.cont || 0) + 1; st.partial = (st.partial || '') + (typeof out.raw === 'string' ? out.raw : out.text);
+        tr.add('say', 'Odgovor prekinut na ograničenju duljine, nastavlja', out.text, {}, callId);
         thread = thread.concat([{ role: 'assistant', content: out.content },
           { role: 'user', content: 'Tvoj odgovor je prekinut na ograničenju duljine. Nastavi točno od mjesta prekida: ne ponavljaj već napisano i ne piši uvod ni napomenu o nastavku.' }]);
         continue;
@@ -775,9 +865,15 @@ async function run(c, env) {
 
     if (out.toolCalls.length && tools.length && out.stopReason === 'tool_use' && !last) {
       thread = thread.concat([{ role: 'assistant', content: out.content }]);
+      if (out.text) tr.add('say', 'Međukorak', out.text, {}, callId);
       const local = []; const asks = [];
       for (const tc of out.toolCalls) {
-        const reply = (content) => local.push({ type: 'tool_result', tool_use_id: tc.id, content });
+        // radnu granu određuje ured (jedna po zahtjevu), ne agent
+        if ((tc.name === exec.TOOL || tc.name === 'repo_prijedlog') && tc.input && tc.input.repo) tc.input.radna_grana = await workFor(tc.input.repo, tc.input.radna_grana);
+        const reply = (content) => {
+          local.push({ type: 'tool_result', tool_use_id: tc.id, content });
+          tr.add(tc.name === 'zatrazi_odobrenje' ? 'approval' : 'tool', TOOL_HR[tc.name] || tc.name, inputText(tc.input) + '\n→ ' + clip(content, 700), { name: tc.name }, callId);
+        };
         if (tc.name === 'ucitaj_dokument') {
           const d = (st.docs_loaded || 0) < 6 ? await ctx.doc(String(tc.input.put || ''), context.ix, tc.input.od) : { ok: false, error: 'Dosegnut je najveći broj dokumenata za ovaj zadatak.' };
           if (d.ok) { docs.add(d.path); st.docs_loaded = (st.docs_loaded || 0) + 1; }
@@ -791,12 +887,12 @@ async function run(c, env) {
           const target = String(tc.input.agent || ''); const rel = RELATIONS[tc.input.vrsta] ? tc.input.vrsta : 'pitanje';
           const ok = b.agents.some((a) => a.id === target && a.enabled) && target !== agent.id && tc.input.sadrzaj;
           const room = (st.delegations || 0) + asks.length < b.limits.max_delegations && turnTasks + asks.length < b.limits.max_turn_tasks;
-          if (ok && room) asks.push({ tc, target, rel, text: String(tc.input.sadrzaj).slice(0, 6000) });
+          if (ok && room) { asks.push({ tc, target, rel, text: String(tc.input.sadrzaj).slice(0, 6000) }); tr.add('ask', 'Obraća se: ' + who(b, target) + ' (' + rel + ')', tc.input.sadrzaj, { to: target, relation: rel }, callId); }
           else reply(ok ? 'Dosegnut je limit obraćanja kolegama za ovaj zadatak; dovrši sam i navedi što ostaje otvoreno.' : 'Neispravan agent ili prazna poruka.');
         } else if (tc.name === exec.TOOL) {
           const chk = exec.check(b, agent.id, tc.input);
           const room = b.paused !== true && (st.execs || 0) + asks.filter((a) => a.exec).length < 4 && turnTasks + asks.length < b.limits.max_turn_tasks;
-          if (chk.ok && room) asks.push({ tc, exec: chk.job });
+          if (chk.ok && room) { asks.push({ tc, exec: chk.job }); tr.add('exec', 'Delegira izvršnom agentu (' + chk.job.repo + ')', chk.job.task, { repo: chk.job.repo, work: chk.job.work || null }, callId); }
           else reply(chk.ok ? 'Dosegnut je limit izvršenja za ovaj zadatak (ili je ured pauziran); dovrši s onim što imaš i navedi što ostaje otvoreno.' : chk.error);
         } else if (ext.handles(tc.name)) {
           const r = await ext.call(tc.name, tc.input, { available: ext.available(b), agent: agent.id, task: t.id, contextRepo: b.context_repo, deadline: env.deadline });
@@ -826,7 +922,7 @@ async function run(c, env) {
       continue;
     }
 
-    return finalize({ b, c, t, agent, st, out, callId, done, sys, messages, approvals, iterations, links: links(), save, turnTasks });
+    return finalize({ b, c, t, agent, st, out, callId, done, sys, messages, approvals, iterations, links: links(), save, turnTasks, tr });
   }
 }
 
@@ -842,8 +938,10 @@ async function finalize(x) {
   const say = (kind, content, extra) => messages.push(Object.assign({ author: agent.id, kind, call_id: callId, content }, extra || {}));
   const valid = (id) => id !== 'orchestrator' && b.agents.some((a) => a.id === id && a.enabled);
   const room = Math.max(0, b.limits.max_turn_tasks - x.turnTasks);
+  if (text) x.tr.add('done', t.kind === 'route' ? 'Odluka o raspodjeli' : t.kind === 'plan' ? 'Plan' : 'Odgovor', (st.partial ? (st.partial + (typeof out.raw === 'string' ? out.raw : out.text)).trim() : out.text), { stop: out.stopReason, approvals: approvals.length }, callId);
 
   if (!text && out.stopReason !== 'end_turn') {
+    x.tr.add('error', 'Bez odgovora', 'Model nije vratio tekst (' + out.stopReason + ').', { stop: out.stopReason }, callId);
     const why = out.stopReason === 'max_tokens' ? 'model je potrošio dopušteni izlaz prije odgovora (povećaj najveći izlaz agenta pod Više → Agenti)'
       : out.stopReason === 'refusal' ? 'model je odbio zahtjev' : 'model nije vratio tekst (' + out.stopReason + ')';
     return done(Object.assign({}, common, { status: 'FAILED', error: why, messages: messages.concat([x.sys('Zadatak #' + t.id + ' (' + agent.name + '): ' + why + '.')]) }));
@@ -856,9 +954,20 @@ async function finalize(x) {
       const chosen = Array.from(new Set((j.sudionici || []).filter(valid))).slice(0, 4);
       if (chosen.length >= 2) {
         const follow = debateTasks(b, chosen, t.description, t.project, st.important).slice(0, room);
-        say('plan', 'Rasprava: ' + chosen.map((a) => who(b, a)).join(', ') + '.' + (j.obrazlozenje ? ' ' + short(j.obrazlozenje, 400) : ''));
+        say('plan', 'Rasprava: ' + chosen.map((a) => who(b, a)).join(', ') + '.' + (j.obrazlozenje ? ' ' + short(j.obrazlozenje, 400) : ''), { to: chosen });
         return done(Object.assign({}, common, { status: 'COMPLETED', result: 'Sudionici: ' + chosen.join(', '), followups: follow, messages }));
       }
+    } else if (j && j.plan === true) {
+      // orchestrator je prepoznao veći zadatak: umjesto raspodjele u jednoj rečenici pokreće se razrada plana, kao kod /execute
+      if (b.paused !== true && room > 0) {
+        say('plan', 'Ovo je veći zadatak: razrađujem plan i dijelim posao.' + (j.obrazlozenje ? ' ' + short(j.obrazlozenje, 200) : ''));
+        return done(Object.assign({}, common, { status: 'COMPLETED', result: 'Veći zadatak: pokrenuta razrada plana.', messages,
+          followups: [task(b, { key: 'p', agent: 'orchestrator', kind: 'plan', title: 'Plan: ' + t.description, description: t.description, project: t.project, priority: 2,
+            state: { origin: 'user', important: st.important, only: [], auto: true } })] }));
+      }
+      const why = b.paused === true ? 'ured je pauziran (/resume za nastavak)' : 'dosegnut je najveći broj zadataka u jednom zahtjevu';
+      say('chat', 'Ovo je veći zadatak koji traži plan, ali ga sada ne mogu pokrenuti: ' + why + '.');
+      return done(Object.assign({}, common, { status: 'COMPLETED', result: 'Plan nije pokrenut: ' + why + '.', messages }));
     } else if (j) {
       const picks = []; (j.agenti || []).forEach((a) => { if (a && valid(a.agent) && a.zadatak && !picks.some((p) => p.agent === a.agent)) picks.push(a); });
       if (picks.length && room > 0) {
@@ -870,7 +979,7 @@ async function finalize(x) {
           follow.push(task(b, { key: 'syn', agent: 'orchestrator', kind: 'synthesis', title: 'Objedinjeni odgovor: ' + t.description, description: t.description,
             project: t.project, priority: 2, deps: chosen.map((a) => a.agent), state: { origin: 'user', important: st.important } }));
         }
-        say('plan', chosen.map((a) => '→ ' + who(b, a.agent) + ': ' + short(a.zadatak, 300)).join('\n') + (j.obrazlozenje ? '\n' + short(j.obrazlozenje, 200) : ''));
+        say('plan', chosen.map((a) => '→ ' + who(b, a.agent) + ': ' + short(a.zadatak, 300)).join('\n') + (j.obrazlozenje ? '\n' + short(j.obrazlozenje, 200) : ''), { to: chosen.map((a) => a.agent) });
         return done(Object.assign({}, common, { status: 'COMPLETED', result: 'Raspoređeno: ' + chosen.map((a) => a.agent).join(', '), followups: follow, messages }));
       }
       if (typeof j.odgovor === 'string' && j.odgovor.trim()) {
@@ -908,7 +1017,7 @@ async function finalize(x) {
     if (steps.length > 1) follow.push(task(b, { key: '__syn', agent: 'orchestrator', kind: 'synthesis', title: 'Rezultat: ' + t.description, description: t.description, project: t.project,
       priority: 2, deps: keys, state: { origin: 'user', important: st.important, plan: true } }));
     say('plan', (j.sazetak ? short(j.sazetak, 600) + '\n' : '') + steps.map((s, i) => (i + 1) + '. ' + who(b, s.agent) + ': ' + short(s.title, 200) +
-      (follow[i].deps.length ? ' (nakon: ' + follow[i].deps.join(', ') + ')' : '')).join('\n'));
+      (follow[i].deps.length ? ' (nakon: ' + follow[i].deps.join(', ') + ')' : '')).join('\n'), { to: Array.from(new Set(steps.map((s) => s.agent))) });
     return done(Object.assign({}, common, { status: 'COMPLETED', result: j.sazetak || 'Plan od ' + steps.length + ' koraka', followups: follow, messages }));
   }
 
@@ -937,7 +1046,7 @@ async function finalize(x) {
       follow.push(task(b, { key: '__syn', agent: 'orchestrator', kind: 'synthesis', title: 'Rezultat nakon dorade: ' + t.description, description: t.description, project: t.project,
         priority: 2, deps: keys, dep_ids: [t.id], state: { origin: 'user', important: st.important, plan: true, round: (st.round || 0) + 1 } }));
       say('result', shown + cut);
-      say('plan', 'Dorada (' + steps.length + (steps.length === 1 ? ' korak' : ' koraka') + '), nakon nje stiže novi izvještaj:\n' + steps.map((s, i) => (i + 1) + '. ' + who(b, s.agent) + ': ' + short(s.title, 200)).join('\n'));
+      say('plan', 'Dorada (' + steps.length + (steps.length === 1 ? ' korak' : ' koraka') + '), nakon nje stiže novi izvještaj:\n' + steps.map((s, i) => (i + 1) + '. ' + who(b, s.agent) + ': ' + short(s.title, 200)).join('\n'), { to: Array.from(new Set(steps.map((s) => s.agent))) });
       return done(Object.assign({}, common, { status: 'COMPLETED', result: shown + cut, followups: follow, messages }));
     }
   }
@@ -1013,7 +1122,125 @@ async function state(since) {
       'schedule', (select coalesce(jsonb_agg(to_jsonb(s) order by s.local_time), '[]'::jsonb) from schedule s))`, { since: since || 0 });
   const ex = await sessions;
   s.exec = ex || []; s.exec_ready = ex !== null;
+  s.flows = await flows(s.agents).catch(() => []);
   return s;
 }
 
-module.exports = { parse, submit, work, state, base, decide, due, retry, stop, capabilities, extractJson, debateTasks, AGENTS, HELP, _internal: { statusText, costText, tierOf, modelFor, facts, history, followUp } };
+/* ------------------------------------------------------------------ karta, tijek posla, arhiva */
+
+/**
+ * Tko se kome obraćao u zadnjih sedam dana (i koliko od toga danas), izvedeno iz stvarnih poruka: vlasnik → agenti,
+ * agent → kolega (pitanje, revizija, podzadatak, odgovor), agent → sandbox (izvršenje), agent → vlasnik (odgovor, zahtjev za odobrenje).
+ * Karta ureda iz toga crta debljinu linija; ništa se ne procjenjuje.
+ */
+async function flows(agents) {
+  const rows = await db.q(`with z as (select coalesce((select value->>'tz' from settings where key = 'limits'), 'Europe/Zagreb') tz),
+      d as (select date_trunc('day', now() at time zone tz) at time zone tz d0 from z)
+    select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) from
+      (select m.author, m.to_agents, m.kind, count(*) n, count(*) filter (where m.created_at >= (select d0 from d)) today, max(m.created_at) last
+         from messages m where m.created_at > now() - interval '7 days' and m.author <> 'system' group by 1, 2, 3) x`);
+  const specialists = (agents || []).filter((a) => a.id !== 'orchestrator' && a.enabled).map((a) => a.id);
+  const known = new Set((agents || []).map((a) => a.id));
+  const edges = new Map();
+  const add = (from, to, r) => {
+    if (!from || !to || from === to) return;
+    const k = from + '>' + to; const e = edges.get(k) || { from, to, n: 0, today: 0, last: null };
+    e.n += Number(r.n) || 0; e.today += Number(r.today) || 0; if (!e.last || r.last > e.last) e.last = r.last;
+    edges.set(k, e);
+  };
+  for (const r of rows) {
+    const to = (r.to_agents || []);
+    if (r.author === 'user') { (to.includes('all') ? specialists : to.length ? to.filter((a) => known.has(a)) : ['orchestrator']).forEach((a) => add('user', a, r)); continue; }
+    if (!known.has(r.author)) continue;
+    if (r.kind === 'exec') add(r.author, 'sandbox', r);
+    else if (to.length) to.filter((a) => known.has(a)).forEach((a) => add(r.author, a, r));
+    else if (['opinion', 'review'].includes(r.kind)) add(r.author, 'orchestrator', r);
+    else if (['chat', 'result', 'approval', 'answer'].includes(r.kind)) add(r.author, 'user', r);
+  }
+  return Array.from(edges.values());
+}
+
+/** Vrsta posla za arhivu, izvedena iz vrsta zadataka u zahtjevu. */
+function workType(kinds, text) {
+  const k = new Set(kinds || []);
+  if (k.has('exec')) return 'razvoj';
+  if (k.has('opinion')) return 'rasprava';
+  if (k.has('plan')) return 'plan';
+  if (k.has('daily')) return /jutarnji/i.test(String(text || '')) ? 'jutro' : 'izvjestaj';
+  if (k.has('synthesis')) return 'tim';
+  return 'razgovor';
+}
+
+/**
+ * Arhiva: svi poslovi (jedan posao = jedan zahtjev vlasnika ili jedno zakazano pokretanje, sa svim zadacima koji su iz njega nastali),
+ * od najnovijeg. Pretraga gleda tekst zahtjeva, naslove i rezultate zadataka. Slaganje po danu, tjednu, vrsti i projektu radi sučelje.
+ */
+async function archive(o) {
+  const limit = Math.max(1, Math.min(200, Math.round(Number(o && o.limit) || 80)));
+  const q = String((o && o.q) || '').trim().slice(0, 120).replace(/[\\%_]/g, (c) => '\\' + c);
+  const before = o && o.before && !Number.isNaN(Date.parse(o.before)) ? new Date(o.before).toISOString() : null;
+  const r = await db.q(`with tt as (
+      select t.turn_id, min(t.created_at) started, max(coalesce(t.finished_at, t.updated_at)) ended, count(*) n,
+             array_agg(distinct t.agent_id) agents, array_agg(distinct t.kind) kinds, min(t.project) project, coalesce(sum(t.actual_cost_usd), 0) usd,
+             count(*) filter (where t.status not in ('COMPLETED', 'FAILED', 'CANCELLED', 'BLOCKED', 'WAITING_FOR_APPROVAL')) open,
+             count(*) filter (where t.status = 'FAILED') failed, count(*) filter (where t.status = 'BLOCKED') blocked,
+             count(*) filter (where t.status = 'WAITING_FOR_APPROVAL') waiting
+        from tasks t group by t.turn_id),
+    r as (select tt.*, exists (select 1 from messages m where m.turn_id = tt.turn_id and m.author = 'user') by_owner,
+             coalesce((select m.content from messages m where m.turn_id = tt.turn_id and m.author = 'user' limit 1),
+                      (select m.content from messages m where m.turn_id = tt.turn_id and m.author = 'system' order by m.id limit 1), '') text
+        from tt),
+    f as (select * from r where (($1->>'before') is null or r.started < ($1->>'before')::timestamptz)
+             and (($1->>'q') = '' or r.text ilike '%' || ($1->>'q') || '%'
+                  or exists (select 1 from tasks k where k.turn_id = r.turn_id and (k.title ilike '%' || ($1->>'q') || '%' or k.result ilike '%' || ($1->>'q') || '%')))
+           order by r.started desc limit ($1->>'limit')::int)
+    select jsonb_build_object('total', (select count(*) from tt), 'oldest', (select min(started) from tt),
+      'rows', (select coalesce(jsonb_agg(jsonb_build_object('turn_id', f.turn_id, 'started', f.started, 'ended', f.ended, 'n', f.n, 'agents', f.agents, 'kinds', f.kinds,
+                 'project', f.project, 'usd', f.usd, 'open', f.open, 'failed', f.failed, 'blocked', f.blocked, 'waiting', f.waiting, 'by_owner', f.by_owner,
+                 'text', left(f.text, 500)) order by f.started desc), '[]'::jsonb) from f))`, { q, before, limit });
+  r.rows.forEach((x) => { x.type = workType(x.kinds, x.text); });
+  r.more = r.rows.length === limit;
+  return r;
+}
+
+/**
+ * Tijek: sve o jednom poslu (turn), o zadnjim zadacima jednog agenta ili o jednom zadatku: zadaci s ovisnostima, poruke,
+ * trag rada (koraci), pozivi modelu i izvršne sesije. Iz toga sučelje crta graf posla i tok rada agenta.
+ */
+async function flow(o) {
+  const isUuid = (v) => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+  const p = { turn: isUuid(o && o.turn_id) ? o.turn_id : null, agent: o && AGENTS.includes(o.agent) ? o.agent : null, task: o && Number(o.task_id) > 0 ? Math.round(Number(o.task_id)) : null };
+  if (!p.turn && !p.agent && !p.task) return null;
+  const main = await db.q(`with pick as (select id from (
+        select t.id from tasks t where ($1->>'turn') is not null and t.turn_id = ($1->>'turn')::uuid
+        union all select id from (select t.id from tasks t where ($1->>'turn') is null and ($1->>'task') is null and t.agent_id = $1->>'agent' and t.kind <> 'exec' order by t.id desc limit 15) a
+        union all select t.id from tasks t where ($1->>'task') is not null and (t.id = ($1->>'task')::bigint or t.parent_id = ($1->>'task')::bigint)) u limit 300)
+    select jsonb_build_object(
+      'tasks', (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]'::jsonb) from
+          (select t.id, t.turn_id, t.parent_id, t.depth, t.title, left(t.description, 4000) description, t.project, t.agent_id, t.kind, t.status, t.depends_on,
+                  t.state->>'from' src, t.state->>'origin' origin, t.state->>'relation' relation, t.state->'branches' branches, t.state->'exec'->>'repo' exec_repo,
+                  t.actual_cost_usd, t.started_at, t.finished_at, left(t.result, 16000) result, t.error, t.iterations, t.links, t.created_at
+             from tasks t where t.id in (select id from pick)) x),
+      'messages', (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]'::jsonb) from
+          (select m.id, m.turn_id, m.author, m.kind, m.to_agents, left(m.content, 20000) content, m.task_id, m.created_at from messages m
+            where (($1->>'turn') is not null and m.turn_id = ($1->>'turn')::uuid) or (($1->>'turn') is null and m.task_id in (select id from pick)) order by m.id limit 600) x),
+      'calls', (select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at), '[]'::jsonb) from
+          (select c.id, c.task_id, c.model, c.input_tokens, c.output_tokens, c.cache_read_tokens, c.cost_usd, c.duration_ms, c.status, c.created_at
+             from calls c where c.task_id in (select id from pick) order by c.created_at limit 1500) x),
+      'approvals', (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]'::jsonb) from
+          (select a.id, a.task_id, a.agent_id, a.action, a.status, a.note, a.created_at, a.decided_at from approvals a where a.task_id in (select id from pick)) x))`, p);
+  // trag i izvršne sesije zasebno: ured radi i u bazi u kojoj tih tablica (još) nema
+  const extra = (sql) => db.q(sql, { ids: main.tasks.map((t) => t.id) }).catch(() => null);
+  const [trace, sessions] = await Promise.all([
+    extra(`select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]'::jsonb) from
+      (select r.id, r.task_id, r.agent_id, r.call_id, r.kind, r.title, r.body, r.meta, r.created_at from trace r
+        where r.task_id in (select v::bigint from jsonb_array_elements_text($1->'ids') v) order by r.id limit 4000) x`),
+    extra(`select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]'::jsonb) from
+      (select e.id, e.task_id, e.repo, e.status, e.cost_usd, e.pr, e.error, e.started_at, e.finished_at from exec_sessions e
+        where e.task_id in (select v::bigint from jsonb_array_elements_text($1->'ids') v)) x`)]);
+  main.trace = trace || []; main.trace_ready = trace !== null; main.exec = sessions || [];
+  return main;
+}
+
+module.exports = { parse, submit, work, state, base, decide, due, retry, stop, capabilities, extractJson, debateTasks, archive, flow, flows, AGENTS, HELP,
+  _internal: { statusText, costText, tierOf, modelFor, facts, history, followUp, turnBranch, workType } };

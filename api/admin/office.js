@@ -3,7 +3,7 @@
  * MangAI Office — privatni ured s pet AI agenata (mangai.hr/admin/office, kratica mangai.hr/ured).
  *
  * GET  /api/admin/office                 stanje ureda (poruke, zadaci, potrošnja, postavke) — samo uz admin sesiju
- * POST /api/admin/office { akcija }      posalji | radi | postavke | agent | model | pozadina | provjera | uskladi | alati | spoji | odspoji | raspored | izvrsenje
+ * POST /api/admin/office { akcija }      posalji | radi | postavke | agent | model | pozadina | provjera | uskladi | alati | spoji | odspoji | raspored | izvrsenje | arhiva | tijek
  * GET  /api/admin/office?code=&state=   povratak s OAuth prijave (Zoho, Google); vrijedi samo uz potpisano, jednokratno stanje
  * POST s zaglavljem x-office-tick        pozadinski otkucaj iz baze (pg_cron); token provjerava baza
  *
@@ -259,6 +259,15 @@ async function action(b, req) {
         catch (e) { return [200, { ok: true, poruka: 'Stanje gradnje nije dostupno: ' + String((e && e.message) || e).slice(0, 160) }]; }
       }
       return [400, { error: 'bad_request' }];
+    }
+    case 'arhiva': {
+      // popis poslova (od najnovijeg) za arhivu: pretraga po tekstu, starije stranice preko „before”
+      return [200, await engine.archive({ q: typeof b.q === 'string' ? b.q : '', before: typeof b.before === 'string' ? b.before : null, limit: b.limit })];
+    }
+    case 'tijek': {
+      // sve o jednom poslu, o zadnjim zadacima jednog agenta ili o jednom zadatku: zadaci, poruke, trag rada, pozivi
+      const r = await engine.flow({ turn_id: b.turn_id, agent: b.agent, task_id: b.task_id });
+      return r ? [200, r] : [400, { error: 'bad_request' }];
     }
     case 'uskladi': {
       // rezervacije poziva nepoznatog ishoda: nakon provjere u konzoli pružatelja oslobađaju se ručno

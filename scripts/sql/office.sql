@@ -210,6 +210,24 @@ create table if not exists office.exec_sessions (
 );
 create index if not exists exec_sessions_status_idx on office.exec_sessions (status);
 
+-- trag rada: koraci svakog zadatka redom kojim su nastali (što je agent dobio, što je mislio, koje je alate zvao i što su
+-- vratili, kome se obratio, što je odgovorio). Služi samo prikazu (karta, tok rada, arhiva): rad ureda o njemu ne ovisi.
+create table if not exists office.trace (
+  id bigint generated always as identity primary key,
+  task_id bigint not null references office.tasks(id),
+  turn_id uuid not null,
+  agent_id text,
+  call_id uuid,                                        -- poziv modelu iz kojeg je korak nastao (ako jest)
+  kind text not null,                                  -- start | resume | call | think | say | tool | ask | exec | approval | done | error
+  title text not null default '',
+  body text,
+  meta jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists trace_task_idx on office.trace (task_id, id);
+create index if not exists trace_turn_idx on office.trace (turn_id, id);
+create index if not exists tasks_created_idx on office.tasks (created_at);
+
 -- ---------------------------------------------------------------- prava
 
 alter table office.private enable row level security;
@@ -223,9 +241,10 @@ alter table office.approvals enable row level security;
 alter table office.context_cache enable row level security;
 alter table office.schedule enable row level security;
 alter table office.exec_sessions enable row level security;
+alter table office.trace enable row level security;
 
 do $$ declare t text; begin
-  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule', 'exec_sessions'] loop
+  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule', 'exec_sessions', 'trace'] loop
     execute format('revoke all on office.%I from public', t);
     execute format('grant select, insert, update, delete on office.%I to office_app', t);
     execute format('drop policy if exists office_app_all on office.%I', t);
