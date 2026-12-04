@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="MangAI ured">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -124,7 +124,16 @@ label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
 #empty p{margin:0 0 14px;color:var(--muted)}
 #empty .btn{display:block;width:100%;max-width:340px;margin:8px auto 0;text-align:left;height:auto;padding:11px 14px;font-weight:450;line-height:1.35}
 #newPill{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);min-height:38px;padding:0 16px;border-radius:19px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600;font-size:14.5px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#newPill svg{display:none}
 #newPill.new{background:var(--mango);color:var(--ink);border-color:var(--mango)}
+#newPill.down{left:auto;right:12px;transform:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}
+#newPill.down svg{display:block}
+#newPill.down span{display:none}
+.plan-sum{line-height:1.4;font-size:.92em}
+.plan-sum u{text-underline-offset:3px;margin-left:8px;white-space:nowrap}
+.m-plan[open] .plan-sum u{display:none}
+.m-agent .hd .pill{font-size:12.5px}
+.card h3.t3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 
 /* polje za poruku */
 #composer{border-top:1px solid var(--line);padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
@@ -267,7 +276,7 @@ details>summary::-webkit-details-marker{display:none}
       <div id="typing" class="typing col" role="status" hidden></div>
     </section>
     <section id="view" class="pane" hidden></section>
-    <button id="newPill" type="button" hidden>Nove poruke</button>
+    <button id="newPill" type="button" class="down" aria-label="Na dno razgovora" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg><span>Nove poruke</span></button>
     <div id="toast" role="status" hidden></div>
   </main>
   <footer id="composer">
@@ -305,7 +314,7 @@ const ST = { BACKLOG: ['na čekanju', 'mut'], QUEUED: ['u redu', 'act'], IN_PROG
   PENDING: ['čeka tebe', 'act'], APPROVED: ['odobreno', 'ok'], REJECTED: ['odbijeno', 'bad'] };
 const LINK = { idle: ['nije spojeno', 'info'], ok: ['spojeno', 'ok'], missing: ['nedostaje', 'bad'], error: ['ne radi', 'bad'], pending: ['čeka prvu provjeru', 'info'], unavailable: ['nije u ovoj fazi', 'mut'] };
 let S = null, M = [], lastId = 0, tab = 'chat', viewTab = null, busy = 0, timer = null, sending = false, check = null, idleUntil = 0;
-let shown = 0, lastDay = '', stick = true, offline = false, taskFilter = 'open', openSec = null, tray = null, toastTimer = null, viewSig = '';
+let shown = 0, lastDay = '', stick = true, pinned = true, offline = false, taskFilter = null, loading = null, again = null, openSec = null, tray = null, toastTimer = null, viewSig = '';
 
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
@@ -463,19 +472,40 @@ function node(m, old) {
   if (m.author === 'user') {
     return el('div', { class: 'm-user' }, m.content, el('span', { class: 't', text: hm(m.created_at) + (m.to_agents.length ? ' · za: ' + m.to_agents.map(who).join(', ') : '') }));
   }
-  if (m.author === 'system') return el('div', { class: 'm-sys' + (/blokiran|nije spojen|nije uspio|nisam proslijedio|upozorenje/i.test(m.content) ? ' warn' : ''), text: m.content });
+  if (m.author === 'system') return el('div', { class: 'm-sys' + (/blokiran|nije spojen|nije uspio|nisam proslijedio|upozorenje|NIJE izvršen/i.test(m.content) ? ' warn' : ''), text: m.content });
   const a = agent(m.author), internal = m.to_agents.length > 0, plan = m.kind === 'plan', mid = !internal && !plan && midTurn(m);
-  const long = plan ? m.content.length > 170 : internal ? m.content.length > 260 : mid ? m.content.length > 420 : old && m.content.length > 1400;
   const meta = [plan ? 'raspodjela' : KIND[m.kind], m.task_id ? '#' + m.task_id : null, hm(m.created_at)].filter(Boolean).join(' · ');
   const head = el('div', { class: 'hd' }, el('b', { text: who(m.author) + (internal ? ' → ' + m.to_agents.map(who).join(', ') : '') }), el('small', { text: meta }));
-  const wrap = el('div', { class: (plan ? 'm-plan' : internal ? 'm-int' : 'm-agent' + (mid ? ' mid' : '')) + (long ? ' clamp' : ''), style: '--c:' + color(a) });
-  const more = long ? el('button', { class: 'more', type: 'button', text: 'Prikaži cijelo', onclick: (e) => { e.target.textContent = wrap.classList.toggle('open') ? 'Skrati' : 'Prikaži cijelo'; } }) : null;
-  const body = plan ? el('div', { class: 'body', text: m.content }) : rich(m.content);
-  if (plan || internal) { wrap.append(head, body, more || ''); return wrap; }
+  const toggle = (wrap) => el('button', { class: 'more', type: 'button', text: 'Prikaži cijelo', onclick: (e) => { pinned = false; e.target.textContent = wrap.classList.toggle('open') ? 'Skrati' : 'Prikaži cijelo'; } });
+  if (plan) {
+    // raspodjela: jedan redak tko je zadužen; pojedinosti na dodir
+    const names = m.content.split('\n').map((l) => /^(?:→|\d+\.)\s*([^:]{2,24}):/.exec(l.trim())).filter(Boolean).map((x) => x[1]);
+    const wrap = el('details', { class: 'm-plan' }, el('summary', { class: 'plan-sum' }, el('b', { text: who(m.author) }), names.length ? ' je zadužio: ' + Array.from(new Set(names)).join(', ') : ' · raspodjela',
+      el('small', { style: 'margin-left:8px;color:var(--muted)', text: hm(m.created_at) }), el('u', { text: 'pojedinosti' })), el('div', { class: 'body', style: 'margin-top:6px', text: m.content }));
+    return wrap;
+  }
+  const long = internal ? m.content.length > 260 : mid ? m.content.length > 420 : old && m.content.length > 1400;
+  const wrap = el('div', { class: (internal ? 'm-int' : 'm-agent' + (mid ? ' mid' : '')) + (long ? ' clamp' : ''), style: '--c:' + color(a) });
+  const more = long ? toggle(wrap) : null;
+  const body = rich(m.content);
+  if (internal) { wrap.append(head, body, more || ''); return wrap; }
+  if (m.kind === 'approval') head.append(el('span', { class: 'pill', 'data-appr': String(m.task_id || ''), 'data-text': m.content.slice(0, 400) }));
   const under = el('div', { class: 'under' }, more, el('button', { class: 'lnk', type: 'button', text: 'Kopiraj', onclick: () => copy(m.content) }),
+    m.kind === 'approval' ? el('button', { class: 'lnk', type: 'button', 'data-open-appr': '1', style: 'font-weight:600;color:var(--text)', text: 'Otvori odobrenje', onclick: () => setTab('approvals'), hidden: true }) : null,
     mid ? null : el('span', { class: 'cost', 'data-turn': m.turn_id }));
   wrap.append(avatar(a), el('div', {}, head, body, under));
   return wrap;
+}
+
+/* stanje zahtjeva za odobrenje uz poruku kojom je zatražen (mijenja se kad odlučiš) */
+function paintApprovals() {
+  document.querySelectorAll('#msgs [data-appr]').forEach((p) => {
+    const a = S.approvals.find((x) => String(x.task_id) === p.dataset.appr && p.dataset.text.includes(x.action.slice(0, 120)));
+    const st = a ? ST[a.status] : null;
+    p.textContent = st ? st[0] : ''; p.className = 'pill ' + (st ? st[1] : ''); p.hidden = !st;
+    const btn = p.closest('.m-agent').querySelector('[data-open-appr]');
+    if (btn) btn.hidden = !(a && a.status === 'PENDING');
+  });
 }
 
 /* cijena cijelog odgovora (svi zadaci nastali iz jedne tvoje poruke), ispod zadnje poruke tog kruga */
@@ -486,22 +516,24 @@ function paintCosts() {
   Array.from(document.querySelectorAll('#msgs .cost')).reverse().forEach((c) => {
     const x = sum[c.dataset.turn], show = x && !x.open && x.usd > 0 && !seen.has(c.dataset.turn);
     if (x) seen.add(c.dataset.turn);
-    c.textContent = show ? 'Ovaj odgovor: ' + usd(x.usd) + (x.n > 1 ? ' · ' + x.n + ' zadataka' : '') : '';
+    c.textContent = show && x.usd >= 0.005 ? 'Ovaj odgovor: ' + usd(x.usd) + (x.n > 1 ? ' · ' + x.n + ' zadataka' : '') : ''; // sitni iznosi su samo šum
   });
 }
 
-function toBottom() { const p = $('chat'); p.scrollTop = p.scrollHeight; $('newPill').hidden = true; }
-function jump(isNew) { const b = $('newPill'); b.textContent = isNew ? 'Nove poruke' : 'Na dno'; b.className = isNew ? 'new' : ''; b.hidden = false; }
+function toBottom() { const p = $('chat'); p.scrollTop = p.scrollHeight; pinned = true; $('newPill').hidden = true; }
+function jump(isNew) { const b = $('newPill'); b.className = isNew ? 'new' : 'down'; b.hidden = false; }
 
 function paintChat(reset) {
   const box = $('msgs'), pane = $('chat');
   if (reset) { box.replaceChildren(); shown = 0; lastDay = ''; }
   const first = shown === 0, add = M.length - shown;
+  let keep = -1; // zadnji završni odgovor agenta: ne skraćuje se ni u povijesti
+  if (first) for (let i = M.length - 1; i >= 0; i--) { const m = M[i]; if (m.author !== 'user' && m.author !== 'system' && !m.to_agents.length && m.kind !== 'plan' && m.kind !== 'approval' && !midTurn(m)) { keep = i; break; } }
   const near = pane.scrollHeight - pane.scrollTop - pane.clientHeight < 140;
   for (; shown < M.length; shown++) {
     const m = M[shown], d = new Date(m.created_at).toDateString();
     if (d !== lastDay) { lastDay = d; box.append(el('div', { class: 'day', text: dayLabel(m.created_at) })); }
-    box.append(node(m, first && shown < M.length - 4));
+    box.append(node(m, first && shown < M.length - 4 && shown !== keep));
   }
   $('empty').hidden = M.length > 0;
   if (!add || tab !== 'chat') return;
@@ -512,17 +544,17 @@ function paintChat(reset) {
 /* ---------- zadaci ---------- */
 function viewTasks() {
   const isOpen = (t) => !['COMPLETED', 'FAILED', 'CANCELLED'].includes(t.status);
-  const open = S.tasks.filter(isOpen), list = taskFilter === 'open' ? open : S.tasks;
+  const open = S.tasks.filter(isOpen), filter = taskFilter || (open.length ? 'open' : 'all'), list = filter === 'open' ? open : S.tasks;
   const kind = Object.fromEntries(TASK_KINDS);
   const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Koji zadaci' },
-    el('button', { type: 'button', 'aria-pressed': String(taskFilter === 'open'), text: 'Otvoreni · ' + open.length, onclick: () => { taskFilter = 'open'; renderView(true); } }),
-    el('button', { type: 'button', 'aria-pressed': String(taskFilter === 'all'), text: 'Svi · ' + S.tasks.length, onclick: () => { taskFilter = 'all'; renderView(true); } }));
+    el('button', { type: 'button', 'aria-pressed': String(filter === 'open'), text: 'Otvoreni · ' + open.length, onclick: () => { taskFilter = 'open'; renderView(true); } }),
+    el('button', { type: 'button', 'aria-pressed': String(filter === 'all'), text: 'Svi · ' + S.tasks.length, onclick: () => { taskFilter = 'all'; renderView(true); } }));
   const cards = list.map((t) => {
     const link = (t.links || [])[0], spent = Number(t.actual_cost_usd || 0);
     return el('div', { class: 'card' },
       el('div', { class: 'line' }, pill(ST, t.status), el('span', { class: 'meta', text: '#' + t.id + ' · ' + who(t.agent_id) }),
         el('span', { class: 'sp meta', text: spent ? usd(spent) : t.est_cost_usd !== null && isOpen(t) ? 'do ' + usd(t.est_cost_usd) : '' })),
-      el('h3', { text: t.title }),
+      el('h3', { class: 't3', text: t.title, onclick: (e) => e.target.classList.toggle('t3') }),
       el('div', { class: 'meta', text: [kind[t.kind] || t.kind, t.project && t.project !== 'Općenito' ? t.project : null,
         t.finished_at && !isOpen(t) ? 'kraj ' + when(t.finished_at) : t.started_at ? 'početak ' + when(t.started_at) : 'upisan ' + when(t.created_at),
         t.depends_on.length ? 'čeka ' + t.depends_on.map((d) => '#' + d).join(', ') : null, t.parent_id ? 'podzadatak od #' + t.parent_id : null,
@@ -536,7 +568,7 @@ function viewTasks() {
         isOpen(t) ? el('button', { class: 'btn sm', type: 'button', text: 'Zaustavi', onclick: () => command('/stop ' + t.id) }) : null,
         ['BLOCKED', 'FAILED', 'CANCELLED'].includes(t.status) ? el('button', { class: 'btn sm', type: 'button', text: 'Ponovi', onclick: () => command('/retry ' + t.id) }) : null) : null);
   });
-  return [el('h2', { text: 'Zadaci' }), seg, ...(cards.length ? cards : [el('p', { class: 'note', text: taskFilter === 'open' ? 'Nema otvorenih zadataka. Novi nastaje čim pošalješ poruku u Razgovoru.' : 'Još nema zadataka.' })])];
+  return [el('h2', { text: 'Zadaci' }), seg, ...(cards.length ? cards : [el('p', { class: 'note', text: filter === 'open' ? 'Nema otvorenih zadataka. Novi nastaje čim pošalješ poruku u Razgovoru.' : 'Još nema zadataka.' })])];
 }
 
 /* ---------- trošak ---------- */
@@ -566,7 +598,9 @@ function viewApprovals() {
     const note = el('input', { placeholder: 'Napomena (neobavezno)', maxLength: 300, 'aria-label': 'Napomena uz odluku' });
     return el('div', { class: 'card' },
       el('div', { class: 'line' }, pill(ST, a.status), el('span', { class: 'meta', text: '#' + a.id + ' · ' + who(a.agent_id) + ' · zadatak #' + a.task_id }), el('span', { class: 'sp meta', text: when(a.created_at) })),
-      el('h3', { text: a.action }), el('div', { class: 'body', style: 'white-space:pre-wrap', text: a.details }),
+      el('h3', { text: a.action }),
+      a.status === 'PENDING' ? el('div', { class: 'body', style: 'white-space:pre-wrap', text: a.details })
+        : el('details', { class: 'fold', 'data-key': 'ad' + a.id }, el('summary', { text: 'Pojedinosti' }), el('div', { class: 'body', style: 'white-space:pre-wrap', text: a.details })),
       a.note ? el('div', { class: 'meta', style: 'margin-top:6px', text: 'Napomena: ' + a.note }) : null,
       a.status === 'PENDING' && /^EXECUTE:/.test(a.level || '') ? el('div', { class: 'meta', style: 'margin-top:8px;color:var(--warn)', text: 'Odobrenjem se ovo odmah izvršava, točno kako piše gore.' }) : null,
       a.status === 'PENDING' && /^RUNNING:/.test(a.level || '') ? el('div', { class: 'err', text: 'Izvršenje je započeto i nije dovršeno. Ako stoji ovako, odbij zahtjev i zatraži novi.' }) : null,
@@ -679,6 +713,7 @@ function viewMore() {
 
   return [el('h2', { text: 'Više' }), sizes, links, rules, limits, agents, models, bg,
     el('p', { class: 'note', style: 'margin-top:16px', text: 'Na mobitelu: u izborniku preglednika odaberi „Dodaj na početni zaslon” pa se ured otvara kao aplikacija.' }),
+    el('button', { class: 'btn wide', type: 'button', style: 'margin-bottom:10px', text: 'Osvježi ured', onclick: () => location.reload() }),
     el('button', { class: 'btn wide', type: 'button', text: 'Odjava', onclick: logout })];
 }
 
@@ -708,7 +743,7 @@ function setTab(id, force) {
   if (id !== 'more') openSec = null;
 }
 
-function render(force) { if (!S) return; renderChrome(); paintChat(); paintCosts(); renderView(force); }
+function render(force) { if (!S) return; renderChrome(); paintChat(); paintCosts(); paintApprovals(); renderView(force); }
 
 /* ---------- rad ---------- */
 function showLogin() { S = null; M = []; lastId = 0; clearTimeout(timer); paintChat(true); $('app').hidden = true; $('login').hidden = false; }
@@ -728,11 +763,20 @@ function fail(e) {
   $('view').replaceChildren(el('div', { class: 'col' }, el('h2', { text: 'Ured se ne može otvoriti' }), el('p', { class: 'err', text: msg })));
 }
 
-async function load() {
+/* Jedno učitavanje u isto vrijeme: dva usporedna dohvata s istim „od” inače bi istu poruku dodala dvaput. */
+function load() {
+  // tko zatraži učitavanje dok jedno traje, čeka sljedeće (svježe), a ne ono koje je već krenulo
+  if (loading) { if (!again) again = loading.then(() => { again = null; return load(); }); return again; }
+  loading = fetchState().finally(() => { loading = null; });
+  return loading;
+}
+
+async function fetchState() {
   try {
     const d = await call();
     const fresh = !S; offline = false;
-    if (d.messages.length) { M = M.concat(d.messages); lastId = M[M.length - 1].id; }
+    const news = d.messages.filter((m) => m.id > lastId);
+    if (news.length) { M = M.concat(news); lastId = M[M.length - 1].id; }
     S = d; $('login').hidden = true; $('app').hidden = false;
     if (fresh) {
       const back = /^#veze=(.*)$/.exec(location.hash || '');
@@ -829,6 +873,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('sheet
 $('newPill').onclick = toBottom;
 $('chat').addEventListener('scroll', () => {
   const p = $('chat'), d = p.scrollHeight - p.scrollTop - p.clientHeight, b = $('newPill');
+  pinned = d < 80;
   if (d < 60) b.hidden = true; else if (d > 700 && b.hidden) jump(false); else if (d <= 700 && !b.hidden && b.className !== 'new') b.hidden = true;
 }, { passive: true });
 
@@ -858,6 +903,9 @@ addEventListener('resize', fit); addEventListener('orientationchange', fit);
 document.addEventListener('focusin', () => setTimeout(fit, 50)); document.addEventListener('focusout', () => setTimeout(fit, 50));
 fit();
 
+if ('ResizeObserver' in window) new ResizeObserver(() => { if (pinned && tab === 'chat') { const p = $('chat'); p.scrollTop = p.scrollHeight; } }).observe($('msgs'));
+if ('ResizeObserver' in window) new ResizeObserver(() => { if (pinned && tab === 'chat') { const p = $('chat'); p.scrollTop = p.scrollHeight; } }).observe($('chat'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (pinned && tab === 'chat') toBottom(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) load(); });
 addEventListener('online', () => { if (!$('app').hidden) load(); });
 addEventListener('offline', () => { offline = true; if (S) renderChrome(); });

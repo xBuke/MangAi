@@ -440,7 +440,7 @@ async function instruction(b, c, hist) {
       if (st.mode === 'debate') {
         parts.push('# Zadatak\nVlasnik traži raspravu o temi ispod. Odaberi dva do četiri agenta čija je stručnost stvarno potrebna.\nOdgovori ISKLJUČIVO JSON objektom: {"sudionici": ["commercial", "engineering"], "obrazlozenje": "jedna rečenica"}\nDopušteni agenti: ' + AGENTS.slice(1).join(', ') + '.\n\n# Tema\n' + body);
       } else {
-        parts.push('# Zadatak\nVlasnik je poslao poruku bez oznake agenta. Odluči tko je potreban. Ne uključuj agente bez stvarne potrebe; jednostavna pitanja, pozdrave i pitanja o stanju ureda riješi sam.\nOdgovori ISKLJUČIVO JSON objektom, bez teksta izvan njega:\n{"odgovor": "tvoj potpuni odgovor vlasniku ako nitko drugi nije potreban, inače null", "agenti": [{"agent": "commercial", "zadatak": "precizan zadatak za tog agenta"}], "objedini": true, "obrazlozenje": "jedna rečenica zašto baš ti agenti"}\n„objedini” je true kad sudjeluje više agenata i vlasniku treba jedan zajednički rezultat. Dopušteni agenti: ' + AGENTS.slice(1).join(', ') + '. Najviše četiri.\n\n# Poruka vlasnika\n' + body);
+        parts.push('# Zadatak\nVlasnik je poslao poruku bez oznake agenta. Odluči tko je potreban. Ne uključuj agente bez stvarne potrebe; jednostavna pitanja, pozdrave i pitanja o stanju ureda riješi sam.\nOdgovori ISKLJUČIVO JSON objektom, bez teksta izvan njega:\n{"odgovor": "tvoj potpuni odgovor vlasniku ako nitko drugi nije potreban, inače null", "agenti": [{"agent": "commercial", "zadatak": "precizan zadatak za tog agenta"}], "objedini": true, "obrazlozenje": "najviše petnaest riječi, vlasniku u drugom licu, npr. Treba ti pregled prodaje i tehnike."}\n„objedini” je true kad sudjeluje više agenata i vlasniku treba jedan zajednički rezultat. Dopušteni agenti: ' + AGENTS.slice(1).join(', ') + '. Najviše četiri.\n\n# Poruka vlasnika\n' + body);
       }
       break;
     case 'plan':
@@ -674,7 +674,7 @@ async function finalize(x) {
           follow.push(task(b, { key: 'syn', agent: 'orchestrator', kind: 'synthesis', title: 'Objedinjeni odgovor: ' + t.description, description: t.description,
             project: t.project, priority: 2, deps: chosen.map((a) => a.agent), state: { origin: 'user', important: st.important } }));
         }
-        say('plan', (j.obrazlozenje ? short(j.obrazlozenje, 400) + '\n' : '') + chosen.map((a) => '→ ' + who(b, a.agent) + ': ' + short(a.zadatak, 300)).join('\n'));
+        say('plan', chosen.map((a) => '→ ' + who(b, a.agent) + ': ' + short(a.zadatak, 300)).join('\n') + (j.obrazlozenje ? '\n' + short(j.obrazlozenje, 200) : ''));
         return done(Object.assign({}, common, { status: 'COMPLETED', result: 'Raspoređeno: ' + chosen.map((a) => a.agent).join(', '), followups: follow, messages }));
       }
       if (typeof j.odgovor === 'string' && j.odgovor.trim()) {
