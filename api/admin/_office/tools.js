@@ -85,7 +85,7 @@ async function call(name, input, x) {
       if (name === 'repo_pregled') {
         // gradnja pregleda traje oko pola minute; agent koji pita odmah nakon predaje inače dobije „gradi se” i provjeru ostavi vlasniku
         let list = await repo.deployments(r, input.grana);
-        for (let i = 0; i < 5 && list.some((d) => BUILDING.includes(d.state)) && Date.now() + PREVIEW_WAIT_MS < (x.deadline || Infinity) - 60000; i += 1) {
+        for (let i = 0; i < 5 && (list.some((d) => BUILDING.includes(d.state)) || (!list.length && i < 2)) && Date.now() + PREVIEW_WAIT_MS < (x.deadline || Infinity) - 60000; i += 1) { // prazno = status još nije stigao (prve sekunde nakon commita)
           await new Promise((ok) => setTimeout(ok, PREVIEW_WAIT_MS));
           list = await repo.deployments(r, input.grana);
         }

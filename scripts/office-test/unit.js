@@ -53,6 +53,8 @@ test('čitanje u dijelovima: brojevi=true daje stvarni broj retka i tabulator, b
 test('putovi koje agent smije dirati', () => {
   for (const bad of ['../x', '.env', '.github/workflows/a.yml', 'a/.git/config', 'k.pem', 'node_modules/x.js', '']) assert.equal(repo._safePath(bad), null, bad);
   assert.equal(repo._safePath('/api/admin/office.js'), 'api/admin/office.js');
+  for (const ok of ['.vercelignore', '.gitignore']) assert.equal(repo._safePath(ok), ok, 'postavke gradnje u korijenu smiju se čitati i predložiti');
+  for (const bad of ['.npmrc', '.env.local', 'a/.vercelignore']) assert.equal(repo._safePath(bad), null, bad);
 });
 
 test('zapis izvršne sesije: vrste naredbi, stvarni koraci i dokazi', () => {
