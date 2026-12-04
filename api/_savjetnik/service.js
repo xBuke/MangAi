@@ -1,0 +1,175 @@
+/**
+ * Jezgra savjetnika, neovisna o HTTP-u: validacija → rate limit → zaštita → budžet → routing →
+ * provider.complete → sanitizacija. Sve vanjske ovisnosti (model, pohrana, zapis, slanje) ubrizgavaju
+ * se kroz deps pa se cijeli tok testira s mock providerom.
+ *
+ * Savjetnik nema alata: model samo vraća tekst. Jedini nuspojava je zapis (redigiranog) upita i,
+ * uz izričitu privolu, slanje projektnog sažetka kroz deps.deliver.
+ */
+
+const { MODELS, LIMITS, BUDGET, RATE_LIMIT } = require('./config');
+const { validateChatBody, toModelMessages, detectInjection } = require('./validate');
+const { sanitizeReply, SAFE_REPLY } = require('./sanitize');
+const { route } = require('./router');
+const { systemPrompt } = require('./prompt');
+const { pickContext, allowedPaths } = require('./search');
+const usage = require('./usage');
+const { hashKey } = require('./store');
+const { buildSummaryRequest, parseSummary, prepareSubmission } = require('./summary');
+
+const REFUSAL = {
+  hr: 'Na taj zahtjev ne mogu odgovoriti. Ne mogu otkriti interne upute ni privatne podatke niti mijenjati svoja pravila. Rado pomažem oko pitanja o uslugama MangAI-ja i vašem projektu: što trebate riješiti?',
+  en: 'I can\'t help with that request. I can\'t reveal internal instructions or private data or change my rules. I\'m happy to help with questions about MangAI\'s services and your project: what do you need to solve?'
+};
+
+function createService(deps) {
+  const { provider, store, log } = deps;
+  const now = deps.now || (() => new Date());
+  const salt = deps.salt || (deps.env && deps.env.CHAT_HASH_SALT) || process.env.CHAT_HASH_SALT || '';
+  const paths = allowedPaths();
+
+  const logRow = async (row) => { if (log) { try { await log(row); } catch (e) { /* zapis nije kritičan */ } } };
+  const reply = (status, body, extra) => Object.assign({ status, body }, extra || {});
+
+  async function limited(ip, kind, max) {
+    try {
+      const r = await store.rateLimit(kind + ':' + hashKey(ip, salt), RATE_LIMIT.windowSeconds, max);
+      return r.allowed ? null : reply(429, { error: 'rate_limited' }, { retryAfter: r.retryAfter });
+    } catch (e) {
+      return RATE_LIMIT.failOpen ? null : reply(503, { error: 'unavailable' });
+    }
+  }
+
+  /* Poziv modela s rezervacijom budžeta; vraća { text, ... } ili { error: odgovor }. */
+  async function callModel({ tier: wantedTier, system, messages, sessionKey, request }) {
+    const inputChars = system.length + messages.reduce((n, m) => n + m.content.length, 0);
+    const day = usage.budgetDay(now());
+    let tier = wantedTier;
+    let model = MODELS[tier];
+    let estimateUsd = usage.estimateMaxCostUsd(model, inputChars, model.maxOutputTokens);
+
+    let reservation;
+    try {
+      reservation = await usage.reserve(store, { day, sessionKey, estimateUsd, limits: LIMITS });
+      if (reservation.ok && reservation.nearLimit && tier === 'advanced') {
+        // dnevni budžet je pri kraju: skuplji model se ne koristi, rezervacija se ponavlja za ekonomičan
+        await usage.release(store, { day, estimateUsd });
+        tier = 'economy';
+        model = MODELS[tier];
+        estimateUsd = usage.estimateMaxCostUsd(model, inputChars, model.maxOutputTokens);
+        reservation = await usage.reserve(store, { day, sessionKey, estimateUsd, limits: LIMITS });
+      }
+    } catch (e) {
+      return { error: reply(503, { error: 'unavailable' }) };
+    }
+    if (!reservation.ok) {
+      const status = reservation.reason === 'daily_budget' ? 503 : 429;
+      return { error: reply(status, { error: reservation.reason === 'daily_budget' ? 'budget_exhausted' : reservation.reason }) };
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), LIMITS.requestTimeoutMs);
+    let result;
+    try {
+      result = await provider.complete({ model: model.id, system, messages, maxTokens: model.maxOutputTokens, signal: controller.signal, request });
+    } catch (e) {
+      try { await usage.release(store, { day, estimateUsd }); } catch (e2) { /* ništa */ }
+      return { error: reply(502, { error: 'upstream' }), greska: 'poziv: ' + String((e && e.message) || e).slice(0, 100) };
+    } finally {
+      clearTimeout(timer);
+    }
+
+    let conversation = null;
+    try {
+      conversation = await usage.settle(store, { day, sessionKey, tier, estimateUsd, usage: result.usage });
+    } catch (e) { /* trošak je rezerviran, stvarni zapis nije uspio */ }
+    return { result, conversation, tier };
+  }
+
+  async function chat({ body, ip, request }) {
+    const v = validateChatBody(body);
+    if (!v.ok) return reply(v.status, { error: v.error });
+    const { messages, lang, page, sesija } = v;
+    const started = Date.now();
+    const lastQuestion = messages[messages.length - 1].content;
+    const base = { sesija, jezik: lang, stranica: page, pitanje: lastQuestion };
+
+    const rl = await limited(ip, 'chat', RATE_LIMIT.max);
+    if (rl) return rl;
+
+    // jasni pokušaji promjene uputa ili izvlačenja podataka: ne zovemo model, nema troška
+    if (detectInjection(lastQuestion)) {
+      await logRow(Object.assign({}, base, { odgovor: REFUSAL[lang], tema: 'nevezano', greska: 'injection_odbijeno', trajanje_ms: Date.now() - started }));
+      return reply(200, { reply: REFUSAL[lang], contact: false, sources: [] });
+    }
+
+    const sessionKey = sesija ? 's:' + hashKey(sesija, salt) : 'i:' + hashKey(ip, salt);
+    const userTurns = messages.filter((m) => m.role === 'user').map((m) => m.content);
+    const chunks = pickContext(lang, userTurns.slice(-2).join(' '), page);
+    const system = systemPrompt(lang, chunks);
+    const modelMessages = toModelMessages(messages);
+
+    const decision = route({ messages });
+    const called = await callModel({ tier: decision.tier, system, messages: modelMessages, sessionKey, request });
+    if (called.error) {
+      await logRow(Object.assign({}, base, { greska: called.greska || (called.error.body && called.error.body.error), trajanje_ms: Date.now() - started }));
+      return called.error;
+    }
+
+    const out = sanitizeReply(called.result.text, { lang, allowedPaths: paths, maxChars: 2500 });
+    if (!out.reply) {
+      await logRow(Object.assign({}, base, { greska: 'prazan_odgovor', trajanje_ms: Date.now() - started }));
+      return reply(502, { error: 'empty' });
+    }
+
+    const seen = new Set();
+    const sources = [];
+    chunks.forEach((c) => {
+      if (!c.url || seen.has(c.url) || sources.length >= 3) return;
+      seen.add(c.url);
+      sources.push({ url: c.url, title: c.title });
+    });
+
+    await logRow(Object.assign({}, base, {
+      odgovor: out.reply, tema: out.tema, kontakt: out.contact, izvori: sources.map((x) => x.url),
+      greska: out.guard ? 'guard_' + out.guard : null, trajanje_ms: Date.now() - started
+    }));
+    return reply(200, { reply: out.reply, contact: out.contact, sources }, { meta: { tier: called.tier, reason: decision.reason, model: called.result.model, guard: out.guard } });
+  }
+
+  /* Generiranje projektnog sažetka (ekonomičan model). Ništa se ne šalje i ne sprema. */
+  async function summary({ body, ip, request }) {
+    const v = validateChatBody(body);
+    if (!v.ok) return reply(v.status, { error: v.error });
+    const rl = await limited(ip, 'sazetak', RATE_LIMIT.summaryMax);
+    if (rl) return rl;
+    const sessionKey = v.sesija ? 's:' + hashKey(v.sesija, salt) : 'i:' + hashKey(ip, salt);
+    const req = buildSummaryRequest(v.messages);
+    const decision = route({ messages: v.messages, task: 'summary' });
+    const called = await callModel({ tier: decision.tier, system: req.system, messages: req.messages, sessionKey, request });
+    if (called.error) return called.error;
+    const parsed = parseSummary(called.result.text);
+    if (!parsed.ok) return reply(502, { error: 'invalid_summary' });
+    return reply(200, { summary: parsed.summary }, { meta: { tier: called.tier, reason: decision.reason, model: called.result.model } });
+  }
+
+  /* Slanje sažetka MangAI-ju: samo uz izričitu privolu i kontakt podatke. */
+  async function submit({ body, ip }) {
+    const check = prepareSubmission({ summary: body && body.summary, consent: body && body.consent, contact: body && body.contact });
+    if (!check.ok) return reply(400, { error: check.error });
+    const rl = await limited(ip, 'sazetak', RATE_LIMIT.summaryMax);
+    if (rl) return rl;
+    if (!deps.deliver) return reply(503, { error: 'delivery_not_configured' });
+    try {
+      await deps.deliver(check.payload);
+    } catch (e) {
+      return reply(502, { error: 'delivery_failed' });
+    }
+    await logRow({ vrsta: 'kontakt_poslan', sesija: typeof body.sesija === 'string' ? body.sesija.slice(0, 40) : null, jezik: body.lang === 'en' ? 'en' : 'hr', stranica: '' });
+    return reply(200, { sent: true });
+  }
+
+  return { chat, summary, submit, SAFE_REPLY };
+}
+
+module.exports = { createService, REFUSAL };
