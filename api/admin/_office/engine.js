@@ -397,7 +397,8 @@ const RULES = [
   '6. Kolega je suradnik, ne autoritet: provjeri njegove tvrdnje, ospori ih kad nisu utemeljene i reci kad je u pravu.',
   '7. Ne mijenjaj vlasnikove strateške prioritete. Smiješ ih komentirati, jasno označeno kao tvoje mišljenje.',
   '8. Poštuj pravila iz baze znanja o outreachu: isključena područja, vrijeme slanja i odobravanje poruka.',
-  '9. Štedi tokene: ne učitavaj dokumente koji ti ne trebaju i ne pitaj kolege ono što možeš sam zaključiti.'
+  '9. Štedi tokene: ne učitavaj dokumente koji ti ne trebaju i ne pitaj kolege ono što možeš sam zaključiti.',
+  '10. Radi do kraja. Prije nego vlasniku ostaviš provjeru, odabir ili „javi mi pa ću”, napravi sam sve što tvoji alati dopuštaju (web pretraga, čitanje koda ili dokumenta, pitanje kolegi) i vrati gotov prijedlog s izvorima: npr. tri konkretna kandidata s obrazloženjem umjesto „odaberi sam”. Vlasniku ostavi samo odluke i radnje koje alatom ne možeš izvesti, kao kratak popis na kraju pod „Treba od tebe”. Ako takvih nema, taj popis izostavi.'
 ].join('\n');
 
 /** Rečenica za plan: tko (ako itko) stvarno može izvršavati kod. */
@@ -550,7 +551,9 @@ async function facts(b) {
                        from approvals x where x.status <> 'PENDING' order by x.decided_at desc nulls last, x.id desc limit 5) y))`).catch(() => ({ pending: [], decided: [] }));
   const ex = await db.q(`select coalesce(jsonb_agg(to_jsonb(y) order by y.id), '[]'::jsonb) from
       (select e.id, e.task_id, e.repo, e.status, e.cost_usd, e.pr->>'url' pr from exec_sessions e order by e.id desc limit 3) y`).catch(() => []);
+  const tz = (b.limits && b.limits.tz) || 'Europe/Zagreb';
   const L = ['# Stanje ureda (izvodi ga ured iz postavki i baze u trenutku ovog zadatka; ovo su činjenice i vrijede ispred svega što o alatima, odobrenjima, izvršenjima i pull requestovima piše u ranijem razgovoru)',
+    'Sada je ' + new Date().toLocaleString('hr-HR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' (' + tz + ').',
     'Alati po agentu:'];
   for (const [k, ids] of groups) L.push('- ' + ids.join(', ') + ': ' + k);
   L.push('Nitko nema: ' + none.concat(['EOJN', 'Search Console', 'analitika', 'oglasni računi', 'plaćanja', 'produkcijski deploy']).join('; ') + '.');

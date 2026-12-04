@@ -670,7 +670,7 @@ function viewMore() {
   const toolBox = el('details', { class: 'fold', 'data-key': 'alati' }, el('summary', { text: 'Postavke alata' }),
     el('label', { style: 'color:var(--text);font-size:16px' }, webOn, 'Web pretraga (oko 1 cent po pretrazi)'),
     el('label', { text: 'Repozitoriji koje agenti smiju čitati i predlagati izmjene (uz bazu znanja)' }), reposBox,
-    el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Izmjena koda uvijek prvo čeka tvoje odobrenje; pull request s Markdownom u bazi znanja otvara se odmah. Ništa se ne spaja u glavnu granu.' }),
+    el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Bez postavke ispod izmjena koda prvo čeka tvoje odobrenje; pull request s Markdownom u bazi znanja otvara se odmah. Ništa se ne spaja u glavnu granu.' }),
     el('label', { style: 'color:var(--text);font-size:16px;margin-top:14px' }, prAuto, 'Pull request bez mog odobrenja'),
     el('p', { class: 'note', style: 'margin:4px 0 0', text: 'Agenti sami otvaraju PR u novoj grani (izvršenje samo kad je zadnja provjera prošla). Spajanje u glavnu granu i produkciju uvijek radiš ti.' }),
     el('label', { style: 'color:var(--text);font-size:16px;margin-top:14px' }, execOn, 'Izvršenje u sandboxu (terminal, ovisnosti, build, testovi)'),
