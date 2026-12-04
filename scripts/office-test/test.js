@@ -1247,9 +1247,23 @@ test('izvršenje: /stop prekida sesiju i knjiži stvarni trošak; vremensko ogra
   assert.match((await rows("select content from office.messages where kind = 'exec' order by id desc limit 1"))[0].content, /isteklo je vremensko ograničenje od 20 min/);
   s2.usage = maUsage(20);
   await step(); await step(); await step();
+  assert.match(s2.sent[1].content[0].text, /Rezultat još nije predan/, 'i nakon prekida ured traži predaju, da napravljeno ne ostane u sandboxu');
+  maFinish(s2, { cents: 22, files: [{ path: 'a.js', status: 'M', b64: 'eA==' }] });
+  await step();
   const t = await execTask();
-  assert.equal(t.status, 'COMPLETED'); assert.match(t.result, /BEZ predaje rezultata \(prekinut zbog vremenskog ograničenja\)[\s\S]+Rezultat nije predan/);
-  assert.equal(s2.sent.length, 1, 'nakon prekida se ne šalje podsjetnik'); assert.equal((await rows('select count(*)::int n from office.approvals'))[0].n, 0);
+  assert.equal(t.status, 'WAITING_FOR_APPROVAL'); assert.match(t.result, /rad je prekinut zbog vremenskog ograničenja, pa može biti nedovršen[\s\S]+UPOZORENJA: izmjene nisu provjerene nijednim testom ni buildom/);
+  assert.equal((await execRow()).stop_reason, 'time_limit');
+  // agent koji ni nakon podsjetnika ne preda rezultat: završava bez prijedloga
+  reset(); await allowExec();
+  await delegate();
+  const s4 = ma.sessions[0];
+  maFinish(s4, { events: [maMsg('Ne mogu.')] });
+  await step(); await step(); await step();
+  maFinish(s4, { events: [maMsg('I dalje ne mogu.')] });
+  await step(); await step(); await step();
+  const t4 = await execTask();
+  assert.equal(t4.status, 'COMPLETED'); assert.match(t4.result, /BEZ predaje rezultata[\s\S]+Rezultat nije predan/);
+  assert.equal(s4.sent.length, 1, 'podsjetnik se šalje samo jednom'); assert.equal((await rows('select count(*)::int n from office.approvals'))[0].n, 0);
   // agent stane bez predaje: jedan podsjetnik, zatim preuzimanje
   reset(); await allowExec();
   await delegate();

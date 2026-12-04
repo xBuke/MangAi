@@ -364,7 +364,7 @@ async function run(x) {
       await db.fn('settle', { call_id: res.call_id, status: 'failed', cost_usd: 0, error: short(e && e.message, 200) });
       return end('BLOCKED', { error: 'Nastavak sesije nije uspio: ' + short(e && e.message, 200) });
     }
-    await upd(row.id, { status: 'running', call_id: res.call_id, budget_usd: cap / 100, minutes: a.minutes, flags: { idles: row.flags.idles_seen || 0, nudged: false, tries: 0, interrupted: false, wait: 0 } });
+    await upd(row.id, { status: 'running', call_id: res.call_id, budget_usd: cap / 100, minutes: a.minutes, flags: { idles: row.flags.idles_seen || 0, nudged: false, tries: 0, interrupted: false, timed: false, wait: 0 } });
     return again(15, [say('nastavljam sesiju s dodatnih ' + usd(a.usd) + ' (novi strop ' + usd(cap / 100) + ').', Object.assign({}, row, { call_id: res.call_id }))]);
   }
 
@@ -405,7 +405,7 @@ async function run(x) {
     // radi (ili je poruka upravo poslana pa novi prekid rada još nije zabilježen)
     if (row.overdue && !row.flags.interrupted && s.status !== 'idle') {
       try { await adapter.interrupt({ ctx, session_id: row.session_id }); } catch (e) { /* idući prolaz pokušava ponovno */ }
-      await upd(row.id, Object.assign(patch, { flags: Object.assign(patch.flags, { interrupted: true }) }));
+      await upd(row.id, Object.assign(patch, { flags: Object.assign(patch.flags, { interrupted: true, timed: true }) }));
       return again(10, messages.concat([say('isteklo je vremensko ograničenje od ' + row.max_minutes + ' min: prekidam rad i preuzimam ono što je napravljeno.', row)]));
     }
     if (row.age_s > row.max_minutes * 60 + 1200) { // sesija se ne da zaustaviti: prestani je pratiti, trošak knjiži čistač
@@ -445,10 +445,11 @@ async function run(x) {
   if (!bundle) {
     const tries = Number(row.flags.tries) || 0;
     if (tries < 2) { await upd(row.id, Object.assign(patch, { flags: Object.assign(patch.flags, { tries: tries + 1 }) })); return again(8, messages); } // izlazne datoteke se pojave nekoliko sekundi nakon završetka
-    if (!row.flags.nudged && !row.flags.interrupted && !row.overdue) {
+    if (!row.flags.nudged) {
+      // jedan podsjetnik na predaju, i nakon prekida zbog vremena (da napravljeno ne ostane zarobljeno u sandboxu); za predaju ima još tri minute
       try {
         await adapter.nudge({ ctx, session_id: row.session_id });
-        await upd(row.id, Object.assign(patch, { flags: Object.assign(patch.flags, { nudged: true, tries: 0, idles: idles.length }) }));
+        await upd(row.id, Object.assign(patch, { minutes: 3, flags: Object.assign(patch.flags, { nudged: true, tries: 0, idles: idles.length, interrupted: false, wait: 0 }) }));
         return again(15, messages.concat([say('agent je stao bez predaje rezultata; tražim predaju.', row)]));
       } catch (e) { /* bez predaje: završi s onim što zapis pokazuje */ }
     }
@@ -484,12 +485,12 @@ async function run(x) {
         + '\n\nPR nastaje u novoj grani ured/… od commita ' + String(bundle.base || '').slice(0, 10) + '; ne spaja se sam i pokreće gradnju pregleda (preview), ne produkcije.'
         + (bundle.patch ? '\n\nDiff:\n' + String(bundle.patch).slice(0, 5000) + (String(bundle.patch).length > 5000 ? '\n[… skraćeno]' : '') : '') });
   }
-  const outcome = !bundle ? 'agent je završio BEZ predaje rezultata' + (row.flags.interrupted ? ' (prekinut zbog vremenskog ograničenja)' : '') + '; nema izmjena za pregled.'
-    : files.length ? 'predane izmjene (' + files.length + ' datoteka) čekaju vlasnikovo odobrenje za pull request' + (row.flags.interrupted ? '; rad je prekinut zbog vremenskog ograničenja, pa može biti nedovršen' : '') + '.'
+  const outcome = !bundle ? 'agent je završio BEZ predaje rezultata' + (row.flags.timed ? ' (prekinut zbog vremenskog ograničenja)' : '') + '; nema izmjena za pregled.'
+    : files.length ? 'predane izmjene (' + files.length + ' datoteka) čekaju vlasnikovo odobrenje za pull request' + (row.flags.timed ? '; rad je prekinut zbog vremenskog ograničenja, pa može biti nedovršen' : '') + '.'
       : 'završeno bez izmjena koda' + (rejected.length ? ' koje se smiju predložiti' : '') + '.';
   const text = report({ t, row, ev, u: s.usage, label: adapter.label, outcome, files: bundle ? files : null, rejected, bundle, approval: approvalText });
   const full = text + (bundle && bundle.patch && files.length ? DIFF_MARK + String(bundle.patch).slice(0, 5000) : '');
-  await upd(row.id, { status: 'done', stop_reason: row.flags.interrupted ? 'time_limit' : 'end_turn', finished: 1, flags: { idles: idles.length },
+  await upd(row.id, { status: 'done', stop_reason: row.flags.timed ? 'time_limit' : 'end_turn', finished: 1, flags: { idles: idles.length },
     result: { report: full, files: files.map((f) => ({ path: f.path, status: f.status, bytes: f.bytes })), rejected, base: bundle ? bundle.base : null, checks: ev.checks, handoff: Boolean(bundle) } });
   try { await adapter.close({ ctx, session_id: row.session_id }); } catch (e) { /* arhiviranje nije nužno */ }
   messages.push(say('završeno. ' + outcome + '\n' + costLine(row, s.usage), row));
