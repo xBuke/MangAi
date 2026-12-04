@@ -66,7 +66,8 @@ function validateChatBody(body) {
     if (m.role !== 'user' && m.role !== 'assistant') return fail('bad_request');
     if (typeof m.content !== 'string') return fail('bad_request');
     const text = neutralize(m.content);
-    if (m.content.length > LIMITS.maxMessageChars * 2 || text.length > LIMITS.maxMessageChars) return fail('too_long', 413);
+    const maxChars = m.role === 'assistant' ? LIMITS.maxAssistantChars : LIMITS.maxMessageChars;
+    if (m.content.length > maxChars * 2 || text.length > maxChars) return fail('too_long', 413);
     if (!text) {
       if (m.role === 'user' && m === raw[raw.length - 1]) return fail('empty');
       continue;
@@ -82,8 +83,10 @@ function validateChatBody(body) {
     if (last && last.role === m.role) last.content += '\n' + m.content;
     else merged.push({ role: m.role, content: m.content });
   });
+  // zbroj iznad ograničenja: najstarije poruke otpadaju prve, razgovor i dalje počinje porukom posjetitelja
+  let total = merged.reduce((n, m) => n + m.content.length, 0);
+  while (merged.length > 1 && (total > LIMITS.maxTotalChars || merged[0].role !== 'user')) total -= merged.shift().content.length;
   if (!merged.length || merged[merged.length - 1].role !== 'user') return fail('empty');
-  if (merged.reduce((n, m) => n + m.content.length, 0) > LIMITS.maxTotalChars) return fail('too_long', 413);
 
   const sesija = typeof body.sesija === 'string' && /^[a-z0-9]{8,40}$/i.test(body.sesija) ? body.sesija : null;
   return {
