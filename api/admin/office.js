@@ -132,6 +132,13 @@ async function action(b, req) {
       }
       return [200, { ok: true }];
     }
+    case 'anthropic_team': {
+      if (!anthropicMode()) return [400, { error: 'anthropic_nije_spojen' }];
+      // Don't switch providers while old task threads may still be resumed.
+      const r = await db.q("with changed as (update agents a set provider = 'anthropic', updated_at = now() where a.provider <> 'anthropic' and not exists (select 1 from tasks t join agents old on old.id=t.agent_id where old.provider <> 'anthropic' and t.status not in ('COMPLETED','FAILED','CANCELLED')) returning id) select jsonb_build_object('changed',(select count(*) from changed),'remaining',(select count(*) from agents where provider <> 'anthropic')-(select count(*) from changed))");
+      if (Number(r.remaining)>0) return [409, { error: 'prvo_zavrsi_ili_otkazi_aktivne_zadatke_drugih_providera' }];
+      return [200, { ok: true, changed: r.changed }];
+    }
     case 'agent': {
       if (!engine.AGENTS.includes(b.id)) return [400, { error: 'bad_request' }];
       const p = { id: b.id };
@@ -240,7 +247,8 @@ async function action(b, req) {
         core_missing: (ix.cfg.core || []).filter((p) => !ix.files.some((f) => f.path === p)) };
       out.mail = mail.status(base.vault);
       const av = ext.available(base);
-      out.repos = repo.canWrite() ? await repo.probe(av.repos) : [];
+      out.repos = repo.canRead() ? await repo.probe(av.repos) : [];
+      out.agents = base.agents.map(a => ({ id: a.id, name: a.name, enabled: a.enabled, provider: a.provider }));
       return [200, out];
     }
     default:
