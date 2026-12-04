@@ -280,6 +280,18 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
   text-transform: uppercase;
   color: var(--c-ink-soft);
 }
+#mangai-chat-root .mangai-chat-form label.mangai-chat-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--c-ink);
+}
+#mangai-chat-root .mangai-chat-form .mangai-chat-consent input { width: auto; margin-top: 3px; padding: 0; flex: none; }
 #mangai-chat-root .mangai-chat-optional { font-weight: 400; color: var(--c-gray); text-transform: none; letter-spacing: 0; }
 #mangai-chat-root .mangai-chat-form input,
 #mangai-chat-root .mangai-chat-form textarea {
