@@ -217,9 +217,17 @@ test('validacija: prevelik unos se odbija, ne skraćuje', () => {
   assert.deepEqual([r.ok, r.error, r.status], [false, 'too_long', 413]);
   const many = Array.from({ length: config.LIMITS.maxMessages * 2 + 1 }, () => ({ role: 'user', content: 'a' }));
   assert.equal(validateChatBody({ messages: many }).error, 'too_many');
-  const total = Array.from({ length: 11 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'x'.repeat(config.LIMITS.maxMessageChars) }));
+  const longReply = [{ role: 'user', content: 'pitanje' }, { role: 'assistant', content: 'x'.repeat(config.LIMITS.maxAssistantChars + 1) }, { role: 'user', content: 'dalje' }];
+  assert.equal(validateChatBody({ messages: longReply }).error, 'too_long');
+  // zbroj iznad ograničenja: starije poruke otpadaju, zadnje pitanje ostaje, razgovor počinje porukom posjetitelja
+  const total = Array.from({ length: 10 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'x'.repeat(i % 2 ? config.LIMITS.maxAssistantChars : config.LIMITS.maxMessageChars) }));
   total.push({ role: 'user', content: 'pitanje' });
-  assert.equal(validateChatBody({ messages: total.slice(-12) }).error, 'too_long');
+  const trimmed = validateChatBody({ messages: total });
+  assert.equal(trimmed.ok, true);
+  assert.ok(trimmed.messages.length < total.length, 'starije poruke su otpale');
+  assert.equal(trimmed.messages[0].role, 'user');
+  assert.equal(trimmed.messages[trimmed.messages.length - 1].content, 'pitanje');
+  assert.ok(trimmed.messages.reduce((n, m) => n + m.content.length, 0) <= config.LIMITS.maxTotalChars);
 });
 
 test('validacija: ispravan unos prolazi, kontrolni znakovi i lažne oznake se čiste', () => {
