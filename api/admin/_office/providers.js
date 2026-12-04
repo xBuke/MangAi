@@ -175,6 +175,7 @@ function anthropicResult(data, o, headers, started) {
   return {
     content,
     text: text.trim(),
+    raw: text, // neobrezano: kad se odrezan odgovor nastavlja, razmak na spoju ne smije nestati
     sources: Array.from(sources, ([url, title]) => ({ url, title })),
     toolCalls: content.filter((b) => b.type === 'tool_use').map((b) => ({ id: b.id, name: b.name, input: b.input || {} })),
     stopReason: data.stop_reason || null,

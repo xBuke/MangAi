@@ -1302,6 +1302,42 @@ test('samostalni PR (postavka vlasnika): provjerena izmjena postaje PR bez odobr
   assert.equal(mock.gh.filter((x) => x.path.endsWith('/pulls')).length, 1);
 });
 
+test('odrezan odgovor: agent nastavlja od mjesta prekida i rezultat je cjelovit; kad sav izlaz ode na razmišljanje, poziv se jednom ponavlja s dvostrukim prostorom', async () => {
+  reset();
+  const cutAt = (t) => ({ content: [{ type: 'text', text: t }], stop_reason: 'max_tokens', usage: { input_tokens: 500, output_tokens: 8000 } });
+  let n = 0; const seen = [];
+  mock.model = (body) => { n++; seen.push(body);
+    if (n === 1) return cutAt('TL;DR: upute.\nPRVI DIO uputa savjetniku, sigurnost: ');
+    if (n === 2) return cutAt('DRUGI DIO, privatnost: ');
+    return text('TREĆI DIO i kraj.'); };
+  await send('@commercial napiši duge upute'); await drain();
+  const t = (await rows('select status, result, state from office.tasks order by id'))[0];
+  assert.equal(t.status, 'COMPLETED');
+  assert.equal(t.result, 'TL;DR: upute.\nPRVI DIO uputa savjetniku, sigurnost: DRUGI DIO, privatnost: TREĆI DIO i kraj.');
+  assert.equal(n, 3);
+  assert.match(JSON.stringify(seen[1].messages.slice(-2)), /PRVI DIO[\s\S]*Nastavi točno od mjesta prekida/);
+  assert.equal(t.state.partial, undefined);
+
+  // treći prekid se više ne nastavlja: tekst ide dalje s oznakom da je odrezan
+  reset(); n = 0;
+  mock.model = () => { n++; return cutAt('DIO' + n + ' '); };
+  await send('@commercial napiši još dulje upute'); await drain();
+  assert.equal(n, 3);
+  assert.match((await rows('select result from office.tasks order by id'))[0].result, /^DIO1 DIO2 DIO3\n\n\[Odgovor je prekinut na ograničenju duljine\.\]$/);
+
+  // sav izlaz potrošen prije prve riječi: jedno ponavljanje s dvostrukim prostorom, zatim uredan neuspjeh
+  reset(); n = 0; const limits = [];
+  mock.model = (body) => { n++; limits.push(body.max_tokens); return n === 1 ? { content: [], stop_reason: 'max_tokens', usage: { input_tokens: 500, output_tokens: 8000 } } : text('TL;DR: sada stane.'); };
+  await send('@commercial razmisli pa odgovori'); await drain();
+  assert.equal(limits[1], limits[0] * 2);
+  assert.equal((await rows('select result from office.tasks order by id'))[0].result, 'TL;DR: sada stane.');
+  reset(); n = 0;
+  mock.model = () => { n++; return { content: [], stop_reason: 'max_tokens', usage: { input_tokens: 500, output_tokens: 8000 } }; };
+  await send('@commercial razmisli pa odgovori'); await drain();
+  assert.equal(n, 2);
+  assert.match((await rows('select error from office.tasks order by id'))[0].error, /potrošio dopušteni izlaz prije odgovora/);
+});
+
 test('/execute: orchestrator rezultat uspoređuje sa zahtjevom i sam pokreće jedan krug dorade; nakon dorade novi izvještaj, bez trećeg kruga', async () => {
   reset();
   let syn = 0; const seen = { syn: [], rework: '' };

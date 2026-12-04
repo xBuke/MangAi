@@ -724,7 +724,7 @@ async function run(c, env) {
       const note = { type: 'text', text: 'Ovo je zadnji korak ovog zadatka: alate više ne možeš koristiti. Odgovori sada na temelju onoga što imaš i navedi što je ostalo otvoreno.' };
       thread = thread.slice(0, -1).concat([{ role: 'user', content: (typeof tail.content === 'string' ? [{ type: 'text', text: tail.content }] : tail.content).concat([note]) }]);
     }
-    const maxTokens = maxTokensFor(agent, t.kind);
+    const maxTokens = maxTokensFor(agent, t.kind) * (st.boost ? 2 : 1);
     const reserve = estimate(model, bytes(system) + bytes(thread) + bytes(tools), maxTokens);
     const res = await db.fn('reserve', { agent: agent.id, task_id: t.id, project: t.project, provider: agent.provider, model: model.model,
       reserve_usd: reserve, context: { repo: context.repo, commit: context.commit, status: context.status, docs: Array.from(docs), tools: tools.map((x) => x.name) } });
@@ -759,6 +759,19 @@ async function run(c, env) {
 
     // poslužiteljski alat (web pretraga) pauzirao je dug korak: vrati isti sadržaj i nastavi
     if (out.stopReason === 'pause_turn' && !last) { thread = thread.concat([{ role: 'assistant', content: out.content }]); continue; }
+
+    // Odgovor odrezan na ograničenju izlaza (model dio izlaza potroši na razmišljanje, pa tekst ostane bez prostora):
+    // nastavi od mjesta prekida, najviše dvaput, umjesto da kolege i vlasnik dobiju pola teksta. Ako teksta uopće nema,
+    // isti poziv se jednom ponavlja s dvostrukim prostorom.
+    if (out.stopReason === 'max_tokens' && !['route', 'plan'].includes(t.kind) && !out.toolCalls.length && !last) {
+      if (out.text && (st.cont || 0) < 2) {
+        st.cont = (st.cont || 0) + 1; st.partial = (st.partial || '') + (typeof out.raw === 'string' ? out.raw : out.text);
+        thread = thread.concat([{ role: 'assistant', content: out.content },
+          { role: 'user', content: 'Tvoj odgovor je prekinut na ograničenju duljine. Nastavi točno od mjesta prekida: ne ponavljaj već napisano i ne piši uvod ni napomenu o nastavku.' }]);
+        continue;
+      }
+      if (!out.text && !st.partial && !st.boost) { st.boost = true; continue; }
+    }
 
     if (out.toolCalls.length && tools.length && out.stopReason === 'tool_use' && !last) {
       thread = thread.concat([{ role: 'assistant', content: out.content }]);
@@ -821,10 +834,10 @@ async function finalize(x) {
   const { b, t, agent, st, out, callId, done, messages, approvals, iterations, links } = x;
   const cited = (out.sources || []).slice(0, 12);
   const reports = ['route', 'plan'].includes(t.kind) ? [] : (st.exec_reports || []);
-  const text = out.text + (cited.length && !['route', 'plan'].includes(t.kind) ? '\n\nIzvori:\n' + cited.map((c) => '- [' + short(c.title, 90).replace(/[\[\]]/g, '') + '](' + c.url + ')').join('\n') : '')
+  const text = (st.partial ? (st.partial + (typeof out.raw === 'string' ? out.raw : out.text)).trim() : out.text) + (cited.length && !['route', 'plan'].includes(t.kind) ? '\n\nIzvori:\n' + cited.map((c) => '- [' + short(c.title, 90).replace(/[\[\]]/g, '') + '](' + c.url + ')').join('\n') : '')
     // zapis izvršenja prilaže ured, ne agent: vlasnik i orchestrator vide što je stvarno izvršeno i koliko je koštalo
-    + (reports.length && out.text ? '\n\n---\nZapis izvršenja (izveo ured iz zapisa sesije, ne agent):\n\n' + reports.join('\n\n') : '');
-  const state = Object.assign(x.save(), { thread: undefined, pending: undefined, local_results: undefined, closing: undefined, exec_reports: undefined });
+    + (reports.length && (st.partial || out.text) ? '\n\n---\nZapis izvršenja (izveo ured iz zapisa sesije, ne agent):\n\n' + reports.join('\n\n') : '');
+  const state = Object.assign(x.save(), { thread: undefined, pending: undefined, local_results: undefined, closing: undefined, exec_reports: undefined, partial: undefined, cont: undefined, boost: undefined });
   const common = { state, iterations, links, approvals };
   const say = (kind, content, extra) => messages.push(Object.assign({ author: agent.id, kind, call_id: callId, content }, extra || {}));
   const valid = (id) => id !== 'orchestrator' && b.agents.some((a) => a.id === id && a.enabled);
