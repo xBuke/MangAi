@@ -12,6 +12,9 @@
 const API = 'https://api.anthropic.com';
 const API_VERSION = '2026-10-21';
 
+/* Koliko izlaznih tokena dodati kad model ne dopušta isključivanje razmišljanja. */
+const THINKING_HEADROOM = 2000;
+
 function createAnthropicProvider(deps) {
   const env = (deps && deps.env) || process.env;
   const doFetch = (deps && deps.fetch) || fetch;
@@ -81,22 +84,37 @@ function createAnthropicProvider(deps) {
 
     async complete({ model, system, messages, maxTokens, signal, request }) {
       const auth = await authHeaders(request);
-      const r = await doFetch(API + '/v1/messages', {
+      const call = (body) => doFetch(API + '/v1/messages', {
         method: 'POST',
         signal,
         headers: Object.assign({ 'content-type': 'application/json', 'anthropic-version': API_VERSION }, auth),
-        body: JSON.stringify({ model, max_tokens: maxTokens, system, messages })
+        body: JSON.stringify(body)
       });
-      const data = await r.json().catch(() => ({}));
+      // Razmišljanje je isključeno. S njim model dio izlaznog limita potroši prije prve riječi, pa odgovor savjetnika
+      // stane usred rečenice i traje dvostruko dulje (izmjereno na previewu 4. 12. 2026.: 13 s i odrezan odgovor).
+      let r = await call({ model, max_tokens: maxTokens, system, messages, thinking: { type: 'disabled' } });
+      let data = await r.json().catch(() => ({}));
+      if (r.status === 400 && /thinking/i.test(String((data && data.error && data.error.message) || ''))) {
+        // model koji taj parametar ne prima: isti poziv bez njega, s prostorom za razmišljanje povrh odgovora
+        r = await call({ model, max_tokens: maxTokens + THINKING_HEADROOM, system, messages });
+        data = await r.json().catch(() => ({}));
+      }
       if (r.status === 401) cachedAccess = null; // sljedeći zahtjev radi novu razmjenu
       if (!r.ok) {
         const err = new Error('Anthropic API ' + r.status);
         err.status = r.status;
         throw err;
       }
+      let text = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+      if (data.stop_reason === 'max_tokens') {
+        // odgovor je stao na limitu: posjetitelj ne smije vidjeti pola rečenice
+        console.warn('Savjetnik: odgovor odrezan na limitu izlaza', model, (data.content || []).map((b) => b.type).join(','));
+        const cut = Math.max(text.lastIndexOf('. '), text.lastIndexOf('.\n'), text.lastIndexOf('!'), text.lastIndexOf('?'));
+        if (cut > text.length / 2) text = text.slice(0, cut + 1);
+      }
       const usage = data.usage || {};
       return {
-        text: (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim(),
+        text,
         usage: { inputTokens: Number(usage.input_tokens) || 0, outputTokens: Number(usage.output_tokens) || 0 },
         stopReason: data.stop_reason || '',
         model: data.model || model
