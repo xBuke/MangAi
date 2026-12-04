@@ -7,7 +7,7 @@
  * uz izričitu privolu, slanje projektnog sažetka kroz deps.deliver.
  */
 
-const { MODELS, LIMITS, BUDGET, RATE_LIMIT } = require('./config');
+const { MODELS, LIMITS, SUMMARY, BUDGET, RATE_LIMIT } = require('./config');
 const { validateChatBody, toModelMessages, detectInjection } = require('./validate');
 const { sanitizeReply, SAFE_REPLY } = require('./sanitize');
 const { route } = require('./router');
@@ -49,23 +49,28 @@ function createService(deps) {
   }
 
   /* Poziv modela s rezervacijom budžeta; vraća { text, ... } ili { error: odgovor }. */
-  async function callModel({ tier: wantedTier, system, messages, sessionKey, request }) {
+  async function callModel({ tier: wantedTier, system, messages, sessionKey, request, maxOutputTokens, ignoreConversationLimits }) {
     const inputChars = system.length + messages.reduce((n, m) => n + m.content.length, 0);
     const day = usage.budgetDay(now());
     let tier = wantedTier;
     let model = MODELS[tier];
-    let estimateUsd = usage.estimateMaxCostUsd(model, inputChars, model.maxOutputTokens);
+    const outputTokens = () => maxOutputTokens || model.maxOutputTokens;
+    let estimateUsd = usage.estimateMaxCostUsd(model, inputChars, outputTokens());
+    let downgraded = false;
 
     let reservation;
     try {
-      reservation = await usage.reserve(store, { day, sessionKey, estimateUsd, limits: LIMITS });
-      if (reservation.ok && reservation.nearLimit && tier === 'advanced') {
-        // dnevni budžet je pri kraju: skuplji model se ne koristi, rezervacija se ponavlja za ekonomičan
-        await usage.release(store, { day, estimateUsd });
+      reservation = await usage.reserve(store, { day, sessionKey, estimateUsd, limits: LIMITS, ignoreConversationLimits });
+      const nearAnyLimit = reservation.ok && (reservation.nearLimit || reservation.nearConversationLimit);
+      const conversationFull = !reservation.ok && reservation.reason === 'conversation_budget';
+      if (tier === 'advanced' && (nearAnyLimit || conversationFull)) {
+        // dnevni budžet ili budžet razgovora je pri kraju: skuplji model se ne koristi, rezervacija se ponavlja za ekonomičan
+        if (reservation.ok) await usage.release(store, { day, estimateUsd });
         tier = 'economy';
+        downgraded = true;
         model = MODELS[tier];
-        estimateUsd = usage.estimateMaxCostUsd(model, inputChars, model.maxOutputTokens);
-        reservation = await usage.reserve(store, { day, sessionKey, estimateUsd, limits: LIMITS });
+        estimateUsd = usage.estimateMaxCostUsd(model, inputChars, outputTokens());
+        reservation = await usage.reserve(store, { day, sessionKey, estimateUsd, limits: LIMITS, ignoreConversationLimits });
       }
     } catch (e) {
       return { error: reply(503, { error: 'unavailable' }) };
@@ -79,7 +84,7 @@ function createService(deps) {
     const timer = setTimeout(() => controller.abort(), LIMITS.requestTimeoutMs);
     let result;
     try {
-      result = await provider.complete({ model: model.id, system, messages, maxTokens: model.maxOutputTokens, signal: controller.signal, request });
+      result = await provider.complete({ model: model.id, system, messages, maxTokens: outputTokens(), signal: controller.signal, request });
     } catch (e) {
       try { await usage.release(store, { day, estimateUsd }); } catch (e2) { /* ništa */ }
       return { error: reply(502, { error: 'upstream' }), greska: 'poziv: ' + String((e && e.message) || e).slice(0, 100) };
@@ -91,7 +96,7 @@ function createService(deps) {
     try {
       conversation = await usage.settle(store, { day, sessionKey, tier, estimateUsd, usage: result.usage });
     } catch (e) { /* trošak je rezerviran, stvarni zapis nije uspio */ }
-    return { result, conversation, tier };
+    return { result, conversation, tier, downgraded };
   }
 
   async function chat({ body, ip, request }) {
@@ -152,13 +157,13 @@ function createService(deps) {
     if (out.prijedlog) await suggest({ sesija: sessionKey, jezik: lang, text: out.prijedlog });
     return reply(200, { reply: out.reply, contact: out.contact, sources }, {
       meta: {
-        tier: called.tier, reason: decision.reason, model: called.result.model, guard: out.guard,
+        tier: called.tier, reason: decision.reason, downgraded: called.downgraded, model: called.result.model, guard: out.guard,
         usage: called.result.usage, costUsd: usage.costUsd(MODELS[called.tier], called.result.usage)
       }
     });
   }
 
-  /* Generiranje projektnog sažetka (ekonomičan model). Ništa se ne šalje i ne sprema. */
+  /* Generiranje projektnog sažetka (ekonomičan model, vlastiti limit izlaza, cijela dopuštena povijest). Ništa se ne šalje i ne sprema. */
   async function summary({ body, ip, request }) {
     const v = validateChatBody(body);
     if (!v.ok) return reply(v.status, { error: v.error });
@@ -167,7 +172,7 @@ function createService(deps) {
     const sessionKey = v.sesija ? 's:' + hashKey(v.sesija, salt) : 'i:' + hashKey(ip, salt);
     const req = buildSummaryRequest(v.messages, v.lang);
     const decision = route({ messages: v.messages, task: 'summary' });
-    const called = await callModel({ tier: decision.tier, system: req.system, messages: req.messages, sessionKey, request });
+    const called = await callModel({ tier: decision.tier, system: req.system, messages: req.messages, sessionKey, request, maxOutputTokens: SUMMARY.maxOutputTokens, ignoreConversationLimits: true });
     if (called.error) return called.error;
     const parsed = parseSummary(called.result.text);
     if (!parsed.ok) return reply(502, { error: 'invalid_summary' });
