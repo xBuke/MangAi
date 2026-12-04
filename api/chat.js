@@ -69,6 +69,7 @@ function waitUntil(promise) {
 async function deliverSummary(payload) {
   const lines = [
     'Industrija: ' + payload.sazetak.industrija,
+    'Opis poslovanja: ' + payload.sazetak.opis_poslovanja,
     'Problem: ' + payload.sazetak.problem,
     'Postojeći sustavi: ' + payload.sazetak.postojeci_sustavi,
     'Predloženo rješenje (podložno tehničkoj provjeri): ' + payload.sazetak.predlozeno_rjesenje,
