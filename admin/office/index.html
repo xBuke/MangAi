@@ -243,6 +243,157 @@ details>summary::-webkit-details-marker{display:none}
   .cmds{grid-template-columns:repeat(4,1fr)}
   #sheet{display:none}
 }
+/* ---------- karta ureda, graf posla, tok rada, arhiva ---------- */
+#view>.col.wide{max-width:1120px}
+@media(max-width:899px){#tabs button[data-tab=cost]{display:none}}
+.mp-head{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.mp-head .seg{flex:1 1 150px;min-width:0;max-width:340px}
+.mp-head .seg.sm{flex:0 1 168px;margin-left:auto}
+.mp-head .seg.sm button{padding:0 6px}
+.mp-head select{flex:1 1 100%;min-width:0;margin-bottom:12px;min-height:46px}
+@media(min-width:900px){.mp-head select{flex:1 1 260px}}
+
+.org{position:relative;padding:2px 0 4px}
+.wires{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke:var(--line);stroke-width:1.6;stroke-linecap:round}
+.wires path.on{stroke:var(--muted)}
+.wires path.ask{stroke-dasharray:2 6}
+.wires path.live{stroke:var(--act);stroke-width:2.6;stroke-dasharray:7 7;animation:wflow .8s linear infinite}
+.wires path.live.rev{animation-direction:reverse}
+.wires circle{fill:var(--muted)}
+.wires circle.live{fill:var(--act)}
+.wires rect{fill:var(--bg);stroke:var(--line)}
+.wires text{font:600 11.5px var(--mono);fill:var(--text);text-anchor:middle;dominant-baseline:central}
+@keyframes wflow{to{stroke-dashoffset:-14}}
+.org-r{display:flex;justify-content:center;position:relative}
+.org-g{display:grid;gap:14px;position:relative;align-items:start}
+.org .cell{display:flex;flex-direction:column;min-width:0}
+.org.h .org-r{margin-bottom:54px}
+.org.h .org-r.lead{margin-bottom:84px}
+.org.h .org-r .nd{max-width:340px}
+.org.h .org-g{grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-bottom:22px}
+.org.h .org-g.arcs{padding-bottom:92px}
+.org.h .cell{gap:108px}
+.org.v .org-r{margin-bottom:30px}
+.org.v .org-g{grid-template-columns:minmax(0,1fr);padding:0 48px 0 34px;gap:12px;margin-bottom:18px}
+.org.v .cell{gap:12px}
+.org.v .cell .nd-sb{margin-left:30px;width:calc(100% - 30px)}
+
+.nd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:center;text-align:left;width:100%;background:var(--surface);
+  border:1px solid var(--line);border-left:3px solid var(--c,var(--line));border-radius:14px;padding:10px 12px;position:relative;z-index:1;min-height:44px}
+.nd-t{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.nd-t b{font-weight:650;font-size:16px}
+.nd-t small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd-s{grid-column:1/-1;font-size:14px;line-height:1.35;color:var(--muted);display:flex;gap:8px;align-items:flex-start;min-width:0}
+.nd-s>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nd-m{grid-column:1/-1;font:12.5px/1.3 var(--mono);color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none;margin-top:6px}
+.nd.run{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 26px -8px var(--c)}
+.nd.run .nd-s{color:var(--text)}
+.run>.dot,.run .dot{background:var(--act);animation:ndp 1.2s ease-in-out infinite}
+.wait .dot,.appr .dot{background:var(--info)}
+.queue .dot{background:var(--act)}
+.bad .dot{background:var(--bad)}
+.done .dot{background:var(--ok)}
+@keyframes ndp{50%{opacity:.3;transform:scale(.7)}}
+.nd-sb{border-style:dashed;border-left-style:solid}
+.nd-sb .av{font:600 13px/1 var(--mono);letter-spacing:-.5px}
+.kb-bar{position:relative;z-index:1;border:1px dashed var(--line);border-radius:12px;padding:9px 12px;display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;font-size:14px;color:var(--muted)}
+.kb-bar b{color:var(--text);font-weight:600}
+.kb-bar span{font-family:var(--mono);font-size:12.5px}
+.legend{margin-top:12px}
+.off-note{font-size:14px;color:var(--muted);margin:10px 0 0}
+
+/* graf jednog posla */
+.job-sum h3{font-size:16.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);margin-top:6px}
+.facts b{color:var(--text);font-weight:600}
+.facts code,.branch code{font-family:var(--mono);font-size:12.5px;color:var(--text);background:var(--raised);border-radius:6px;padding:1px 6px}
+.avs{display:inline-flex;gap:4px;vertical-align:middle}
+.avs .av,.jn .av,.ar .av{width:20px;height:20px;border-radius:6px;font-size:16px}
+.jg-wrap{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;margin:0 -16px 12px;padding:0 16px 6px}
+.jg{position:relative;margin:0 auto}
+.jn{position:absolute;display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c,var(--line));
+  border-radius:12px;padding:7px 9px 6px;z-index:1;overflow:hidden}
+.jn-h{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}
+.jn-h b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.jn-h .dot{margin-top:0}
+.jn-t{font-size:13px;line-height:1.3;flex:1;min-height:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.jn-f{display:flex;justify-content:space-between;gap:6px;font:11.5px/1.2 var(--mono);color:var(--muted);white-space:nowrap}
+.jn-f span:last-child{overflow:hidden;text-overflow:ellipsis}
+.jn.run{box-shadow:0 0 0 1px var(--c),0 0 22px -8px var(--c)}
+.jn.back,.jn.off{opacity:.6}
+.jn.bad{border-color:var(--bad)}
+.jn.wait,.jn.appr{border-style:dashed;border-top-style:solid}
+.jn.user{border-top-color:var(--mango)}
+.jn.user .jn-t{-webkit-line-clamp:3}
+.jn.sel{outline:2px solid var(--mango);outline-offset:1px}
+.res.cut{max-height:17em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.tl-m{padding:9px 0;border-top:1px solid var(--line)}
+.tl-m:first-child{border-top:0}
+.tl-h{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.tl-h b{color:var(--text);font-weight:600}
+.tl-m .body{font-size:14.5px}
+.tl-m .cut,.st-b.cut,.st .body.cut{max-height:6.4em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+
+/* tok rada (ladica) */
+#drawer{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end;align-items:flex-end}
+#drawer[hidden]{display:none}
+.dw-bg{position:absolute;inset:0;background:rgba(0,0,0,.55);border:0;width:100%;height:100%;padding:0}
+.dw{position:relative;background:var(--bg);width:100%;height:92dvh;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;display:flex;flex-direction:column;
+  animation:dwup .18s ease-out;padding-bottom:env(safe-area-inset-bottom)}
+@keyframes dwup{from{transform:translateY(24px);opacity:0}}
+@media(min-width:900px){#drawer{align-items:stretch}.dw{width:min(560px,46vw);height:100%;border-radius:0;border:0;border-left:1px solid var(--line);animation-name:dwin}
+  @keyframes dwin{from{transform:translateX(24px);opacity:0}}}
+.dw-top{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dw-top .nd-t{flex:1}
+.dw-x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:22px;line-height:1;flex:none}
+.dw-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px 28px}
+.dw-body h4{margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.caps{display:flex;flex-wrap:wrap;gap:6px}
+.caps .pill{font-weight:500}
+.tb{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:8px}
+.tb>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:9px 12px;align-items:center;min-height:48px;list-style:none}
+.tb>summary::-webkit-details-marker{display:none}
+.tb-k{font:12px/1.2 var(--mono);color:var(--muted);grid-column:1/-1}
+.tb-t{font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tb[open]>summary{border-bottom:1px solid var(--line)}
+.tb-in{padding:10px 12px 12px}
+.tb-m{font:12.5px/1.4 var(--mono);color:var(--muted);margin-bottom:10px}
+.steps{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.st{position:relative;padding:0 0 12px 12px}
+.st:last-child{padding-bottom:0}
+.st::before{content:'';position:absolute;left:-25px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--muted)}
+.st.in::before{border-color:var(--info)}
+.st.think::before{border-color:var(--muted);border-style:dotted}
+.st.tool::before{border-radius:3px}
+.st.ask::before{border-color:var(--mango);background:var(--mango)}
+.st.appr::before{border-color:var(--info);background:var(--info)}
+.st.fin::before{border-color:var(--ok);background:var(--ok)}
+.st.fail::before{border-color:var(--bad);background:var(--bad)}
+.st.fail .st-b{color:var(--bad)}
+.st.call{padding-bottom:8px}
+.st.call::before{width:6px;height:6px;left:-23px;top:6px;border:0;background:var(--line)}
+.st-c{font:12px/1.3 var(--mono);color:var(--muted)}
+.st-h b{font-weight:600;font-size:14.5px}
+.st-b{font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.st.think .st-b{color:var(--muted);font-style:italic}
+.st-b.mono{font:12.5px/1.45 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-top:5px}
+.st .body{font-size:14.5px;margin-top:2px}
+.st-x{font-size:12.5px;color:var(--muted);margin-top:4px}
+.lab{font-size:12.5px;color:var(--muted);margin:10px 0 2px}
+
+/* arhiva */
+.ar-top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.ar-top input{flex:1 1 220px;margin-bottom:12px}
+.ar-top .seg{flex:1 1 300px}
+.ar{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;min-height:44px}
+.ar:first-child{border-top:0}
+.ar-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.ar-h time{font-family:var(--mono)}
+.ar-c{margin-left:auto;font-family:var(--mono)}
+.ar-t{font-size:15.5px;line-height:1.35;font-weight:550;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ar-f{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -292,9 +443,11 @@ details>summary::-webkit-details-marker{display:none}
     <div class="brand d-only">MangAI ured</div>
     <nav id="tabs" role="tablist" aria-label="Dijelovi ureda">
       <button role="tab" data-tab="chat" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5z"/></svg></span>Razgovor</button>
+      <button role="tab" data-tab="map" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="2.5" y="16" width="7" height="5" rx="1.5"/><rect x="14.5" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg></span>Karta</button>
       <button role="tab" data-tab="tasks" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.4 1.4L7.5 4.8M3.5 12l1.4 1.4 2.6-2.6M3.5 18l1.4 1.4 2.6-2.6"/></svg></span>Zadaci</button>
       <button role="tab" data-tab="cost" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5M2.5 20h19"/></svg></span>Trošak</button>
       <button role="tab" data-tab="approvals" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6zM9 12l2.2 2.2L15 10.5"/></svg></span>Odobrenja<span id="badge" hidden></span></button>
+      <button role="tab" data-tab="archive" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v4h-17zM5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10M10 12.5h4"/></svg></span>Arhiva</button>
       <button role="tab" data-tab="more" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Više</button>
     </nav>
     <div id="teamSide" class="d-only"></div>
@@ -769,6 +922,381 @@ function viewMore() {
     el('button', { class: 'btn wide', type: 'button', text: 'Odjava', onclick: logout })];
 }
 
+/* ---------- karta ureda, graf posla, tok rada, arhiva ---------- */
+let mapMode = keep.get('karta') === 'posao' ? 'posao' : 'tim', mapSpan = keep.get('raspon') === 'week' ? 'week' : 'today';
+let flowTurn = null, FLOW = null, flowAt = 0, flowBusy = false, flowErr = null, jgLeft = null;
+let DR = null; // otvoreni tok rada: { type: 'agent' | 'task', id, d, err, busy, at, open }
+let ARCH = null, archBusy = false, archErr = null, archAt = 0, archQ = '', archTimer = null;
+let archGroup = ['dan', 'tjedan', 'vrsta', 'projekt'].includes(keep.get('arhiva')) ? keep.get('arhiva') : 'dan';
+const OPEN_ST = ['BACKLOG', 'QUEUED', 'IN_PROGRESS', 'WAITING_FOR_AGENT', 'REVIEW'];
+const TYPE = { razgovor: 'razgovor', tim: 'timski odgovor', rasprava: 'rasprava', plan: 'plan i izvršenje', razvoj: 'razvoj koda', jutro: 'jutarnji pregled', izvjestaj: 'izvještaj' };
+const TK = { route: 'raspodjela', plan: 'plan', chat: 'odgovor', subtask: 'korak', opinion: 'mišljenje', review: 'revizija', synthesis: 'sinteza', answer: 'odgovor kolegi', daily: 'izvještaj', exec: 'izvršenje koda' };
+const ST_CLS = { COMPLETED: 'done', IN_PROGRESS: 'run', QUEUED: 'queue', REVIEW: 'queue', BACKLOG: 'back', WAITING_FOR_AGENT: 'wait', WAITING_FOR_APPROVAL: 'appr', FAILED: 'bad', BLOCKED: 'bad', CANCELLED: 'off' };
+const STEP = { start: 'in', resume: 'in', call: 'call', think: 'think', say: 'say', tool: 'tool', ask: 'ask', exec: 'ask', approval: 'appr', done: 'fin', error: 'fail' };
+
+const sv = (tag, attrs) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v); return n; };
+const segm = (items, cur, on, cls) => el('div', { class: 'seg' + (cls ? ' ' + cls : '') }, ...items.map(([v, label]) => el('button', { type: 'button', 'aria-pressed': String(v === cur), text: label, onclick: () => on(v) })));
+const cleanReq = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return n && t.length > n ? t.slice(0, n - 1) + '…' : t; };
+const dur = (t) => { if (!t.started_at) return ''; const s = Math.round((new Date(t.finished_at || S.now) - new Date(t.started_at)) / 1000); return !(s > 0) ? '' : s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : (s / 3600).toFixed(1) + ' h'; };
+const few = (n, one, two, many) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? two : many);
+const hasExec = (id) => { const c = (S.capabilities || []).find((x) => x.id === id); return Boolean(c && c.list.some((r) => /^Izvršenje/.test(r.name) && r.on)); };
+/* Zadatak u redu smije krenuti tek kad su gotovi svi o kojima ovisi; dotad čeka prethodni korak. */
+const ready = (t, by) => (t.depends_on || []).every((d) => { const x = by.get(d); return !x || ['COMPLETED', 'FAILED', 'CANCELLED'].includes(x.status); });
+const foldBtn = (box, more) => el('button', { class: 'lnk', type: 'button', text: more, onclick: (e) => { e.target.textContent = box.classList.toggle('cut') ? more : 'Sažmi'; } });
+
+function agentState(id) {
+  const ts = S.tasks.filter((t) => t.agent_id === id && t.kind !== 'exec'), f = (s) => ts.find((t) => t.status === s), by = new Map(S.tasks.map((t) => [t.id, t]));
+  const run = f('IN_PROGRESS'), wait = f('WAITING_FOR_AGENT'), ap = f('WAITING_FOR_APPROVAL'), qs = ts.filter((t) => t.status === 'QUEUED' || t.status === 'REVIEW'), q = qs.find((t) => ready(t, by));
+  return run ? { k: 'run', label: 'radi', task: run } : wait ? { k: 'wait', label: 'čeka kolegu', task: wait } : q ? { k: 'queue', label: 'na redu', task: q }
+    : qs.length ? { k: 'hold', label: 'čeka prethodni korak', task: qs[0] } : ap ? { k: 'appr', label: 'čeka tvoje odobrenje', task: ap } : { k: 'idle', label: 'slobodan' };
+}
+/* Koliko su se dvoje obraćali jedno drugome u odabranom razdoblju (oba smjera), iz stvarnih poruka. */
+function pairCount(a, b) { let n = 0; for (const e of S.flows || []) if ((e.from === a && e.to === b) || (e.from === b && e.to === a)) n += Number(mapSpan === 'today' ? e.today : e.n) || 0; return n; }
+/* Kojim linijama posao upravo teče: izvedeno iz zadataka koji rade ili su na redu. */
+function liveEdges() {
+  const live = new Set(), by = new Map(S.tasks.map((t) => [t.id, t])), lead = new Set(S.tasks.filter((t) => t.kind === 'route' || t.kind === 'plan').map((t) => t.turn_id));
+  for (const t of S.tasks) {
+    if (t.status !== 'IN_PROGRESS' && !(t.status === 'QUEUED' && ready(t, by))) continue;
+    const p = t.parent_id && by.get(t.parent_id);
+    if (t.kind === 'exec') live.add(t.agent_id + '>sandbox');
+    else if (p) live.add(p.agent_id + '>' + t.agent_id);
+    else if (t.agent_id === 'orchestrator' && (t.depends_on || []).length) t.depends_on.forEach((d) => { const x = by.get(d); if (x && x.agent_id !== 'orchestrator') live.add(x.agent_id + '>orchestrator'); });
+    else if (t.agent_id === 'orchestrator') live.add('user>orchestrator');
+    else if (lead.has(t.turn_id)) live.add('orchestrator>' + t.agent_id);
+  }
+  return live;
+}
+
+function paintWires(svg, w, h, list) {
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  const kids = [];
+  for (const e of list) kids.push(sv('path', { d: e.d, class: [e.cls || '', e.n > 0 ? 'on' : '', e.lv ? 'live' : '', e.lv < 0 ? 'rev' : ''].filter(Boolean).join(' ') || null,
+    style: e.n > 0 && !e.lv ? 'stroke-width:' + (1.6 + Math.min(3, Math.log2(e.n + 1) * 0.55)).toFixed(1) : null }));
+  for (const e of list) if (e.dot) kids.push(sv('circle', { cx: e.dot[0], cy: e.dot[1], r: 3, class: e.lv ? 'live' : null }));
+  for (const e of list) if (e.n > 0 && e.lx !== undefined) {
+    const t = String(e.n), tw = 11 + t.length * 7, tx = sv('text', { x: e.lx, y: e.ly + 0.5 }); tx.textContent = t;
+    kids.push(sv('rect', { x: e.lx - tw / 2, y: e.ly - 9, width: tw, height: 18, rx: 9 }), tx);
+  }
+  svg.replaceChildren(...kids);
+}
+
+/* ----- tim: shema odozgo prema dolje ----- */
+function agentNode(a) {
+  const st = agentState(a.id), direct = a.id === 'orchestrator' ? 0 : pairCount('user', a.id);
+  return el('button', { class: 'nd ' + st.k, 'data-node': a.id, type: 'button', style: '--c:' + color(a), onclick: () => openDrawer('agent', a.id), 'aria-label': a.name + ': ' + st.label + '. Otvori tok rada.' },
+    avatar(a), el('span', { class: 'nd-t' }, el('b', { text: a.name }), el('small', { text: a.role || '' })),
+    el('span', { class: 'nd-s' }, el('i', { class: 'dot' }), el('span', { text: st.task ? st.label + ': ' + st.task.title : st.label })),
+    el('span', { class: 'nd-m', text: 'danas ' + money(a.day_usd) + (direct ? ' · izravno s tobom ' + direct : '') }));
+}
+function sandboxNode(a) {
+  const mine = (S.exec || []).filter((e) => e.agent_id === a.id), run = mine.find((e) => e.status === 'starting' || e.status === 'running'), last = mine[0];
+  return el('button', { class: 'nd nd-sb' + (run ? ' run' : ''), 'data-node': 'sandbox:' + a.id, type: 'button', style: '--c:' + color(a), onclick: () => setTab('tasks'), 'aria-label': 'Sandbox: izvršni agent. Otvori izvršenja.' },
+    el('span', { class: 'av', style: '--c:var(--raised);color:var(--text)', text: '>_', 'aria-hidden': 'true' }),
+    el('span', { class: 'nd-t' }, el('b', { text: 'Sandbox' }), el('small', { text: 'izvršni agent: kod, build, testovi' })),
+    el('span', { class: 'nd-s' }, el('i', { class: 'dot' }), el('span', { text: run ? 'radi: ' + run.repo : last ? 'zadnje: ' + (EX[last.status] || [last.status])[0] + ', ' + when(last.finished_at || last.created_at) : 'spreman, još nije korišten' })));
+}
+function teamMap() {
+  const specs = S.agents.filter((a) => a.id !== 'orchestrator' && a.enabled), off = S.agents.filter((a) => !a.enabled), orch = agent('orchestrator'), pend = S.counts.pending_approvals;
+  const inner = (x) => x !== 'user' && x !== 'orchestrator' && x !== 'sandbox';
+  const peers = (S.flows || []).some((e) => inner(e.from) && inner(e.to)), anyExec = specs.some((a) => hasExec(a.id));
+  const user = el('button', { class: 'nd' + (pend ? ' appr' : ''), 'data-node': 'user', type: 'button', style: '--c:var(--mango)', onclick: () => setTab(pend ? 'approvals' : 'chat') },
+    el('span', { class: 'av', style: '--c:var(--mango)', text: 'T', 'aria-hidden': 'true' }), el('span', { class: 'nd-t' }, el('b', { text: 'Ti' }), el('small', { text: 'zadaješ posao i odobravaš' })),
+    el('span', { class: 'nd-s' }, el('i', { class: 'dot' }), el('span', { text: pend ? few(pend, 'zahtjev čeka', 'zahtjeva čekaju', 'zahtjeva čeka') + ' tvoju odluku' : 'ništa ne čeka tvoju odluku' })));
+  const c = S.context;
+  const kb = c && c.repo ? el('div', { class: 'kb-bar' }, el('b', { text: 'Baza znanja' }), el('span', { text: c.repo + ' · ' + few(c.files, 'dokument', 'dokumenta', 'dokumenata') + (c.commit ? ' · ' + String(c.commit).slice(0, 7) : '') }),
+    'zajedničko pamćenje, svi agenti čitaju odavde') : null;
+  const org = el('div', { class: 'org ' + ($('view').clientWidth >= 730 ? 'h' : 'v'), id: 'org' }, sv('svg', { class: 'wires', 'aria-hidden': 'true' }),
+    el('div', { class: 'org-r' }, user), orch ? el('div', { class: 'org-r lead' }, agentNode(orch)) : null,
+    el('div', { class: 'org-g' + (peers && !anyExec ? ' arcs' : ''), style: '--n:' + Math.max(1, specs.length) }, ...specs.map((a) => el('div', { class: 'cell' }, agentNode(a), hasExec(a.id) ? sandboxNode(a) : null))), kb);
+  requestAnimationFrame(drawOrg);
+  return [org, el('p', { class: 'note legend', text: 'Broj na liniji: koliko su se puta obratili jedno drugome (' + (mapSpan === 'today' ? 'danas' : 'zadnjih 7 dana') + '). Žuta isprekidana linija: posao tuda upravo teče. Dodirni agenta za njegov tok rada.' }),
+    off.length ? el('p', { class: 'off-note', text: 'Isključeni: ' + off.map((a) => a.name).join(', ') + '.' }) : null];
+}
+function drawOrg() {
+  const org = $('org'); if (!org || !S) return;
+  const horiz = org.clientWidth >= 700;
+  org.classList.toggle('h', horiz); org.classList.toggle('v', !horiz);
+  const R = org.getBoundingClientRect(), list = [], live = liveEdges();
+  const box = (id) => { const n = org.querySelector('[data-node="' + id + '"]'); if (!n) return null; const r = n.getBoundingClientRect(); return { l: r.left - R.left, t: r.top - R.top, r: r.right - R.left, b: r.bottom - R.top, cx: (r.left + r.right) / 2 - R.left, cy: (r.top + r.bottom) / 2 - R.top }; };
+  const add = (a, b, d, lx, ly, need) => { const n = pairCount(a, b), lv = live.has(a + '>' + b) ? 1 : live.has(b + '>' + a) ? -1 : 0; if (!need || n || lv) list.push({ d, n, lv, lx, ly }); };
+  const u = box('user'), o = box('orchestrator');
+  if (u && o) add('user', 'orchestrator', 'M' + u.cx + ',' + u.b + ' V' + o.t, u.cx, (u.b + o.t) / 2);
+  const ids = Array.from(org.querySelectorAll('.cell>.nd:first-child')).map((n) => n.dataset.node), B = ids.map(box);
+  ids.forEach((id, i) => {
+    const s = B[i]; if (!s) return;
+    if (o && horiz) { const my = (o.b + s.t) / 2; add('orchestrator', id, 'M' + o.cx + ',' + o.b + ' C' + o.cx + ',' + my + ' ' + s.cx + ',' + my + ' ' + s.cx + ',' + s.t, (o.cx + 3 * s.cx) / 4, my + (s.t - my) * 0.42); }
+    else if (o) { const x = o.l + 13; add('orchestrator', id, 'M' + x + ',' + o.b + ' V' + (s.cy - 10) + ' Q' + x + ',' + s.cy + ' ' + (x + 10) + ',' + s.cy + ' H' + s.l, x + 4, s.cy - 22); }
+    const sb = box('sandbox:' + id);
+    if (sb && horiz) add(id, 'sandbox', 'M' + s.cx + ',' + s.b + ' V' + sb.t, s.cx, sb.t - 16);
+    else if (sb) { const x = s.l + 14; add(id, 'sandbox', 'M' + x + ',' + s.b + ' V' + (sb.cy - 8) + ' Q' + x + ',' + sb.cy + ' ' + (x + 8) + ',' + sb.cy + ' H' + sb.l, x, sb.cy - 20); }
+  });
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const a = B[i], b = B[j], k = j - i; if (!a || !b) continue;
+    if (horiz) {
+      const y = Math.max(a.b, b.b), dx = 18 + 12 * (k - 1), dd = 34 + 30 * (k - 1), x1 = a.cx + dx, x2 = b.cx - dx;
+      add(ids[i], ids[j], 'M' + x1 + ',' + a.b + ' C' + x1 + ',' + (y + dd) + ' ' + x2 + ',' + (y + dd) + ' ' + x2 + ',' + b.b, (x1 + x2) / 2, y + dd * 0.75, true);
+    } else {
+      const dd = 22 + 13 * (k - 1), y1 = a.cy + 7 * (k - 1), y2 = b.cy - 7 * (k - 1);
+      add(ids[i], ids[j], 'M' + a.r + ',' + y1 + ' C' + (a.r + dd) + ',' + y1 + ' ' + (a.r + dd) + ',' + y2 + ' ' + b.r + ',' + y2, a.r + dd * 0.75, (y1 + y2) / 2, true);
+    }
+  }
+  paintWires(org.querySelector('svg.wires'), R.width, R.height, list);
+}
+
+/* ----- posao: graf jednog zahtjeva ----- */
+function jobList() {
+  const seen = new Map();
+  for (const t of S.tasks.slice().sort((a, b) => b.id - a.id)) {
+    if (!seen.has(t.turn_id)) seen.set(t.turn_id, { turn: t.turn_id, first: t, open: false });
+    const g = seen.get(t.turn_id); g.first = t; if (OPEN_ST.includes(t.status)) g.open = true;
+  }
+  return Array.from(seen.values());
+}
+function openJob(turn) {
+  flowTurn = turn; FLOW = null; flowErr = null; flowAt = 0; jgLeft = null; mapMode = 'posao'; keep.set('karta', 'posao');
+  if (tab !== 'map') setTab('map'); else renderView(true);
+}
+async function loadFlow() {
+  if (flowBusy || !flowTurn) return;
+  flowBusy = true; const turn = flowTurn;
+  try { const d = await call({ akcija: 'tijek', turn_id: turn }); if (turn === flowTurn) { FLOW = { turn, d, stamp: Date.now() }; flowErr = null; } }
+  catch (e) { if (turn === flowTurn) flowErr = 'Posao se nije učitao (' + e.message + ').'; }
+  flowBusy = false; flowAt = Date.now();
+  if (turn !== flowTurn) return loadFlow();
+  if (tab === 'map' && mapMode === 'posao') renderView(true);
+}
+function jobType(kinds, text) {
+  const k = new Set(kinds);
+  return k.has('exec') ? 'razvoj' : k.has('opinion') ? 'rasprava' : k.has('plan') ? 'plan' : k.has('daily') ? (/jutarnji/i.test(text || '') ? 'jutro' : 'izvjestaj') : k.has('synthesis') ? 'tim' : 'razgovor';
+}
+function jobStatus(open, waiting, bad) { return open ? ['u tijeku', 'act'] : waiting ? ['čeka tvoje odobrenje', 'info'] : bad ? ['dio nije uspio', 'bad'] : ['završeno', 'ok']; }
+function jobPicker() {
+  const jobs = jobList();
+  if (!flowTurn) flowTurn = (jobs.find((j) => j.open) || jobs[0] || {}).turn || null;
+  if (!flowTurn) return null;
+  const title = (j) => { const m = M.find((x) => x.turn_id === j.turn && x.author === 'user'); return cleanReq(m ? m.content : j.first.description || j.first.title, 60); };
+  const opts = jobs.map((j) => el('option', { value: j.turn, selected: j.turn === flowTurn, text: (j.open ? '● ' : '') + when(j.first.created_at) + ' · ' + title(j) }));
+  if (!jobs.some((j) => j.turn === flowTurn)) opts.unshift(el('option', { value: flowTurn, selected: true, text: 'Posao iz arhive' }));
+  return el('select', { 'aria-label': 'Odaberi posao', onchange: (e) => { e.target.blur(); openJob(e.target.value); } }, ...opts);
+}
+function jobView() {
+  if (!flowTurn) return [el('p', { class: 'note', text: 'Još nema nijednog posla. Pošalji prvu poruku u Razgovoru i ovdje ćeš vidjeti tko je što dobio i što je vratio.' })];
+  if (!FLOW || FLOW.turn !== flowTurn) {
+    if (!flowBusy && !(flowErr && Date.now() - flowAt < 6000)) loadFlow();
+    return [el('p', { class: flowErr ? 'err' : 'note', text: flowErr || 'Učitavam posao…' }), flowErr ? el('button', { class: 'btn sm', type: 'button', text: 'Pokušaj ponovno', onclick: () => { flowErr = null; renderView(true); } }) : null];
+  }
+  const d = FLOW.d;
+  if (!d.tasks.length) return [el('p', { class: 'note', text: 'Ovaj posao nema zadataka.' })];
+  const req = d.messages.find((m) => m.author === 'user') || d.messages.find((m) => m.author === 'system');
+  const text = req ? req.content : d.tasks[0].description || d.tasks[0].title;
+  const open = d.tasks.filter((t) => OPEN_ST.includes(t.status)).length, st = jobStatus(open, d.tasks.some((t) => t.status === 'WAITING_FOR_APPROVAL'), d.tasks.some((t) => t.status === 'FAILED' || t.status === 'BLOCKED'));
+  const ends = d.tasks.map((t) => t.finished_at).filter(Boolean).sort(), first = d.tasks[0].created_at;
+  const branches = new Map(); d.tasks.forEach((t) => Object.entries(t.branches || {}).forEach(([r, b]) => branches.set(r, b)));
+  const fact = (k, v) => el('span', {}, k + ' ', el('b', { text: v }));
+  const sum = el('div', { class: 'card job-sum' },
+    el('div', { class: 'hd' }, el('span', { class: 'pill mut', text: TYPE[jobType(d.tasks.map((t) => t.kind), text)] }), el('span', { class: 'pill ' + st[1], text: st[0] }),
+      el('span', { class: 'avs' }, ...Array.from(new Set(d.tasks.map((t) => t.agent_id))).map((id) => avatar(agent(id))))),
+    el('h3', { text: cleanReq(text, 600) }),
+    el('div', { class: 'facts' }, fact('Početak', when(first)), fact('Trajanje', dur({ started_at: first, finished_at: open ? null : ends[ends.length - 1] }) || '—'),
+      fact('Zadataka', String(d.tasks.length)), fact('Trošak', money(d.tasks.reduce((s, t) => s + Number(t.actual_cost_usd || 0), 0)))),
+    branches.size ? el('div', { class: 'facts branch' }, ...Array.from(branches).map(([r, b]) => el('span', {}, 'Radna grana ', el('code', { text: b }), ' u ' + r))) : null);
+  const fin = d.messages.filter((m) => m.author !== 'user' && m.author !== 'system' && (m.kind === 'result' || m.kind === 'chat') && !(m.to_agents || []).length).pop();
+  let res = null;
+  if (fin) {
+    const long = fin.content.length > 900, boxed = el('div', { class: 'res' + (long ? ' cut' : '') }, rich(fin.content));
+    res = el('div', { class: 'card' }, el('div', { class: 'hd' }, el('b', { text: who(fin.author) }), el('span', { class: 'muted', text: (open ? 'zadnji odgovor' : 'završni odgovor') + ' · ' + when(fin.created_at) })), boxed, long ? foldBtn(boxed, 'Prikaži cijeli odgovor') : null);
+  }
+  const rows = d.messages.map((m) => {
+    const body = rich(m.content), long = m.content.length > 420; if (long) body.classList.add('cut');
+    return el('div', { class: 'tl-m' }, el('div', { class: 'tl-h' }, el('time', { text: hm(m.created_at) }), el('b', { text: who(m.author) + ((m.to_agents || []).length ? ' → ' + m.to_agents.map(who).join(', ') : '') }),
+      KIND[m.kind] ? el('span', { text: KIND[m.kind] }) : null), body, long ? foldBtn(body, 'Prikaži sve') : null);
+  });
+  const line = el('details', { class: 'sec', 'data-key': 'tl' }, el('summary', {}, 'Cijeli tijek', el('small', { text: few(d.messages.length, 'poruka', 'poruke', 'poruka') })), el('div', { class: 'in' }, ...rows));
+  return [sum, jobGraph(d, text, req), el('p', { class: 'note', text: 'Dodirni zadatak da vidiš što je agent dobio, kako je radio i što je vratio. Isprekidana linija je pitanje kolegi ili izvršenje koda.' }), res, line];
+}
+function jobGraph(d, text, req) {
+  const tasks = d.tasks, by = new Map(tasks.map((t) => [t.id, t])), leads = tasks.filter((t) => t.kind === 'route' || t.kind === 'plan'), src = new Map();
+  for (const t of tasks) {
+    const s = [];
+    (t.depends_on || []).forEach((x) => { if (by.has(x)) s.push({ id: x, type: 'dep' }); });
+    if (t.parent_id && by.has(t.parent_id)) s.push({ id: t.parent_id, type: 'ask' });
+    if (!s.length) { const l = leads.filter((x) => x.id < t.id).pop(); s.push({ id: l ? l.id : 'u', type: 'give' }); }
+    src.set(t.id, s);
+  }
+  const layer = new Map([['u', 0]]);
+  const depth = (id, seen) => { if (layer.has(id)) return layer.get(id); if (seen.has(id)) return 1; seen.add(id); const v = 1 + Math.max(0, ...src.get(id).map((s) => depth(s.id, seen))); layer.set(id, v); return v; };
+  const rows = []; tasks.forEach((t) => { const l = depth(t.id, new Set()); (rows[l] = rows[l] || []).push(t); });
+  const vw = $('view').clientWidth, narrow = vw < 700, W = narrow ? 150 : 180, H = 92, GX = narrow ? 12 : 18, GY = 50, UH = narrow ? 100 : 86;
+  const maxN = Math.max(1, ...rows.filter(Boolean).map((r) => r.length)), width = Math.max(Math.max(260, Math.min(1120, vw) - 32), maxN * W + (maxN - 1) * GX), UW = Math.min(width, narrow ? 300 : 480);
+  const pos = new Map([['u', { x: (width - UW) / 2, y: 0, w: UW, h: UH }]]); let y = UH + GY;
+  for (const r of rows) {
+    if (!r) continue;
+    const bary = (t) => { const xs = src.get(t.id).map((s) => pos.get(s.id)).filter(Boolean).map((p) => p.x + p.w / 2); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : width / 2; };
+    r.sort((a, b) => bary(a) - bary(b) || a.id - b.id);
+    let x = (width - (r.length * W + (r.length - 1) * GX)) / 2;
+    for (const t of r) { pos.set(t.id, { x, y, w: W, h: H }); x += W + GX; }
+    y += H + GY;
+  }
+  const height = y - GY + 4, list = [];
+  for (const t of tasks) for (const s of src.get(t.id)) {
+    const a = pos.get(s.id), b = pos.get(t.id); if (!a || !b) continue;
+    const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y, k = Math.max(20, (y2 - y1) * 0.5);
+    list.push({ d: 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 + k) + ' ' + x2 + ',' + (y2 - k) + ' ' + x2 + ',' + y2, n: t.status === 'BACKLOG' || (t.status === 'QUEUED' && !ready(t, by)) ? 0 : 1, lv: t.status === 'IN_PROGRESS' || (t.status === 'QUEUED' && ready(t, by)) ? 1 : 0, cls: s.type === 'ask' ? 'ask' : '', dot: [x2, y2] });
+  }
+  const svg = sv('svg', { class: 'wires', 'aria-hidden': 'true' }); paintWires(svg, width, height, list);
+  const at = (p) => 'left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px;height:' + p.h + 'px';
+  const kids = [svg, el('div', { class: 'jn user', style: at(pos.get('u')) }, el('span', { class: 'jn-h' }, el('span', { class: 'av', style: '--c:var(--mango)', text: req && req.author !== 'user' ? 'R' : 'T', 'aria-hidden': 'true' }),
+    el('b', { text: req && req.author !== 'user' ? 'Raspored' : 'Ti' })), el('span', { class: 'jn-t', text: cleanReq(text, 400) }))];
+  for (const t of tasks) {
+    const a = agent(t.agent_id), hold = t.status === 'QUEUED' && !ready(t, by), cost = Number(t.actual_cost_usd) > 0 ? money(t.actual_cost_usd) : '';
+    kids.push(el('button', { class: 'jn ' + (hold ? 'back' : ST_CLS[t.status] || '') + (DR && DR.type === 'task' && DR.id === t.id ? ' sel' : ''), type: 'button', style: at(pos.get(t.id)) + ';--c:' + color(a), 'data-task': t.id, onclick: () => openDrawer('task', t.id),
+      'aria-label': who(t.agent_id) + ', ' + (TK[t.kind] || t.kind) + ': ' + t.title + '. ' + (ST[t.status] || [t.status])[0] },
+      el('span', { class: 'jn-h' }, avatar(a), el('b', { text: who(t.agent_id) }), el('i', { class: 'dot' })), el('span', { class: 'jn-t', text: t.title }),
+      el('span', { class: 'jn-f' }, el('span', { text: (TK[t.kind] || t.kind) + (t.relation ? ' (' + t.relation + ')' : '') }), el('span', { text: (narrow ? cost || dur(t) : [cost, dur(t)].filter(Boolean).join(' · ')) || (hold ? 'čeka korak' : (ST[t.status] || [''])[0]) }))));
+  }
+  const wrap = el('div', { class: 'jg-wrap', onscroll: (e) => { jgLeft = { turn: FLOW && FLOW.turn, x: e.target.scrollLeft }; } }, el('div', { class: 'jg', style: 'width:' + width + 'px;height:' + height + 'px' }, ...kids));
+  requestAnimationFrame(() => { if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = jgLeft && FLOW && jgLeft.turn === FLOW.turn ? jgLeft.x : (wrap.scrollWidth - wrap.clientWidth) / 2; });
+  return wrap;
+}
+function viewMap() {
+  const pick = mapMode === 'posao' ? jobPicker() : null;
+  const head = el('div', { class: 'mp-head' }, segm([['tim', 'Tim'], ['posao', 'Posao']], mapMode, (v) => { mapMode = v; keep.set('karta', v); renderView(true); }),
+    mapMode === 'tim' ? segm([['today', 'Danas'], ['week', '7 dana']], mapSpan, (v) => { mapSpan = v; keep.set('raspon', v); renderView(true); }, 'sm') : pick);
+  return [head].concat(mapMode === 'tim' ? teamMap() : jobView());
+}
+
+/* ----- tok rada: što je agent dobio, kako je radio, što je vratio ----- */
+function openDrawer(type, id) { DR = { type, id, d: null, err: null, busy: false, at: 0, open: null }; paintDrawer(); loadDrawer(); }
+function closeDrawer() { DR = null; const d = $('drawer'); if (d) { d.hidden = true; d.replaceChildren(); } document.querySelectorAll('.jn.sel').forEach((n) => n.classList.remove('sel')); }
+async function loadDrawer() {
+  if (!DR || DR.busy) return;
+  const cur = DR; cur.busy = true;
+  try { cur.d = await call(cur.type === 'agent' ? { akcija: 'tijek', agent: cur.id } : { akcija: 'tijek', task_id: cur.id }); cur.err = null; }
+  catch (e) { cur.err = 'Tok rada se nije učitao (' + e.message + ').'; }
+  cur.busy = false; cur.at = Date.now();
+  if (DR === cur) paintDrawer();
+}
+function stepRow(r, t) {
+  const m = r.meta || {};
+  if (r.kind === 'call') return el('li', { class: 'st call' }, el('span', { class: 'st-c', text: ['poziv ' + (m.n || ''), String(m.model || '').replace(/^claude-/, ''), kilo(m.in) + ' → ' + kilo(m.out) + ' tokena', m.usd ? usd(m.usd) : '', m.ms ? (m.ms / 1000).toFixed(1) + ' s' : ''].filter(Boolean).join(' · ') }));
+  const text = r.kind === 'done' && t.result && t.result.length > (r.body || '').length ? t.result : r.body;
+  const body = !text ? null : r.kind === 'done' ? rich(text) : el('div', { class: 'st-b' + (r.kind === 'tool' || r.kind === 'approval' ? ' mono' : ''), text });
+  const long = Boolean(text) && (text.length > 360 || text.split('\n').length > 6); if (long) body.classList.add('cut');
+  const docs = r.kind === 'start' && Array.isArray(m.docs) && m.docs.length ? 'U kontekstu: ' + m.docs.slice(0, 6).join(', ') + (m.docs.length > 6 ? ' i još ' + (m.docs.length - 6) : '') : '';
+  return el('li', { class: 'st ' + (STEP[r.kind] || '') }, el('div', { class: 'st-h' }, el('b', { text: r.title || r.kind })), body, long ? foldBtn(body, 'Prikaži sve') : null, docs ? el('div', { class: 'st-x', text: docs }) : null);
+}
+function taskBlock(t, d, first) {
+  const steps = d.trace.filter((r) => r.task_id === t.id), msgs = d.messages.filter((m) => m.task_id === t.id), calls = d.calls.filter((c) => c.task_id === t.id);
+  const from = t.src ? who(t.src) : t.origin === 'plan' ? 'Orchestrator (plan)' : t.origin === 'schedule' ? 'raspored' : t.kind === 'route' || t.kind === 'plan' || t.origin === 'user' ? 'ti' : 'ured';
+  const lab = (k, v) => [el('div', { class: 'lab', text: k }), el('div', { class: 'st-b', text: v })];
+  let body;
+  if (steps.length) body = el('ol', { class: 'steps' }, ...steps.map((r) => stepRow(r, t)));
+  else body = el('div', {}, el('p', { class: 'note', text: t.kind === 'exec' ? 'Izvršenje u sandboxu: koraci sesije su u porukama ispod.' : d.trace_ready === false ? 'Koraci se još ne bilježe: baza ureda čeka dopunu (tablica traga rada). Dotad se vidi nalog, poruke i rezultat.' : OPEN_ST.includes(t.status) && t.status !== 'WAITING_FOR_AGENT' ? 'Zadatak još nije počeo ili upravo radi: koraci se upisuju kad agent završi dio posla.' : 'Za ovaj zadatak nema zapisa koraka (nastao je prije nego što je ured počeo bilježiti trag rada).' }),
+    ...(t.description ? lab('Nalog', t.description) : []), ...msgs.flatMap((m) => lab(who(m.author) + ((m.to_agents || []).length ? ' → ' + m.to_agents.map(who).join(', ') : '') + (KIND[m.kind] ? ' · ' + KIND[m.kind] : ''), m.content)),
+    ...(t.result && !msgs.length ? lab('Rezultat', t.result) : []));
+  return el('details', { class: 'tb', open: DR.open ? DR.open.has(t.id) : first, ontoggle: (e) => { if (DR && DR.open) { if (e.target.open) DR.open.add(t.id); else DR.open.delete(t.id); } } },
+    el('summary', {}, el('span', { class: 'tb-k', text: '#' + t.id + ' · ' + (TK[t.kind] || t.kind) + (t.relation ? ' (' + t.relation + ')' : '') + ' · ' + who(t.agent_id) }), el('span', { class: 'tb-t', text: t.title }), pill(ST, t.status)),
+    el('div', { class: 'tb-in' }, el('div', { class: 'tb-m', text: [when(t.created_at), 'zadao: ' + from, calls.length ? few(calls.length, 'poziv modelu', 'poziva modelu', 'poziva modelu') : '', Number(t.actual_cost_usd) > 0 ? usd(t.actual_cost_usd) : '', dur(t)].filter(Boolean).join(' · ') }),
+      body, t.error ? el('p', { class: 'err', text: t.error }) : null));
+}
+function paintDrawer() {
+  let box = $('drawer'); if (!box) { box = el('div', { id: 'drawer', hidden: true }); document.body.append(box); }
+  if (!DR || !S) return;
+  const old = box.querySelector('.dw-body'), top = old ? old.scrollTop : 0, d = DR.d, body = []; let head;
+  const wait = () => body.push(el('p', { class: DR.err ? 'err' : 'note', text: DR.err || 'Učitavam tok rada…' }), DR.err ? el('button', { class: 'btn sm', type: 'button', text: 'Pokušaj ponovno', onclick: loadDrawer }) : null);
+  if (DR.type === 'agent') {
+    const a = agent(DR.id) || { id: DR.id, name: DR.id }, st = agentState(DR.id), caps = ((S.capabilities || []).find((c) => c.id === DR.id) || { list: [] }).list.filter((c) => c.on);
+    head = [avatar(a), el('span', { class: 'nd-t' }, el('b', { text: a.name }), el('small', { text: a.role || '' }))];
+    body.push(el('p', { class: 'note', text: (st.task ? st.label.charAt(0).toUpperCase() + st.label.slice(1) + ': ' + st.task.title + '.' : 'Trenutno slobodan.') + ' Danas ' + money(a.day_usd) + ', ovaj mjesec ' + money(a.month_usd) + '.' }));
+    if (caps.length) body.push(el('div', { class: 'caps' }, ...caps.map((c) => el('span', { class: 'pill mut', text: c.name }))));
+    body.push(el('h4', { text: 'Tok rada: zadnji zadaci' }));
+    if (!d) wait();
+    else if (!d.tasks.length) body.push(el('p', { class: 'note', text: 'Ovaj agent još nije dobio nijedan zadatak.' }));
+    else { const list = d.tasks.slice().sort((x, y) => y.id - x.id); if (!DR.open) DR.open = new Set([list[0].id]); list.forEach((t) => body.push(taskBlock(t, d))); }
+    body.push(el('button', { class: 'btn wide', type: 'button', text: 'Piši agentu ' + a.name, onclick: () => { closeDrawer(); mention('@' + a.id); } }));
+  } else {
+    const main = d && d.tasks.find((t) => t.id === DR.id), a = main ? agent(main.agent_id) : null;
+    head = [a ? avatar(a) : null, el('span', { class: 'nd-t' }, el('b', { text: 'Zadatak #' + DR.id }), el('small', { text: main ? who(main.agent_id) + ' · ' + (TK[main.kind] || main.kind) : '' }))];
+    if (!main) wait();
+    else {
+      const kids = d.tasks.filter((t) => t.id !== main.id); if (!DR.open) DR.open = new Set([main.id]);
+      body.push(taskBlock(main, d));
+      if (kids.length) { body.push(el('h4', { text: 'Što je iz njega nastalo' })); kids.forEach((t) => body.push(taskBlock(t, d))); }
+    }
+  }
+  const pane = el('div', { class: 'dw-body' }, ...body.filter(Boolean));
+  box.replaceChildren(el('button', { class: 'dw-bg', type: 'button', 'aria-label': 'Zatvori', onclick: closeDrawer }),
+    el('aside', { class: 'dw', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tok rada' }, el('div', { class: 'dw-top' }, ...head.filter(Boolean), el('button', { class: 'dw-x', type: 'button', 'aria-label': 'Zatvori', text: '×', onclick: closeDrawer })), pane));
+  box.hidden = false; pane.scrollTop = top;
+}
+/* Dok posao teče, otvoreni graf i tok rada prate ga sami; kad stane, još jednom se osvježe i miruju. */
+function liveRefresh() {
+  const now = Date.now(), moved = (had, mine) => mine.some((t) => { const f = had.find((x) => x.id === t.id); return !f || f.status !== t.status || t.status === 'IN_PROGRESS'; });
+  if (tab === 'map' && mapMode === 'posao' && FLOW && FLOW.turn === flowTurn && !flowBusy && now - flowAt > 3500 && moved(FLOW.d.tasks, S.tasks.filter((t) => t.turn_id === flowTurn))) loadFlow();
+  if (DR && DR.d && !DR.busy && now - DR.at > 3500) {
+    const ids = new Set(DR.d.tasks.map((t) => t.id)), top = Math.max(0, ...DR.d.tasks.map((t) => t.id));
+    const mine = S.tasks.filter((t) => ids.has(t.id) || (DR.type === 'agent' ? t.agent_id === DR.id && t.kind !== 'exec' && t.id > top : t.parent_id === DR.id));
+    if (moved(DR.d.tasks, mine)) loadDrawer();
+  }
+}
+
+/* ----- arhiva: svi poslovi, složeni po danu, tjednu, vrsti posla ili projektu ----- */
+async function loadArchive(more) {
+  if (archBusy) return;
+  archBusy = true; const q = archQ.trim();
+  try {
+    const keepOld = more && ARCH && ARCH.q === q && ARCH.rows.length;
+    const r = await call({ akcija: 'arhiva', q, limit: 80, before: keepOld ? ARCH.rows[ARCH.rows.length - 1].started : null });
+    ARCH = { rows: keepOld ? ARCH.rows.concat(r.rows) : r.rows, more: r.more, total: r.total, oldest: r.oldest, q }; archErr = null;
+  } catch (e) { archErr = 'Arhiva se nije učitala (' + e.message + ').'; }
+  archBusy = false; archAt = Date.now();
+  if (q !== archQ.trim()) return loadArchive();
+  const box = $('archList');
+  if (box) { const open = new Set(Array.from(box.querySelectorAll('details[open][data-key]')).map((x) => x.dataset.key)), had = box.querySelector('details') !== null; box.replaceChildren(...archList().filter(Boolean)); if (had) box.querySelectorAll('details[data-key]').forEach((x) => { x.open = open.has(x.dataset.key); }); }
+}
+function weekOf(t) {
+  const d = new Date(t), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)), sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6), th = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 3);
+  const jan4 = new Date(th.getFullYear(), 0, 4), w1 = new Date(jan4.getFullYear(), 0, 4 - ((jan4.getDay() + 6) % 7)), no = 1 + Math.round((mon - w1) / 6048e5);
+  const now = new Date(), cur = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)), back = Math.round((cur - mon) / 6048e5), f = (x) => x.toLocaleDateString('hr-HR', { day: 'numeric', month: 'numeric' });
+  return { key: th.getFullYear() + '-' + no, label: (back === 0 ? 'Ovaj tjedan' : back === 1 ? 'Prošli tjedan' : no + '. tjedan ' + th.getFullYear() + '.') + ' · ' + f(mon) + ' – ' + f(sun) };
+}
+function archList() {
+  if (!ARCH) return [el('p', { class: archErr ? 'err' : 'note', text: archErr || 'Učitavam arhivu…' }), archErr ? el('button', { class: 'btn sm', type: 'button', text: 'Pokušaj ponovno', onclick: () => loadArchive() }) : null];
+  if (!ARCH.rows.length) return [el('p', { class: 'note', text: ARCH.q ? 'Nijedan posao ne sadrži „' + ARCH.q + '”.' : 'Arhiva je prazna: još nije bilo nijednog posla.' })];
+  const groups = new Map();
+  for (const r of ARCH.rows) {
+    const w = archGroup === 'tjedan' ? weekOf(r.started) : null;
+    const key = archGroup === 'dan' ? new Date(r.started).toDateString() : w ? w.key : archGroup === 'vrsta' ? r.type : r.project || '—';
+    const label = archGroup === 'dan' ? dayLabel(r.started) : w ? w.label : archGroup === 'vrsta' ? TYPE[r.type] || r.type : r.project || 'Bez projekta';
+    if (!groups.has(key)) groups.set(key, { key, label, rows: [] });
+    groups.get(key).rows.push(r);
+  }
+  const row = (r) => {
+    const st = jobStatus(r.open, r.waiting, r.failed || r.blocked);
+    return el('button', { class: 'ar', type: 'button', onclick: () => openJob(r.turn_id) },
+      el('span', { class: 'ar-h' }, el('time', { text: archGroup === 'dan' ? hm(r.started) : when(r.started) }), archGroup === 'vrsta' ? null : el('span', { class: 'pill mut', text: TYPE[r.type] || r.type }),
+        el('span', { class: 'pill ' + st[1], text: st[0] }), el('span', { class: 'ar-c', text: money(r.usd) })),
+      el('span', { class: 'ar-t', text: cleanReq(r.text, 240) || '(bez teksta)' }),
+      el('span', { class: 'ar-f' }, el('span', { class: 'avs' }, ...(r.agents || []).map((id) => avatar(agent(id)))), el('span', { text: few(r.n, 'zadatak', 'zadatka', 'zadataka') + (r.project && archGroup !== 'projekt' ? ' · ' + r.project : '') })));
+  };
+  const out = Array.from(groups.values()).map((g, i) => el('details', { class: 'sec', open: i < 2 || Boolean(ARCH.q), 'data-key': 'ar-' + archGroup + '-' + g.key },
+    el('summary', {}, g.label, el('small', { text: few(g.rows.length, 'posao', 'posla', 'poslova') + ' · ' + money(g.rows.reduce((s, r) => s + Number(r.usd || 0), 0)) })), el('div', { class: 'in' }, ...g.rows.map(row))));
+  if (ARCH.more) out.push(el('button', { class: 'btn wide', type: 'button', text: 'Učitaj starije', onclick: () => loadArchive(true) }));
+  out.push(el('p', { class: 'note', style: 'margin-top:12px', text: (ARCH.q ? 'Pronađeno ' + ARCH.rows.length + (ARCH.more ? '+' : '') + ' od ukupno ' : 'Ukupno ') + few(ARCH.total, 'posao', 'posla', 'poslova') + (ARCH.oldest ? ', prvi ' + new Date(ARCH.oldest).toLocaleDateString('hr-HR', { day: 'numeric', month: 'numeric', year: 'numeric' }).replace(/\.$/, '') : '') + '. Posao je jedan tvoj zahtjev ili jedno zakazano pokretanje, sa svime što je iz njega nastalo.' }));
+  return out;
+}
+function viewArchive() {
+  if (!archBusy && Date.now() - archAt > 15000) loadArchive();
+  return [el('div', { class: 'ar-top' }, el('input', { type: 'search', placeholder: 'Pretraži poslove', value: archQ, 'aria-label': 'Pretraži arhivu: tekst zahtjeva, naslovi i rezultati zadataka', enterKeyHint: 'search',
+      oninput: (e) => { archQ = e.target.value; clearTimeout(archTimer); archTimer = setTimeout(() => loadArchive(), 350); } }),
+    segm([['dan', 'Dan'], ['tjedan', 'Tjedan'], ['vrsta', 'Vrsta'], ['projekt', 'Projekt']], archGroup, (v) => { archGroup = v; keep.set('arhiva', v); renderView(true); })),
+    el('div', { id: 'archList' }, ...archList().filter(Boolean))];
+}
+let orgTimer = null;
+addEventListener('resize', () => { clearTimeout(orgTimer); orgTimer = setTimeout(() => { if (tab === 'map' && S) { if (mapMode === 'tim') drawOrg(); else renderView(true); } }, 120); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && DR) closeDrawer(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (tab === 'map' && mapMode === 'tim') drawOrg(); });
+
 function renderView(force) {
   if (!S || tab === 'chat') return;
   const view = $('view'), changed = viewTab !== tab;
@@ -776,13 +1304,15 @@ function renderView(force) {
   const typing = view.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   const editing = tab === 'more' || typing || (tab === 'approvals' && Array.from(view.querySelectorAll('input')).some((i) => i.value));
   if (editing && !force && !changed && view.childElementCount) return;
-  const sig = tab + taskFilter + JSON.stringify(tab === 'tasks' ? [S.tasks.map((t) => [t.id, t.status, t.actual_cost_usd, t.error, t.finished_at]), (S.exec || []).map((e) => [e.id, e.status, e.cost_usd, e.pr && e.pr.number])] : tab === 'cost' ? [S.usage, S.limits] : tab === 'approvals' ? S.approvals : 0);
+  const sig = tab + taskFilter + JSON.stringify(tab === 'tasks' ? [S.tasks.map((t) => [t.id, t.status, t.actual_cost_usd, t.error, t.finished_at]), (S.exec || []).map((e) => [e.id, e.status, e.cost_usd, e.pr && e.pr.number])] : tab === 'cost' ? [S.usage, S.limits] : tab === 'approvals' ? S.approvals
+    : tab === 'map' ? [mapMode, mapSpan, flowTurn, FLOW && FLOW.stamp, flowErr, S.agents.map((a) => [a.id, a.enabled, a.day_usd, a.active]), S.tasks.map((t) => [t.id, t.status]), S.flows, S.counts.pending_approvals, (S.exec || []).map((e) => [e.id, e.status])]
+    : tab === 'archive' ? archGroup : 0);
   if (sig === viewSig && !force && !changed && tab !== 'more') return;
   viewSig = sig;
   const open = new Set(Array.from(view.querySelectorAll('details[open][data-key]')).map((d) => d.dataset.key));
   const top = changed ? 0 : view.scrollTop;
-  const kids = ({ tasks: viewTasks, cost: viewCost, approvals: viewApprovals, more: viewMore })[tab]().filter(Boolean);
-  view.replaceChildren(el('div', { class: 'col' }, ...kids));
+  const kids = ({ tasks: viewTasks, cost: viewCost, approvals: viewApprovals, more: viewMore, map: viewMap, archive: viewArchive })[tab]().filter(Boolean);
+  view.replaceChildren(el('div', { class: 'col' + (tab === 'map' ? ' wide' : '') }, ...kids));
   if (!changed) view.querySelectorAll('details[data-key]').forEach((d) => { if (open.has(d.dataset.key)) d.open = true; });
   viewTab = tab; view.scrollTop = top;
   if (changed && openSec) { const d = view.querySelector('details[data-key="' + openSec + '"]'); if (d) d.scrollIntoView({ block: 'start' }); }
@@ -795,7 +1325,7 @@ function setTab(id, force) {
   if (id !== 'more') openSec = null;
 }
 
-function render(force) { if (!S) return; renderChrome(); paintChat(); paintCosts(); paintApprovals(); renderView(force); }
+function render(force) { if (!S) return; renderChrome(); paintChat(); paintCosts(); paintApprovals(); renderView(force); liveRefresh(); }
 
 /* ---------- rad ---------- */
 function showLogin() { S = null; M = []; lastId = 0; clearTimeout(timer); paintChat(true); $('app').hidden = true; $('login').hidden = false; }

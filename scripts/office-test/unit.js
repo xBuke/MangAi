@@ -53,6 +53,8 @@ test('čitanje u dijelovima: brojevi=true daje stvarni broj retka i tabulator, b
 test('putovi koje agent smije dirati', () => {
   for (const bad of ['../x', '.env', '.github/workflows/a.yml', 'a/.git/config', 'k.pem', 'node_modules/x.js', '']) assert.equal(repo._safePath(bad), null, bad);
   assert.equal(repo._safePath('/api/admin/office.js'), 'api/admin/office.js');
+  for (const ok of ['.vercelignore', '.gitignore']) assert.equal(repo._safePath(ok), ok, 'postavke gradnje u korijenu smiju se čitati i predložiti');
+  for (const bad of ['.npmrc', '.env.local', 'a/.vercelignore']) assert.equal(repo._safePath(bad), null, bad);
 });
 
 test('zapis izvršne sesije: vrste naredbi, stvarni koraci i dokazi', () => {
@@ -77,4 +79,21 @@ test('zapis izvršne sesije: vrste naredbi, stvarni koraci i dokazi', () => {
 test('poruka vlasnika: naredbe i oznake agenata', () => {
   const p = engine.parse('/execute @engineering popravi test !vazno');
   assert.equal(p.command, 'execute'); assert.deepEqual(p.mentions, ['engineering']); assert.equal(p.important, true); assert.equal(p.body, 'popravi test');
+});
+
+test('radna grana posla: izvedena iz zahtjeva, uvijek valjan naziv ured/…, ista za isti zahtjev', () => {
+  const tb = engine._internal.turnBranch;
+  assert.equal(tb('/execute @engineering Napravi novu stranicu za Čerin i đakovačke šljive!', '0b30c096-e219-21c9-ac4f-6dac9e7d00b9'), 'ured/napravi-novu-stranicu-cerin-0b30c0');
+  assert.equal(tb('', 'ABCDEF12-0000'), 'ured/posao-abcdef');
+  for (const [t, id] of [['a b c', 'ffffffff'], ['!vazno @all /debate', '12345678'], ['x'.repeat(300) + ' ' + 'y'.repeat(300), 'deadbeef'], ['Ünïcödé — naslov, s interpunkcijom…', '0a1b2c3d']]) {
+    assert.ok(repo.workBranch(tb(t, id)), tb(t, id));
+    assert.equal(tb(t, id), tb(t, id));
+  }
+});
+
+test('vrsta posla za arhivu: izvedena iz vrsta zadataka', () => {
+  const wt = engine._internal.workType;
+  assert.equal(wt(['route', 'chat']), 'razgovor'); assert.equal(wt(['route', 'chat', 'synthesis']), 'tim'); assert.equal(wt(['plan', 'subtask', 'synthesis']), 'plan');
+  assert.equal(wt(['plan', 'subtask', 'exec']), 'razvoj'); assert.equal(wt(['opinion', 'review', 'synthesis']), 'rasprava');
+  assert.equal(wt(['daily'], 'Zakazano (Jutarnji pregled pošte i rokova): /jutro'), 'jutro'); assert.equal(wt(['daily'], '/daily'), 'izvjestaj');
 });

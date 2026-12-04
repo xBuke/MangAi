@@ -50,7 +50,15 @@ globalThis.fetch = async (url, opts) => {
   else if (body.tools && body.tools.some((t) => t.name === 'zatrazi_odobrenje') && /# Poruka vlasnika[^#]*odobrenj/i.test(user) && !/tool_result/.test(user)) {
     return json({ id: 'm', model: body.model, content: [{ type: 'tool_use', id: 'tu' + n, name: 'zatrazi_odobrenje', input: { radnja: 'Lažna radnja za pregled sučelja', obrazlozenje: 'Samo prikaz kartice odobrenja.' } }], stop_reason: 'tool_use', usage: { input_tokens: 2500, output_tokens: 60 } });
   }
-  return json({ id: 'm', model: body.model, content: [{ type: 'text', text }], stop_reason: 'end_turn', usage: { input_tokens: 6000, output_tokens: 350, cache_read_input_tokens: 4000 } });
+  // trag rada u pregledu: „pitaj kolegu” u poruci vlasnika → agent prvo čita dokument i pita kolegu, pa tek onda odgovara
+  if (body.tools && body.tools.some((t) => t.name === 'pitaj_agenta') && /# Poruka vlasnika[^#]*pitaj kolegu/i.test(user) && !/tool_result/.test(JSON.stringify(body.messages))) {
+    return json({ id: 'm', model: body.model, content: [{ type: 'thinking', thinking: '[LAŽNI MODEL] Prije odgovora trebam podatak koji ima kolega iz prodaje, a stanje želim provjeriti u bazi znanja.', signature: 's' },
+      { type: 'text', text: 'Prvo provjeravam stanje u bazi znanja i pitam prodaju.' },
+      { type: 'tool_use', id: 'td' + n, name: 'ucitaj_dokument', input: { put: 'LAZNO/STANJE.md' } },
+      { type: 'tool_use', id: 'tq' + n, name: 'pitaj_agenta', input: { agent: 'commercial', vrsta: 'pitanje', sadrzaj: '[LAŽNO] Koja je trenutna cijena održavanja i za koga vrijedi?' } }],
+      stop_reason: 'tool_use', usage: { input_tokens: 5200, output_tokens: 140, cache_read_input_tokens: 4000 } });
+  }
+  return json({ id: 'm', model: body.model, content: [{ type: 'thinking', thinking: '[LAŽNI MODEL] Slažem odgovor iz onoga što imam u kontekstu.', signature: 's' }, { type: 'text', text }], stop_reason: 'end_turn', usage: { input_tokens: 6000, output_tokens: 350, cache_read_input_tokens: 4000 } });
 };
 
 http.createServer(async (req, res) => {

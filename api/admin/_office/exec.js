@@ -24,7 +24,8 @@ const E = process.env;
 const ADAPTERS = { managed: require('./managed') };
 const TOOL = 'pokreni_izvrsenje';
 const LIVE = ['starting', 'running', 'stopping'];
-const MAX = { files: 30, fileBytes: 300000, totalBytes: 900000, task: 12000 };
+// veći posao (nova cjelina s testovima) lako prijeđe 30 datoteka; što se odbije, ne uđe u granu i sljedeća sesija kreće bez toga
+const MAX = { files: 80, fileBytes: 300000, totalBytes: 2000000, task: 12000 };
 
 const short = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const usd = (n) => Number(n || 0).toFixed(4).replace('.', ',') + ' USD';
@@ -68,12 +69,15 @@ function definition(b, agentId) {
       + 'Koristi kad zadatak stvarno traži izmjenu ili pokretanje koda; za čitanje jedne datoteke koristi repo_procitaj. Strop po pokretanju: ' + a.usd + ' USD i ' + a.minutes + ' min. '
       + 'Pokretanje NE traži vlasnikovo odobrenje: vlasnik ga je unaprijed odobrio unutar tog stropa, pa ga ne pitaj smiješ li, nego pokreni; ' + (b.tools && b.tools.pr_auto === true ? 'provjerene izmjene same postaju pull request u novoj grani (bez odobrenja); spajanje u glavnu granu radi samo vlasnik. ' : 'njegovo odobrenje treba tek pull request, a taj zahtjev nastaje sam. ')
       + 'Izvršni agent sam čita kod na traženoj grani, pa ne moraš prije toga sve pročitati: ako je vlasnik naveo granu, prenesi je u „grana”, a u zadatak prenesi njegovu naredbu za provjeru. '
-      + 'U zadatak NE stavljaj podatke klijenata, sadržaj pošte ni dokumente iz baze znanja: samo tehnički opis.',
+      + 'U zadatak NE stavljaj podatke klijenata, sadržaj pošte ni dokumente iz baze znanja: samo tehnički opis. '
+      + 'Kad je vlasnikov zahtjev sam specifikacija posla ili su kolege u ranijim koracima pripremili tekstove, pravila ili specifikaciju koje treba ugraditi, NE prepričavaj ih u zadatku (sažimanjem se zahtjevi gube): uključi „izvorni_zahtjev” i/ili „prilozi_kolega” pa ih izvršni agent dobiva doslovno, a u zadatku samo reci što je od toga njegov dio posla.',
     input_schema: { type: 'object', properties: {
       repo: { type: 'string', enum: a.repos },
       zadatak: { type: 'string', description: 'Potpun, samostalan tehnički zadatak: što promijeniti, u kojim datotekama (ako znaš), kojom naredbom provjeriti i što je kriterij završetka' },
       naslov: { type: 'string', description: 'Kratak naslov izmjene (postaje naslov pull requesta)' },
       grana: { type: 'string', description: 'Polazna grana SAMO ako je vlasnik u ovoj poruci izričito traži; inače izostavi (glavna grana). Ne prenosi granu iz ranijih razgovora.' },
+      izvorni_zahtjev: { type: 'boolean', description: 'true = izvršni agent uz tvoj zadatak dobiva i cijeli vlasnikov zahtjev iz ovog razgovora, doslovno. Uključi kad je zahtjev razvojna specifikacija; izostavi kad sadrži podatke klijenata, ponude, financije ili sadržaj pošte.' },
+      prilozi_kolega: { type: 'boolean', description: 'true = izvršni agent dobiva i cjelovite rezultate koraka o kojima tvoj zadatak ovisi (tekstovi, pravila i specifikacije kolega, raniji izvještaj orchestratora), da ih ugradi umjesto da piše svoje. Izostavi kad ti rezultati sadrže podatke klijenata, ponude, financije ili sadržaj pošte.' },
       radna_grana: { type: 'string', description: 'Za posao u više koraka: naziv zajedničke radne grane, počinje s „ured/” (npr. ured/naziv-projekta). Ako grana već postoji, izvršni agent nastavlja na njoj; izmjene se nadovezuju i ostaje JEDAN pull request s jednim pregledom. Isti naziv navedi u svakom pokretanju istog posla (i onaj koji ti je zadan u opisu koraka). Izostavi za jednokratnu izmjenu.' }
     }, required: ['repo', 'zadatak'] } };
 }
@@ -93,7 +97,41 @@ function check(b, agentId, input) {
   if (ref && !/^[A-Za-z0-9][A-Za-z0-9._\/-]{0,100}$/.test(ref)) return { ok: false, error: 'Neispravan naziv grane.' };
   const work = input.radna_grana ? repo.workBranch(input.radna_grana) : null;
   if (input.radna_grana && !work) return { ok: false, error: 'Radna grana mora počinjati s „ured/” (mala slova, brojke i crtice), npr. ured/naziv-projekta.' };
-  return { ok: true, job: Object.assign({ repo: r, task, ref: ref || null, title: short(input.naslov || task.split('\n')[0], 90), usd: a.usd, minutes: a.minutes, provider: a.provider }, work ? { work } : {}) };
+  return { ok: true, job: Object.assign({ repo: r, task, ref: ref || null, title: short(input.naslov || task.split('\n')[0], 90), usd: a.usd, minutes: a.minutes, provider: a.provider }, work ? { work } : {},
+    input.izvorni_zahtjev === true ? { request: true } : {}, input.prilozi_kolega === true ? { steps: true } : {}) };
+}
+
+/**
+ * Kontekst koji uz zadatak ide u sandbox kad ga agent zatraži: vlasnikov zahtjev (doslovno) i rezultati koraka o kojima
+ * njegov zadatak ovisi. Bez toga agent ureda zahtjev prepriča u nekoliko rečenica, a izvršni agent tekstove kolega piše iznova.
+ * Dio koji izgleda kao da nosi OIB ili IBAN se ne šalje.
+ */
+const CONTEXT = { request: 24000, step: 12000, total: 60000 };
+const personal = (s) => /\bHR\d{19}\b/.test(s) || /(^|\D)\d{11}(\D|$)/.test(s);
+
+async function context(b, t, job) {
+  if (!job.request && !job.steps) return { text: '', note: '' };
+  const d = await db.q(`select jsonb_build_object(
+      'request', (select m.content from messages m where m.turn_id = x.turn_id and m.author = 'user' order by m.id limit 1),
+      'steps', (select coalesce(jsonb_agg(jsonb_build_object('agent', s.agent_id, 'title', s.title, 'result', s.result) order by s.id desc), '[]'::jsonb)
+                  from tasks p join tasks s on s.id = any(p.depends_on) where p.id = x.parent_id and s.status = 'COMPLETED' and s.result is not null))
+    from tasks x where x.id = ($1->>'t')::bigint`, { t: t.id }).catch(() => null);
+  const parts = []; const sent = []; const skipped = []; let left = CONTEXT.total;
+  const add = (label, title, body, max) => {
+    const text = String(body || '').trim();
+    if (!text) return;
+    if (personal(text)) { skipped.push(label); return; }
+    const piece = text.length > max ? text.slice(0, max) + '\n[… skraćeno]' : text;
+    if (piece.length > left) { skipped.push(label + ' (nije stalo)'); return; }
+    left -= piece.length; parts.push('## ' + title + '\n' + piece); sent.push(label);
+  };
+  if (d && job.request) add('vlasnikov zahtjev', 'Izvorni zahtjev vlasnika (doslovno)', d.request, CONTEXT.request);
+  if (d && job.steps) (d.steps || []).forEach((x) => {
+    const name = (b.agents.find((a) => a.id === x.agent) || {}).name || x.agent;
+    add('rezultat: ' + name, 'Rezultat koraka — ' + name + ': ' + short(x.title, 120), String(x.result || '').split(DIFF_MARK)[0], CONTEXT.step);
+  });
+  return { text: parts.join('\n\n'),
+    note: (sent.length ? ' Uz zadatak je doslovno poslano: ' + sent.join(', ') + '.' : '') + (skipped.length ? ' Nije poslano (izgleda kao osobni podatak ili nije stalo): ' + skipped.join(', ') + '.' : '') };
 }
 
 /* ---------------------------------------------------------------- čitanje zapisa sesije */
@@ -222,6 +260,9 @@ function report(o) {
   if (warn.length) L.push('UPOZORENJA: ' + warn.join('; ') + '.');
   L.push(costLine(row, u));
   if (o.pr) L.push('Pull request: ' + o.pr.url + ' (otvorio ured sam, prema postavci vlasnika; nije spojen).');
+  // izvršni agent u sandboxu ne commita, pa u sažetku zna napisati da „nije commitano”; bez ove napomene agent ureda to prenese vlasniku kao sumnju
+  if (o.pr) L.push('Datoteke je na granu ' + o.pr.branch + ' predao ured, izvan sandboxa: ako izvršni agent piše da izmjene „nisu commitane”, to vrijedi za sandbox, ne za granu.'
+    + ' Prije nego javiš da je posao gotov, alatom repo_pregled provjeri gradnju pregleda (Vercel preview) te grane. Ako je uspjela, navedi adresu pregleda; ako pada, to je tvoj posao, ne vlasnikov: nađi uzrok i popravi ga na istoj radnoj grani (manju izmjenu alatom repo_prijedlog, veću novim izvršenjem).');
   if (approval) L.push('Zahtjev za odobrenje: ' + approval + ' (PR se otvara tek kad vlasnik odobri).');
   if (ev.summary) L.push('', 'TVRDNJE IZVRŠNOG AGENTA (njegov sažetak; vrijedi samo ono što potvrđuje zapis iznad):', short(ev.summary, 1500));
   return L.join('\n');
@@ -335,7 +376,8 @@ async function run(x) {
       return again(10);
     }
     try {
-      const s = await adapter.start({ ctx, model: model.model, repo: job.repo, ref: from, title, task: job.task, minutes: a.minutes, budgetCents: Math.round(a.usd * 100), token });
+      const cx = await context(b, t, job); st.execNote = cx.note;
+      const s = await adapter.start({ ctx, model: model.model, repo: job.repo, ref: from, title, task: job.task, context: cx.text, minutes: a.minutes, budgetCents: Math.round(a.usd * 100), token });
       await upd(row.id, { status: 'running', session_id: s.session_id, started: 1, minutes: a.minutes });
       row.session_id = s.session_id;
     } catch (e) {
@@ -347,7 +389,7 @@ async function run(x) {
         { error: text, result: text, messages: [sys('Izvršenje #' + t.id + ': ' + text + ' Ništa nije potrošeno. Ponovi: /retry ' + t.id)] });
     }
     return again(15, [say('pokrenuta izolirana sesija (' + adapter.label + ', model ' + model.model + (from ? ', grana ' + from : '') + (job.work && from !== job.work ? ', nova radna grana ' + job.work : '') + '). Strop ' + usd(a.usd) + ', najviše ' + a.minutes + ' min. Sandbox nema pristup produkciji ni tajnama; '
-      + (b.tools && b.tools.pr_auto === true ? 'provjerene izmjene postaju pull request u novoj grani, a spajanje ostaje tebi.' : 'izmjene čekaju tvoje odobrenje.'), row)]);
+      + (b.tools && b.tools.pr_auto === true ? 'provjerene izmjene postaju pull request u novoj grani, a spajanje ostaje tebi.' : 'izmjene čekaju tvoje odobrenje.') + (st.execNote || ''), row)]);
   }
 
   /* ---- pokretanje bez potvrde: je li sesija nastala? */

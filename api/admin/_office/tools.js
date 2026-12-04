@@ -82,7 +82,15 @@ async function call(name, input, x) {
       if (!repo.allowed(a.repos, r)) return { text: 'Repozitorij nije na popisu dopuštenih.' };
       if (name === 'repo_datoteke') { const f = await repo.files(r, input.mapa, input.grana); return { used: r + ': popis', text: 'Grana ' + f.branch + ', ' + f.total + ' datoteka' + (f.total > f.rows.length ? ' (prikazano prvih ' + f.rows.length + ')' : '') + ':\n' + f.rows.join('\n') }; }
       if (name === 'repo_procitaj') return { used: r + '/' + String(input.put || '') + (input.od ? ' (od retka ' + Number(input.od) + ')' : ''), text: DATA + (input.grana ? '[grana ' + String(input.grana).slice(0, 80) + ']\n' : '') + await repo.read(r, input.put, input.od, input.redaka, input.grana, input.brojevi === true) };
-      if (name === 'repo_pregled') return { used: r + ': pregled ' + String(input.grana || '').slice(0, 60), text: DATA + previewText(await repo.deployments(r, input.grana), input.grana) };
+      if (name === 'repo_pregled') {
+        // gradnja pregleda traje oko pola minute; agent koji pita odmah nakon predaje inače dobije „gradi se” i provjeru ostavi vlasniku
+        let list = await repo.deployments(r, input.grana);
+        for (let i = 0; i < 5 && (list.some((d) => BUILDING.includes(d.state)) || (!list.length && i < 2)) && Date.now() + PREVIEW_WAIT_MS < (x.deadline || Infinity) - 60000; i += 1) { // prazno = status još nije stigao (prve sekunde nakon commita)
+          await new Promise((ok) => setTimeout(ok, PREVIEW_WAIT_MS));
+          list = await repo.deployments(r, input.grana);
+        }
+        return { used: r + ': pregled ' + String(input.grana || '').slice(0, 60), text: DATA + previewText(list, input.grana) };
+      }
       const c = repo.check(a.repos, input);
       if (!c.ok) return { text: c.error };
       if (!a.write) return { text: 'Pisanje na GitHub nije postavljeno; opiši izmjenu u odgovoru.' };
@@ -101,6 +109,9 @@ async function call(name, input, x) {
   }
   return { text: 'Nepoznat alat.' };
 }
+
+const BUILDING = ['pending', 'in_progress', 'queued'];
+const PREVIEW_WAIT_MS = Number(process.env.OFFICE_PREVIEW_WAIT_MS) >= 0 && process.env.OFFICE_PREVIEW_WAIT_MS !== undefined ? Number(process.env.OFFICE_PREVIEW_WAIT_MS) : 12000;
 
 function previewText(list, ref) {
   if (!list.length) return 'Za „' + String(ref).slice(0, 80) + '” GitHub još nema zabilježenu gradnju (pregled nastaje minutu-dvije nakon otvaranja PR-a) ili token ne smije čitati statuse.';
