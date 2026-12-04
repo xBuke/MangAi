@@ -23,8 +23,8 @@ const MODELS = {
   },
   advanced: {
     provider: 'anthropic',
-    id: process.env.CHAT_MODEL_ADVANCED || 'claude-sonnet-5',
-    maxOutputTokens: num('CHAT_MAX_OUTPUT_ADVANCED', 900),
+    id: process.env.CHAT_MODEL_ADVANCED || 'claude-sonnet-5-5',
+    maxOutputTokens: num('CHAT_MAX_OUTPUT_ADVANCED', 1200),
     price: { inputPerMTok: num('CHAT_PRICE_IN_ADVANCED', 3), outputPerMTok: num('CHAT_PRICE_OUT_ADVANCED', 15) }
   }
 };
@@ -43,7 +43,7 @@ const LIMITS = {
 
 const BUDGET = {
   dailyUsd: num('CHAT_DAILY_BUDGET_USD', 5),            // tvrdo ograničenje po danu (Europe/Zagreb)
-  conversationUsd: num('CHAT_CONVERSATION_BUDGET_USD', 0.15),
+  conversationUsd: num('CHAT_CONVERSATION_BUDGET_USD', 0.50),
   softStopRatio: 0.8,                                   // iznad toga svi upiti idu na ekonomičan model
   charsPerToken: 3                                      // pesimistična procjena ulaznih tokena
 };
