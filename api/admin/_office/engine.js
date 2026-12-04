@@ -16,6 +16,7 @@ const ext = require('./tools');
 const vault = require('./vault');
 const exec = require('./exec');
 const repo = require('./repo');
+const quality = require('./quality');
 const { adapters, cost, estimate } = require('./providers');
 
 const AGENTS = ['orchestrator', 'commercial', 'engineering', 'intelligence', 'marketing'];
@@ -115,6 +116,7 @@ async function base() {
     'paused', coalesce((select value from settings where key = 'paused'), 'false'::jsonb),
     'owner_rules', (select value from settings where key = 'owner_rules'),
     'tools', (select value from settings where key = 'tools'),
+    'quality', (select value from settings where key = 'quality'),
     'context_repo', (select value->>'repo' from settings where key = 'context'),
     'exec_ready', to_regclass('office.exec_sessions') is not null,
     'vault', (select coalesce(jsonb_object_agg(substr(key, 7), value - 'box'), '{}'::jsonb) from settings where key like 'vault:%'),
@@ -713,7 +715,12 @@ function extractJson(text) {
 async function work(env) {
   const c = await db.fn('claim', { owner: env.owner, lease_seconds: env.leaseSeconds || 360 });
   if (!c.task) {
-    if (c.reason === 'empty') await exec.reap(env).catch((e) => console.error('office: čistač izvršenja', e && e.message));
+    if (c.reason === 'empty') {
+      await exec.reap(env).catch((e) => console.error('office: čistač izvršenja', e && e.message));
+      // nema zadataka: ocijeni jedan završeni posao koji još nema sučevu ocjenu (ako je sudac uključen)
+      const judged = await base().then((b) => quality.next(env, b)).catch((e) => { console.error('office: sudac', e && e.message); return null; });
+      if (judged) return { worked: true, judged: judged.turn, score: judged.score };
+    }
     return { worked: false, reason: c.reason };
   }
   try {
@@ -765,9 +772,11 @@ async function run(c, env) {
   if (!thread) {
     // stanje ureda ne ide u neovisna mišljenja, revizije i odgovore kolegi: ondje se traži samo stručni sud
     const lean = ['opinion', 'review', 'answer'].includes(t.kind);
-    thread = [{ role: 'user', content: await instruction(b, c, await history(b, t), lean ? '' : await facts(b)) }];
+    // pamćenje ureda: pouke iz ranijih poslova i sažeci zadnjih poslova (prazno ako ga nema ili je isključeno)
+    const mem = await quality.memory(b, agent.id, t.turn_id).catch(() => '');
+    thread = [{ role: 'user', content: await instruction(b, c, await history(b, t), [lean ? '' : await facts(b), mem].filter(Boolean).join('\n\n')) }];
     tr.add('start', 'Primio zadatak', t.description || t.title, { kind: t.kind, from: st.from || null, origin: st.origin || null, relation: st.relation || null, model: model.model,
-      deps: (c.deps || []).map((d) => ({ id: d.id, agent: d.agent_id, title: short(d.title, 120) })), docs: context.docs.slice(0, 20) });
+      deps: (c.deps || []).map((d) => ({ id: d.id, agent: d.agent_id, title: short(d.title, 120) })), docs: context.docs.slice(0, 20), memory: Boolean(mem) });
   } else if (st.pending) {
     // nastavak nakon odgovora kolega: rezultati se vraćaju modelu kao rezultati alata
     const kids = c.children;
@@ -1118,11 +1127,14 @@ async function state(since) {
       'context_status', (select value from settings where key = 'ctx_status'),
       'owner_rules', coalesce((select value from settings where key = 'owner_rules'), '""'::jsonb),
       'tools', coalesce((select value from settings where key = 'tools'), '{}'::jsonb),
+      'quality', (select value from settings where key = 'quality'),
       'vault', (select coalesce(jsonb_object_agg(substr(key, 7), value - 'box'), '{}'::jsonb) from settings where key like 'vault:%'),
       'schedule', (select coalesce(jsonb_agg(to_jsonb(s) order by s.local_time), '[]'::jsonb) from schedule s))`, { since: since || 0 });
   const ex = await sessions;
   s.exec = ex || []; s.exec_ready = ex !== null;
   s.flows = await flows(s.agents).catch(() => []);
+  s.counts.to_review = await quality.pending(s);
+  s.quality = quality.prefs(s);
   return s;
 }
 
@@ -1198,7 +1210,8 @@ async function archive(o) {
       'rows', (select coalesce(jsonb_agg(jsonb_build_object('turn_id', f.turn_id, 'started', f.started, 'ended', f.ended, 'n', f.n, 'agents', f.agents, 'kinds', f.kinds,
                  'project', f.project, 'usd', f.usd, 'open', f.open, 'failed', f.failed, 'blocked', f.blocked, 'waiting', f.waiting, 'by_owner', f.by_owner,
                  'text', left(f.text, 500)) order by f.started desc), '[]'::jsonb) from f))`, { q, before, limit });
-  r.rows.forEach((x) => { x.type = workType(x.kinds, x.text); });
+  const rv = await quality.forTurns(r.rows.map((x) => x.turn_id)) || {};
+  r.rows.forEach((x) => { x.type = workType(x.kinds, x.text); const q = rv[x.turn_id] || {}; x.score = q.judge ? q.judge.score : null; x.vote = q.owner ? q.owner.vote : null; });
   r.more = r.rows.length === limit;
   return r;
 }
@@ -1239,8 +1252,9 @@ async function flow(o) {
       (select e.id, e.task_id, e.repo, e.status, e.cost_usd, e.pr, e.error, e.started_at, e.finished_at from exec_sessions e
         where e.task_id in (select v::bigint from jsonb_array_elements_text($1->'ids') v)) x`)]);
   main.trace = trace || []; main.trace_ready = trace !== null; main.exec = sessions || [];
+  if (p.turn) { const rv = await quality.forTurns([p.turn]); main.reviews = (rv && rv[p.turn]) || {}; main.reviews_ready = rv !== null; }
   return main;
 }
 
-module.exports = { parse, submit, work, state, base, decide, due, retry, stop, capabilities, extractJson, debateTasks, archive, flow, flows, AGENTS, HELP,
+module.exports = { parse, submit, work, state, base, decide, due, retry, stop, capabilities, extractJson, debateTasks, archive, flow, flows, quality, AGENTS, HELP,
   _internal: { statusText, costText, tierOf, modelFor, facts, history, followUp, turnBranch, workType } };

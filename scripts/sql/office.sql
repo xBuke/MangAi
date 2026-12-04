@@ -228,6 +228,39 @@ create index if not exists trace_task_idx on office.trace (task_id, id);
 create index if not exists trace_turn_idx on office.trace (turn_id, id);
 create index if not exists tasks_created_idx on office.tasks (created_at);
 
+-- kvaliteta: ocjena svakog posla. Jedan redak po poslu i izvoru: automatski sudac (score 1–5, mjerila, obrazloženje, sažetak posla)
+-- i vlasnik (vote: 1 dobro, -1 loše, uz napomenu). Sažetak posla je i pamćenje ureda o tom poslu.
+create table if not exists office.reviews (
+  id bigint generated always as identity primary key,
+  turn_id uuid not null,
+  source text not null check (source in ('judge', 'owner')),
+  score int check (score between 1 and 5),
+  vote int check (vote in (-1, 1)),
+  verdict text,
+  criteria jsonb not null default '{}'::jsonb,
+  summary text,
+  note text,
+  call_id uuid,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (turn_id, source)
+);
+create index if not exists reviews_created_idx on office.reviews (created_at);
+
+-- pamćenje: pouke koje agenti dobivaju uz svaki budući zadatak (agent_id null = svi). Izvor: vlasnik ili sudac.
+-- Sučeva pouka koju vlasnik obriše ostaje skrivena (hidden), da je sudac ne bi ponovno predložio.
+create table if not exists office.lessons (
+  id bigint generated always as identity primary key,
+  agent_id text,
+  text text not null,
+  source text not null check (source in ('judge', 'owner')),
+  turn_id uuid,
+  enabled boolean not null default true,
+  hidden boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- ---------------------------------------------------------------- prava
 
 alter table office.private enable row level security;
@@ -242,9 +275,11 @@ alter table office.context_cache enable row level security;
 alter table office.schedule enable row level security;
 alter table office.exec_sessions enable row level security;
 alter table office.trace enable row level security;
+alter table office.reviews enable row level security;
+alter table office.lessons enable row level security;
 
 do $$ declare t text; begin
-  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule', 'exec_sessions', 'trace'] loop
+  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule', 'exec_sessions', 'trace', 'reviews', 'lessons'] loop
     execute format('revoke all on office.%I from public', t);
     execute format('grant select, insert, update, delete on office.%I to office_app', t);
     execute format('drop policy if exists office_app_all on office.%I', t);

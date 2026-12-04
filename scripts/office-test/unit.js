@@ -97,3 +97,13 @@ test('vrsta posla za arhivu: izvedena iz vrsta zadataka', () => {
   assert.equal(wt(['plan', 'subtask', 'exec']), 'razvoj'); assert.equal(wt(['opinion', 'review', 'synthesis']), 'rasprava');
   assert.equal(wt(['daily'], 'Zakazano (Jutarnji pregled pošte i rokova): /jutro'), 'jutro'); assert.equal(wt(['daily'], '/daily'), 'izvjestaj');
 });
+
+test('kvaliteta: pouka je kratko pravilo bez poveznica i adresa; postavke su uključene dok ih vlasnik ne isključi', () => {
+  const q = require(path.join(root, 'quality.js'));
+  assert.equal(q.cleanLesson('Uvijek   navedi izvor.\nVidi https://x.example/a i piši na a@b.hr `kod`'), 'Uvijek navedi izvor. Vidi i piši na kod');
+  assert.equal(q.cleanLesson('kratko'), null); assert.equal(q.cleanLesson(null), null);
+  assert.equal(q.cleanLesson('a'.repeat(500)).length, 240);
+  assert.deepEqual(q.parseJson('Evo: {"ocjena": 4} kraj'), { ocjena: 4 }); assert.equal(q.parseJson('nema'), null); assert.equal(q.parseJson('{pokvareno}'), null);
+  assert.deepEqual(q.prefs({}), { judge: true, lessons: true, since: null });
+  assert.deepEqual(q.prefs({ quality: { judge: false, lessons: false, since: 'x' } }), { judge: false, lessons: false, since: 'x' });
+});
