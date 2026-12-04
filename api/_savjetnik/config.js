@@ -30,15 +30,21 @@ const MODELS = {
 };
 
 const LIMITS = {
-  maxBodyBytes: 30000,
-  maxMessages: 12,
-  maxMessageChars: 1000,      // jedna poruka; veće se odbija, ne skraćuje
-  maxTotalChars: 6000,        // zbroj svih poruka u zahtjevu
+  maxBodyBytes: 60000,
+  maxMessages: 40,            // poruka povijesti (posjetitelj i savjetnik zajedno)
+  maxMessageChars: 1000,      // jedna poruka posjetitelja; veće se odbija, ne skraćuje
+  maxAssistantChars: 5000,    // jedan odgovor savjetnika u povijesti
+  maxTotalChars: 24000,       // zbroj svih poruka u zahtjevu; starije poruke otpadaju prve
   maxPageChars: 200,
   contextChars: 8000,         // znakova sadržaja stranice po pitanju
   maxConversationTurns: 30,   // upita po razgovoru
   summaryMaxFieldChars: 600,
   requestTimeoutMs: 25000
+};
+
+/* Sažetak projekta ima vlastiti limit izlaza: devet polja u JSON-u ne stane u 500 tokena ekonomične razine. */
+const SUMMARY = {
+  maxOutputTokens: num('CHAT_MAX_OUTPUT_SUMMARY', 1500)
 };
 
 const BUDGET = {
@@ -65,4 +71,4 @@ const BLOCKED_TERMS = (process.env.CHAT_BLOCKED_TERMS || '').split(',').map((s) 
 
 const DEFAULT_PROVIDER = 'anthropic';
 
-module.exports = { MODELS, LIMITS, BUDGET, RATE_LIMIT, RETENTION, BLOCKED_TERMS, DEFAULT_PROVIDER };
+module.exports = { MODELS, LIMITS, SUMMARY, BUDGET, RATE_LIMIT, RETENTION, BLOCKED_TERMS, DEFAULT_PROVIDER };
