@@ -165,11 +165,28 @@ async function open(change, who) {
     branch = 'ured/' + String(who.agent || 'agent').replace(/[^a-z]/g, '') + '-' + Number(who.task || 0) + '-' + slug + '-' + Date.now().toString(36).slice(-4);
     await post('/repos/' + change.repo + '/git/refs', { ref: 'refs/heads/' + branch, sha: base.object.sha });
   }
+  // Sve izmjene idu u JEDAN commit (Git Data API). Prije je svaka datoteka bila zaseban commit, a svaki commit pokreće jedan
+  // Vercel deployment: izvršenje od 30 datoteka potrošilo je trećinu dnevnog limita deploymenta i preview je stao na 24 sata.
+  const at = '/repos/' + change.repo;
+  const tip = (await (await gh(at + '/git/ref/heads/' + enc(branch), null, true)).json()).object.sha;
+  const baseTree = (await (await gh(at + '/git/commits/' + tip, null, true)).json()).tree.sha;
+  let existing = null; // putanja → način (mode): izvršna datoteka ostaje izvršna, a nepostojeća se ne pokušava obrisati
+  try {
+    const full = await (await gh(at + '/git/trees/' + baseTree + '?recursive=1', null, true)).json();
+    if (!full.truncated) existing = new Map((full.tree || []).filter((x) => x.type === 'blob').map((x) => [x.path, x.mode]));
+  } catch (e) { if (e.code !== 'not_found') throw e; }
+  const tree = [];
   for (const f of change.files) {
-    let sha;
-    try { sha = (await (await gh('/repos/' + change.repo + '/contents/' + enc(f.path) + '?ref=' + encodeURIComponent(branch), null, true)).json()).sha; } catch (e) { if (e.code !== 'not_found') throw e; }
-    if (f.delete) { if (sha) await post('/repos/' + change.repo + '/contents/' + enc(f.path), { message: change.title, branch, sha }, 'DELETE'); continue; }
-    await post('/repos/' + change.repo + '/contents/' + enc(f.path), { message: change.title, content: typeof f.b64 === 'string' ? f.b64 : Buffer.from(f.content, 'utf8').toString('base64'), branch, sha }, 'PUT');
+    if (f.delete) { if (!existing || existing.has(f.path)) tree.push({ path: f.path, mode: '100644', type: 'blob', sha: null }); continue; }
+    const blob = await (await post(at + '/git/blobs', { content: typeof f.b64 === 'string' ? f.b64 : Buffer.from(f.content, 'utf8').toString('base64'), encoding: 'base64' })).json();
+    tree.push({ path: f.path, mode: (existing && existing.get(f.path)) || '100644', type: 'blob', sha: blob.sha });
+  }
+  if (tree.length) {
+    const next = await (await post(at + '/git/trees', { base_tree: baseTree, tree })).json();
+    if (next.sha !== baseTree) {
+      const commit = await (await post(at + '/git/commits', { message: change.title, tree: next.sha, parents: [tip] })).json();
+      await post(at + '/git/refs/heads/' + enc(branch), { sha: commit.sha, force: false }, 'PATCH');
+    }
   }
   if (reuse) {
     // jedan PR za cijelu radnu granu: ako je već otvoren, ove izmjene su novi commitovi na njemu
