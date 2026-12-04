@@ -24,6 +24,14 @@ test('čitanje u dijelovima: mali tekst cijel, veliki po retcima s uputom za nas
   assert.match(repo.slice(big, 99999), /^\[retci 5000–5000 od 5000; kraj datoteke\]/);
 });
 
+test('čitanje u dijelovima: predugi redak se skraćuje i čitanje napreduje na idući redak', () => {
+  const text = 'x'.repeat(50) + '\nkraj';
+  const first = repo.slice(text, null, null, 10);
+  assert.equal(first, '[retci 1–1 od 2; nastavak: od=2]\n' + 'x'.repeat(10) + ' […redak skraćen]');
+  const next = repo.slice(text, 2, null, 10);
+  assert.equal(next, '[retci 2–2 od 2; kraj datoteke]\nkraj');
+});
+
 test('putovi koje agent smije dirati', () => {
   for (const bad of ['../x', '.env', '.github/workflows/a.yml', 'a/.git/config', 'k.pem', 'node_modules/x.js', '']) assert.equal(repo._safePath(bad), null, bad);
   assert.equal(repo._safePath('/api/admin/office.js'), 'api/admin/office.js');
