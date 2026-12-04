@@ -43,8 +43,15 @@ globalThis.fetch = async (url, opts) => {
   const last = body.messages[body.messages.length - 1];
   const user = typeof last.content === 'string' ? last.content : JSON.stringify(last.content);
   await new Promise((r) => setTimeout(r, 1200));
+  // sudac u pregledu: izmišljena ocjena koja se mijenja od posla do posla, povremeno s poukom
+  if (/neovisni ocjenjivač/.test(JSON.stringify(body.system || ''))) {
+    const sc = [4, 5, 3, 4, 2, 4][n % 6];
+    return json({ id: 'm', model: body.model, content: [{ type: 'text', text: JSON.stringify({ ocjena: sc, mjerila: { zahtjev: Math.min(5, sc + 1), utemeljenost: Math.max(1, sc - 1), uporabljivost: sc, jasnoca: Math.min(5, sc + 1) },
+      obrazlozenje: '[LAŽNI SUDAC] Odgovor pokriva zahtjev, ali tvrdnje nemaju naveden izvor.', sazetak: '[LAŽNO] Tražen je odgovor na zahtjev; agenti su ga dali; otvoreno je ostalo provjeriti izvore.',
+      pouke: sc <= 3 ? [{ agent: 'commercial', pouka: '[LAŽNO] Uz svaku brojku navedi dokument iz kojeg je (posao ' + n + ').' }] : [] }) }], stop_reason: 'end_turn', usage: { input_tokens: 3000, output_tokens: 220 } });
+  }
   let text = '**TL;DR:** [LAŽNI MODEL, lokalni pregled] Ovo je izmišljen odgovor koji služi samo za provjeru izgleda; ništa od ovoga nije stvarno stanje.\n\n## Stanje\n- prva stavka s nositeljem i rokom\n- druga stavka\n  - podstavka s detaljem\n- treća stavka koja je namjerno malo dulja da se vidi prijelom retka na uskom zaslonu\n\n## Blokade\n1. Prva blokada i tko je rješava.\n2. Druga blokada.\n\n## Sljedeći koraci\n| Korak | Nositelj | Rok |\n|---|---|---|\n| Nacrt ponude | Commercial | petak |\n| Provjera izvedivosti | Engineering | ponedjeljak |\n\n*Procjena, ne činjenica.* Izvor: `LAZNO/STANJE.md`, vidi [primjer](https://example.com/primjer).';
-  if (/ISKLJUČIVO JSON/.test(user) && /koraci/.test(user)) text = '{"sazetak": "Lažni plan za pregled sučelja.", "koraci": [{"oznaka": "k1", "agent": "commercial", "naslov": "Revizija ponuda", "opis": "Pregled", "ovisi_o": []}, {"oznaka": "k2", "agent": "engineering", "naslov": "Provjera izvedivosti", "opis": "Provjera", "ovisi_o": ["k1"]}]}';
+  if (/ISKLJUČIVO JSON/.test(user) && /Podijeli ga na najviše šest koraka/.test(user)) text = '{"sazetak": "Lažni plan za pregled sučelja.", "koraci": [{"oznaka": "k1", "agent": "commercial", "naslov": "Revizija ponuda", "opis": "Pregled", "ovisi_o": []}, {"oznaka": "k2", "agent": "engineering", "naslov": "Provjera izvedivosti", "opis": "Provjera", "ovisi_o": ["k1"]}]}';
   else if (/ISKLJUČIVO JSON/.test(user) && /sudionici/.test(user)) text = '{"sudionici": ["commercial", "marketing"], "obrazlozenje": "Lažni odabir."}';
   else if (/ISKLJUČIVO JSON/.test(user)) text = '{"odgovor": null, "agenti": [{"agent": "commercial", "zadatak": "Lažni zadatak za prodaju"}, {"agent": "engineering", "zadatak": "Lažni zadatak za tehniku"}], "objedini": true, "obrazlozenje": "Lažna raspodjela."}';
   else if (body.tools && body.tools.some((t) => t.name === 'zatrazi_odobrenje') && /# Poruka vlasnika[^#]*odobrenj/i.test(user) && !/tool_result/.test(user)) {

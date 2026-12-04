@@ -1905,6 +1905,7 @@ test('pamćenje: pouke i sažeci ulaze u upute idućeg zadatka; vlasnikova napom
   // vlasnik: loše, s napomenom koju želi zapamtiti
   const r = (await quality({ akcija: 'ocjena', turn_id: turn, glas: -1, napomena: 'Uvijek navedi iznos s PDV-om.', zapamti: true })).body;
   assert.equal(r.vote, -1); assert.ok(r.lesson > 0);
+  assert.equal((await quality({ akcija: 'tijek', turn_id: turn })).body.reviews.noted, true, 'prikaz posla zna da je napomena zapamćena');
   assert.deepEqual((await rows("select source, vote, note from office.reviews where source = 'owner'"))[0], { source: 'owner', vote: -1, note: 'Uvijek navedi iznos s PDV-om.' });
   assert.equal((await quality({ akcija: 'ocjena', turn_id: 'nije', glas: 1 })).status, 400);
   // idući zadatak istog agenta dobiva vlasnikovu pouku (prvu), sučevu pouku i sažetak prošlog posla

@@ -383,6 +383,34 @@ details>summary::-webkit-details-marker{display:none}
 .st-x{font-size:12.5px;color:var(--muted);margin-top:4px}
 .lab{font-size:12.5px;color:var(--muted);margin:10px 0 2px}
 
+/* kvaliteta i pamćenje */
+.sw{display:flex;align-items:center;gap:2px;font-size:15.5px;font-weight:550;margin:2px 0 6px;min-height:40px}
+.qrow{display:grid;grid-template-columns:minmax(120px,38%) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.qrow:first-of-type{border-top:0}
+.qrow .bar{margin-top:0}
+.qrow b{font:600 13.5px var(--mono);white-space:nowrap}
+.trend{display:flex;gap:5px;align-items:flex-end;height:72px;margin-top:8px;border-bottom:1px solid var(--line)}
+.trend i{flex:1;max-width:44px;min-height:3px;border-radius:3px 3px 0 0;background:var(--mango)}
+.trend i.info{background:var(--warn)}.trend i.bad{background:var(--bad)}
+.trend-x{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted);margin-top:4px}
+.ls{padding:11px 0;border-top:1px solid var(--line)}
+.ls:first-child{border-top:0}
+.ls.off .ls-t{color:var(--muted);text-decoration:line-through}
+.ls-t{font-size:15px;line-height:1.4;text-align:left}
+.ls-m{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
+.ls-m .lnk{padding:0;min-height:0;font-size:13px}
+.ls-a{margin-left:auto;display:flex;gap:6px}
+.ls-a .btn.sm{min-height:36px;padding:0 11px;font-size:14px}
+.ls-new{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.q-top{display:flex;gap:12px;align-items:center;margin:4px 0 8px}
+.q-num{font:400 40px/1 var(--pixel);white-space:nowrap}
+.q-num.ok{color:var(--ok)}.q-num.info{color:var(--warn)}.q-num.bad{color:var(--bad)}
+.q-v{font-size:14.5px;line-height:1.4}
+.rate{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.rate-b{display:flex;gap:8px;margin:2px 0 8px}
+.rate-b .btn{flex:1}
+.rate-b .btn[aria-pressed=true]{background:var(--mango);color:var(--ink);border-color:var(--mango);font-weight:650}
+
 /* arhiva */
 .ar-top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2px}
 .ar-top input{flex:1 1 220px;margin-bottom:12px}
@@ -1112,7 +1140,7 @@ function jobView() {
       KIND[m.kind] ? el('span', { text: KIND[m.kind] }) : null), body, long ? foldBtn(body, 'Prikaži sve') : null);
   });
   const line = el('details', { class: 'sec', 'data-key': 'tl' }, el('summary', {}, 'Cijeli tijek', el('small', { text: few(d.messages.length, 'poruka', 'poruke', 'poruka') })), el('div', { class: 'in' }, ...rows));
-  return [sum, jobGraph(d, text, req), el('p', { class: 'note', text: 'Dodirni zadatak da vidiš što je agent dobio, kako je radio i što je vratio. Isprekidana linija je pitanje kolegi ili izvršenje koda.' }), res, line];
+  return [sum, jobGraph(d, text, req), el('p', { class: 'note', text: 'Dodirni zadatak da vidiš što je agent dobio, kako je radio i što je vratio. Isprekidana linija je pitanje kolegi ili izvršenje koda.' }), ratingCard(d), res, line];
 }
 function jobGraph(d, text, req) {
   const tasks = d.tasks, by = new Map(tasks.map((t) => [t.id, t])), leads = tasks.filter((t) => t.kind === 'route' || t.kind === 'plan'), src = new Map();
@@ -1275,7 +1303,8 @@ function archList() {
     const st = jobStatus(r.open, r.waiting, r.failed || r.blocked);
     return el('button', { class: 'ar', type: 'button', onclick: () => openJob(r.turn_id) },
       el('span', { class: 'ar-h' }, el('time', { text: archGroup === 'dan' ? hm(r.started) : when(r.started) }), archGroup === 'vrsta' ? null : el('span', { class: 'pill mut', text: TYPE[r.type] || r.type }),
-        el('span', { class: 'pill ' + st[1], text: st[0] }), el('span', { class: 'ar-c', text: money(r.usd) })),
+        el('span', { class: 'pill ' + st[1], text: st[0] }), r.score ? el('span', { class: 'pill ' + scCls(r.score), text: r.score + '/5' }) : null,
+        r.vote ? el('span', { class: 'pill ' + (r.vote > 0 ? 'ok' : 'bad'), text: r.vote > 0 ? 'ti: dobro' : 'ti: loše' }) : null, el('span', { class: 'ar-c', text: money(r.usd) })),
       el('span', { class: 'ar-t', text: cleanReq(r.text, 240) || '(bez teksta)' }),
       el('span', { class: 'ar-f' }, el('span', { class: 'avs' }, ...(r.agents || []).map((id) => avatar(agent(id)))), el('span', { text: few(r.n, 'zadatak', 'zadatka', 'zadataka') + (r.project && archGroup !== 'projekt' ? ' · ' + r.project : '') })));
   };
@@ -1285,9 +1314,100 @@ function archList() {
   out.push(el('p', { class: 'note', style: 'margin-top:12px', text: (ARCH.q ? 'Pronađeno ' + ARCH.rows.length + (ARCH.more ? '+' : '') + ' od ukupno ' : 'Ukupno ') + few(ARCH.total, 'posao', 'posla', 'poslova') + (ARCH.oldest ? ', prvi ' + new Date(ARCH.oldest).toLocaleDateString('hr-HR', { day: 'numeric', month: 'numeric', year: 'numeric' }).replace(/\.$/, '') : '') + '. Posao je jedan tvoj zahtjev ili jedno zakazano pokretanje, sa svime što je iz njega nastalo.' }));
   return out;
 }
+/* ----- kvaliteta i pamćenje ----- */
+let archView = ['poslovi', 'kvaliteta', 'pamcenje'].includes(keep.get('arhiva-pogled')) ? keep.get('arhiva-pogled') : 'poslovi';
+let Q = null, qBusy = false, qErr = null, qAt = 0;
+const CRIT = { zahtjev: 'Napravljeno što je traženo', utemeljenost: 'Utemeljeno na dokazima', uporabljivost: 'Odmah uporabljivo', jasnoca: 'Jasno i kratko' };
+const sc = (v) => (v === null || v === undefined || v === '' ? '—' : Number(v).toFixed(1).replace('.', ','));
+const scCls = (v) => (Number(v) >= 4 ? 'ok' : Number(v) >= 3 ? 'info' : 'bad');
+const scBar = (v) => el('div', { class: 'bar' + (Number(v) >= 4 ? '' : Number(v) >= 3 ? ' warn' : ' bad') }, el('i', { style: 'width:' + Math.max(0, Math.min(100, Number(v || 0) * 20)) + '%' }));
+const qrow = (label, v, extra) => el('div', { class: 'qrow' }, el('span', {}, label), scBar(v), el('b', { text: sc(v) + (extra || '') }));
+
+async function loadQ(body) {
+  if (qBusy) return;
+  qBusy = true;
+  try { Q = await call(Object.assign({ akcija: 'kvaliteta' }, body || {})); qErr = null; } catch (e) { qErr = 'Pregled se nije učitao (' + e.message + ').'; }
+  qBusy = false; qAt = Date.now();
+  if (tab === 'archive' && archView !== 'poslovi') renderView(true);
+}
+async function qAct(body, done) {
+  try { await call(body); if (done) toast(done); } catch (e) { toast((e.data && e.data.error) || 'Nije uspjelo (' + e.message + ').', true); return false; }
+  await loadQ(); return true;
+}
+function qWait() {
+  if (!qBusy && Date.now() - qAt > 15000) loadQ();
+  if (Q && Q.ready) return null;
+  return [el('p', { class: qErr ? 'err' : 'note', text: qErr || (Q ? 'Kvaliteta i pamćenje još nisu uključeni u bazi ureda (čekaju dopunu baze).' : 'Učitavam…') }),
+    qErr ? el('button', { class: 'btn sm', type: 'button', text: 'Pokušaj ponovno', onclick: () => loadQ() }) : null];
+}
+function viewQuality() {
+  const wait = qWait(); if (wait) return wait;
+  const tile = (name, big, sub, v) => el('div', { class: 'meter' }, el('div', { class: 'lbl', text: name }), el('div', { class: 'num', text: big }), el('div', { class: 'of', text: sub }), v ? scBar(v) : null);
+  const sw = el('label', { class: 'sw' }, el('input', { type: 'checkbox', checked: Q.judge, onchange: (e) => loadQ({ judge: e.target.checked }) }), 'Automatski sudac nakon svakog posla');
+  const out = [sw, el('p', { class: 'note', text: 'Kad posao završi, jedan poziv modelu ocijeni rezultat prema tvom zahtjevu (otprilike jedan do dva centa po poslu, vidi se u Trošku pod projektom Kvaliteta). Tvoju ocjenu daješ u prikazu posla.' }),
+    el('div', { class: 'meters' }, tile('7 dana', sc(Q.avg7), few(Q.n7 || 0, 'posao', 'posla', 'poslova'), Q.avg7), tile('30 dana', sc(Q.avg30), few(Q.n30 || 0, 'posao', 'posla', 'poslova'), Q.avg30),
+      tile('Tvoje ocjene', (Q.up || 0) + ' : ' + (Q.down || 0), 'dobro : loše'))];
+  if (!Q.n30) { out.push(el('p', { class: 'note', text: Q.judge ? 'Još nema ocijenjenih poslova. Prva ocjena stiže kad završi idući posao u kojem je radio barem jedan agent.' : 'Sudac je isključen i nema ocijenjenih poslova.' })); return out; }
+  out.push(el('div', { class: 'card' }, el('h3', { text: 'Po mjerilima (30 dana)' }), ...Object.keys(CRIT).filter((k) => Q.criteria[k]).map((k) => qrow(CRIT[k], Q.criteria[k]))));
+  if (Q.by_agent.length) out.push(el('div', { class: 'card' }, el('h3', { text: 'Po agentu (poslovi u kojima je sudjelovao)' }), ...Q.by_agent.map((a) => qrow(who(a.agent), a.avg, ' · ' + a.n))));
+  if (Q.daily.length > 1) out.push(el('div', { class: 'card' }, el('h3', { text: 'Po danima (14 dana)' }),
+    el('div', { class: 'trend' }, ...Q.daily.map((d) => el('i', { class: scCls(d.avg), style: 'height:' + Math.round(Number(d.avg) * 20) + '%', title: d.d + ': ' + sc(d.avg) + ' (' + d.n + ')' }))),
+    el('div', { class: 'trend-x' }, el('span', { text: Q.daily[0].d.slice(8) + '. ' + Q.daily[0].d.slice(5, 7) + '.' }), el('span', { text: Q.daily[Q.daily.length - 1].d.slice(8) + '. ' + Q.daily[Q.daily.length - 1].d.slice(5, 7) + '.' }))));
+  if (Q.low.length) out.push(el('details', { class: 'sec', open: true, 'data-key': 'q-low' }, el('summary', {}, 'Poslovi s ocjenom 3 ili manje', el('small', { text: String(Q.low.length) })),
+    el('div', { class: 'in' }, ...Q.low.map((r) => el('button', { class: 'ar', type: 'button', onclick: () => openJob(r.turn_id) },
+      el('span', { class: 'ar-h' }, el('time', { text: when(r.started) }), el('span', { class: 'pill ' + scCls(r.score), text: r.score + '/5' })), el('span', { class: 'ar-t', text: cleanReq(r.request, 200) || '(bez teksta)' }),
+      el('span', { class: 'ar-f', text: r.verdict || '' }))))));
+  if (Number(Q.waiting) > 0) out.push(el('p', { class: 'note', text: few(Number(Q.waiting), 'posao nema', 'posla nemaju', 'poslova nema') + ' ocjenu jer ocjenjivanje nije uspjelo. Novu ocjenu možeš zatražiti u prikazu posla.' }));
+  return out;
+}
+function viewMemory() {
+  const wait = qWait(); if (wait) return wait;
+  const text = el('textarea', { id: 'lsnText', rows: 2, maxLength: 400, placeholder: 'Npr. Uz svaku cijenu navedi i iznos s PDV-om.', 'aria-label': 'Nova pouka' });
+  const forWho = el('select', { 'aria-label': 'Za koga vrijedi' }, el('option', { value: '', text: 'Svi agenti' }), ...S.agents.map((a) => el('option', { value: a.id, text: a.name })));
+  const add = el('button', { class: 'btn pri', type: 'button', text: 'Dodaj pouku', onclick: async () => { if (text.value.trim().length < 5) return toast('Upiši pouku.', true); await qAct({ akcija: 'pouka', tekst: text.value, agent: forWho.value }, 'Pouka je dodana.'); } });
+  const row = (l) => el('div', { class: 'ls' + (l.enabled ? '' : ' off') },
+    el('div', { class: 'ls-t', text: l.text }),
+    el('div', { class: 'ls-m' }, el('span', { class: 'pill ' + (l.source === 'owner' ? 'act' : 'mut'), text: l.source === 'owner' ? 'od tebe' : 'sudac' }), el('span', { text: 'za: ' + (l.agent_id ? who(l.agent_id) : 'sve') }),
+      el('span', { text: when(l.created_at) }), l.turn_id ? el('button', { class: 'lnk', type: 'button', text: 'iz posla', onclick: () => openJob(l.turn_id) }) : null,
+      el('span', { class: 'ls-a' }, el('button', { class: 'btn sm', type: 'button', text: l.enabled ? 'Isključi' : 'Uključi', onclick: () => qAct({ akcija: 'pouka', id: l.id, enabled: !l.enabled }) }),
+        el('button', { class: 'btn sm', type: 'button', text: 'Obriši', onclick: () => qAct({ akcija: 'pouka', id: l.id, obrisi: true }, 'Pouka je obrisana.') }))));
+  return [el('label', { class: 'sw' }, el('input', { type: 'checkbox', checked: Q.lessons_on, onchange: (e) => loadQ({ lessons: e.target.checked }) }), 'Agenti uz svaki zadatak dobivaju pouke i sažetke zadnjih poslova'),
+    el('p', { class: 'note', text: 'Pouka je kratko pravilo rada. Tvoje pouke agenti vide prve; sučeve nastaju same nakon ocjene posla. Svaku možeš isključiti ili obrisati, a obrisanu sučevu pouku sudac više ne predlaže.' }),
+    el('div', { class: 'card' }, el('h3', { text: 'Nova pouka' }), text, el('div', { class: 'ls-new' }, forWho, add)),
+    el('details', { class: 'sec', open: true, 'data-key': 'q-ls' }, el('summary', {}, 'Pouke', el('small', { text: Q.lessons.filter((l) => l.enabled).length + ' uključeno od ' + Q.lessons.length })),
+      el('div', { class: 'in' }, ...(Q.lessons.length ? Q.lessons.map(row) : [el('p', { class: 'note', text: 'Još nema pouka. Dodaj prvu iznad ili ostavi napomenu uz ocjenu posla.' })]))),
+    el('details', { class: 'sec', open: true, 'data-key': 'q-sum' }, el('summary', {}, 'Što ured pamti o zadnjim poslovima', el('small', { text: String(Q.summaries.length) })),
+      el('div', { class: 'in' }, ...(Q.summaries.length ? Q.summaries.map((s) => el('button', { class: 'ar', type: 'button', onclick: () => openJob(s.turn_id) },
+        el('span', { class: 'ar-h' }, el('time', { text: when(s.created_at) }), s.score ? el('span', { class: 'pill ' + scCls(s.score), text: s.score + '/5' }) : null), el('span', { class: 'ls-t', text: s.summary })))
+        : [el('p', { class: 'note', text: 'Sažetak nastaje kad sudac ocijeni posao.' })])))];
+}
+/* Ocjena u prikazu posla: sučeva ocjena po mjerilima i tvoja ocjena s napomenom. */
+function ratingCard(d) {
+  if (d.reviews_ready === false || !d.reviews) return null;
+  const j = d.reviews.judge, o = d.reviews.owner, open = d.tasks.some((t) => OPEN_ST.includes(t.status)), turn = FLOW.turn;
+  const again = (label) => el('button', { class: 'btn sm', type: 'button', text: label, onclick: async (e) => { e.target.disabled = true; e.target.textContent = 'Ocjenjujem…';
+    try { await call({ akcija: 'ocijeni', turn_id: turn }); } catch (x) { toast('Ocjena nije uspjela (' + x.message + ').', true); } loadFlow(); } });
+  const judge = j && j.score ? [el('div', { class: 'q-top' }, el('span', { class: 'q-num ' + scCls(j.score), text: j.score + '/5' }), el('span', { class: 'q-v', text: j.verdict || '' })),
+      ...Object.keys(CRIT).filter((k) => j.criteria && j.criteria[k]).map((k) => qrow(CRIT[k], j.criteria[k])), j.summary ? el('p', { class: 'note', style: 'margin:10px 0 0', text: 'Pamćenje o ovom poslu: ' + j.summary }) : null]
+    : j ? [el('p', { class: 'note', text: j.verdict || 'Ocjena je u tijeku.' }), again('Ocijeni ponovno')]
+      : open ? [el('p', { class: 'note', text: 'Sučeva ocjena stiže kad posao završi.' })]
+        : [el('p', { class: 'note', text: S.quality && S.quality.judge ? 'Sudac još nije ocijenio ovaj posao.' : 'Automatski sudac je isključen.' }), again('Ocijeni sada')];
+  const note = el('input', { type: 'text', maxLength: 1000, value: (o && o.note) || '', placeholder: 'Napomena (što je bilo dobro ili što fali)', 'aria-label': 'Napomena uz ocjenu' });
+  const mem = el('input', { type: 'checkbox', checked: Boolean(d.reviews.noted) });
+  const vote = async (v) => { const glas = o && o.vote === v ? 0 : v;
+    try { await call({ akcija: 'ocjena', turn_id: turn, glas, napomena: note.value, zapamti: mem.checked && glas !== 0 }); toast(glas ? 'Ocjena je spremljena.' + (mem.checked && note.value.trim() ? ' Napomena je zapamćena kao pouka.' : '') : 'Ocjena je uklonjena.'); qAt = 0; }
+    catch (x) { toast('Ocjena nije spremljena (' + x.message + ').', true); } loadFlow(); };
+  return el('div', { class: 'card' }, el('h3', { text: 'Ocjena posla' }), ...judge.filter(Boolean),
+    el('div', { class: 'rate' }, el('span', { class: 'lab', text: 'Tvoja ocjena' }),
+      el('div', { class: 'rate-b' }, el('button', { class: 'btn sm', type: 'button', 'aria-pressed': String(Boolean(o && o.vote === 1)), text: 'Dobro', onclick: () => vote(1) }),
+        el('button', { class: 'btn sm', type: 'button', 'aria-pressed': String(Boolean(o && o.vote === -1)), text: 'Loše', onclick: () => vote(-1) })),
+      note, el('label', { class: 'sw' }, mem, 'Zapamti napomenu kao pouku za ubuduće')));
+}
 function viewArchive() {
+  const head = segm([['poslovi', 'Poslovi'], ['kvaliteta', 'Kvaliteta'], ['pamcenje', 'Pamćenje']], archView, (v) => { archView = v; keep.set('arhiva-pogled', v); renderView(true); });
+  if (archView !== 'poslovi') return [head].concat(archView === 'kvaliteta' ? viewQuality() : viewMemory());
   if (!archBusy && Date.now() - archAt > 15000) loadArchive();
-  return [el('div', { class: 'ar-top' }, el('input', { type: 'search', placeholder: 'Pretraži poslove', value: archQ, 'aria-label': 'Pretraži arhivu: tekst zahtjeva, naslovi i rezultati zadataka', enterKeyHint: 'search',
+  return [head, el('div', { class: 'ar-top' }, el('input', { type: 'search', placeholder: 'Pretraži poslove', value: archQ, 'aria-label': 'Pretraži arhivu: tekst zahtjeva, naslovi i rezultati zadataka', enterKeyHint: 'search',
       oninput: (e) => { archQ = e.target.value; clearTimeout(archTimer); archTimer = setTimeout(() => loadArchive(), 350); } }),
     segm([['dan', 'Dan'], ['tjedan', 'Tjedan'], ['vrsta', 'Vrsta'], ['projekt', 'Projekt']], archGroup, (v) => { archGroup = v; keep.set('arhiva', v); renderView(true); })),
     el('div', { id: 'archList' }, ...archList().filter(Boolean))];
@@ -1306,7 +1426,7 @@ function renderView(force) {
   if (editing && !force && !changed && view.childElementCount) return;
   const sig = tab + taskFilter + JSON.stringify(tab === 'tasks' ? [S.tasks.map((t) => [t.id, t.status, t.actual_cost_usd, t.error, t.finished_at]), (S.exec || []).map((e) => [e.id, e.status, e.cost_usd, e.pr && e.pr.number])] : tab === 'cost' ? [S.usage, S.limits] : tab === 'approvals' ? S.approvals
     : tab === 'map' ? [mapMode, mapSpan, flowTurn, FLOW && FLOW.stamp, flowErr, S.agents.map((a) => [a.id, a.enabled, a.day_usd, a.active]), S.tasks.map((t) => [t.id, t.status]), S.flows, S.counts.pending_approvals, (S.exec || []).map((e) => [e.id, e.status])]
-    : tab === 'archive' ? archGroup : 0);
+    : tab === 'archive' ? [archGroup, archView] : 0);
   if (sig === viewSig && !force && !changed && tab !== 'more') return;
   viewSig = sig;
   const open = new Set(Array.from(view.querySelectorAll('details[open][data-key]')).map((d) => d.dataset.key));
@@ -1369,13 +1489,13 @@ async function fetchState() {
     render(); pump();
   } catch (e) { fail(e); }
   clearTimeout(timer);
-  if (!document.hidden && !$('app').hidden) timer = setTimeout(load, offline ? 5000 : S && (S.counts.working + S.counts.runnable > 0 || busy) ? 2500 : 20000);
+  if (!document.hidden && !$('app').hidden) timer = setTimeout(load, offline ? 5000 : S && (S.counts.working + S.counts.runnable + (S.counts.to_review || 0) > 0 || busy) ? 2500 : 20000);
 }
 
 /* preglednik pokreće radnike dok ima posla; baza jamči da zadatak dobije samo jedan i da ih istodobno nije previše */
 function pump() {
   if (!S || document.hidden || Date.now() < idleUntil) return;
-  while (busy < S.limits.max_parallel && S.counts.runnable > busy) {
+  while (busy < S.limits.max_parallel && S.counts.runnable + (S.counts.to_review ? 1 : 0) > busy) {
     busy++;
     call({ akcija: 'radi' }).catch(() => ({ worked: false })).then((r) => {
       busy--;

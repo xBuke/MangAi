@@ -1252,7 +1252,7 @@ async function flow(o) {
       (select e.id, e.task_id, e.repo, e.status, e.cost_usd, e.pr, e.error, e.started_at, e.finished_at from exec_sessions e
         where e.task_id in (select v::bigint from jsonb_array_elements_text($1->'ids') v)) x`)]);
   main.trace = trace || []; main.trace_ready = trace !== null; main.exec = sessions || [];
-  if (p.turn) { const rv = await quality.forTurns([p.turn]); main.reviews = (rv && rv[p.turn]) || {}; main.reviews_ready = rv !== null; }
+  if (p.turn) { const rv = await quality.forTurns([p.turn]); main.reviews = (rv && rv[p.turn]) || {}; main.reviews_ready = rv !== null; if (rv) main.reviews.noted = await quality.noted(p.turn); }
   return main;
 }
 

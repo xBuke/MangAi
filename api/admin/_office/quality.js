@@ -135,7 +135,8 @@ async function judge(turn, env, b) {
     await save({ score, verdict: clip(j.obrazlozenje, 500), criteria, summary: clip(j.sazetak, 600) || null, call_id: res.call_id });
     // pouke: kratka pravila rada, bez ponavljanja postojećih
     const have = new Set(m.lessons.map((x) => String(x).toLowerCase()));
-    const fresh = (Array.isArray(j.pouke) ? j.pouke : []).slice(0, 2).map((p) => ({ agent: AGENTS.includes(p && p.agent) ? p.agent : null, text: cleanLesson(p && p.pouka) }))
+    // posao ocijenjen s 5 nema što naučiti: pouke nastaju samo kad je bilo mjesta za bolje
+    const fresh = (score <= 4 && Array.isArray(j.pouke) ? j.pouke : []).slice(0, 2).map((p) => ({ agent: AGENTS.includes(p && p.agent) ? p.agent : null, text: cleanLesson(p && p.pouka) }))
       .filter((p) => p.text && !have.has(p.text.toLowerCase()));
     if (fresh.length) {
       await db.q(`with i as (insert into lessons (agent_id, text, source, turn_id) select x->>'agent', x->>'text', 'judge', ($1->>'t')::uuid from jsonb_array_elements($1->'rows') x returning 1)
@@ -240,6 +241,9 @@ async function forTurns(turns) {
   return out;
 }
 
+/** Je li vlasnikova napomena uz ovaj posao zapamćena kao pouka. */
+const noted = (turn) => db.q(`select to_jsonb(exists (select 1 from lessons where turn_id = ($1->>'t')::uuid and source = 'owner'))`, { t: turn }).catch(() => false);
+
 /** Pregled kvalitete i pamćenja za sučelje. */
 async function overview(b) {
   const p = prefs(b);
@@ -264,4 +268,4 @@ async function overview(b) {
   return Object.assign({ ready: d !== null, judge: p.judge, lessons_on: p.lessons }, d || { lessons: [], summaries: [], low: [], by_agent: [], daily: [], criteria: {} });
 }
 
-module.exports = { prefs, pending, next, judge, rejudge, rate, lesson, memory, forTurns, overview, cleanLesson, parseJson, judgePrompt, CRITERIA, AGENTS };
+module.exports = { prefs, pending, next, judge, rejudge, rate, lesson, memory, forTurns, noted, overview, cleanLesson, parseJson, judgePrompt, CRITERIA, AGENTS };

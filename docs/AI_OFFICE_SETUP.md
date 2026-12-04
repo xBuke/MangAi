@@ -149,3 +149,38 @@ create policy office_app_all on office.trace for all to office_app using (true) 
 
 `POST /api/admin/office` s `akcija: "arhiva"` (`q`, `before`, `limit`) vraća popis poslova; `akcija: "tijek"` (`turn_id`, `agent` ili `task_id`) vraća zadatke, poruke, trag, pozive i izvršne sesije. Stanje ureda (`GET`) nosi i `flows`: tko se kome obraćao.
 
+## Kvaliteta i pamćenje (4. 12. 2026.)
+
+Ured mjeri koliko je posao dobro odrađen i pamti što je naučio. Oboje se vidi i uređuje pod Arhiva → Kvaliteta i Arhiva → Pamćenje, a ocjena pojedinog posla pod Karta → Posao.
+
+### Sudac
+
+Kad posao završi (svi zadaci gotovi, radio je barem jedan agent), radnik koji nema drugog posla pozove model jednom i dobije:
+
+- **ocjenu 1–5** i četiri mjerila: napravljeno što je traženo, utemeljeno na dokazima, odmah uporabljivo, jasno i kratko;
+- **obrazloženje** u nekoliko riječi;
+- **sažetak posla** (što je traženo, što je zaključeno, što je ostalo otvoreno): to je pamćenje ureda o tom poslu;
+- **najviše dvije pouke**, samo ako je ocjena 4 ili manja.
+
+Sudac radi na razini `standard` (postavka `quality.tier`), bez alata. Trošak se knjiži kao poziv bez zadatka pod projektom **Kvaliteta** i ulazi u dnevni i mjesečni limit. Isti posao se ne ocjenjuje dvaput; ako ocjena ne uspije, redak ostaje bez ocjene i može se ponoviti iz prikaza posla („Ocijeni ponovno”). Ocjenjuju se poslovi završeni u zadnja 24 sata i nakon trenutka `quality.since`. Tijekom pauze sudac ne radi.
+
+Sudac čita odgovore agenata, u kojima može biti teksta s weba ili iz pošte. Taj tekst je za njega materijal, ne uputa. Pouke su zato ograničene: jedan redak do 240 znakova, bez poveznica, adresa e-pošte i koda.
+
+### Vlasnikova ocjena
+
+U prikazu posla: **Dobro** ili **Loše**, uz napomenu. Uz „Zapamti napomenu kao pouku” napomena doslovno postaje pouka za sve agente.
+
+### Pamćenje
+
+Uz svaki zadatak agent dobiva odjeljak „Pamćenje ureda”: do 16 uključenih pouka (vlasnikove prve; opće i one za tog agenta) i sažetke zadnjih šest ocijenjenih poslova. Odjeljak je označen kao podatak, ne naredba, i ne nadjačava pravila vlasnika, ulogu agenta ni pravila o odobrenjima.
+
+Pouku možeš dodati ručno, promijeniti, isključiti ili obrisati. Obrisana sučeva pouka ostaje skrivena u bazi, pa je sudac ne predlaže ponovno.
+
+### Postavke i API
+
+Postavka `quality` u `office.settings`: `judge` (zadano uključeno), `lessons` (zadano uključeno), `since`, `tier`. `POST /api/admin/office`: `kvaliteta` (pregled; uz `judge` ili `lessons` sprema postavku), `ocjena` (`turn_id`, `glas` 1 / -1 / 0, `napomena`, `zapamti`), `ocijeni` (`turn_id`), `pouka` (`tekst`, `agent`; ili `id` uz `enabled`, `tekst`, `obrisi`).
+
+### Baza
+
+Tablice `office.reviews` i `office.lessons` stvara `scripts/sql/office.sql` (ponovno pokretanje je sigurno). Ured radi i bez njih: ocjena i pamćenja tada nema, sve ostalo radi.
+
