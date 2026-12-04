@@ -1267,7 +1267,7 @@ test('izvršenje: Engineering delegira, sesija radi u pozadini, ured preuzme izm
   assert.equal((await execRow()).pr.url, 'https://github.com/pr/7');
   assert.equal((await execTask()).status, 'COMPLETED');
   const pv = (await http('POST', { headers: H2(), body: { akcija: 'izvrsenje', op: 'pregled', id: row.id } })).body;
-  assert.match(pv.poruka, /Vercel: USPJELO · https:\/\/pregled-grane\.vercel\.app/);
+  assert.match(pv.poruka, /Vercel: USPJELO · adresa pregleda: https:\/\/pregled-grane\.vercel\.app/);
 });
 
 test('samostalni PR (postavka vlasnika): provjerena izmjena postaje PR bez odobrenja; neprovjerena i dalje čeka vlasnika; spajanja nema', async () => {
@@ -1640,7 +1640,8 @@ test('velike datoteke i dokumenti čitaju se u dijelovima; stanje gradnje pregle
   await send('@engineering pročitaj veliki dokument'); await drain();
   assert.equal(mock.building, 0);
   assert.match(seen[1], /retci 1–\d+ od 3000; nastavak: od=/); assert.match(seen[2], new RegExp('retci ' + next + '–'));
-  assert.match(seen[3], /Vercel: USPJELO · https:\/\/pregled-grane\.vercel\.app/);
+  assert.match(seen[3], /Vercel: USPJELO · adresa pregleda: https:\/\/pregled-grane\.vercel\.app/);
+  assert.match(ext.previewText([{ source: 'Vercel', state: 'success', url: 'https://vercel.com/tim/projekt/abc', note: '' }], 'grana'), /zapis gradnje: https:\/\/vercel\.com[\s\S]*Zapis gradnje nemoj nazivati adresom pregleda/);
   const sys = sysText(mock.calls[0].body);
   assert.doesNotMatch(sys, /NEMAŠ alate|trenutačno nedostupno|Nema terminala/);
   assert.match(sys, /Terminal, instalacija ovisnosti, build i testovi postoje ISKLJUČIVO kroz alat pokreni_izvrsenje/);
