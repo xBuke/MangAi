@@ -11,6 +11,7 @@ const E = process.env;
 const token = () => String(E.OFFICE_GITHUB_WRITE_TOKEN || '').trim();
 const readToken = () => token() || String(E.OFFICE_GITHUB_READ_TOKEN || '').trim();
 const canWrite = () => Boolean(token());
+const canRead = () => Boolean(readToken());
 
 class RepoError extends Error { constructor(code, message) { super(message || code); this.code = code; } }
 const REPO = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
@@ -44,19 +45,50 @@ async function info(repo) {
   return { branch: d.default_branch, isPrivate: Boolean(d.private) };
 }
 
-async function files(repo, folder) {
+/** Naziv grane (ili commit) koji agent smije zatražiti; prazno znači glavnu granu. */
+function refOf(ref) {
+  const r = String(ref || '').trim();
+  if (!r) return null;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._\/-]{0,120}$/.test(r) || r.includes('..')) throw new RepoError('bad_ref', 'Neispravan naziv grane.');
+  return r;
+}
+
+async function files(repo, folder, ref) {
   const i = await info(repo);
+  if (refOf(ref)) i.branch = refOf(ref);
   const tree = await (await gh('/repos/' + repo + '/git/trees/' + encodeURIComponent(i.branch) + '?recursive=1')).json();
   const prefix = String(folder || '').replace(/^\/+|\/+$/g, '');
   const rows = (tree.tree || []).filter((f) => f.type === 'blob' && safePath(f.path) && (!prefix || f.path === prefix || f.path.startsWith(prefix + '/')));
   return { branch: i.branch, total: rows.length, rows: rows.slice(0, 300).map((f) => f.path + ' (' + Math.max(1, Math.round((f.size || 0) / 1024)) + ' kB)') };
 }
 
-async function read(repo, path) {
+/**
+ * Dio teksta po retcima, da se velika datoteka može pročitati cijela u više poziva.
+ * from: prvi redak (1 = početak), count: najviše redaka. Bez from vraća cijeli tekst ako stane, inače prvi dio s uputom za nastavak.
+ */
+function slice(text, from, count, maxChars) {
+  const max = maxChars || 40000;
+  if (!from && !count && text.length <= max) return text;
+  const lines = text.split('\n');
+  const start = Math.min(Math.max(1, Math.round(Number(from)) || 1), Math.max(1, lines.length));
+  const want = Math.min(2000, Math.max(1, Math.round(Number(count)) || 2000));
+  const out = []; let size = 0; let i = start - 1;
+  for (; i < lines.length && out.length < want; i++) {
+    // redak dulji od cijelog dopuštenog dijela (npr. minificirana datoteka) se reže, da čitanje uvijek napreduje
+    const line = lines[i].length > max ? lines[i].slice(0, max) + ' […redak skraćen]' : lines[i];
+    if (out.length && size + line.length + 1 > max) break;
+    out.push(line); size += line.length + 1;
+  }
+  const end = start - 1 + out.length;
+  return '[retci ' + start + '–' + end + ' od ' + lines.length + (end < lines.length ? '; nastavak: od=' + (end + 1) : '; kraj datoteke') + ']\n' + out.join('\n');
+}
+
+async function read(repo, path, from, count, ref) {
   const p = safePath(path);
   if (!p) throw new RepoError('bad_path', 'Taj put nije dopušten.');
-  const text = await (await gh('/repos/' + repo + '/contents/' + enc(p), { headers: { accept: 'application/vnd.github.raw+json' } })).text();
-  return text.length > 40000 ? text.slice(0, 40000) + '\n[… skraćeno, datoteka ima ' + text.length + ' znakova]' : text;
+  const r = refOf(ref);
+  const text = await (await gh('/repos/' + repo + '/contents/' + enc(p) + (r ? '?ref=' + encodeURIComponent(r) : ''), { headers: { accept: 'application/vnd.github.raw+json' } })).text();
+  return slice(text, from, count);
 }
 
 /** Provjera prijedloga prije ičega drugog. Vraća { ok, change } ili { ok: false, error }. */
@@ -85,7 +117,10 @@ const direct = (change, contextRepo) => Boolean(contextRepo) && change.repo.toLo
 async function open(change, who) {
   if (!canWrite()) throw new RepoError('not_configured', 'Token za pisanje na GitHub nije postavljen (OFFICE_GITHUB_WRITE_TOKEN).');
   const i = await info(change.repo);
-  const base = await (await gh('/repos/' + change.repo + '/git/ref/heads/' + encodeURIComponent(i.branch), null, true)).json();
+  // grana uvijek nastaje kao NOVA grana ured/…: glavna grana se nikad ne dira, ništa se ne spaja i ne briše
+  const target = change.baseBranch || i.branch;
+  const base = change.base && /^[0-9a-f]{40}$/.test(change.base) ? { object: { sha: change.base } } // izmjene iz izvršne sesije: od commita na kojem su nastale
+    : await (await gh('/repos/' + change.repo + '/git/ref/heads/' + encodeURIComponent(target), null, true)).json();
   const slug = change.title.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'izmjena';
   const branch = 'ured/' + String(who.agent || 'agent').replace(/[^a-z]/g, '') + '-' + Number(who.task || 0) + '-' + slug + '-' + Date.now().toString(36).slice(-4);
   const post = (path, body, method) => gh(path, { method: method || 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, true);
@@ -93,21 +128,45 @@ async function open(change, who) {
   for (const f of change.files) {
     let sha;
     try { sha = (await (await gh('/repos/' + change.repo + '/contents/' + enc(f.path) + '?ref=' + encodeURIComponent(branch), null, true)).json()).sha; } catch (e) { if (e.code !== 'not_found') throw e; }
-    await post('/repos/' + change.repo + '/contents/' + enc(f.path), { message: change.title, content: Buffer.from(f.content, 'utf8').toString('base64'), branch, sha }, 'PUT');
+    if (f.delete) { if (sha) await post('/repos/' + change.repo + '/contents/' + enc(f.path), { message: change.title, branch, sha }, 'DELETE'); continue; }
+    await post('/repos/' + change.repo + '/contents/' + enc(f.path), { message: change.title, content: typeof f.b64 === 'string' ? f.b64 : Buffer.from(f.content, 'utf8').toString('base64'), branch, sha }, 'PUT');
   }
-  const note = '\n\n---\nPrijedlog je pripremio agent ' + (who.agent || '') + ' u MangAI uredu (zadatak #' + Number(who.task || 0) + '). Nije pregledan ni testiran; spajanje je odluka vlasnika.';
-  const pr = await (await post('/repos/' + change.repo + '/pulls', { title: change.title, head: branch, base: i.branch, body: (change.body || '') + note })).json();
+  const note = '\n\n---\nPrijedlog je pripremio agent ' + (who.agent || '') + ' u MangAI uredu (zadatak #' + Number(who.task || 0) + '). ' + (who.exec ? 'Provjere je pokrenuo izvršni agent u sandboxu; pregled i spajanje' : 'Nije pregledan ni testiran; spajanje') + ' je odluka vlasnika.';
+  const pr = await (await post('/repos/' + change.repo + '/pulls', { title: change.title, head: branch, base: target, body: (change.body || '') + note })).json();
   return { url: pr.html_url, number: pr.number, branch, isPrivate: i.isPrivate };
+}
+
+/**
+ * Stanje gradnje pregleda (Vercel preview) za granu ili commit, onako kako ga Vercel javlja GitHubu.
+ * Samo čitanje; produkcijski deploy ured ne može pokrenuti.
+ */
+async function deployments(repo, ref) {
+  const r = String(ref || '').trim();
+  if (!/^[A-Za-z0-9][A-Za-z0-9._\/-]{0,120}$/.test(r)) throw new RepoError('bad_ref', 'Neispravan naziv grane ili commita.');
+  const out = [];
+  try {
+    const st = await (await gh('/repos/' + repo + '/commits/' + enc(r) + '/status')).json();
+    for (const x of (st.statuses || []).slice(0, 6)) out.push({ source: String(x.context || 'status'), state: String(x.state || ''), url: x.target_url || null, note: String(x.description || '') });
+  } catch (e) { if (e.code !== 'not_found' && e.code !== 'github_403') throw e; }
+  try {
+    const list = await (await gh('/repos/' + repo + '/deployments?per_page=4&ref=' + encodeURIComponent(r))).json();
+    for (const d of (Array.isArray(list) ? list : []).slice(0, 4)) {
+      const sts = await (await gh('/repos/' + repo + '/deployments/' + Number(d.id) + '/statuses?per_page=1')).json();
+      const s0 = (Array.isArray(sts) && sts[0]) || {};
+      out.push({ source: 'deployment · ' + String(d.environment || ''), state: String(s0.state || 'pending'), url: s0.environment_url || s0.target_url || null, note: String(s0.description || ''), production: /^production$/i.test(String(d.environment || '')) });
+    }
+  } catch (e) { if (e.code !== 'not_found' && e.code !== 'github_403') throw e; }
+  return out;
 }
 
 /** Provjera za sučelje: vidi li token repozitorije s popisa i smije li pisati. */
 async function probe(repos) {
   const out = [];
   for (const r of (repos || []).slice(0, 12)) {
-    try { const d = await (await gh('/repos/' + r)).json(); out.push({ repo: r, ok: true, isPrivate: Boolean(d.private), push: Boolean(d.permissions && d.permissions.push) }); }
+    try { const d = await (await gh('/repos/' + r)).json(); out.push({ repo: r, ok: true, isPrivate: Boolean(d.private), push: canWrite() && Boolean(d.permissions && d.permissions.push) }); }
     catch (e) { out.push({ repo: r, ok: false, error: e.code }); }
   }
   return out;
 }
 
-module.exports = { RepoError, REPO, canWrite, allowed, files, read, check, direct, open, probe, _safePath: safePath };
+module.exports = { RepoError, REPO, canRead, canWrite, allowed, info, files, read, slice, check, direct, open, probe, deployments, _safePath: safePath };

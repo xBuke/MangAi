@@ -12,7 +12,7 @@ Adresa: `/admin/office/` (kratica `/ured`). Generički kod; **u ovaj javni repoz
 - Zajednička memorija: privatni GitHub repozitorij čita se selektivno (jezgra + popis; ostalo alatom `ucitaj_dokument`), uz keš po sha vrijednosti. Uz svaki poziv bilježe se commit i korišteni dokumenti.
 - Svaka poruka s autorom-agentom nastaje iz stvarnog API poziva (`call_id`). Sve ostalo je autor `system`.
 
-U ovoj fazi agenti samo čitaju i pripremaju (READ/PREPARE). Nema slanja pošte, izmjene koda, web pretrage, EOJN-a, deploya ni zakazanog pokretanja; sučelje te integracije prikazuje kao nedostupne.
+Svi agenti mogu raditi preko Anthropic API-ja; OpenAI nije preduvjet. Više → Agenti prikazuje stvarnog pružatelja svakog agenta i omogućuje prebacivanje cijelog tima na Anthropic (ako nema nedovršenih zadataka drugog pružatelja). Agenti koriste stvarno dostupne alate: web, GitHub i poštu kada su povezani; PR i slanje pošte podliježu odobrenjima opisanim niže. Terminal, build i testovi postoje kroz izvršni sloj opisan niže. Namjenski EOJN adapter ne postoji, a produkcijski deploy agenti ne mogu pokrenuti.
 
 ## Datoteke
 
@@ -23,6 +23,8 @@ U ovoj fazi agenti samo čitaju i pripremaju (READ/PREPARE). Nema slanja pošte,
 | `api/admin/_office/engine.js` | naredbe, raspodjela, izvršavanje zadataka, suradnja |
 | `api/admin/_office/providers.js` | adapteri pružatelja (Anthropic potpuno; OpenAI opcionalno, bez alata) i izračun troška |
 | `api/admin/_office/context.js` | čitanje baze znanja s GitHuba uz keš |
+| `api/admin/_office/exec.js` | izvršni sloj: delegiranje razvojnog zadatka u izolirani sandbox, budžet, zapis sesije, zahtjev za PR |
+| `api/admin/_office/managed.js` | izvršni pružatelj Claude Managed Agents (zamjenjiv: isto sučelje za Claude Code, Codex ili Docker radnika) |
 | `api/admin/_office/db.js` | pristup bazi kroz jednu Supabase funkciju |
 | `scripts/sql/office.sql` | shema `office` i funkcije (idempotentno) |
 | `scripts/sql/office_tick.sql` | pozadinski otkucaj (pg_cron + pg_net), isključen dok se ne uključi u sučelju |
@@ -49,6 +51,19 @@ U ovoj fazi agenti samo čitaju i pripremaju (READ/PREPARE). Nema slanja pošte,
 
 Neobavezne varijable: `OFFICE_SUPABASE_URL` / `OFFICE_SUPABASE_KEY` (inače se koriste `CHATLOG_SUPABASE_URL` / `CHATLOG_SUPABASE_KEY`), `OFFICE_DB_TOKEN` (umjesto izvedenog tokena), `OFFICE_OPENAI_KEY`, `OFFICE_MAX_SECONDS`, `OFFICE_ANTHROPIC_VERSION`.
 
+## Izvršni sloj (terminal, build, testovi)
+
+Agent s ovlašću (zadano samo `engineering`) alatom `pokreni_izvrsenje` delegira jedan razvojni zadatak izvršnom agentu u izoliranom sandboxu (Claude Managed Agents). Nije zasebna aplikacija ni novi chat: nastaje podzadatak vrste `exec` u istom redu, a pošiljatelj čeka rezultat.
+
+- **Tijek.** Rezervacija budžeta → sesija (klon repozitorija u `/workspace/repo`) → kratki prolazi kroz red svakih ~15 s (provjera stanja i novih događaja, sažetak u razgovor) → preuzimanje predanog rezultata → zahtjev za odobrenje → PR. Nijedna funkcija nije otvorena tijekom rada; stanje je u `office.exec_sessions`, pa se nakon prekida nastavlja.
+- **Budžet.** Strop po sesiji (`exec_usd`, zadano 1 USD) rezervira se u `office.calls` prije pokretanja i postavlja kao `budget.max_list_cost` kod pružatelja; `exec_minutes` (zadano 20) je vremensko ograničenje nakon kojeg ured šalje prekid. Po završetku se knjiži stvarni `usage.list_cost` (tokeni, keš, runtime, web pretrage) pod pružateljem `anthropic-managed`, pa ulazi u trošak po zadatku, projektu, agentu i modelu. Sesija koja stane na budžetu čeka `/retry id` (nova rezervacija, viši strop iste sesije).
+- **Jedna sesija po zadatku.** `exec_sessions.task_id` je jedinstven; ako ishod pokretanja nije poznat, sesija se traži po jedinstvenom naslovu prije ikakvog novog pokretanja.
+- **Zaustavljanje.** `/stop id` (ili gumb) šalje prekid; čistač knjiži stvarni trošak i arhivira sesiju. Sesija bez živog zadatka se uvijek zaustavlja.
+- **Što je provjereno.** Rezultat sadrži zapis koji ured sam izvede iz događaja sesije (pročitane i izmijenjene datoteke, naredbe i kraj njihova ispisa, predane datoteke, upozorenja, potrošnja), odvojeno od sažetka izvršnog agenta. Taj se zapis prilaže odgovoru agenta neizmijenjen, a orchestrator ga dobiva pri objedinjavanju.
+- **Sigurnost.** Sandbox ne dobiva nijednu tajnu ureda: javni repozitorij se klonira bez tokena, privatni samo zasebnim tokenom za čitanje (`OFFICE_GITHUB_EXEC_TOKEN`; token za pisanje se odbija). Mreža okruženja je ograničena na registre paketa, web alati su isključeni. Izmjene izlaze isključivo kao datoteke koje ured preuzme; PR otvara postojeći mehanizam odobrenja u novoj grani `ured/…` od commita na kojem je sesija radila. Nema pisanja u glavnu granu, force pusha, spajanja, brisanja ni produkcijskog deploya. Putovi poput `.github/` i `.env` se odbijaju. Repozitorij baze znanja se nikad ne klonira; u zadatak ne idu podaci klijenata (OIB/IBAN se odbijaju, ostalo je pravilo za agenta i odabir repozitorija).
+- **Postavljanje.** Više → Veze → Postavke alata → „Repozitoriji koje izvršni agent smije klonirati”. Managed Agents koristi istu prijavu kao modeli (WIF opseg `workspace:developer` ili ključ). Podaci sesija ostaju kod Anthropica dok se sesija ne obriše (nije ZDR).
+- **Drugi pružatelj.** `exec.js` poznaje samo sučelje iz `managed.js` (`start`, `get`, `events`, `interrupt`, `budget`, `files`…); novi pružatelj je novi modul u `ADAPTERS` i postavka `tools.exec_provider`.
+
 ## Trošak
 
 Sustav računa procjenu: stvarni tokeni iz odgovora API-ja (ulaz, izlaz, pisanje i čitanje keša) × cijena iz `office.models`. Službeni obračun je kod pružatelja; uz to treba postaviti i limit na strani pružatelja. Poziv nepoznatog ishoda (istek vremena) drži rezervaciju dok se ručno ne uskladi.
@@ -56,6 +71,8 @@ Sustav računa procjenu: stvarni tokeni iz odgovora API-ja (ulaz, izlaz, pisanje
 ## Testovi
 
 `scripts/office-test/run.sh` podiže privremenu bazu na lokalnom PostgreSQL-u i pokreće `node --test`: pristup (401/403/405), izolacija uloge, raspodjela, rasprava, suradnja agenata, odobrenja, budžet pri istodobnim zahtjevima, dvostruko izvršavanje, istek zakupa, greške pružatelja, `/stop`, `/pause`, stream adaptera. Model i GitHub su lažni; testovi ne troše tokene.
+Izvršni sloj se testira s lažnim Managed Agents API-jem (pokretanje, napredak, budžet, nastavak, zaustavljanje, dvostruko pokretanje, sigurnosna pravila).
+`node --test scripts/office-test/unit.js` pokreće jedinične testove bez baze i mreže.
 `node scripts/office-test/dev-server.js` daje lokalni pregled sučelja s lažnim modelom.
 
 Stvarni pružatelj, federacija i pg_cron provjeravaju se tek na previewu/produkciji nakon postavljanja varijabli.

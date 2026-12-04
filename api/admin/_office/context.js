@@ -8,6 +8,7 @@
  * Token (OFFICE_GITHUB_READ_TOKEN) je samo na poslužitelju; treba mu jedino čitanje sadržaja tog repozitorija.
  */
 const db = require('./db');
+const { slice } = require('./repo');
 
 const E = process.env;
 const DEFAULTS = { repo: '', branch: 'main', core: [], max_doc_chars: 30000, index_ttl_s: 600, extensions: ['.md'] };
@@ -144,12 +145,12 @@ async function index(force) {
 }
 
 /** Jedan dokument iz baze znanja. Dopušteni su samo putovi s popisa (nema proizvoljnih adresa). */
-async function doc(path, ix) {
+async function doc(path, ix, from) {
   const i = ix || await index();
   const f = i.files.find((x) => x.path === path);
   if (!f) return { ok: false, error: 'Dokument nije na popisu baze znanja: ' + String(path).slice(0, 200) };
   const max = i.cfg.max_doc_chars;
-  const cut = (t) => (t.length > max ? t.slice(0, max) + '\n\n[… skraćeno, dokument ima ' + t.length + ' znakova]' : t);
+  const cut = (t) => slice(t, from, null, max); // dokument veći od ograničenja stiže u dijelovima (nastavak: isti poziv uz „od”)
   try {
     const hit = await db.q("select to_jsonb(c) from context_cache c where c.path = $1->>'path' and c.blob_sha = $1->>'sha'", { path, sha: f.sha });
     if (hit) return { ok: true, path, content: cut(hit.content), commit: i.commit, cached: true };

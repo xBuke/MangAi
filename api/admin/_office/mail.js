@@ -8,18 +8,27 @@
 const vault = require('./vault');
 
 const E = process.env;
+const env = (k) => String(E[k] || '').trim(); // zalijepljena vrijednost često ima razmak ili novi red na kraju
+/* Zoho drži račune u odvojenim podatkovnim centrima; prijava i API moraju ići u onaj u kojem je račun. */
+const ZOHO_DC = { eu: 'zoho.eu', com: 'zoho.com', in: 'zoho.in', 'com.au': 'zoho.com.au', jp: 'zoho.jp', sa: 'zoho.sa', uk: 'zoho.uk', ca: 'zohocloud.ca' };
+const ZOHO_DOMAINS = Object.values(ZOHO_DC);
+/** Domena centra iz Zohova odgovora (`accounts-server`) ili spremljena uz račun; sve što nije Zohov poslužitelj se odbacuje. */
+function zohoDomain(server) {
+  const m = /^(?:https:\/\/)?accounts\.([a-z.]+)\/?$/.exec(String(server || '').trim().toLowerCase());
+  return m && ZOHO_DOMAINS.includes(m[1]) ? m[1] : null;
+}
 const PROVIDERS = {
   zoho: {
     label: 'Zoho Mail',
-    client: () => ({ id: E.OFFICE_ZOHO_CLIENT_ID, secret: E.OFFICE_ZOHO_CLIENT_SECRET }),
-    dc: () => (/^(eu|com|in|com\.au|jp|sa|ca)$/.test(E.OFFICE_ZOHO_DC || '') ? E.OFFICE_ZOHO_DC : 'eu'),
-    auth() { return 'https://accounts.zoho.' + this.dc() + '/oauth/v2/auth'; },
-    token() { return 'https://accounts.zoho.' + this.dc() + '/oauth/v2/token'; },
+    client: () => ({ id: env('OFFICE_ZOHO_CLIENT_ID'), secret: env('OFFICE_ZOHO_CLIENT_SECRET') }),
+    domain: (known) => zohoDomain('accounts.' + (known || '')) || ZOHO_DC[env('OFFICE_ZOHO_DC').toLowerCase().replace(/^\./, '')] || ZOHO_DC.eu,
+    auth() { return 'https://accounts.' + this.domain() + '/oauth/v2/auth'; },
+    token(known) { return 'https://accounts.' + this.domain(known) + '/oauth/v2/token'; },
     scope: 'ZohoMail.messages.READ,ZohoMail.messages.CREATE,ZohoMail.accounts.READ'
   },
   gmail: {
     label: 'Gmail',
-    client: () => ({ id: E.OFFICE_GOOGLE_CLIENT_ID, secret: E.OFFICE_GOOGLE_CLIENT_SECRET }),
+    client: () => ({ id: env('OFFICE_GOOGLE_CLIENT_ID'), secret: env('OFFICE_GOOGLE_CLIENT_SECRET') }),
     auth: () => 'https://accounts.google.com/o/oauth2/v2/auth',
     token: () => 'https://oauth2.googleapis.com/token',
     scope: 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send'
@@ -50,22 +59,33 @@ async function connectUrl(p, redirectUri) {
   return PROVIDERS[p].auth() + '?' + qs({ client_id: PROVIDERS[p].client().id, redirect_uri: redirectUri, response_type: 'code', scope: PROVIDERS[p].scope, access_type: 'offline', prompt: 'consent', state });
 }
 
-async function tokenCall(p, form) {
+const WHY = {
+  invalid_client: 'Zoho ne poznaje taj Client ID u podatkovnom centru računa. Provjeri Client ID i da je klijent napravljen pod istim Zoho računom koji spajaš.',
+  invalid_client_secret: 'Client Secret nije točan. Upiši ga ponovno u Vercel i objavi.',
+  invalid_code: 'Kod prijave je istekao ili je već iskorišten. Pokreni spajanje ponovno.',
+  invalid_grant: 'Kod prijave je istekao ili je već iskorišten. Pokreni spajanje ponovno.'
+};
+
+async function tokenCall(p, form, known) {
   const c = PROVIDERS[p].client();
-  const d = await http(PROVIDERS[p].token(), { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: qs(Object.assign({ client_id: c.id, client_secret: c.secret }, form)) }, 'Prijava na ' + PROVIDERS[p].label);
-  if (!d || !d.access_token) throw new MailError('token', 'Prijava na ' + PROVIDERS[p].label + ' nije uspjela: ' + String((d && (d.error_description || d.error)) || 'nema tokena').slice(0, 120));
+  const d = await http(PROVIDERS[p].token(known), { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: qs(Object.assign({ client_id: c.id, client_secret: c.secret }, form)) }, 'Prijava na ' + PROVIDERS[p].label);
+  if (!d || !d.access_token) {
+    const err = String((d && d.error) || '');
+    throw new MailError('token', PROVIDERS[p].label + ': ' + (WHY[err] || 'prijava nije uspjela: ' + String((d && (d.error_description || d.error)) || 'nema tokena').slice(0, 100)));
+  }
   return d;
 }
 
-/** Povratak s pružatelja: zamjena koda za tokene, dohvat adrese računa, spremanje u trezor. */
-async function finishConnect(state, code, redirectUri) {
+/** `server` je Zohov `accounts-server` iz povratka s prijave: kaže u kojem je centru račun. */
+async function finishConnect(state, code, redirectUri, server) {
   const p = FROM_STATE[await vault.redeemState(state)];
   if (!p || !configured(p)) throw new MailError('state', 'Zahtjev za spajanje nije valjan ili je istekao. Pokreni spajanje ponovno iz ureda.');
-  const d = await tokenCall(p, { grant_type: 'authorization_code', code, redirect_uri: redirectUri });
+  const dc = p === 'zoho' ? zohoDomain(server) || PROVIDERS.zoho.domain() : undefined;
+  const d = await tokenCall(p, { grant_type: 'authorization_code', code, redirect_uri: redirectUri }, dc);
   if (!d.refresh_token) throw new MailError('token', PROVIDERS[p].label + ' nije vratio trajni token. Ukloni pristup aplikaciji kod pružatelja pa spoji ponovno.');
   const secret = { refresh: d.refresh_token, access: d.access_token, exp: Date.now() + (Number(d.expires_in) || 3000) * 1000 };
-  const who = await identity(p, secret.access);
-  await vault.put('mail:' + p, secret, Object.assign({ connected_at: new Date().toISOString() }, who));
+  const who = await identity(p, secret.access, dc);
+  await vault.put('mail:' + p, secret, Object.assign({ connected_at: new Date().toISOString() }, dc ? { dc } : {}, who));
   return { provider: p, email: who.email };
 }
 
@@ -73,7 +93,7 @@ async function session(p) {
   const v = await vault.get('mail:' + p);
   if (!v) throw new MailError('not_connected', PROVIDERS[p] ? PROVIDERS[p].label + ' nije spojen.' : 'Nepoznat račun pošte.');
   if (v.secret.exp > Date.now() + 60000) return { token: v.secret.access, pub: v.pub };
-  const d = await tokenCall(p, { grant_type: 'refresh_token', refresh_token: v.secret.refresh });
+  const d = await tokenCall(p, { grant_type: 'refresh_token', refresh_token: v.secret.refresh }, v.pub && v.pub.dc);
   const secret = { refresh: d.refresh_token || v.secret.refresh, access: d.access_token, exp: Date.now() + (Number(d.expires_in) || 3000) * 1000 };
   await vault.put('mail:' + p, secret, v.pub);
   return { token: secret.access, pub: v.pub };
@@ -105,11 +125,11 @@ const oneLine = (s, n) => String(s || '').replace(/[\r\n]+/g, ' ').trim().slice(
 
 /* ---------- Zoho ---------- */
 
-const zapi = () => 'https://mail.zoho.' + PROVIDERS.zoho.dc() + '/api';
+const zapi = (dc) => 'https://mail.' + PROVIDERS.zoho.domain(dc) + '/api';
 const zhead = (token) => ({ authorization: 'Zoho-oauthtoken ' + token, accept: 'application/json' });
 
-async function zohoIdentity(token) {
-  const d = await http(zapi() + '/accounts', { headers: zhead(token) }, 'Zoho račun');
+async function zohoIdentity(token, dc) {
+  const d = await http(zapi(dc) + '/accounts', { headers: zhead(token) }, 'Zoho račun');
   const a = (d && d.data && d.data[0]) || {};
   const email = a.primaryEmailAddress || a.mailboxAddress || a.incomingUserName || (a.emailAddress && a.emailAddress[0] && a.emailAddress[0].mailId) || '';
   if (!a.accountId || !email) throw new MailError('account', 'Zoho nije vratio podatke o računu.');
@@ -118,7 +138,7 @@ async function zohoIdentity(token) {
 
 const zoho = {
   async list(s, o) {
-    const d = await http(zapi() + '/accounts/' + s.pub.account_id + '/messages/view?' + qs({ limit: o.limit, status: o.unread ? 'unread' : 'all', includesent: o.sent ? 'true' : undefined }), { headers: zhead(s.token) }, 'Zoho popis');
+    const d = await http(zapi(s.pub.dc) + '/accounts/' + s.pub.account_id + '/messages/view?' + qs({ limit: o.limit, status: o.unread ? 'unread' : 'all', includesent: o.sent ? 'true' : undefined }), { headers: zhead(s.token) }, 'Zoho popis');
     return ((d && d.data) || []).filter((m) => m.messageId && m.folderId).map((m) => ({
       id: m.folderId + ':' + m.messageId, from: entities(m.fromAddress || m.sender), to: entities(m.toAddress), subject: entities(m.subject), summary: entities(m.summary),
       date: new Date(Number(m.receivedTime || m.sentDateInGMT)).toISOString(), unread: String(m.status) === '0'
@@ -127,11 +147,11 @@ const zoho = {
   async read(s, id) {
     const m = /^(\d{5,25}):(\d{5,25})$/.exec(String(id));
     if (!m) throw new MailError('bad_id', 'Neispravna oznaka poruke.');
-    const d = await http(zapi() + '/accounts/' + s.pub.account_id + '/folders/' + m[1] + '/messages/' + m[2] + '/content', { headers: zhead(s.token) }, 'Zoho poruka');
+    const d = await http(zapi(s.pub.dc) + '/accounts/' + s.pub.account_id + '/folders/' + m[1] + '/messages/' + m[2] + '/content', { headers: zhead(s.token) }, 'Zoho poruka');
     return plain(d && d.data && d.data.content, 6000);
   },
   async send(s, mail) {
-    await http(zapi() + '/accounts/' + s.pub.account_id + '/messages', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, zhead(s.token)),
+    await http(zapi(s.pub.dc) + '/accounts/' + s.pub.account_id + '/messages', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, zhead(s.token)),
       body: JSON.stringify({ fromAddress: s.pub.email, toAddress: mail.to.join(','), subject: mail.subject, content: mail.body, mailFormat: 'plaintext' }) }, 'Zoho slanje');
   }
 };
@@ -176,8 +196,8 @@ const gmail = {
 
 const API = { zoho, gmail };
 
-async function identity(p, token) {
-  if (p === 'zoho') return zohoIdentity(token);
+async function identity(p, token, dc) {
+  if (p === 'zoho') return zohoIdentity(token, dc);
   const d = await http(GAPI + '/profile', { headers: ghead(token) }, 'Gmail račun');
   if (!d || !d.emailAddress) throw new MailError('account', 'Gmail nije vratio adresu računa.');
   return { email: String(d.emailAddress) };
