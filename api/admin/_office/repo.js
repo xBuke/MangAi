@@ -30,10 +30,14 @@ async function gh(path, opts, write) {
   return r;
 }
 
+const OPEN_DOTFILES = ['.vercelignore', '.gitignore', '.nvmrc', '.node-version', '.editorconfig'];
+
 /** Put unutar repozitorija koji agent smije dirati. */
 function safePath(p) {
   const s = String(p || '').trim().replace(/^\/+/, '');
-  if (!s || s.length > 200 || s.includes('..') || s.includes('\\') || /(^|\/)\./.test(s) || /[\u0000-\u001f]/.test(s)) return null; // bez skrivenih datoteka i mapa (.github, .env…)
+  if (!s || s.length > 200 || s.includes('..') || s.includes('\\') || /[\u0000-\u001f]/.test(s)) return null;
+  // bez skrivenih datoteka i mapa (.github, .env…); iznimka su bezopasne postavke gradnje u korijenu: bez .vercelignore agent ne može ni vidjeti zašto preview pada
+  if (/(^|\/)\./.test(s) && !OPEN_DOTFILES.includes(s)) return null;
   if (/(^|\/)(node_modules|vendor)\//.test(s) || /\.(pem|key|p12|pfx)$/i.test(s)) return null;
   return s;
 }
