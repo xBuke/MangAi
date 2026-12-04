@@ -106,20 +106,24 @@ globalThis.fetch = async (url, opts) => {
     if (opts && opts.method && opts.method !== 'GET') {
       const body = JSON.parse(opts.body);
       mock.gh.push({ method: opts.method, path: u.slice(22), body });
-      if (mock.branches && u.endsWith('/git/refs')) mock.branches[String(body.ref).replace('refs/heads/', '')] = body.sha;
+      // grane pripadaju repozitoriju: ista radna grana posla u dva repozitorija su dvije grane
+      if (mock.branches && u.endsWith('/git/refs')) mock.branches[(/\/repos\/([\w.-]+\/[\w.-]+)\//.exec(u) || [])[1] + ':' + String(body.ref).replace('refs/heads/', '')] = body.sha;
+      // otvoreni pull requestovi se pamte po repozitoriju i grani, pa ih kasniji upit „postoji li već PR” stvarno nađe
+      if (u.endsWith('/pulls')) (mock.opened = mock.opened || []).push({ repo: (/\/repos\/([\w.-]+\/[\w.-]+)\//.exec(u) || [])[1], head: body.head, number: 7, html_url: 'https://github.com/pr/7' });
       return json(201, u.endsWith('/pulls') ? { html_url: 'https://github.com/pr/7', number: 7 } : u.endsWith('/git/blobs') ? { sha: 'blob-' + mock.gh.length } : u.endsWith('/git/trees') ? { sha: 'stablo-novo' } : u.endsWith('/git/commits') ? { sha: 'commit-novi' } : {});
     }
-    if (/\/pulls\?/.test(u)) return json(200, mock.prs || []);
+    if (/\/pulls\?/.test(u)) return json(200, mock.prs || (mock.opened || []).filter((p) => u.includes('/repos/' + p.repo + '/') && u.includes(encodeURIComponent(':' + p.head))));
     if (/\/git\/commits\/[^/?]+$/.test(u)) return json(200, { tree: { sha: 'stablo-baza' } });
     if (/\/commits\/.+\/status$/.test(u)) return json(200, { statuses: [{ context: 'Vercel', state: (mock.building && mock.building-- > 0) ? 'pending' : mock.preview || 'success', target_url: 'https://pregled-grane.vercel.app', description: 'Deployment has completed' }] });
     if (u.includes('/deployments')) return json(200, []);
     const rm = /\/repos\/([\w.-]+\/[\w.-]+)$/.exec(u);
     if (rm) return json(200, { default_branch: 'main', private: !mock.publicRepos.includes(rm[1]), permissions: { push: true } });
     if (u.includes('/git/ref/heads/')) {
-      // mock.branches: koje grane ured/… postoje (bez toga postoji svaka, kao i dosad)
+      // mock.branches: koje grane ured/… postoje; nakon reset() nijedna, dok je ured ne stvori (svaki posao ima svoju radnu granu)
       const name = decodeURIComponent(u.split('/git/ref/heads/')[1]);
-      if (mock.branches && name.startsWith('ured/') && !mock.branches[name]) return json(404, {});
-      return json(200, { object: { sha: (mock.branches && mock.branches[name]) || 'baza123' } });
+      const own = mock.branches && (mock.branches[(/\/repos\/([\w.-]+\/[\w.-]+)\//.exec(u) || [])[1] + ':' + name] || mock.branches[name]);
+      if (mock.branches && name.startsWith('ured/') && !own) return json(404, {});
+      return json(200, { object: { sha: own || 'baza123' } });
     }
     if (/\/contents\/.+\?ref=ured/.test(u)) return json(404, {});
     if (u.endsWith('/user')) return mock.githubUser ? json(200, { login: mock.githubUser.login }, mock.githubUser.scopes === undefined ? {} : { 'x-oauth-scopes': mock.githubUser.scopes }) : json(401, {});
@@ -197,7 +201,7 @@ function reset(limits) {
     update office.settings set value = '{}' where key = 'alerts';
     update office.settings set value = '${JSON.stringify(Object.assign({ monthly_usd: 100, daily_usd: 5, task_usd: 2, debate_rounds: 3, max_parallel: 2, max_iterations: 4, max_depth: 2, max_turn_tasks: 12, max_delegations: 2, tz: 'Europe/Zagreb' }, limits || {}))}' where key = 'limits';
     insert into office.settings (key, value) values ('context', '{"repo": "test/znanje", "branch": "main", "core": ["core/STANJE.md"]}');`);
-  mock.calls = []; mock.github = 0; mock.githubStatus = 0; mock.githubUser = null; mock.sent = []; mock.sendStatus = 200; mock.gh = []; mock.publicRepos = []; mock.branches = null; mock.prs = null; mock.model = () => text('ok');
+  mock.calls = []; mock.github = 0; mock.githubStatus = 0; mock.githubUser = null; mock.sent = []; mock.sendStatus = 200; mock.gh = []; mock.publicRepos = []; mock.branches = {}; mock.prs = null; mock.opened = []; mock.model = () => text('ok');
   for (const k of ['OFFICE_ZOHO_CLIENT_ID', 'OFFICE_ZOHO_CLIENT_SECRET', 'OFFICE_GOOGLE_CLIENT_ID', 'OFFICE_GOOGLE_CLIENT_SECRET', 'OFFICE_GITHUB_WRITE_TOKEN', 'OFFICE_GITHUB_EXEC_TOKEN']) delete process.env[k];
   Object.assign(ma, { sessions: [], agents: [], envs: [], calls: [], files: {}, fail: null }); managed._reset(); mock.preview = null;
   context._reset();
@@ -1093,7 +1097,7 @@ test('GitHub: Markdown u bazi znanja otvara PR odmah; kod i javni repozitorij č
   await drain();
   const direct = mock.gh.map((x) => x.method + ' ' + x.path);
   assert.deepEqual(direct.map((x) => x.replace('/repos/test/znanje', '').replace(/(\/git\/refs\/heads\/).+/, '$1*')), ['POST /git/refs', 'POST /git/blobs', 'POST /git/trees', 'POST /git/commits', 'PATCH /git/refs/heads/*', 'POST /pulls'], 'samo PR u bazi znanja je nastao odmah, i to jednim commitom');
-  assert.match(direct[0], /^POST \/repos\/test\/znanje\/git\/refs$/); assert.match(mock.gh[0].body.ref, /^refs\/heads\/ured\/engineering-\d+-odluka-cijena-odrzavanja-/);
+  assert.match(direct[0], /^POST \/repos\/test\/znanje\/git\/refs$/); assert.match(mock.gh[0].body.ref, /^refs\/heads\/ured\/zapisi-odluku-ispravi-naslov-[0-9a-f]{6}$/, 'granu imenuje ured po zahtjevu vlasnika, ne agent');
   assert.equal(Buffer.from(mock.gh[1].body.content, 'base64').toString(), '# Odluka\n'); assert.deepEqual(mock.gh[2].body.tree.map((x) => x.path), ['odluke/ODLUKA.md']); assert.equal(mock.gh[3].body.message, mock.gh[5].body.title);
   assert.equal(mock.gh[5].body.base, 'main');
   const [a] = await rows('select id, level, action from office.approvals');
@@ -1263,8 +1267,8 @@ test('izvršenje: Engineering delegira, sesija radi u pozadini, ured preuzme izm
   await send('/approve ' + a.id);
   const gh = mock.gh.map((x) => x.method + ' ' + x.path);
   assert.deepEqual(gh.map((x) => x.replace(/ \/repos\/test\/web/, ' ').replace(/(\/git\/refs\/heads\/).+/, '$1*')), ['POST /git/refs', 'POST /git/blobs', 'POST /git/trees', 'POST /git/commits', 'PATCH /git/refs/heads/*', 'POST /pulls']);
-  assert.equal(mock.gh[0].body.sha, SHA); assert.match(mock.gh[0].body.ref, /^refs\/heads\/ured\/engineering-/); assert.equal(mock.gh[5].body.base, 'main');
-  assert.deepEqual(mock.gh[3].body.parents, ['baza123'], 'jedan commit na vrhu grane');
+  assert.equal(mock.gh[0].body.sha, SHA); assert.match(mock.gh[0].body.ref, /^refs\/heads\/ured\/dodaj-zbroj-pokreni-testove-[0-9a-f]{6}$/, 'radna grana posla'); assert.equal(mock.gh[5].body.base, 'main');
+  assert.equal(mock.gh[3].body.parents.length, 1, 'jedan commit na vrhu grane');
   assert.match(mock.gh[5].body.body, /Naredbe iz zapisa sesije:[\s\S]+node --test lib\/` → završeno[\s\S]+Provjere je pokrenuo izvršni agent u sandboxu/);
   assert.equal((await execRow()).pr.url, 'https://github.com/pr/7');
   assert.equal((await execTask()).status, 'COMPLETED');
@@ -1438,7 +1442,7 @@ test('radna grana: posao u više koraka ide na istu granu ured/… i jedan pull 
   await drain();
 
   // grana se u međuvremenu promijenila: ništa se ne prepisuje, izmjene idu u zasebnu granu s PR-om prema radnoj grani
-  mock.gh = []; mock.branches['ured/redizajn'] = 'b'.repeat(40);
+  mock.gh = []; mock.branches['test/web:ured/redizajn'] = 'b'.repeat(40);
   await delegate({ radna_grana: 'ured/redizajn', naslov: 'Treći dio' });
   maFinish(ma.sessions[2], { events: ok, files: [{ path: 'lib/umnozak.js', status: 'A', b64: 'eA==' }] });
   await step();
@@ -1673,4 +1677,159 @@ test('velike datoteke i dokumenti čitaju se u dijelovima; stanje gradnje pregle
   await send('/execute napravi izmjenu'); await drain();
   assert.match(lastUser(mock.calls[0].body), /TOČNO JEDAN korak za agenta engineering[\s\S]+NE dijeli[\s\S]+ne traži vlasnikovo odobrenje/);
   assert.match(sys, /Pokretanje izvršenja u sandboxu \(pokreni_izvrsenje\) vlasnik je unaprijed odobrio/);
+});
+
+/* ---------------------------------------------------------------- trag rada, plan iz raspodjele, jedna grana, karta i arhiva */
+
+test('trag rada: koraci zadatka upisuju se redom i čitaju kroz „tijek”; bez tablice traga ured radi dalje', async () => {
+  reset();
+  mock.model = (body) => {
+    const a = agentOf(body); const u = lastUser(body);
+    if (a === 'commercial') return text('Cijena održavanja je 100 EUR.');
+    if (/tool_result/.test(u)) return text('TL;DR: cijena je 100 EUR.');
+    return tool('pitaj_agenta', { agent: 'commercial', vrsta: 'pitanje', sadrzaj: 'Koja je cijena održavanja?' }, 'p1');
+  };
+  await send('@engineering provjeri cijenu održavanja');
+  assert.equal(await drain(), 3);
+  const tasks = await rows('select id, agent_id, kind, turn_id from office.tasks order by id');
+  const tr = await rows('select task_id, agent_id, kind, title, body, call_id, meta from office.trace order by id');
+  const of = (id) => tr.filter((x) => x.task_id === id).map((x) => x.kind);
+  assert.deepEqual(of(tasks[0].id), ['start', 'call', 'think', 'ask', 'resume', 'call', 'done'], 'pošiljatelj: primio, mislio, pitao kolegu, dobio odgovor, odgovorio');
+  assert.deepEqual(of(tasks[1].id), ['start', 'call', 'done'], 'kolega: primio pitanje i odgovorio');
+  const ask = tr.find((x) => x.kind === 'ask');
+  assert.match(ask.title, /Obraća se: Commercial \(pitanje\)/); assert.equal(ask.body, 'Koja je cijena održavanja?'); assert.equal(ask.meta.to, 'commercial');
+  assert.equal(tr.find((x) => x.kind === 'think').body, 'razmišljam');
+  const call = tr.find((x) => x.kind === 'call');
+  assert.ok(call.call_id && call.meta.in === 1200 && call.meta.out === 80 && call.meta.usd > 0, 'korak nosi stvarni poziv, tokene i trošak');
+  assert.match(tr.filter((x) => x.kind === 'done' && x.task_id === tasks[0].id)[0].body, /cijena je 100 EUR/);
+  assert.match(tr.find((x) => x.kind === 'resume').body, /Commercial: Cijena održavanja je 100 EUR/);
+
+  // tijek jednog posla: zadaci, poruke, trag i pozivi u jednom odgovoru; isto po agentu i po zadatku
+  const flow = (await http('POST', { headers: H(), body: { akcija: 'tijek', turn_id: tasks[0].turn_id } })).body;
+  assert.deepEqual(flow.tasks.map((x) => x.agent_id + ':' + x.kind + ':' + x.status), ['engineering:chat:COMPLETED', 'commercial:answer:COMPLETED']);
+  assert.equal(flow.tasks[1].parent_id, flow.tasks[0].id); assert.equal(flow.tasks[1].src, 'engineering'); assert.equal(flow.tasks[1].relation, 'pitanje');
+  assert.equal(flow.trace.length, tr.length); assert.equal(flow.trace_ready, true); assert.equal(flow.calls.length, 3);
+  assert.ok(flow.messages.some((m) => m.author === 'user') && flow.messages.some((m) => m.kind === 'question' && m.to_agents[0] === 'commercial'));
+  const byAgent = (await http('POST', { headers: H(), body: { akcija: 'tijek', agent: 'commercial' } })).body;
+  assert.deepEqual(byAgent.tasks.map((x) => x.id), [tasks[1].id]); assert.deepEqual(byAgent.trace.map((x) => x.kind), ['start', 'call', 'done']);
+  const byTask = (await http('POST', { headers: H(), body: { akcija: 'tijek', task_id: tasks[0].id } })).body;
+  assert.deepEqual(byTask.tasks.map((x) => x.id), [tasks[0].id, tasks[1].id], 'zadatak i njegovi podzadaci');
+  assert.equal((await http('POST', { headers: H(), body: { akcija: 'tijek' } })).status, 400);
+  assert.equal((await http('POST', { headers: H(), body: { akcija: 'tijek', turn_id: 'nije-uuid', agent: 'netko' } })).status, 400);
+  assert.equal((await http('POST', { body: { akcija: 'tijek', agent: 'commercial' } })).status, 401, 'bez prijave nema traga');
+
+  // karta: tko se kome obraćao, izvedeno iz stvarnih poruka
+  const s = (await http('GET', { headers: H() })).body;
+  const edge = (f, t) => s.flows.find((e) => e.from === f && e.to === t) || { n: 0 };
+  assert.equal(edge('user', 'engineering').n, 1); assert.equal(edge('engineering', 'commercial').n, 1);
+  assert.equal(edge('commercial', 'engineering').n, 1, 'odgovor kolegi'); assert.equal(edge('engineering', 'user').n, 1, 'odgovor vlasniku');
+  assert.equal(edge('user', 'engineering').today, 1);
+
+  // baza u kojoj tablice traga (još) nema: posao se odradi, tijek javlja da traga nema
+  admin('alter table office.trace rename to trace_nema');
+  try {
+    await send('@commercial koja je cijena');
+    assert.equal(await drain(), 1);
+    const last = (await rows('select status, turn_id from office.tasks order by id desc limit 1'))[0];
+    assert.equal(last.status, 'COMPLETED');
+    const f2 = (await http('POST', { headers: H(), body: { akcija: 'tijek', turn_id: last.turn_id } })).body;
+    assert.equal(f2.trace_ready, false); assert.deepEqual(f2.trace, []); assert.equal(f2.tasks.length, 1);
+  } finally { admin('alter table office.trace_nema rename to trace'); }
+});
+
+test('raspodjela: veći zadatak sam prelazi u plan (bez /execute); tijekom pauze ne; nalog nosi cilj, rezultat i granice', async () => {
+  reset();
+  mock.model = (body) => {
+    const a = agentOf(body); const u = lastUser(body);
+    if (/Podijeli ga na najviše šest koraka/.test(u)) return text('{"sazetak": "Tekst pa provjera.", "koraci": [{"oznaka": "k1", "agent": "marketing", "naslov": "Tekst", "opis": "Cilj: tekst. Rezultat: nacrt. Granice: bez cijena.", "ovisi_o": []}, {"oznaka": "k2", "agent": "commercial", "naslov": "Provjera", "opis": "Cilj: provjera. Rezultat: da ili ne. Granice: ne piši tekst.", "ovisi_o": ["k1"]}]}');
+    if (a === 'orchestrator' && /Odmjeri trud prema zadatku/.test(u)) return text('{"odgovor": null, "plan": true, "agenti": [], "objedini": false, "obrazlozenje": "Ima više cjelina koje ovise jedna o drugoj."}');
+    return text('GOTOVO-' + a);
+  };
+  await send('pripremi novu ponudu održavanja: tekst, cijene i provjeru isplativosti');
+  assert.equal(await drain(), 5);
+  const t = await rows('select kind, agent_id, status, depends_on, id from office.tasks order by id');
+  assert.deepEqual(t.map((x) => x.kind + ':' + x.agent_id + ':' + x.status), ['route:orchestrator:COMPLETED', 'plan:orchestrator:COMPLETED', 'subtask:marketing:COMPLETED', 'subtask:commercial:COMPLETED', 'synthesis:orchestrator:COMPLETED']);
+  assert.deepEqual(t[3].depends_on, [t[2].id]);
+  const msgs = await rows("select kind, content, to_agents from office.messages where author = 'orchestrator' order by id");
+  assert.match(msgs[0].content, /veći zadatak: razrađujem plan/); assert.deepEqual(msgs[1].to_agents.sort(), ['commercial', 'marketing'], 'poruka plana nosi kome je posao podijeljen');
+  // upute: raspodjela zna razine truda i oblik naloga; plan traži cilj, rezultat i granice i ne smišlja granu
+  const route = lastUser(mock.calls.find((c) => /Odmjeri trud prema zadatku/.test(lastUser(c.body))).body);
+  assert.match(route, /cilj \(što i zašto\), očekivani rezultat \(oblik i opseg\)[\s\S]+granice/); assert.match(route, /"plan": false/);
+  const plan = lastUser(mock.calls.find((c) => /Podijeli ga na najviše šest koraka/.test(lastUser(c.body))).body);
+  assert.match(plan, /nalog s tri dijela: cilj koraka, očekivani rezultat[\s\S]+granice/);
+  assert.equal((await http('POST', { headers: H(), body: { akcija: 'arhiva' } })).body.rows[0].type, 'plan');
+
+  const model = mock.model;
+  reset(); mock.model = model;
+  await send('/pause');
+  await send('pripremi novu ponudu održavanja: tekst, cijene i provjeru isplativosti');
+  assert.equal(await drain(), 1);
+  assert.deepEqual((await rows('select kind from office.tasks')).map((x) => x.kind), ['route'], 'u pauzi se plan ne pokreće');
+  assert.match((await rows("select content from office.messages where author = 'orchestrator'"))[0].content, /ne mogu pokrenuti: ured je pauziran/);
+  assert.match(lastUser(mock.calls[0].body), /Ured je trenutačno pauziran, pa se plan ne može pokrenuti/);
+});
+
+test('jedna radna grana po zahtjevu: koraci istog posla završe na istoj grani i u jednom PR-u, kako god agenti nazvali granu', async () => {
+  reset();
+  process.env.OFFICE_GITHUB_WRITE_TOKEN = 'gh-pisanje';
+  assert.equal((await http('POST', { headers: H(), body: { akcija: 'alati', repos: ['test/web'], pr_auto: true } })).status, 200);
+  const put = (name, branch) => tool('repo_prijedlog', Object.assign({ repo: 'test/web', naslov: 'Izmjena ' + name, opis: 'dio posla', datoteke: [{ put: 'lib/' + name + '.js', sadrzaj: 'x' }] }, branch ? { radna_grana: branch } : {}), 'pr_' + name);
+  mock.model = (body) => {
+    const a = agentOf(body); const u = lastUser(body);
+    if (/Podijeli ga na najviše šest koraka/.test(u)) return text('{"sazetak": "Dva dijela.", "koraci": [{"oznaka": "k1", "agent": "engineering", "naslov": "Prvi dio", "opis": "PRVI-DIO", "ovisi_o": []}, {"oznaka": "k2", "agent": "marketing", "naslov": "Drugi dio", "opis": "DRUGI-DIO", "ovisi_o": ["k1"]}]}');
+    if (/tool_result/.test(u)) return text('Predano.');
+    if (a === 'engineering') return put('prvi'); // agent nije naveo granu: dodjeljuje je ured
+    if (a === 'marketing') return put('drugi', 'ured/moja-posebna-grana'); // agent je smislio svoju: vrijedi grana posla
+    return text('TL;DR: oba dijela su na istoj grani.');
+  };
+  await send('/execute Preuredi početnu stranicu i dodaj tekstove');
+  assert.equal(await drain(), 4);
+  const calls = mock.gh.map((x) => x.method + ' ' + x.path.replace('/repos/test/web', '').replace(/(\/git\/refs\/heads\/).+/, '$1*'));
+  const commit = ['POST /git/blobs', 'POST /git/trees', 'POST /git/commits', 'PATCH /git/refs/heads/*']; // svaka predaja je jedan commit
+  assert.deepEqual(calls, ['POST /git/refs'].concat(commit, ['POST /pulls'], commit), 'jedna grana, jedan pull request, drugi korak se samo nadovezuje');
+  const branch = mock.gh[0].body.ref.replace('refs/heads/', '');
+  assert.match(branch, /^ured\/preuredi-pocetnu-stranicu-dodaj-[0-9a-f]{6}$/, 'naziv izveden iz zahtjeva vlasnika');
+  assert.deepEqual([mock.gh[4].path, mock.gh[9].path, mock.gh[5].body.head], ['/repos/test/web/git/refs/heads/' + branch, '/repos/test/web/git/refs/heads/' + branch, branch]);
+  assert.deepEqual([mock.gh[2].body.tree.map((x) => x.path), mock.gh[7].body.tree.map((x) => x.path)], [['lib/prvi.js'], ['lib/drugi.js']]);
+  const st = await rows("select state->'branches' b from office.tasks where state ? 'branches' order by id");
+  assert.deepEqual(st.map((x) => x.b), [{ 'test/web': branch }, { 'test/web': branch }]);
+  // idući zahtjev je novi posao: nova grana (grana koju agent navede vrijedi samo kad u poslu još nema nijedne)
+  mock.gh = []; mock.prs = [];
+  mock.model = (body) => (/tool_result/.test(lastUser(body)) ? text('Predano.') : put('treci', 'ured/nastavak-od-jucer'));
+  await send('@engineering dodaj još treći dio'); await drain();
+  assert.equal(mock.gh[0].body.ref, 'refs/heads/ured/nastavak-od-jucer');
+  // neispravan naziv i dalje odbija alat, s razlogom
+  mock.gh = [];
+  mock.model = (body) => (/tool_result/.test(lastUser(body)) ? text('Nije predano.') : put('cetvrti', 'main'));
+  await send('@engineering dodaj četvrti dio'); await drain();
+  assert.equal(mock.gh.length, 0); assert.match(JSON.stringify(mock.calls[mock.calls.length - 1].body.messages), /Radna grana mora počinjati s „ured\//);
+  delete process.env.OFFICE_GITHUB_WRITE_TOKEN;
+});
+
+test('arhiva: svi poslovi od najnovijeg, s vrstom posla, pretragom i straničenjem', async () => {
+  reset();
+  mock.model = (body) => {
+    const u = lastUser(body);
+    if (/Podijeli ga na najviše šest koraka/.test(u)) return text('{"sazetak": "x", "koraci": [{"oznaka": "k1", "agent": "commercial", "naslov": "Ponuda", "opis": "Ponuda", "ovisi_o": []}, {"oznaka": "k2", "agent": "engineering", "naslov": "Provjera", "opis": "Provjera", "ovisi_o": ["k1"]}]}');
+    return text('ODGOVOR-KLJUCNARIJEC');
+  };
+  await send('@commercial koliko košta održavanje'); await drain();
+  await send('/debate @commercial @engineering treba li dizati cijene'); await drain();
+  await send('/execute pripremi ponudu za vinarije'); await drain();
+  await send('/status'); // naredba bez zadataka nije posao
+  const a = (await http('POST', { headers: H(), body: { akcija: 'arhiva' } })).body;
+  assert.equal(a.total, 3); assert.equal(a.more, false);
+  assert.deepEqual(a.rows.map((r) => r.type), ['plan', 'rasprava', 'razgovor'], 'od najnovijeg; vrsta izvedena iz zadataka');
+  assert.match(a.rows[0].text, /pripremi ponudu za vinarije/); assert.equal(a.rows[0].by_owner, true); assert.equal(a.rows[0].open, 0);
+  assert.deepEqual(a.rows[0].agents.sort(), ['commercial', 'engineering', 'orchestrator']); assert.ok(a.rows[0].usd > 0 && a.rows[0].n === 4);
+  assert.equal(a.rows[2].project, 'Test');
+  // pretraga: tekst zahtjeva i rezultati zadataka; znakovi % i _ nisu zamjenski
+  const q = async (s) => (await http('POST', { headers: H(), body: { akcija: 'arhiva', q: s } })).body.rows.length;
+  assert.equal(await q('vinarije'), 1); assert.equal(await q('KLJUCNARIJEC'), 3); assert.equal(await q('nema-toga'), 0); assert.equal(await q('%'), 0);
+  // straničenje: starije od zadanog trenutka
+  const p1 = (await http('POST', { headers: H(), body: { akcija: 'arhiva', limit: 2 } })).body;
+  assert.equal(p1.rows.length, 2); assert.equal(p1.more, true);
+  const p2 = (await http('POST', { headers: H(), body: { akcija: 'arhiva', limit: 2, before: p1.rows[1].started } })).body;
+  assert.deepEqual(p2.rows.map((r) => r.type), ['razgovor']);
+  assert.equal((await http('POST', { body: { akcija: 'arhiva' } })).status, 401);
 });

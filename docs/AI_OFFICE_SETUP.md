@@ -107,3 +107,45 @@ Pravila koja provodi kod, a ne model:
 - agent ne može pisati u skrivene mape (npr. `.github`), ne spaja PR i ne piše u glavnu granu.
 
 Jutarnji pregled (Više → Pozadinski rad) pokreće se jednom dnevno. Točno u zadano vrijeme radi uz uključen pozadinski rad i ažuriranu funkciju `office.tick` iz `scripts/sql/office_tick.sql`.
+
+## Karta, tok rada i arhiva (4. 12. 2026.)
+
+Ured bilježi kako je posao tekao i pokazuje ga na tri mjesta. Ništa od toga ne mijenja kako agenti rade; sve se izvodi iz stvarnih zadataka, poruka i poziva.
+
+- **Karta → Tim**: shema odozgo prema dolje (ti → Orchestrator → agenti → sandbox). Broj na liniji je koliko su se puta dvoje obratili jedno drugome (danas ili zadnjih 7 dana), izveden iz poruka. Isprekidana žuta linija znači da posao tuda upravo teče. Dodir na agenta otvara njegov tok rada.
+- **Karta → Posao**: graf jednog zahtjeva. Svaki čvor je zadatak; linija je ovisnost, a isprekidana linija pitanje kolegi ili izvršenje koda. Dodir na čvor otvara što je agent dobio, kako je radio i što je vratio.
+- **Arhiva**: svi poslovi od prvog dana, složeni po danu, tjednu, vrsti posla ili projektu, s pretragom po tekstu zahtjeva, naslovima i rezultatima zadataka. Posao je jedan vlasnikov zahtjev ili jedno zakazano pokretanje, sa svime što je iz njega nastalo.
+
+### Trag rada
+
+Tablica `office.trace` čuva korake svakog zadatka redom: primljeni nalog, svaki poziv modelu (model, tokeni, trošak, trajanje), razmišljanje koje je model vratio, pozive alata s ulazom i početkom rezultata, obraćanje kolegi, pristigle odgovore i završni odgovor. Upis nikad ne zaustavlja posao: ako tablice nema, ured radi dalje, a tok rada pokazuje nalog, poruke i rezultat.
+
+Tablicu stvara `scripts/sql/office.sql` (ponovno pokretanje je sigurno). Samo za nju:
+
+```sql
+create table if not exists office.trace (
+  id bigint generated always as identity primary key,
+  task_id bigint not null references office.tasks(id),
+  turn_id uuid not null, agent_id text, call_id uuid, kind text not null,
+  title text not null default '', body text, meta jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now());
+create index if not exists trace_task_idx on office.trace (task_id, id);
+create index if not exists trace_turn_idx on office.trace (turn_id, id);
+create index if not exists tasks_created_idx on office.tasks (created_at);
+alter table office.trace enable row level security;
+revoke all on office.trace from public;
+grant select, insert, update, delete on office.trace to office_app;
+drop policy if exists office_app_all on office.trace;
+create policy office_app_all on office.trace for all to office_app using (true) with check (true);
+```
+
+### Orchestrator
+
+- **Sam prelazi u plan.** Poruka bez oznake agenta ide na raspodjelu. Orchestrator odmjerava trud: jednostavno riješi sam, pitanje iz jednog područja daje jednom agentu, odluku koja traži više pogleda dvojici ili trojici, a veći zadatak (više cjelina, koraci koji ovise jedan o drugome, izmjena koda u više koraka) pokreće kao plan, isto kao `/execute`. Tijekom pauze plan se ne pokreće.
+- **Nalog ima tri dijela**: cilj, očekivani rezultat i granice. Vrijedi za raspodjelu i za korake plana; dva agenta ne dobivaju isti posao.
+- **Jedna radna grana po zahtjevu.** Granu imenuje ured, ne agent: `ured/<riječi zahtjeva>-<oznaka zahtjeva>`. Prva grana upotrijebljena u zahtjevu vrijedi za sve njegove zadatke u tom repozitoriju, pa izmjene završe na istoj grani i u jednom pull requestu. Ako u zahtjevu još nema grane, a agent navede postojeću `ured/…`, nastavlja se na njoj (nastavak ranijeg posla).
+
+### API
+
+`POST /api/admin/office` s `akcija: "arhiva"` (`q`, `before`, `limit`) vraća popis poslova; `akcija: "tijek"` (`turn_id`, `agent` ili `task_id`) vraća zadatke, poruke, trag, pozive i izvršne sesije. Stanje ureda (`GET`) nosi i `flows`: tko se kome obraćao.
+
