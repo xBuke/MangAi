@@ -116,7 +116,11 @@ const PREVIEW_WAIT_MS = Number(process.env.OFFICE_PREVIEW_WAIT_MS) >= 0 && proce
 function previewText(list, ref) {
   if (!list.length) return 'Za „' + String(ref).slice(0, 80) + '” GitHub još nema zabilježenu gradnju (pregled nastaje minutu-dvije nakon otvaranja PR-a) ili token ne smije čitati statuse.';
   const hr = { success: 'USPJELO', failure: 'PALO', error: 'GREŠKA', pending: 'gradi se', in_progress: 'gradi se', queued: 'u redu', inactive: 'zamijenjeno novijim' };
-  return list.map((d) => '- ' + d.source + ': ' + (hr[d.state] || d.state) + (d.production ? ' (PRODUKCIJA)' : '') + (d.url ? ' · ' + d.url : '') + (d.note ? ' · ' + d.note.slice(0, 120) : '')).join('\n');
+  // poveznica na vercel.com je zapis gradnje (traži prijavu u Vercel), a ne stranica: agent ju je vlasniku davao kao „adresu pregleda”
+  const log = (u) => /^https:\/\/vercel\.com\//.test(String(u || ''));
+  const site = list.some((d) => d.url && !log(d.url) && !d.production);
+  return list.map((d) => '- ' + d.source + ': ' + (hr[d.state] || d.state) + (d.production ? ' (PRODUKCIJA)' : '') + (d.url ? ' · ' + (log(d.url) ? 'zapis gradnje: ' : 'adresa pregleda: ') + d.url : '') + (d.note ? ' · ' + d.note.slice(0, 120) : '')).join('\n')
+    + (site ? '' : '\nAdresa same stranice pregleda nije dostupna ovim alatom (token ne čita GitHub deployments). Vlasniku daj poveznicu na pull request: adresu pregleda vidi ondje ili u Vercelu. Zapis gradnje nemoj nazivati adresom pregleda.');
 }
 
 /** Izvršava odobrenu radnju. Vraća tekst za vlasnika; baca grešku ako nije uspjelo (zahtjev tada ostaje otvoren). */

@@ -162,7 +162,7 @@ Kad posao završi (svi zadaci gotovi, radio je barem jedan agent), radnik koji n
 - **sažetak posla** (što je traženo, što je zaključeno, što je ostalo otvoreno): to je pamćenje ureda o tom poslu;
 - **najviše dvije pouke**, samo ako je ocjena 4 ili manja.
 
-Sudac radi na razini `standard` (postavka `quality.tier`), bez alata. Trošak se knjiži kao poziv bez zadatka pod projektom **Kvaliteta** i ulazi u dnevni i mjesečni limit. Isti posao se ne ocjenjuje dvaput; ako ocjena ne uspije, redak ostaje bez ocjene i može se ponoviti iz prikaza posla („Ocijeni ponovno”). Ocjenjuju se poslovi završeni u zadnja 24 sata i nakon trenutka `quality.since`. Tijekom pauze sudac ne radi.
+Sudac radi na razini `standard` (postavka `quality.tier`), bez alata. Trošak se knjiži kao poziv bez zadatka pod projektom **Kvaliteta** i ulazi u dnevni i mjesečni limit. Isti posao se ne ocjenjuje dvaput; ako ocjena ne uspije, redak ostaje bez ocjene i može se ponoviti iz prikaza posla („Ocijeni ponovno”). Ocjenjuju se samo poslovi završeni nakon što je sudac proradio: taj trenutak (`quality.since`) ured zabilježi sam pri prvom pokretanju i pri svakom ponovnom uključivanju. Stariji poslovi se ne ocjenjuju sami (nema naknadnog troška ni vala pouka); pojedini stari posao možeš ocijeniti ručno iz prikaza posla. Tijekom pauze sudac ne radi.
 
 Sudac čita odgovore agenata, u kojima može biti teksta s weba ili iz pošte. Taj tekst je za njega materijal, ne uputa. Pouke su zato ograničene: jedan redak do 240 znakova, bez poveznica, adresa e-pošte i koda.
 

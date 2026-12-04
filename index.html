@@ -34,6 +34,7 @@
     <link rel="preload" href="/assets/v2/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/chat-widget.css">
     <link rel="stylesheet" href="/assets/v2/v2.css">
+    <link rel="stylesheet" href="/assets/v2/home-r.css">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -53,7 +54,6 @@
       "@id": "https://mangai.hr/#obrt",
       "name": "MangAI",
       "legalName": "MangAI, obrt za računalno programiranje i savjetovanje, vl. Marko Škorić",
-      "identifier": { "@type": "PropertyValue", "propertyID": "MBO", "value": "99415437" },
       "url": "https://mangai.hr/",
       "logo": "https://mangai.hr/favicon.svg?v=3",
       "image": "https://mangai.hr/assets/og.png",
@@ -98,7 +98,7 @@
       "name": "S kim radite?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "S tvrtkama, obrtima, udrugama i javnim naručiteljima. Budući da se svakom projektu posvećujemo do kraja, istodobno radimo na manjem broju projekata."
+        "text": "S tvrtkama, obrtima, udrugama, ustanovama i javnim naručiteljima."
       }
     },
     {
@@ -106,7 +106,7 @@
       "name": "Kako dolazim do ponude?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Svaki je projekt drugačiji, pa nakon uvodnog razgovora dobivate pisanu ponudu s opsegom, rokom i fiksnim iznosom. Sve je dogovoreno prije početka rada."
+        "text": "Nakon kratkog razgovora dobivate pisanu ponudu s opsegom, rokom i iznosom. Sve se dogovara prije početka rada."
       }
     },
     {
@@ -114,7 +114,7 @@
       "name": "Radite li AI automatizaciju i AI rješenja po mjeri za tvrtke u Hrvatskoj?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Da. Izrađujemo AI asistente koji odgovaraju iz vaših podataka, automatizacije koje povezuju web forme, e-poštu, tablice i CRM te integracije s postojećim sustavima putem API-ja. Krećemo od jednog procesa koji vam oduzima najviše vremena, a zatim proširujemo."
+        "text": "Da. Izrađujemo AI asistente koji odgovaraju iz vaših podataka, automatizacije koje povezuju web forme, e-poštu, tablice i CRM te integracije s postojećim sustavima putem API-ja. Je li neki proces prikladan za automatizaciju, utvrđuje se pregledom procesa."
       }
     },
     {
@@ -122,7 +122,7 @@
       "name": "Tko radi posao?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Mi u MangAI-ju, od prvog razgovora do predaje, bez posrednika. Programiramo u modernim web tehnologijama i koristimo AI alate da bismo radili brže, ali svaku liniju koda i svaki tekst provjeravamo prije predaje."
+        "text": "Mi u MangAI-ju, od prvog razgovora do predaje, bez posrednika. Koristimo AI alate da bismo radili brže, a svaki rezultat pregledavamo prije predaje."
       }
     },
     {
@@ -138,12 +138,21 @@
       "name": "Što ako mi nakon predaje nešto zatreba?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Možete ugovoriti mjesečno održavanje ili javiti kad nešto treba. Budući da dobivate izvorni kod i pristupe, niste vezani samo uz nas."
+        "text": "Održavanje je po dogovoru. Uz predaju dobivate upute i pristupne podatke, a za aplikacije po mjeri i izvorni kod s dokumentacijom."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Može li mi savjetnik reći cijenu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ne. Savjetnik je AI sustav i daje okvirne smjernice. Cijene, rokovi i opseg utvrđuju se pisanom ponudom nakon razgovora."
       }
     }
   ]
 }
     </script>
+</head>
 <body class="v2">
     <a class="skip-link" href="#main">Preskoči na sadržaj</a>
 
@@ -178,128 +187,173 @@
     </div>
     <div id="nav-menu-backdrop" aria-hidden="true"></div>
 
-    <main id="main">
-        <a class="banner" href="#javni-sektor"><span>Javni naručitelji: pošaljite poziv na dostavu ponude, odgovaramo u traženom roku <u>Više</u></span></a>
-
-        <section class="hero" aria-labelledby="hero-title">
+        <main id="main">
+        <section class="hero hero-r" aria-labelledby="hero-title">
             <div class="hero-canvas" data-grid>
                 <div class="grid-fallback" aria-hidden="true"></div>
-                <h1 class="hero-title px" id="hero-title" data-split="load"><span class="hero-row">Web, aplikacije</span> <span class="hero-row">i AI za vaš posao</span></h1>
-            </div>
-            <div class="wrap">
-                <div class="hero-info">
-                    <p>MangAI projektira i izrađuje web stranice, aplikacije i AI sustave po mjeri. Radite izravno s ljudima koji projekt vode i grade, od prvog razgovora do predaje i održavanja.</p>
-                    <a class="cell-link" href="#contact"><span class="tag">Pošalji upit</span><span class="arr" aria-hidden="true"><i></i><i></i></span></a>
-                    <a class="cell-link is-light" href="tel:+385923557476"><span class="tag">Nazovi 092 355 7476</span><span class="arr" aria-hidden="true"><i></i><i></i></span></a>
+                <div class="hero-copy" data-hole>
+                    <h1 class="hero-title px" id="hero-title">Vi poznajete svoje poslovanje. Mi znamo kako ga unaprijediti.</h1>
+                    <p class="hero-sub">Razvijamo web stranice, poslovne aplikacije i inteligentne sustave koji rješavaju konkretne probleme poslovanja.</p>
+                    <div class="hero-actions">
+                        <button type="button" class="btn" data-open-chat="1">Razgovarajte s AI savjetnikom <span class="arr" aria-hidden="true"><i></i><i></i></span></button>
+                        <a href="#usluge" class="btn btn-ghost">Istražite što možemo izgraditi</a>
+                    </div>
                 </div>
             </div>
-        </section>
-
-        <section class="tools frame" aria-labelledby="tools-title">
-            <h2 class="tools-label wrap" id="tools-title"><span class="inner" style="padding:0">Alati i tehnologije s kojima radimo</span></h2>
-            <div class="mq" data-marquee>
-                <div class="mq-track">
-                    <ul class="mq-list">
-                        <li>Claude</li><li>ChatGPT</li><li>Gemini</li><li>Next.js</li><li>React</li><li>Supabase</li><li>PostgreSQL</li><li>Python</li><li>n8n</li><li>WhatsApp</li><li>Google Workspace</li><li>Microsoft 365</li><li>WordPress</li><li>WooCommerce</li><li>Docker</li><li>Vercel</li>
+            <div class="advisor" id="savjetnik">
+                <div class="adv-head">
+                    <h2 class="adv-title">Opišite što Vas koči</h2>
+                    <p>Savjetnik postavlja potpitanja i predlaže moguće rješenje. Napišite vlastiti upit ili krenite od prijedloga.</p>
+                </div>
+                <div class="adv-body">
+                    <form class="adv-form" id="adv-form" action="/kontakt/" method="get">
+                        <label for="adv-input">Vaš upit savjetniku</label>
+                        <div class="adv-row">
+                            <input type="text" id="adv-input" name="upit" maxlength="1000" autocomplete="off" placeholder="Npr. ručno prepisujemo narudžbe iz e-pošte u tablicu">
+                            <button type="submit" class="btn">Pitajte savjetnika <span class="arr" aria-hidden="true"><i></i><i></i></span></button>
+                        </div>
+                    </form>
+                    <ul class="adv-chips" aria-label="Prijedlozi za početak razgovora">
+                            <li><button type="button" class="chip" data-open-chat="1" data-chat-question="Previše vremena trošimo na administraciju">Previše vremena trošimo na administraciju</button></li>
+                            <li><button type="button" class="chip" data-open-chat="1" data-chat-question="Želim automatizirati poslovanje">Želim automatizirati poslovanje</button></li>
+                            <li><button type="button" class="chip" data-open-chat="1" data-chat-question="Trebam aplikaciju za svoju tvrtku">Trebam aplikaciju za svoju tvrtku</button></li>
+                            <li><button type="button" class="chip" data-open-chat="1" data-chat-question="Možemo li povezati postojeće programe?">Možemo li povezati postojeće programe?</button></li>
+                            <li><button type="button" class="chip" data-open-chat="1" data-chat-question="Želim digitalizirati poslovne procese">Želim digitalizirati poslovne procese</button></li>
+                            <li><button type="button" class="chip" data-open-chat="1" data-chat-question="Kako možemo iskoristiti AI u svojoj djelatnosti?">Kako možemo iskoristiti AI u svojoj djelatnosti?</button></li>
                     </ul>
+                    <p class="adv-note">Savjetnik je AI. Predlaže moguća rješenja koja traže tehničku provjeru, a činjenice o MangAI-ju uzima iz javnog sadržaja ove stranice. Ne daje cijene ni rokove. Ne upisujte osobne podatke.</p>
                 </div>
             </div>
-            <div class="tools-gap"></div>
         </section>
 
         <section class="dark sec-dark frame" id="usluge" aria-labelledby="usluge-title">
             <div class="wrap">
                 <div class="sec-head">
                     <div>
-                        <h2 class="px h-l" id="usluge-title" data-split>Usluge koje<br>rade za vas</h2>
-                        <p class="lede">Od web stranice do aplikacije po mjeri. Svaki projekt ima jasan opseg i rok, dogovoren pisano prije početka.</p>
+                        <h2 class="px h-l" id="usluge-title">Što gradimo</h2>
+                        <p class="lede">Web stranice, aplikacije i AI sustavi po mjeri. Svaki projekt dobiva pisanu ponudu s opsegom, rokom i iznosom prije početka rada.</p>
                     </div>
                     <div class="sec-aside" style="display:flex;align-items:flex-end">
                         <a href="/usluge/" class="btn">Sve usluge <span class="arr" aria-hidden="true"><i></i><i></i></span></a>
                     </div>
                 </div>
-                <ul class="svc-grid" data-reveal>
-                    <li><a class="svc" href="/usluge/izrada-web-stranica/" style="--c:var(--mango)">
-                        <span class="svc-top"><span class="svc-ico" aria-hidden="true"></span><h3>Izrada web stranica i webshopa</h3></span>
-                        <span class="svc-art" data-art="web" data-c="#FFC93C"></span>
-                        <p>Brza, pregledna stranica koja radi na mobitelu i dovodi upite. Stranica tvrtke, apartmana ili ordinacije, WooCommerce webshop, landing za kampanju.</p>
-                        <span class="svc-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                <ul class="cap-grid">
+                    <li><a class="cap" href="/usluge/ai-automatizacija/">
+                        <h3>AI automatizacija poslovanja</h3>
+                        <p>Ponavljajuće poslove, poput prijenosa upita u tablicu ili CRM, podsjetnika i izvještaja, prepuštate sustavu. Osjetljive korake odobrava čovjek.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
                     </a></li>
-                    <li><a class="svc" href="/usluge/ai-chatbot/" style="--c:var(--sea)">
-                        <span class="svc-top"><span class="svc-ico" aria-hidden="true"></span><h3>AI chatbot i asistent</h3></span>
-                        <span class="svc-art" data-art="chat" data-c="#5DB4F0"></span>
-                        <p>Odgovara na česta pitanja, prima rezervacije i upite 0–24 te vam šalje sažetak. Na webu ili na WhatsAppu.</p>
-                        <span class="svc-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    <li><a class="cap" href="/usluge/aplikacije-po-mjeri/">
+                        <h3>Poslovne aplikacije</h3>
+                        <p>Web aplikacije i interni alati za točno Vaš način rada. Izvorni kod i dokumentacija predaju se naručitelju.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
                     </a></li>
-                    <li><a class="svc" href="/usluge/ai-automatizacija/" style="--c:var(--leaf)">
-                        <span class="svc-top"><span class="svc-ico" aria-hidden="true"></span><h3>AI automatizacija poslovanja</h3></span>
-                        <span class="svc-art" data-art="flow" data-c="#8FD16A"></span>
-                        <p>Ponavljajuće zadatke prepuštate sustavu: upiti iz forme ravno u tablicu ili CRM, podsjetnici, izvještaji i follow-up.</p>
-                        <span class="svc-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    <li><a class="cap" href="/usluge/ai-chatbot/">
+                        <h3>AI asistenti</h3>
+                        <p>Odgovaraju na česta pitanja iz podataka koje dostavite, prihvaćaju upite i predaju razgovor čovjeku kad nisu sigurni.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
                     </a></li>
-                    <li><a class="svc" href="/usluge/aplikacije-po-mjeri/" style="--c:var(--mandarin)">
-                        <span class="svc-top"><span class="svc-ico" aria-hidden="true"></span><h3>Aplikacije po mjeri</h3></span>
-                        <span class="svc-art" data-art="app" data-c="#F08A2C"></span>
-                        <p>Interni alati i web aplikacije za točno vaš način rada: evidencija narudžbi, nadzorna ploča, portal za klijente.</p>
-                        <span class="svc-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    <li><a class="cap" href="/usluge/ai-automatizacija/">
+                        <h3>Integracije postojećih sustava</h3>
+                        <p>Povezujemo e-poštu, tablice, kalendar i CRM putem njihovih API-ja, gdje ga sustav nudi.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
                     </a></li>
-                    <li><a class="svc" href="/usluge/#savjetovanje" style="--c:var(--mango)">
-                        <span class="svc-top"><span class="svc-ico" aria-hidden="true"></span><h3>Savjetovanje i edukacija</h3></span>
-                        <span class="svc-art" data-art="idea" data-c="#FFC93C"></span>
-                        <p>Gdje vam AI stvarno štedi vrijeme, a gdje nije vrijedan novca. Pregled procesa, plan uvođenja, radionica za zaposlenike.</p>
-                        <span class="svc-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    <li><a class="cap" href="/usluge/izrada-web-stranica/">
+                        <h3>Web stranice i webshopovi</h3>
+                        <p>Brze i pregledne stranice po mjeri za tvrtke, obrte, ustanove i udruge, prilagođene mobitelu i pretraživačima.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
                     </a></li>
-                    <li><a class="svc" href="/usluge/odrzavanje/" style="--c:var(--sea)">
-                        <span class="svc-top"><span class="svc-ico" aria-hidden="true"></span><h3>Održavanje i hosting</h3></span>
-                        <span class="svc-art" data-art="shield" data-c="#5DB4F0"></span>
-                        <p>Ažuriranja, sigurnosne kopije, hosting i manje izmjene, da stranica i sustavi rade i iduće godine.</p>
-                        <span class="svc-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    <li><a class="cap" href="/usluge/aplikacije-po-mjeri/">
+                        <h3>SaaS</h3>
+                        <p>Web aplikacije koje korisnici otvaraju u pregledniku, bez instalacije. Model i opseg uz dogovor.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    </a></li>
+                    <li><a class="cap" href="/javni-sektor/">
+                        <h3>Digitalna rješenja za javni sektor</h3>
+                        <p>Pristupačne stranice, e-usluge i digitalni obrasci za građane te AI asistent iz službenih dokumenata.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    </a></li>
+                    <li><a class="cap" href="/usluge/ai-automatizacija/">
+                        <h3>Upravljanje podacima i dokumentima</h3>
+                        <p>Evidencije, nadzorne ploče i izvlačenje podataka iz dokumenata, uz provjeru osjetljivih koraka.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    </a></li>
+                    <li><a class="cap" href="/javni-sektor/">
+                        <h3>Javna i jednostavna nabava</h3>
+                        <p>Odgovaramo na pozive za dostavu ponuda i postupke jednostavne nabave.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    </a></li>
+                    <li><a class="cap" href="/izjava-o-pristupacnosti/">
+                        <h3>Digitalna pristupačnost (WCAG 2.1 AA)</h3>
+                        <p>Stranice izrađene prema Zakonu o pristupačnosti mrežnih stranica, uz izjavu o pristupačnosti.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    </a></li>
+                    <li><a class="cap" href="/usluge/odrzavanje/">
+                        <h3>Održavanje i hosting</h3>
+                        <p>Ažuriranja, sigurnosne kopije, nadzor dostupnosti i manje izmjene, da sustavi rade i nakon predaje.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
+                    </a></li>
+                    <li><a class="cap" href="/usluge/#savjetovanje">
+                        <h3>Savjetovanje i edukacija o AI-ju</h3>
+                        <p>Pregled procesa i procjena gdje AI ima smisla, a gdje nema, uz radionice za zaposlenike.</p>
+                        <span class="cap-more">Više <span class="arr" aria-hidden="true"><i></i><i></i></span></span>
                     </a></li>
                 </ul>
             </div>
         </section>
 
-        <section class="dark sec-dark frame" id="primjeri" aria-labelledby="primjeri-title">
+        <section class="light frame" id="labs" aria-labelledby="labs-title">
             <div class="wrap">
-                <div class="sec-head is-center">
+                <div class="sec-head">
                     <div>
-                        <h2 class="px h-l" id="primjeri-title" data-split>Šest asistenata,<br>isprobajte odmah</h2>
-                        <p class="lede">Odgovarate kao klijent na WhatsAppu ili webu, a na ploči vlasnika gledate kako se upit sam upisuje, polje po polje.</p>
+                        <h2 class="px h-l" id="labs-title">MangAI Labs</h2>
+                        <p class="lede">Vlastiti proizvodi i prototipovi. Oznaka uz svaki pokazuje u kojoj su fazi.</p>
                     </div>
+                    <div class="sec-aside"></div>
                 </div>
-            </div>
-            <div class="demo-box">
-                <div class="demo-ctrl" aria-hidden="true">
-                    <div class="demo-ctrl-track"></div>
-                </div>
-                <div class="tunnel" data-tunnel aria-roledescription="vrtuljak" aria-label="Demo asistenti">
-                    <ul class="t-source" hidden>
-                        <li data-name="Beauty salon" style="--card-bg:#FFC93C"><a href="/demo/salon/"><span class="t-shot"><img src="/assets/v2/img/demo-salon.webp" alt="" width="880" height="376" loading="lazy" decoding="async"></span><span class="t-meta"><span><span class="t-sector">Beauty salon</span><span class="t-what">Rezervacija termina preko WhatsAppa, podsjetnici i česta pitanja.</span></span><span class="arr" aria-hidden="true"><i></i><i></i></span></span></a></li>
-                        <li data-name="Nekretnine" style="--card-bg:#BFE0F5"><a href="/demo/nekretnine/"><span class="t-shot"><img src="/assets/v2/img/demo-nekretnine.webp" alt="" width="880" height="376" loading="lazy" decoding="async"></span><span class="t-meta"><span><span class="t-sector">Nekretnine</span><span class="t-what">Kvalifikacija kupca, zakazivanje razgleda i predaja upita agentu.</span></span><span class="arr" aria-hidden="true"><i></i><i></i></span></span></a></li>
-                        <li data-name="Apartmani" style="--card-bg:#8FD16A"><a href="/demo/apartmani/"><span class="t-shot"><img src="/assets/v2/img/demo-apartmani.webp" alt="" width="880" height="376" loading="lazy" decoding="async"></span><span class="t-meta"><span><span class="t-sector">Apartmani i turizam</span><span class="t-what">Odgovori gostima na stranim jezicima, slobodni datumi i upute za dolazak.</span></span><span class="arr" aria-hidden="true"><i></i><i></i></span></span></a></li>
-                        <li data-name="Ordinacija" style="--card-bg:#FFD9B5"><a href="/demo/ordinacija/"><span class="t-shot"><img src="/assets/v2/img/demo-ordinacija.webp" alt="" width="880" height="376" loading="lazy" decoding="async"></span><span class="t-meta"><span><span class="t-sector">Ordinacija i klinika</span><span class="t-what">Zahtjevi za termin, upute za pripremu i upućivanje hitnih slučajeva.</span></span><span class="arr" aria-hidden="true"><i></i><i></i></span></span></a></li>
-                        <li data-name="Odvjetnik" style="--card-bg:#F08A2C"><a href="/demo/odvjetnik/"><span class="t-shot"><img src="/assets/v2/img/demo-odvjetnik.webp" alt="" width="880" height="376" loading="lazy" decoding="async"></span><span class="t-meta"><span><span class="t-sector">Odvjetnički ured</span><span class="t-what">Podaci o predmetu prije konzultacija, rokovi i zakazivanje.</span></span><span class="arr" aria-hidden="true"><i></i><i></i></span></span></a></li>
-                        <li data-name="Općina" style="--card-bg:#5DB4F0"><a href="/demo/opcina/"><span class="t-shot"><img src="/assets/v2/img/demo-opcina.webp" alt="" width="880" height="376" loading="lazy" decoding="async"></span><span class="t-meta"><span><span class="t-sector">Općina ili grad</span><span class="t-what">Odgovori građanima iz službenih dokumenata i komunalne prijave.</span></span><span class="arr" aria-hidden="true"><i></i><i></i></span></span></a></li>
-                        <li data-name="Vaša djelatnost" class="is-cta"><a href="#contact"><span class="t-shot"><span>?</span></span><span class="t-meta"><span><span class="t-sector">Vaša djelatnost?</span><span class="t-what">Opišite kako radite, pa zajedno vidimo kako bi asistent izgledao kod vas.</span></span><span class="arr" aria-hidden="true"><i></i><i></i></span></span></a></li>
-                    </ul>
-                    <noscript>
-                        <ul class="t-noscript">
-                            <li><a href="/demo/salon/">Beauty salon</a></li><li><a href="/demo/nekretnine/">Nekretnine</a></li><li><a href="/demo/apartmani/">Apartmani i turizam</a></li><li><a href="/demo/ordinacija/">Ordinacija i klinika</a></li><li><a href="/demo/odvjetnik/">Odvjetnički ured</a></li><li><a href="/demo/opcina/">Općina ili grad</a></li>
+                <ul class="labs-grid">
+                    <li class="lab">
+                        <p class="state is-live"><i aria-hidden="true"></i>Vlastiti proizvod · lansiran</p>
+                        <h3>Spiso</h3>
+                        <p>Aplikacija za odvjetničke urede: rokovi, spisi i naplata na jednom mjestu.</p>
+                        <a class="lab-link" href="https://spiso.mangai.hr/" target="_blank" rel="noopener">Otvori Spiso <span class="arr" aria-hidden="true"><i></i><i></i></span></a>
+                    </li>
+                    <li class="lab">
+                        <p class="state is-live"><i aria-hidden="true"></i>Vlastiti proizvod · na produkciji</p>
+                        <h3>Skener pristupačnosti</h3>
+                        <p>Besplatna automatska provjera pristupačnosti web stranice. Ne zamjenjuje stručni pregled.</p>
+                        <a class="lab-link" href="/pristupacnost/">Provjerite stranicu <span class="arr" aria-hidden="true"><i></i><i></i></span></a>
+                    </li>
+                    <li class="lab">
+                        <p class="state is-dev"><i aria-hidden="true"></i>U razvoju</p>
+                        <h3>Podrum</h3>
+                        <p>Proizvod je u razvoju i javno još nije dostupan.</p>
+                    </li>
+                    <li class="lab">
+                        <p class="state is-proto"><i aria-hidden="true"></i>Funkcionalni prototip</p>
+                        <h3>AI asistenti po djelatnostima</h3>
+                        <p>Ogledni asistenti s izmišljenim podacima, za isprobavanje koncepta: <a href="/demo/salon/">salon</a>, <a href="/demo/nekretnine/">nekretnine</a>, <a href="/demo/apartmani/">apartmani</a>, <a href="/demo/ordinacija/">ordinacija</a>, <a href="/demo/odvjetnik/">odvjetnički ured</a>, <a href="/demo/opcina/">općina</a>.</p>
+                        <a class="lab-link" href="/primjeri/">Svi primjeri <span class="arr" aria-hidden="true"><i></i><i></i></span></a>
+                    </li>
+                    <li class="lab">
+                        <p class="state is-proto"><i aria-hidden="true"></i>Funkcionalni prototip</p>
+                        <h3>MangAI savjetnik</h3>
+                        <p>Savjetnik s ove stranice. Odgovara iz javnih sadržaja i pomaže opisati projekt.</p>
+                        <button type="button" class="lab-link" data-open-chat="1">Razgovarajte sa savjetnikom <span class="arr" aria-hidden="true"><i></i><i></i></span></button>
+                    </li>
+                    <li class="lab lab-legend">
+                        <p class="lab-legend-title">Oznake stanja</p>
+                        <ul>
+                            <li><span class="state is-live"><i aria-hidden="true"></i>Vlastiti proizvod</span> u radu, dostupan korisnicima</li>
+                            <li><span class="state is-proto"><i aria-hidden="true"></i>Funkcionalni prototip</span> radi, ali nije isporučeno rješenje</li>
+                            <li><span class="state is-dev"><i aria-hidden="true"></i>U razvoju</span> još nije javno dostupno</li>
                         </ul>
-                    </noscript>
-                </div>
-                <div class="demo-foot">
-                    <span>Povucite ili koristite strelice. Demo prikazuje osnovni koncept, a prava verzija radi se prema vašim procesima.</span>
-                    <span class="demo-nav">
-                        <button type="button" data-tunnel-prev aria-label="Prethodni demo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3 5 8l5 5"/></svg></button>
-                        <button type="button" data-tunnel-next aria-label="Sljedeći demo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 3 5 5-5 5"/></svg></button>
-                    </span>
-                </div>
+                    </li>
+                </ul>
             </div>
-            <div style="height:clamp(56px,7vw,96px)"></div>
         </section>
 
-        <section class="dark sec-dark frame" id="javni-sektor" aria-labelledby="gov-title" style="padding-top:0">
+        <section class="dark sec-dark frame" id="javni-sektor" aria-labelledby="gov-title">
             <div class="wrap">
                 <div class="sec-head is-right">
                     <div class="gov-cpv">
@@ -314,17 +368,17 @@
                         </dl>
                     </div>
                     <div>
-                        <h2 class="px h-l" id="gov-title" data-split>Za javne<br>naručitelje</h2>
-                        <p class="lede">Posao predajemo tako da ga sutra može preuzeti revizija ili drugi izvođač. Javljamo se na pozive za dostavu ponuda i natječaje u EOJN RH.</p>
+                        <h2 class="px h-l" id="gov-title">Za javne<br>naručitelje</h2>
+                        <p class="lede">Odgovaramo na pozive za dostavu ponuda i postupke jednostavne nabave.</p>
                     </div>
                 </div>
-                <ul class="gov-grid" data-reveal>
-                    <li class="gcard" style="--c:var(--mango)"><span class="g-label">E-račun</span><p>Račune izdajemo kao e-račune, u skladu s propisima o elektroničkom izdavanju računa.</p><span class="g-foot">Elektroničko izdavanje</span></li>
-                    <li class="gcard" style="--c:var(--sea)"><span class="g-label">Izvorni kod<br>ostaje vama</span><p>Predajemo kod, dokumentaciju i pristupe, pa sustav može održavati i netko drugi.</p><span class="g-foot">Kod, dokumentacija, pristupi</span></li>
-                    <li class="gcard" style="--c:var(--leaf)"><span class="g-label">Pristupačnost</span><p>Web stranice radimo prema WCAG 2.1 AA i Zakonu o pristupačnosti mrežnih stranica, uz izjavu o pristupačnosti.</p><span class="g-foot">WCAG 2.1 AA</span></li>
-                    <li class="gcard" style="--c:var(--mandarin)"><span class="g-label">GDPR</span><p>Ugovor o obradi podataka i hosting u EU kad sustav obrađuje osobne podatke.</p><span class="g-foot">Hosting u EU</span></li>
-                    <li class="gcard" style="--c:var(--mango)"><span class="g-label">Na terenu<br>kad treba</span><p>Na sastanke i primopredaju dolazimo po dogovoru, bilo gdje u Hrvatskoj.</p><span class="g-foot">Cijela Hrvatska</span></li>
-                    <li class="gcard is-cta"><span class="g-label">Pošaljite<br>poziv</span><p>Pošaljite poziv na dostavu ponude na <a href="mailto:marko@mangai.hr">marko@mangai.hr</a>. Ponudu šaljemo u traženom roku, s jasnim opsegom, cijenom i predajom izvornog koda.</p><span class="g-foot"><a href="#contact" class="btn btn-dark" data-who="Javni naručitelj">Pošalji upit <span class="arr" aria-hidden="true"><i></i><i></i></span></a><a href="/javni-sektor/" class="btn btn-ghost">Sve za naručitelje</a></span></li>
+                <ul class="gov-grid">
+                    <li class="gcard" style="--c:var(--leaf)"><span class="g-label">Pristupačnost</span><p>Web stranice izrađujemo prema WCAG 2.1 AA i Zakonu o pristupačnosti mrežnih stranica, uz izjavu o pristupačnosti.</p><span class="g-foot">WCAG 2.1 AA</span></li>
+                    <li class="gcard" style="--c:var(--sea)"><span class="g-label">Izvorni kod<br>i dokumentacija</span><p>Za aplikacije po mjeri predajemo izvorni kod i dokumentaciju, pa sustav može održavati i netko drugi.</p><span class="g-foot">Predaja naručitelju</span></li>
+                    <li class="gcard" style="--c:var(--mango)"><span class="g-label">E-usluge<br>za građane</span><p>Digitalni obrasci i prijave te AI asistent koji odgovara iz službenih dokumenata.</p><span class="g-foot">Digitalna rješenja</span></li>
+                    <li class="gcard" style="--c:var(--mandarin)"><span class="g-label">Računi i<br>podaci</span><p>E-račun, ugovor o obradi osobnih podataka i uvjeti hostinga rješavaju se uz dogovor i ovise o konkretnom ugovoru.</p><span class="g-foot">Uz dogovor</span></li>
+                    <li class="gcard" style="--c:var(--mango)"><span class="g-label">Na terenu<br>kad treba</span><p>Većinu posla radimo na daljinu, a na sastanke uživo dolazimo po dogovoru.</p><span class="g-foot">Cijela Hrvatska</span></li>
+                    <li class="gcard is-cta"><span class="g-label">Pošaljite<br>poziv</span><p>Pošaljite poziv na dostavu ponude na <a href="mailto:marko@mangai.hr">marko@mangai.hr</a>.</p><span class="g-foot"><a href="#contact" class="btn btn-dark" data-who="Javni naručitelj">Pošalji upit <span class="arr" aria-hidden="true"><i></i><i></i></span></a><a href="/javni-sektor/" class="btn btn-ghost">Sve za naručitelje</a></span></li>
                 </ul>
             </div>
         </section>
@@ -333,13 +387,12 @@
             <div class="wrap">
                 <div class="about">
                     <div class="about-copy">
-                        <h2 class="px h-l" id="about-title" data-split>Izravno,<br>bez posrednika</h2>
+                        <h2 class="px h-l" id="about-title">Izravno,<br>bez posrednika</h2>
                         <p>Ne prolazite kroz prodajne predstavnike i lanac podizvođača. Razgovarate s ljudima koji rade posao i za njega odgovaraju.</p>
-                        <p>Programiramo u TypeScriptu, Reactu, Next.js-u, Pythonu i PostgreSQL-u, a AI alate koristimo da bismo radili brže. Svaku liniju koda i svaki tekst provjeravamo prije predaje.</p>
+                        <p>Programiramo u TypeScriptu, Reactu, Next.js-u, Pythonu i PostgreSQL-u, a AI alate koristimo da bismo radili brže. Svaki rezultat pregledavamo prije predaje.</p>
                         <a href="/o-nama/" class="btn btn-dark">Više o nama <span class="arr" aria-hidden="true"><i></i><i></i></span></a>
                     </div>
                     <div>
-                        <p class="status"><i aria-hidden="true"></i>Odgovaramo unutar 1–2 radna dana</p>
                         <div class="plate-wrap">
                             <aside class="plate" aria-label="Podaci o obrtu">
                                 <p class="plate-name">Mang<b>AI</b></p>
@@ -355,11 +408,11 @@
                         </div>
                     </div>
                 </div>
-                <ol class="steps" data-steps aria-label="Kako radimo">
-                    <li><span class="steps-bar" aria-hidden="true"></span><span class="step-n" aria-hidden="true" data-n="01"></span><h3>Razgovor</h3><p>Pola sata telefonom ili uživo. Opišete što vam treba, mi pitamo ono što nedostaje. Bez obveze.</p></li>
-                    <li><span class="steps-bar" aria-hidden="true"></span><span class="step-n" aria-hidden="true" data-n="02"></span><h3>Ponuda</h3><p>Pisana ponuda s opsegom, rokom i fiksnim iznosom. Sve je dogovoreno prije početka.</p></li>
-                    <li><span class="steps-bar" aria-hidden="true"></span><span class="step-n" aria-hidden="true" data-n="03"></span><h3>Izrada</h3><p>Radimo u kratkim koracima i redovito vam pokazujemo napredak, pa izmjene stižu na vrijeme.</p></li>
-                    <li><span class="steps-bar" aria-hidden="true"></span><span class="step-n" aria-hidden="true" data-n="04"></span><h3>Predaja i podrška</h3><p>Dobivate sustav, upute i pristupne podatke. Održavanje po dogovoru, mjesečno ili po potrebi.</p></li>
+                <ol class="steps steps-r" aria-label="Kako radimo">
+                    <li><span class="step-n" aria-hidden="true" data-n="01"></span><h3>Razgovor</h3><p>Kratak razgovor, telefonom ili uživo. Opišete što vam treba, mi pitamo ono što nedostaje. Bez obveze.</p></li>
+                    <li><span class="step-n" aria-hidden="true" data-n="02"></span><h3>Ponuda</h3><p>Pisana ponuda s opsegom, rokom i iznosom. Sve se dogovara prije početka.</p></li>
+                    <li><span class="step-n" aria-hidden="true" data-n="03"></span><h3>Izrada</h3><p>Radimo u kratkim koracima i redovito vam pokazujemo napredak, pa izmjene stižu na vrijeme.</p></li>
+                    <li><span class="step-n" aria-hidden="true" data-n="04"></span><h3>Predaja i podrška</h3><p>Dobivate sustav, upute i pristupne podatke. Održavanje po dogovoru.</p></li>
                 </ol>
             </div>
         </section>
@@ -368,30 +421,14 @@
             <div class="wrap">
                 <div class="sec-head is-center">
                     <div>
-                        <h2 class="px h-l" id="blog-title" data-split>Praktični vodiči<br>iz bloga</h2>
+                        <h2 class="px h-l" id="blog-title">Praktični vodiči<br>iz bloga</h2>
                     </div>
                 </div>
-                <ul class="news" data-reveal>
-                    <li><a href="/blog/pristupacnost-web-stranica-javni-sektor.html" style="--c:#5DB4F0;--c-d:#3E94D0">
-                        <span class="n-tag"><i aria-hidden="true"></i>Javni sektor</span>
-                        <h3>Pristupačnost web stranica u javnom sektoru: zakon, izjava i provjera</h3>
-                        <span class="folder" aria-hidden="true"><span class="f-back"></span><span class="f-paper"><b>Pristupačnost</b><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span></span><span class="f-front"></span></span>
-                    </a></li>
-                    <li><a href="/blog/nabava-web-stranice-jednostavna-nabava.html" style="--c:#8FD16A;--c-d:#6DB24A">
-                        <span class="n-tag"><i aria-hidden="true"></i>Javna nabava</span>
-                        <h3>Kako naručiti web stranicu kroz jednostavnu nabavu: novi pragovi 2026.</h3>
-                        <span class="folder" aria-hidden="true"><span class="f-back"></span><span class="f-paper"><b>Jednostavna nabava</b><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span></span><span class="f-front"></span></span>
-                    </a></li>
-                    <li><a href="/blog/ai-chatbot-za-web-stranicu.html" style="--c:#F08A2C;--c-d:#D06C14">
-                        <span class="n-tag"><i aria-hidden="true"></i>AI</span>
-                        <h3>AI chatbot za web stranicu: što radi, integracije i primjeri</h3>
-                        <span class="folder" aria-hidden="true"><span class="f-back"></span><span class="f-paper"><b>AI chatbot</b><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span></span><span class="f-front"></span></span>
-                    </a></li>
-                    <li><a href="/blog/automatizacija-poslovnih-procesa-primjeri.html" style="--c:#FFC93C;--c-d:#E8A91E">
-                        <span class="n-tag"><i aria-hidden="true"></i>Automatizacija</span>
-                        <h3>AI automatizacija poslovanja: 15 primjera i kako odabrati prvi</h3>
-                        <span class="folder" aria-hidden="true"><span class="f-back"></span><span class="f-paper"><b>15 primjera</b><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span></span><span class="f-front"></span></span>
-                    </a></li>
+                <ul class="news-r">
+                    <li><a href="/blog/pristupacnost-web-stranica-javni-sektor.html"><span class="n-tag"><i aria-hidden="true"></i>Javni sektor</span><h3>Pristupačnost web stranica u javnom sektoru: zakon, izjava i provjera</h3></a></li>
+                    <li><a href="/blog/nabava-web-stranice-jednostavna-nabava.html"><span class="n-tag"><i aria-hidden="true"></i>Javna nabava</span><h3>Kako naručiti web stranicu kroz jednostavnu nabavu: novi pragovi 2026.</h3></a></li>
+                    <li><a href="/blog/ai-chatbot-za-web-stranicu.html"><span class="n-tag"><i aria-hidden="true"></i>AI</span><h3>AI chatbot za web stranicu: što radi, integracije i primjeri</h3></a></li>
+                    <li><a href="/blog/automatizacija-poslovnih-procesa-primjeri.html"><span class="n-tag"><i aria-hidden="true"></i>Automatizacija</span><h3>AI automatizacija poslovanja: 15 primjera i kako odabrati prvi</h3></a></li>
                 </ul>
                 <div class="news-more"><a href="/blog/" class="btn btn-dashed">Svi članci</a></div>
             </div>
@@ -400,23 +437,23 @@
         <section class="light frame" id="pitanja" aria-labelledby="faq-title">
             <div class="wrap">
                 <div class="faq-wrap">
-                    <div><h2 class="px h-l" id="faq-title" data-split>Česta<br>pitanja</h2></div>
+                    <div><h2 class="px h-l" id="faq-title">Česta<br>pitanja</h2></div>
                     <div class="faq">
                         <details>
                             <summary>S kim radite?</summary>
-                            <p>S tvrtkama, obrtima, udrugama i javnim naručiteljima. Budući da se svakom projektu posvećujemo do kraja, istodobno radimo na manjem broju projekata.</p>
+                            <p>S tvrtkama, obrtima, udrugama, ustanovama i javnim naručiteljima.</p>
                         </details>
                         <details>
                             <summary>Kako dolazim do ponude?</summary>
-                            <p>Svaki je projekt drugačiji, pa nakon uvodnog razgovora dobivate pisanu ponudu s opsegom, rokom i fiksnim iznosom. Sve je dogovoreno prije početka rada.</p>
+                            <p>Nakon kratkog razgovora dobivate pisanu ponudu s opsegom, rokom i iznosom. Sve se dogovara prije početka rada.</p>
                         </details>
                         <details>
                             <summary>Radite li AI automatizaciju i AI rješenja po mjeri za tvrtke u Hrvatskoj?</summary>
-                            <p>Da. Izrađujemo AI asistente koji odgovaraju iz vaših podataka, automatizacije koje povezuju web forme, e-poštu, tablice i CRM te integracije s postojećim sustavima putem API-ja. Krećemo od jednog procesa koji vam oduzima najviše vremena, a zatim proširujemo.</p>
+                            <p>Da. Izrađujemo AI asistente koji odgovaraju iz vaših podataka, automatizacije koje povezuju web forme, e-poštu, tablice i CRM te integracije s postojećim sustavima putem API-ja. Je li neki proces prikladan za automatizaciju, utvrđuje se pregledom procesa.</p>
                         </details>
                         <details>
                             <summary>Tko radi posao?</summary>
-                            <p>Mi u MangAI-ju, od prvog razgovora do predaje, bez posrednika. Programiramo u modernim web tehnologijama i koristimo AI alate da bismo radili brže, ali svaku liniju koda i svaki tekst provjeravamo prije predaje.</p>
+                            <p>Mi u MangAI-ju, od prvog razgovora do predaje, bez posrednika. Koristimo AI alate da bismo radili brže, a svaki rezultat pregledavamo prije predaje.</p>
                         </details>
                         <details>
                             <summary>Gdje se nalazite i dolazite li na teren?</summary>
@@ -424,7 +461,11 @@
                         </details>
                         <details>
                             <summary>Što ako mi nakon predaje nešto zatreba?</summary>
-                            <p>Možete ugovoriti mjesečno održavanje ili javiti kad nešto treba. Budući da dobivate izvorni kod i pristupe, niste vezani samo uz nas.</p>
+                            <p>Održavanje je po dogovoru. Uz predaju dobivate upute i pristupne podatke, a za aplikacije po mjeri i izvorni kod s dokumentacijom.</p>
+                        </details>
+                        <details>
+                            <summary>Može li mi savjetnik reći cijenu?</summary>
+                            <p>Ne. Savjetnik je AI sustav i daje okvirne smjernice. Cijene, rokovi i opseg utvrđuju se pisanom ponudom nakon razgovora.</p>
                         </details>
                     </div>
                 </div>
@@ -435,14 +476,12 @@
             <div class="wrap">
                 <div class="sec-head">
                     <div>
-                        <h2 class="px h-l" id="contact-title" data-split>Javite se,<br>odgovaramo brzo</h2>
+                        <h2 class="px h-l" id="contact-title">Javite se</h2>
+                        <p class="lede">Napišite ukratko što trebate, nazovite nas ili otvorite razgovor sa savjetnikom.</p>
                     </div>
-                    <div class="sec-aside"></div>
-                </div>
-                <div class="ccards" data-reveal>
-                    <a class="ccard" href="#contact-form" style="--c:var(--mango)"><span class="arr" aria-hidden="true"><i></i><i></i></span><span class="c-art" data-art="mail" data-c="#0F1D1B"></span><h3>Pošaljite upit</h3><p>Napišite ukratko što trebate. Odgovaramo unutar jednog do dva radna dana.</p></a>
-                    <a class="ccard" href="tel:+385923557476" style="--c:#BFE0F5"><span class="arr" aria-hidden="true"><i></i><i></i></span><span class="c-art" data-art="phone" data-c="#0F1D1B"></span><h3>Nazovite 092 355 7476</h3><p>Pola sata razgovora je dovoljno da vidimo što vam treba. Bez obveze.</p></a>
-                    <button type="button" class="ccard" style="--c:var(--leaf)" data-open-chat="1" data-chat-flow="ai_savjetnik"><span class="arr" aria-hidden="true"><i></i><i></i></span><span class="c-art" data-art="bubble" data-c="#0F1D1B"></span><h3>Pokrenite savjetnika</h3><p>Niste sigurni što vam treba? Savjetnik vam u dva pitanja pomogne opisati upit.</p></button>
+                    <div class="sec-aside" style="display:flex;align-items:flex-end">
+                        <button type="button" class="btn" data-open-chat="1">Razgovarajte s AI savjetnikom <span class="arr" aria-hidden="true"><i></i><i></i></span></button>
+                    </div>
                 </div>
                 <div class="contact">
                     <div>
@@ -487,7 +526,7 @@
                         </form>
                         <div id="contact-success" class="sent" role="status" aria-live="polite" hidden>
                             <h3>Upit je poslan</h3>
-                            <p>Hvala. Javit ćemo vam se unutar jednog do dva radna dana.</p>
+                            <p>Hvala. Javit ćemo vam se.</p>
                         </div>
                     </div>
                 </div>
@@ -498,9 +537,10 @@
     <footer class="site-foot">
         <div class="foot-blocks" data-foot-blocks aria-hidden="true"></div>
         <div class="footer">
-            <div class="foot-main">
-                <div class="mascot" data-mascot>
-                    <a class="bubble" href="#contact">Javite<br>se!</a>
+            <div class="foot-main foot-main-r">
+                <div class="foot-cta">
+                    <p class="foot-cta-title">Imate problem koji treba riješiti?</p>
+                    <button type="button" class="btn btn-dark" data-open-chat="1">Razgovarajte s AI savjetnikom <span class="arr" aria-hidden="true"><i></i><i></i></span></button>
                 </div>
                 <div class="foot-cols">
                     <div>
@@ -542,7 +582,7 @@
             </div>
             <div class="foot-bottom">
                 <p class="foot-word" aria-hidden="true">MangAI</p>
-                <p class="foot-legal">MangAI, obrt za računalno programiranje i savjetovanje, vl. Marko Škorić · Vukovarska 5, 20340 Ploče · MBO: 99415437<br>&copy; <span id="year">2026</span> MangAI</p>
+                <p class="foot-legal">MangAI, obrt za računalno programiranje i savjetovanje, vl. Marko Škorić · Vukovarska 5, 20340 Ploče<br>&copy; <span id="year">2026</span> MangAI</p>
             </div>
         </div>
     </footer>
@@ -555,7 +595,7 @@
 
         // Stari linkovi (npr. s bloga): #services, #approach, #difference -> nove sekcije
         (function () {
-            var map = {services:'usluge',approach:'kako',difference:'kako',industries:'primjeri'};
+            var map = {services:'usluge',approach:'kako',difference:'kako',industries:'labs'};
             var h = window.location.hash.slice(1);
             if (map[h]) {
                 var el = document.getElementById(map[h]);
@@ -592,6 +632,20 @@
                     submitBtn.firstChild.textContent = 'Šaljem… ';
                 });
             }
+        })();
+
+        // Savjetnik u heroju: upit iz polja ide izravno savjetniku; bez JS-a forma vodi na /kontakt/
+        (function () {
+            var form = document.getElementById('adv-form');
+            var input = document.getElementById('adv-input');
+            if (!form || !input) return;
+            form.addEventListener('submit', function (e) {
+                if (!window.MangAIChat) return;
+                e.preventDefault();
+                var q = input.value.trim();
+                if (q) window.MangAIChat.ask(q); else window.MangAIChat.open();
+                input.value = '';
+            });
         })();
     </script>
     <script src="/consent.js"></script>

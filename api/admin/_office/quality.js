@@ -35,7 +35,8 @@ function parseJson(text) {
 }
 
 // Posao je spreman za ocjenu kad su svi njegovi zadaci završeni, kad ga je radio barem jedan agent (ne samo raspodjela),
-// kad je završio u zadnja 24 sata (i nakon uključivanja suca) i kad ga sudac još nije ocijenio.
+// kad je završio nakon što je sudac proradio (i u zadnja 24 sata) i kad ga sudac još nije ocijenio.
+// Poslovi završeni prije toga se ne ocjenjuju sami: nema naknadnog troška ni vala pouka iz starih poslova.
 const READY = `select t.turn_id, max(coalesce(t.finished_at, t.updated_at)) done_at from tasks t group by t.turn_id
   having bool_and(t.status in ('COMPLETED', 'FAILED', 'CANCELLED', 'BLOCKED')) and bool_or(t.kind <> 'route')
      and max(coalesce(t.finished_at, t.updated_at)) > greatest(now() - interval '24 hours', coalesce(($1->>'since')::timestamptz, '-infinity'))
@@ -45,6 +46,12 @@ const READY = `select t.turn_id, max(coalesce(t.finished_at, t.updated_at)) done
 async function pending(b) {
   const p = prefs(b);
   if (!p.judge || (b && b.paused === true)) return 0;
+  if (!p.since) {
+    // sudac je uključen, ali još nije zabilježeno otkad radi: zabilježi sada (jednom) i kreni od poslova koji završe nakon toga
+    await db.q(`with u as (insert into settings (key, value) values ('quality', jsonb_build_object('since', now()))
+        on conflict (key) do update set value = settings.value || excluded.value, updated_at = now() where not (settings.value ? 'since') returning 1) select to_jsonb(count(*)) from u`).catch(() => null);
+    return 0;
+  }
   return db.q(`select to_jsonb(count(*)) from (${READY}) x`, { since: p.since }).then(Number).catch(() => 0);
 }
 
@@ -152,7 +159,7 @@ async function judge(turn, env, b) {
 /** Ocjenjuje idući posao koji čeka (poziva ga radnik kad nema zadataka). Vraća null ako nema što ocijeniti. */
 async function next(env, b) {
   const p = prefs(b);
-  if (!p.judge || b.paused === true) return null;
+  if (!p.judge || b.paused === true || !p.since) return null;
   const turn = await db.q(`select to_jsonb((select turn_id from (${READY}) x order by done_at limit 1))`, { since: p.since }).catch(() => null);
   return turn ? judge(turn, env, b) : null;
 }

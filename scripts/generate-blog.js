@@ -332,7 +332,7 @@ function footer(t, otherLangUrl, scripts = '') {
             </div>
             <div class="foot-bottom">
                 <p class="foot-word" aria-hidden="true">MangAI</p>
-                <p class="foot-legal">MangAI, obrt za računalno programiranje i savjetovanje, vl. Marko Škorić · Vukovarska 5, 20340 Ploče${t.country} · MBO: 99415437<br>&copy; <span id="year">${new Date().getFullYear()}</span> ${BRAND}</p>
+                <p class="foot-legal">MangAI, obrt za računalno programiranje i savjetovanje, vl. Marko Škorić · Vukovarska 5, 20340 Ploče${t.country}<br>&copy; <span id="year">${new Date().getFullYear()}</span> ${BRAND}</p>
             </div>
         </div>
     </footer>
