@@ -406,7 +406,7 @@ const RULES = [
 function execNote(b) {
   const who = b.agents.filter((a) => a.enabled && exec.available(b, a.id).ok).map((a) => a.id);
   return who.length ? ' Razvojni zadatak (izmjena koda, testovi, build) je TOČNO JEDAN korak za agenta ' + who.join(' ili ') + ': on ga alatom pokreni_izvrsenje predaje izvršnom agentu koji sam čita kod na traženoj grani, mijenja ga, pokreće provjere i sam stvara zahtjev za pull request. Zato ga NE dijeli na zasebne korake „pročitaj kod”, „napiši test” i „pripremi PR”, i ne dodaji korake drugim agentima ako ih vlasnik nije tražio. U opis koraka doslovno prenesi repozitorij, granu, datoteke i naredbu za provjeru iz vlasnikova zahtjeva. Pokretanje izvršenja ne traži vlasnikovo odobrenje (odobreno je unutar stropa budžeta).'
-    + ' Iznimka je veći razvojni projekt od više cjelina (npr. redizajn stranice, nova funkcija i njezini testovi): njega podijeli na dva do četiri uzastopna koraka za agenta ' + who.join(' ili ') + ', svaki jedna zaokružena cjelina koja se može provjeriti i svaki ovisi o prethodnom. U opis SVAKOG takvog koraka upiši isti naziv radne grane koji počinje s „ured/” (npr. ured/naziv-projekta) i uputu da ga agent preda alatu kao „radna_grana”: tako se izmjene nadovezuju na istoj grani i ostaje jedan pull request s jednim pregledom. Sadržaj i odluke koje razvoj treba (pozicioniranje, tekstovi, pravila ponašanja, redoslijed prioriteta) neka drugi agenti pripreme u ranijim koracima o kojima razvojni koraci ovise.'
+    + ' Iznimka je veći razvojni projekt od više cjelina (npr. redizajn stranice, nova funkcija i njezini testovi): njega podijeli na dva do četiri uzastopna koraka za agenta ' + who.join(' ili ') + ', svaki jedna zaokružena cjelina koja se može provjeriti i svaki ovisi o prethodnom. U opis SVAKOG takvog koraka upiši isti naziv radne grane koji počinje s „ured/” (npr. ured/naziv-projekta) i uputu da ga agent preda alatu kao „radna_grana”: tako se izmjene nadovezuju na istoj grani i ostaje jedan pull request s jednim pregledom. Sadržaj i odluke koje razvoj treba (pozicioniranje, tekstovi, pravila ponašanja, redoslijed prioriteta) neka drugi agenti pripreme u ranijim koracima o kojima razvojni koraci ovise, a u opis razvojnog koraka upiši da agent pri pokretanju izvršenja uključi „izvorni_zahtjev” i „prilozi_kolega”: izvršni agent tada vlasnikov zahtjev i radove kolega dobiva doslovno, a ne prepričane.'
     : ' Terminal i testovi trenutačno nisu dostupni nijednom agentu.';
 }
 
@@ -569,6 +569,21 @@ async function facts(b) {
 }
 
 // vlastiti raniji prilog (npr. mišljenje iz prvog kruga rasprave) označen je kao „Ti”, da agent u reviziji ne raspravlja sam sa sobom u trećem licu
+/** Koliko krugova dorade orchestrator smije sam pokrenuti nakon što rezultat plana usporedi sa zahtjevom. */
+const reworkRounds = (st) => (st.important ? 2 : 1);
+
+/**
+ * Dodatak uputi za objedinjavanje plana. Bez njega je izvještaj prepričavao korake („sve je završeno”), a nitko nije
+ * usporedio rezultat sa zahtjevom: neispunjene cjeline otkrio bi tek vlasnik.
+ */
+function acceptance(b, st) {
+  const can = b.paused !== true && (st.round || 0) < reworkRounds(st);
+  return '\n(5) „Provjera prema zahtjevu”: prođi vlasnikov zahtjev cjelinu po cjelinu (njegove naslove ili nabrojane zahtjeve) i za svaku u jednom retku napiši je li ispunjena, djelomično ispunjena ili nije, s dokazom (datoteka na grani, zapis izvršenja, stanje pregleda). Ne oslanjaj se samo na sažetke kolega: ono što je vlasniku najvažnije provjeri sam alatima koje imaš (npr. repo_procitaj na radnoj grani, repo_pregled). Posao nije gotov zato što su koraci završili, nego kad rezultat odgovara zahtjevu.'
+    + (can
+      ? '\nAko nešto bitno nije ispunjeno, a agenti ureda to mogu napraviti svojim alatima, NE ostavljaj to vlasniku kao sljedeći korak: na sam kraj odgovora dodaj redak koji počinje s „DORADA:” i iza njega JSON objekt {"koraci": [{"oznaka": "d1", "agent": "engineering", "naslov": "kratak naslov", "opis": "što točno nedostaje u odnosu na zahtjev, gdje, i po čemu se vidi da je gotovo", "ovisi_o": []}]} s najviše četiri koraka. Ured ih pokreće odmah, a nakon njih ponovno traži tvoj izvještaj; vlasniku u tekstu samo reci da je dorada pokrenuta i što obuhvaća. Svaki korak dobiva tvoj izvještaj i radove kolega. Razvojni koraci su uzastopni (svaki ovisi o prethodnom) i u opisu nose isti naziv radne grane kao dosadašnja izvršenja (predaje se kao „radna_grana”) te uputu da se uključe „izvorni_zahtjev” i „prilozi_kolega”. Doradu ne traži za ono što čeka vlasnikovu odluku, ključ, pristup ili trošak: to navedi pod točkom (3).'
+      : '\nNovu doradu više ne možeš pokrenuti' + ((st.round || 0) ? ' (ovo je izvještaj nakon dorade)' : '') + ': što je ostalo neispunjeno navedi jasno, zajedno s onim što je potrebno da se dovrši.');
+}
+
 const depsText = (b, deps, self) => deps.filter((d) => d.result).map((d) => '## ' + (self && d.agent_id === self ? 'Ti (' + who(b, d.agent_id) + '), tvoj raniji prilog' : who(b, d.agent_id)) + ' — ' + d.title + '\n' + d.result).join('\n\n');
 
 async function instruction(b, c, hist, fx) {
@@ -600,7 +615,8 @@ async function instruction(b, c, hist, fx) {
     case 'synthesis':
       parts.push('# Zadatak: objedini rezultate u jedan odgovor vlasniku\nAko neki rezultat sadrži „Zapis izvršenja”, to je zapis koji je ured sam izveo iz izvršne sesije: usporedi tvrdnje kolege s tim zapisom (naredbe i njihov ishod, predane datoteke, upozorenja), kao izvršeno navedi samo ono što zapis potvrđuje, istakni svaku razliku i navedi potrošnju izvršenja.\nNa temelju rezultata kolega ispod napiši: (1) „TL;DR:” sa zaključkom u dvije-tri rečenice, (2) konkretne aktivnosti poredane po redoslijedu, svaka s nositeljem, (3) što traži vlasnikovu odluku ili odobrenje, (4) otvorena neslaganja i blokade — ' +
         (st.debate ? 'ako se kolege nisu usuglasili, nemoj izmišljati konsenzus nego prijavi blokadu i reci koja informacija ili odluka bi je razriješila' : 'ako ih ima') +
-        '. Ne dodaji tvrdnje kojih nema u rezultatima ili bazi znanja. Ako je neki kolega izostao ili nije uspio, reci to.\n\n# Zahtjev vlasnika\n' + body + '\n\n# Rezultati kolega\n' + (depsText(b, c.deps, t.agent_id) || '(nijedan kolega nije dostavio rezultat)'));
+        '. Ne dodaji tvrdnje kojih nema u rezultatima ili bazi znanja. Ako je neki kolega izostao ili nije uspio, reci to.' + (st.plan ? acceptance(b, st) : '') +
+        '\n\n# Zahtjev vlasnika\n' + body + '\n\n# Rezultati kolega\n' + (depsText(b, c.deps, t.agent_id) || '(nijedan kolega nije dostavio rezultat)'));
       break;
     case 'answer':
       parts.push('# Zadatak: ' + ({ pitanje: 'odgovori na pitanje kolege', revizija: 'stručno pregledaj rad kolege i navedi konkretne primjedbe', osporavanje: 'kolega osporava tvoj ili zajednički zaključak — odgovori argumentima, priznaj ako je u pravu' })[st.relation] + '\nObraća ti se ' + who(b, st.from) + '. Odgovori njemu, sažeto i konkretno.\n\n# Poruka kolege\n' + body);
@@ -877,10 +893,40 @@ async function finalize(x) {
       deps: s.deps.filter((d) => keys.indexOf(d) !== -1 && keys.indexOf(d) < i), state: { origin: 'plan', important: false } }));
     // plan s jednim korakom nema što objedinjavati: odgovor tog agenta (uz zapis izvršenja) već je rezultat, pa se ne plaća još jedan poziv koji ga prepričava
     if (steps.length > 1) follow.push(task(b, { key: '__syn', agent: 'orchestrator', kind: 'synthesis', title: 'Rezultat: ' + t.description, description: t.description, project: t.project,
-      priority: 2, deps: keys, state: { origin: 'user', important: st.important } }));
+      priority: 2, deps: keys, state: { origin: 'user', important: st.important, plan: true } }));
     say('plan', (j.sazetak ? short(j.sazetak, 600) + '\n' : '') + steps.map((s, i) => (i + 1) + '. ' + who(b, s.agent) + ': ' + short(s.title, 200) +
       (follow[i].deps.length ? ' (nakon: ' + follow[i].deps.join(', ') + ')' : '')).join('\n'));
     return done(Object.assign({}, common, { status: 'COMPLETED', result: j.sazetak || 'Plan od ' + steps.length + ' koraka', followups: follow, messages }));
+  }
+
+  if (t.kind === 'synthesis' && st.plan) {
+    // orchestrator je rezultat usporedio sa zahtjevom i traži doradu: koraci kreću odmah, a nakon njih stiže novi izvještaj
+    const m = /(?:^|\n)[ \t>*_]*DORADA:[ \t*_]*(\{[\s\S]*\})[\s`]*$/.exec(text);
+    const j = m ? extractJson(m[1]) : null; const steps = [];
+    if (j && b.paused !== true && (st.round || 0) < reworkRounds(st)) ((j.koraci) || []).forEach((s, i) => {
+      if (s && valid(s.agent) && (s.opis || s.naslov) && steps.length < Math.min(4, room - 1)) {
+        steps.push({ key: String(s.oznaka || 'd' + (i + 1)), agent: s.agent, title: s.naslov || s.opis, opis: String(s.opis || s.naslov), deps: Array.isArray(s.ovisi_o) ? s.ovisi_o.map(String) : [] });
+      }
+    });
+    if (m) {
+      const shown = text.slice(0, m.index).trim();
+      if (!steps.length) {
+        say('result', shown + cut);
+        return done(Object.assign({}, common, { status: 'COMPLETED', result: shown + cut,
+          messages: messages.concat([x.sys('Orchestrator je tražio doradu, ali je ured nije pokrenuo (' + (b.paused === true ? 'ured je pauziran' : (st.round || 0) >= reworkRounds(st) ? 'krug dorade je već iskorišten' : room <= 1 ? 'dosegnut je najveći broj zadataka u jednom zahtjevu' : 'koraci nisu stigli u očekivanom obliku') + '). Što je ostalo piše u izvještaju iznad.')]) }));
+      }
+      const keys = steps.map((s) => s.key);
+      // radovi kolega (ne i zapisi izvršenja) idu dalje uz izvještaj, da ih razvojni korak može priložiti izvršnom agentu
+      const earlier = ((x.c && x.c.deps) || []).filter((d) => d.result && d.kind !== 'exec' && d.agent_id !== 'engineering').map((d) => d.id).slice(0, 6);
+      const follow = steps.map((s, i) => task(b, { key: s.key, agent: s.agent, kind: 'subtask', title: s.title, project: t.project,
+        description: s.opis + '\n\n(Dorada nakon orchestratorove provjere rezultata; njegov izvještaj je među rezultatima o kojima ovisiš. Zahtjev vlasnika: ' + t.description + ')',
+        deps: s.deps.filter((d) => keys.indexOf(d) !== -1 && keys.indexOf(d) < i), dep_ids: [t.id].concat(earlier), state: { origin: 'plan', important: false } }));
+      follow.push(task(b, { key: '__syn', agent: 'orchestrator', kind: 'synthesis', title: 'Rezultat nakon dorade: ' + t.description, description: t.description, project: t.project,
+        priority: 2, deps: keys, dep_ids: [t.id], state: { origin: 'user', important: st.important, plan: true, round: (st.round || 0) + 1 } }));
+      say('result', shown + cut);
+      say('plan', 'Dorada (' + steps.length + (steps.length === 1 ? ' korak' : ' koraka') + '), nakon nje stiže novi izvještaj:\n' + steps.map((s, i) => (i + 1) + '. ' + who(b, s.agent) + ': ' + short(s.title, 200)).join('\n'));
+      return done(Object.assign({}, common, { status: 'COMPLETED', result: shown + cut, followups: follow, messages }));
+    }
   }
 
   say(MSG_KIND[t.kind] || 'chat', text + cut, t.kind === 'answer' && st.from ? { to: [st.from] } : {});

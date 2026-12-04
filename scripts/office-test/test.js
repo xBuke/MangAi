@@ -1302,6 +1302,73 @@ test('samostalni PR (postavka vlasnika): provjerena izmjena postaje PR bez odobr
   assert.equal(mock.gh.filter((x) => x.path.endsWith('/pulls')).length, 1);
 });
 
+test('/execute: orchestrator rezultat uspoređuje sa zahtjevom i sam pokreće jedan krug dorade; nakon dorade novi izvještaj, bez trećeg kruga', async () => {
+  reset();
+  let syn = 0; const seen = { syn: [], rework: '' };
+  mock.model = (body) => {
+    const a = agentOf(body); const u = lastUser(body);
+    if (/Podijeli ga na najviše šest koraka/.test(u)) return text('{"sazetak": "Tekst pa kod.", "koraci": [{"oznaka": "k1", "agent": "marketing", "naslov": "Tekst", "opis": "Napiši tekst", "ovisi_o": []}, {"oznaka": "k2", "agent": "engineering", "naslov": "Kod", "opis": "Ugradi tekst", "ovisi_o": ["k1"]}]}');
+    if (a === 'orchestrator') {
+      seen.syn.push(u); syn++;
+      if (syn === 1) return text('TL;DR: napravljeno je pola.\n\nProvjera prema zahtjevu: engleska verzija nije napravljena.\n\nDORADA: {"koraci": [{"oznaka": "d1", "agent": "engineering", "naslov": "Engleska verzija", "opis": "Dodaj englesku verziju", "ovisi_o": []}]}');
+      return text('TL;DR: sada je sve ispunjeno.\n\nDORADA: {"koraci": [{"oznaka": "d1", "agent": "engineering", "naslov": "Još nešto", "opis": "Još", "ovisi_o": []}]}');
+    }
+    if (/Dorada nakon orchestratorove provjere/.test(u)) { seen.rework = u; return text('ENGLESKA-GOTOVA'); }
+    return text(a === 'marketing' ? 'TEKST-MARKETINGA' : 'KOD-UGRAĐEN');
+  };
+  await send('/execute napravi stranicu na hrvatskom i engleskom');
+  await drain();
+  const t = await rows('select id, kind, status, agent_id, depends_on, state from office.tasks order by id');
+  assert.deepEqual(t.map((x) => x.kind + ':' + x.status), ['plan:COMPLETED', 'subtask:COMPLETED', 'subtask:COMPLETED', 'synthesis:COMPLETED', 'subtask:COMPLETED', 'synthesis:COMPLETED']);
+  assert.match(seen.syn[0], /Provjera prema zahtjevu[\s\S]*DORADA:/, 'prvi izvještaj dobiva uputu da rezultat usporedi sa zahtjevom i smije tražiti doradu');
+  assert.deepEqual(t[4].depends_on, [t[3].id, t[1].id], 'korak dorade ovisi o izvještaju i o radu kolege (bez engineeringovih zapisa)');
+  assert.match(seen.rework, /napravljeno je pola[\s\S]*TEKST-MARKETINGA|TEKST-MARKETINGA[\s\S]*napravljeno je pola/, 'korak dorade vidi izvještaj i rad kolege');
+  assert.deepEqual(t[5].depends_on, [t[4].id, t[3].id]);
+  assert.equal(t[5].state.round, 1);
+  assert.match(seen.syn[1], /Novu doradu više ne možeš pokrenuti \(ovo je izvještaj nakon dorade\)/);
+  assert.match(seen.syn[1], /ENGLESKA-GOTOVA/); assert.match(seen.syn[1], /napravljeno je pola/, 'drugi izvještaj vidi i svoj prvi');
+  const m = await rows("select author, kind, content from office.messages where author in ('orchestrator', 'system') and kind in ('result', 'plan', 'notice') order by id");
+  const results = m.filter((x) => x.kind === 'result');
+  assert.equal(results.length, 2);
+  results.forEach((x) => assert.doesNotMatch(x.content, /DORADA:|"koraci"/, 'vlasnik ne vidi JSON dorade'));
+  assert.ok(m.some((x) => x.kind === 'plan' && /Dorada \(1 korak\)[\s\S]*Engineering: Engleska verzija/.test(x.content)));
+  assert.ok(m.some((x) => x.author === 'system' && /krug dorade je već iskorišten/.test(x.content)), 'drugi zahtjev za doradu se ne pokreće i to se kaže');
+});
+
+test('izvršenje: na zahtjev agenta izvršni agent doslovno dobiva vlasnikov zahtjev i radove kolega; dio s osobnim podatkom se ne šalje', async () => {
+  reset(); await allowExec();
+  const plan = '{"sazetak": "Tekst pa kod.", "koraci": [{"oznaka": "k1", "agent": "marketing", "naslov": "Tekst", "opis": "Napiši tekst", "ovisi_o": []}, {"oznaka": "k2", "agent": "engineering", "naslov": "Kod", "opis": "Ugradi tekst", "ovisi_o": ["k1"]}]}';
+  const model = (flags, marketing) => (body) => {
+    const a = agentOf(body); const u = lastUser(body);
+    if (/Podijeli ga na najviše šest koraka/.test(u)) { assert.match(u, /uključi „izvorni_zahtjev” i „prilozi_kolega”/); return text(plan); }
+    if (a === 'marketing') return text(marketing);
+    if (a === 'engineering' && !/tool_result/.test(u)) return tool('pokreni_izvrsenje', Object.assign({ repo: 'test/web', zadatak: 'Ugradi tekst kolege u index.html i provjeri naredbom node --test.', naslov: 'Tekst' }, flags), 'tu_x');
+    return text('TL;DR: gotovo.');
+  };
+  const start = async () => { for (let i = 0; i < 8 && !ma.sessions.length; i++) await step(); return ma.sessions[0].create.initial_events[0].content[0].text; };
+
+  mock.model = model({ izvorni_zahtjev: true, prilozi_kolega: true }, 'NASLOV-ZA-STRANICU: Vi poznajete svoje poslovanje.');
+  await send('/execute napravi stranicu točno po ovoj SPECIFIKACIJI-VLASNIKA');
+  let brief = await start();
+  assert.match(brief, /# Zadatak\nUgradi tekst kolege[\s\S]*# Kontekst uz zadatak[\s\S]*## Izvorni zahtjev vlasnika \(doslovno\)\n\/execute napravi stranicu točno po ovoj SPECIFIKACIJI-VLASNIKA[\s\S]*## Rezultat koraka — Marketing: Tekst\nNASLOV-ZA-STRANICU[\s\S]*# Okruženje/);
+  assert.match((await rows("select content from office.messages where kind = 'exec' and content like '%pokrenuta izolirana sesija%'"))[0].content, /Uz zadatak je doslovno poslano: vlasnikov zahtjev, rezultat: Marketing\./);
+
+  // bez zastavica ništa osim zadatka ne ide u sandbox
+  reset(); await allowExec(); ma.sessions.length = 0;
+  mock.model = model({}, 'NASLOV-ZA-STRANICU');
+  await send('/execute napravi stranicu po SPECIFIKACIJI-VLASNIKA');
+  brief = await start();
+  assert.doesNotMatch(brief, /Kontekst uz zadatak|SPECIFIKACIJI-VLASNIKA|NASLOV-ZA-STRANICU/);
+
+  // rad kolege koji nosi nešto nalik OIB-u ne ide dalje; zahtjev ide
+  reset(); await allowExec(); ma.sessions.length = 0;
+  mock.model = model({ izvorni_zahtjev: true, prilozi_kolega: true }, 'Klijent ima OIB 12345678901 i čeka ponudu.');
+  await send('/execute napravi stranicu po SPECIFIKACIJI-VLASNIKA');
+  brief = await start();
+  assert.match(brief, /SPECIFIKACIJI-VLASNIKA/); assert.doesNotMatch(brief, /12345678901/);
+  assert.match((await rows("select content from office.messages where kind = 'exec' and content like '%pokrenuta izolirana sesija%'"))[0].content, /Nije poslano \(izgleda kao osobni podatak ili nije stalo\): rezultat: Marketing\./);
+});
+
 test('radna grana: posao u više koraka ide na istu granu ured/… i jedan pull request; naziv izvan „ured/” se odbija; oznaka agenta ispred naredbe vrijedi', async () => {
   reset(); await allowExec();
   await http('POST', { headers: H2(), body: { akcija: 'alati', pr_auto: true } });
