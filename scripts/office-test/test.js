@@ -16,6 +16,7 @@ process.env.OFFICE_SUPABASE_URL = 'https://test.supabase.co';
 process.env.OFFICE_SUPABASE_KEY = 'publishable';
 process.env.OFFICE_ANTHROPIC_KEY = 'test-key';
 process.env.OFFICE_GITHUB_READ_TOKEN = 'gh-test';
+process.env.OFFICE_PREVIEW_WAIT_MS = '5';
 process.env.VERCEL_URL = 'preview.vercel.app';
 
 const root = path.join(__dirname, '..', '..', 'api', 'admin');
@@ -109,7 +110,7 @@ globalThis.fetch = async (url, opts) => {
       return json(201, u.endsWith('/pulls') ? { html_url: 'https://github.com/pr/7', number: 7 } : {});
     }
     if (/\/pulls\?/.test(u)) return json(200, mock.prs || []);
-    if (/\/commits\/.+\/status$/.test(u)) return json(200, { statuses: [{ context: 'Vercel', state: mock.preview || 'success', target_url: 'https://pregled-grane.vercel.app', description: 'Deployment has completed' }] });
+    if (/\/commits\/.+\/status$/.test(u)) return json(200, { statuses: [{ context: 'Vercel', state: (mock.building && mock.building-- > 0) ? 'pending' : mock.preview || 'success', target_url: 'https://pregled-grane.vercel.app', description: 'Deployment has completed' }] });
     if (u.includes('/deployments')) return json(200, []);
     const rm = /\/repos\/([\w.-]+\/[\w.-]+)$/.exec(u);
     if (rm) return json(200, { default_branch: 'main', private: !mock.publicRepos.includes(rm[1]), permissions: { push: true } });
@@ -1532,7 +1533,9 @@ test('velike datoteke i dokumenti čitaju se u dijelovima; stanje gradnje pregle
     if (n === 3) return tool('repo_pregled', { repo: 'test/web', grana: 'ured/engineering-1-x' }, 't3');
     return text('TL;DR: pročitano.');
   };
+  mock.building = 2; // pregled se još gradi kad agent pita: alat pričeka pa javi ishod, ne „gradi se”
   await send('@engineering pročitaj veliki dokument'); await drain();
+  assert.equal(mock.building, 0);
   assert.match(seen[1], /retci 1–\d+ od 3000; nastavak: od=/); assert.match(seen[2], new RegExp('retci ' + next + '–'));
   assert.match(seen[3], /Vercel: USPJELO · https:\/\/pregled-grane\.vercel\.app/);
   const sys = sysText(mock.calls[0].body);
