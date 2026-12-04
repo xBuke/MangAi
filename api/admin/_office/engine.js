@@ -397,7 +397,8 @@ const RULES = [
   '6. Kolega je suradnik, ne autoritet: provjeri njegove tvrdnje, ospori ih kad nisu utemeljene i reci kad je u pravu.',
   '7. Ne mijenjaj vlasnikove strateške prioritete. Smiješ ih komentirati, jasno označeno kao tvoje mišljenje.',
   '8. Poštuj pravila iz baze znanja o outreachu: isključena područja, vrijeme slanja i odobravanje poruka.',
-  '9. Štedi tokene: ne učitavaj dokumente koji ti ne trebaju i ne pitaj kolege ono što možeš sam zaključiti.'
+  '9. Štedi tokene: ne učitavaj dokumente koji ti ne trebaju i ne pitaj kolege ono što možeš sam zaključiti.',
+  '10. Radi do kraja. Prije nego vlasniku ostaviš provjeru, odabir ili „javi mi pa ću”, napravi sam sve što tvoji alati dopuštaju (web pretraga, čitanje koda ili dokumenta, pitanje kolegi) i vrati gotov prijedlog s izvorima: npr. tri konkretna kandidata s obrazloženjem umjesto „odaberi sam”. Vlasniku ostavi samo odluke i radnje koje alatom ne možeš izvesti, kao kratak popis na kraju pod „Treba od tebe”. Ako takvih nema, taj popis izostavi.'
 ].join('\n');
 
 /** Rečenica za plan: tko (ako itko) stvarno može izvršavati kod. */
@@ -550,7 +551,9 @@ async function facts(b) {
                        from approvals x where x.status <> 'PENDING' order by x.decided_at desc nulls last, x.id desc limit 5) y))`).catch(() => ({ pending: [], decided: [] }));
   const ex = await db.q(`select coalesce(jsonb_agg(to_jsonb(y) order by y.id), '[]'::jsonb) from
       (select e.id, e.task_id, e.repo, e.status, e.cost_usd, e.pr->>'url' pr from exec_sessions e order by e.id desc limit 3) y`).catch(() => []);
+  const tz = (b.limits && b.limits.tz) || 'Europe/Zagreb';
   const L = ['# Stanje ureda (izvodi ga ured iz postavki i baze u trenutku ovog zadatka; ovo su činjenice i vrijede ispred svega što o alatima, odobrenjima, izvršenjima i pull requestovima piše u ranijem razgovoru)',
+    'Sada je ' + new Date().toLocaleString('hr-HR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' (' + tz + ').',
     'Alati po agentu:'];
   for (const [k, ids] of groups) L.push('- ' + ids.join(', ') + ': ' + k);
   L.push('Nitko nema: ' + none.concat(['EOJN', 'Search Console', 'analitika', 'oglasni računi', 'plaćanja', 'produkcijski deploy']).join('; ') + '.');
@@ -562,7 +565,8 @@ async function facts(b) {
   return L.join('\n');
 }
 
-const depsText = (b, deps) => deps.filter((d) => d.result).map((d) => '## ' + who(b, d.agent_id) + ' — ' + d.title + '\n' + d.result).join('\n\n');
+// vlastiti raniji prilog (npr. mišljenje iz prvog kruga rasprave) označen je kao „Ti”, da agent u reviziji ne raspravlja sam sa sobom u trećem licu
+const depsText = (b, deps, self) => deps.filter((d) => d.result).map((d) => '## ' + (self && d.agent_id === self ? 'Ti (' + who(b, d.agent_id) + '), tvoj raniji prilog' : who(b, d.agent_id)) + ' — ' + d.title + '\n' + d.result).join('\n\n');
 
 async function instruction(b, c, hist, fx) {
   const t = c.task; const st = t.state || {}; const body = t.description || t.title;
@@ -587,18 +591,18 @@ async function instruction(b, c, hist, fx) {
       parts.push('# Zadatak: rasprava, krug 1 — neovisno mišljenje\nDaj svoje stručno mišljenje iz perspektive svoje uloge. Ne vidiš mišljenja kolega (' + others + ') i ne pokušavaj ih pogoditi. Budi određen: preporuka, razlozi, rizici, što ne znaš. Do 350 riječi.\n\n# Tema\n' + body);
       break;
     case 'review':
-      parts.push('# Zadatak: rasprava, krug ' + st.round + ' — međusobna revizija\nPročitaj mišljenja kolega ispod. Reci gdje se slažeš, gdje ne i zašto; ospori tvrdnje koje nisu utemeljene; reci mijenjaš li svoj stav. Ne ponavljaj svoje prvo mišljenje. Do 250 riječi.\nZavrši s dva retka točno ovako:\nSLAGANJE: da ili ne (postoji li sada zajednički zaključak)\nPOMAK: da ili ne (je li ovaj krug išta promijenio)\n\n# Tema\n' + body + '\n\n# Mišljenja iz prethodnog kruga\n' + depsText(b, c.deps));
+      parts.push('# Zadatak: rasprava, krug ' + st.round + ' — međusobna revizija\nPročitaj mišljenja kolega ispod. Reci gdje se slažeš, gdje ne i zašto; ospori tvrdnje koje nisu utemeljene; reci mijenjaš li svoj stav. Ne ponavljaj svoje prvo mišljenje. Do 250 riječi.\nZavrši s dva retka točno ovako:\nSLAGANJE: da ili ne (postoji li sada zajednički zaključak)\nPOMAK: da ili ne (je li ovaj krug išta promijenio)\n\n# Tema\n' + body + '\n\n# Mišljenja iz prethodnog kruga\n' + depsText(b, c.deps, t.agent_id));
       break;
     case 'synthesis':
       parts.push('# Zadatak: objedini rezultate u jedan odgovor vlasniku\nAko neki rezultat sadrži „Zapis izvršenja”, to je zapis koji je ured sam izveo iz izvršne sesije: usporedi tvrdnje kolege s tim zapisom (naredbe i njihov ishod, predane datoteke, upozorenja), kao izvršeno navedi samo ono što zapis potvrđuje, istakni svaku razliku i navedi potrošnju izvršenja.\nNa temelju rezultata kolega ispod napiši: (1) „TL;DR:” sa zaključkom u dvije-tri rečenice, (2) konkretne aktivnosti poredane po redoslijedu, svaka s nositeljem, (3) što traži vlasnikovu odluku ili odobrenje, (4) otvorena neslaganja i blokade — ' +
         (st.debate ? 'ako se kolege nisu usuglasili, nemoj izmišljati konsenzus nego prijavi blokadu i reci koja informacija ili odluka bi je razriješila' : 'ako ih ima') +
-        '. Ne dodaji tvrdnje kojih nema u rezultatima ili bazi znanja. Ako je neki kolega izostao ili nije uspio, reci to.\n\n# Zahtjev vlasnika\n' + body + '\n\n# Rezultati kolega\n' + (depsText(b, c.deps) || '(nijedan kolega nije dostavio rezultat)'));
+        '. Ne dodaji tvrdnje kojih nema u rezultatima ili bazi znanja. Ako je neki kolega izostao ili nije uspio, reci to.\n\n# Zahtjev vlasnika\n' + body + '\n\n# Rezultati kolega\n' + (depsText(b, c.deps, t.agent_id) || '(nijedan kolega nije dostavio rezultat)'));
       break;
     case 'answer':
       parts.push('# Zadatak: ' + ({ pitanje: 'odgovori na pitanje kolege', revizija: 'stručno pregledaj rad kolege i navedi konkretne primjedbe', osporavanje: 'kolega osporava tvoj ili zajednički zaključak — odgovori argumentima, priznaj ako je u pravu' })[st.relation] + '\nObraća ti se ' + who(b, st.from) + '. Odgovori njemu, sažeto i konkretno.\n\n# Poruka kolege\n' + body);
       break;
     case 'subtask':
-      parts.push('# Zadatak' + (st.from ? ' (dodijelio ' + who(b, st.from) + ')' : ' (dio plana)') + '\n' + body + (c.deps.length ? '\n\n# Rezultati koraka o kojima ovisiš\n' + depsText(b, c.deps) : ''));
+      parts.push('# Zadatak' + (st.from ? ' (dodijelio ' + who(b, st.from) + ')' : ' (dio plana)') + '\n' + body + (c.deps.length ? '\n\n# Rezultati koraka o kojima ovisiš\n' + depsText(b, c.deps, t.agent_id) : ''));
       break;
     case 'daily':
       if (st.morning) {
@@ -862,7 +866,8 @@ async function finalize(x) {
     const follow = steps.map((s, i) => task(b, { key: s.key, agent: s.agent, kind: 'subtask', title: s.title, project: t.project,
       description: s.opis + '\n\n(Dio plana za zahtjev vlasnika: ' + t.description + ')',
       deps: s.deps.filter((d) => keys.indexOf(d) !== -1 && keys.indexOf(d) < i), state: { origin: 'plan', important: false } }));
-    follow.push(task(b, { key: '__syn', agent: 'orchestrator', kind: 'synthesis', title: 'Rezultat: ' + t.description, description: t.description, project: t.project,
+    // plan s jednim korakom nema što objedinjavati: odgovor tog agenta (uz zapis izvršenja) već je rezultat, pa se ne plaća još jedan poziv koji ga prepričava
+    if (steps.length > 1) follow.push(task(b, { key: '__syn', agent: 'orchestrator', kind: 'synthesis', title: 'Rezultat: ' + t.description, description: t.description, project: t.project,
       priority: 2, deps: keys, state: { origin: 'user', important: st.important } }));
     say('plan', (j.sazetak ? short(j.sazetak, 600) + '\n' : '') + steps.map((s, i) => (i + 1) + '. ' + who(b, s.agent) + ': ' + short(s.title, 200) +
       (follow[i].deps.length ? ' (nakon: ' + follow[i].deps.join(', ') + ')' : '')).join('\n'));

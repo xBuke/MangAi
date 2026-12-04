@@ -655,6 +655,14 @@ test('/execute: plan s ovisnostima, paralelni koraci, pa objedinjeni rezultat; n
   await send('/execute nešto');
   await drain();
   assert.deepEqual((await rows('select kind, status from office.tasks')).map((x) => x.kind + ':' + x.status), ['plan:FAILED']);
+
+  // plan s jednim korakom: odgovor tog agenta je rezultat, bez dodatnog objedinjavanja
+  reset();
+  mock.model = (body) => (/Podijeli ga na najviše šest koraka/.test(lastUser(body))
+    ? text('{"sazetak": "Jedan korak.", "koraci": [{"oznaka": "k1", "agent": "engineering", "naslov": "Ispravak", "opis": "Ispravi", "ovisi_o": []}]}') : text('Ispravljeno.'));
+  await send('/execute @engineering ispravi grešku');
+  assert.equal(await drain(), 2);
+  assert.deepEqual((await rows('select kind, status from office.tasks order by id')).map((x) => x.kind + ':' + x.status), ['plan:COMPLETED', 'subtask:COMPLETED']);
 });
 
 test('ograničenja suradnje: dubina i broj obraćanja', async () => {

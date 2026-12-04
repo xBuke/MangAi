@@ -82,7 +82,7 @@ function brief(o) {
     '',
     '# Okruženje',
     'Repozitorij ' + o.repo + ' je kloniran u ' + MOUNT + (o.ref ? ' (grana ' + o.ref + ')' : '') + '. Radiš u izoliranom sandboxu: nemaš pristup produkciji, bazama ni tajnama i ne možeš objaviti izmjene.',
-    'Izmjene ostavi u radnom stablu (bez commita). Objavu kao pull request radi ured tek nakon vlasnikova odobrenja.',
+    'Izmjene ostavi u radnom stablu (bez commita). Pull request od predanih datoteka otvara ured, izvan sandboxa; u sažetku zato ne piši ništa o pull requestu ni o odobrenju.',
     'Imaš ograničen budžet i vrijeme (oko ' + o.minutes + ' min): prvo napravi ono najvažnije, pokreni stvarne provjere i predaj rezultat.',
     '',
     '# Predaja (obavezno, i kad nema izmjena ili kad zapneš)',

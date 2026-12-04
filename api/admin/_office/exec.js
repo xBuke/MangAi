@@ -341,7 +341,8 @@ async function run(x) {
       return end(e && ['auth', 'permission', 'not_found', 'not_configured'].includes(e.code) ? 'BLOCKED' : 'FAILED',
         { error: text, result: text, messages: [sys('Izvršenje #' + t.id + ': ' + text + ' Ništa nije potrošeno. Ponovi: /retry ' + t.id)] });
     }
-    return again(15, [say('pokrenuta izolirana sesija (' + adapter.label + ', model ' + model.model + '). Strop ' + usd(a.usd) + ', najviše ' + a.minutes + ' min. Sandbox nema pristup produkciji ni tajnama; izmjene čekaju tvoje odobrenje.', row)]);
+    return again(15, [say('pokrenuta izolirana sesija (' + adapter.label + ', model ' + model.model + '). Strop ' + usd(a.usd) + ', najviše ' + a.minutes + ' min. Sandbox nema pristup produkciji ni tajnama; '
+      + (b.tools && b.tools.pr_auto === true ? 'provjerene izmjene postaju pull request u novoj grani, a spajanje ostaje tebi.' : 'izmjene čekaju tvoje odobrenje.'), row)]);
   }
 
   /* ---- pokretanje bez potvrde: je li sesija nastala? */
