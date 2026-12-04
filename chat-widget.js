@@ -38,8 +38,9 @@
   var FORMSUBMIT_AJAX_URL = 'https://formsubmit.co/ajax/info@mangai.hr';
   var CHAT_API = '/api/chat';
   var STORE_KEY = 'mangai-chat-v2';
-  var MAX_HISTORY = 12;
-  var MAX_INPUT = 1000;
+  var MAX_HISTORY = 40;           // poruka povijesti (posjetitelj i savjetnik), kao LIMITS.maxMessages na poslužitelju
+  var MAX_INPUT = 1000;           // jedna poruka posjetitelja
+  var MAX_REPLY = 5000;           // jedan odgovor savjetnika u povijesti
   var SESSION_KEY = 'mangai-chat-sesija';
 
   /* Nasumična oznaka razgovora (samo za statistiku, ne identificira osobu). */
@@ -66,7 +67,7 @@
     launcher: 'Ask',
     launcherAria: 'Ask the MangAI advisor',
     title: 'MangAI advisor',
-    subtitle: 'Answers from this website',
+    subtitle: 'AI advisor. Possible solutions need a technical check, facts about MangAI come from public content, no prices or deadlines.',
     closeAria: 'Close the advisor',
     restart: 'New chat',
     welcome: 'Hello! Ask me anything about MangAI: websites, AI assistants, automation, public procurement or how a project works. I answer from the content of this site.',
@@ -76,6 +77,7 @@
     typing: 'Writing an answer',
     aiError: 'I can\'t answer right now.',
     rateLimited: 'You\'ve asked a lot of questions in a short time. Please wait a few minutes, or write to marko@mangai.hr.',
+    limitReached: 'This conversation has reached its length limit. You can prepare a project summary from what we discussed and review it before sending, or leave your contact details and MangAI will take it from there.',
     formName: 'Full name',
     formEmail: 'Email',
     formPhone: 'Phone',
@@ -127,7 +129,7 @@
     launcher: 'Pitajte',
     launcherAria: 'Pitajte MangAI savjetnika',
     title: 'MangAI savjetnik',
-    subtitle: 'Odgovori sa sadržaja ove stranice',
+    subtitle: 'AI savjetnik. Moguća rješenja traže tehničku provjeru, činjenice o MangAI-ju su iz javnog sadržaja, bez cijena i rokova.',
     closeAria: 'Zatvori savjetnika',
     restart: 'Novi razgovor',
     welcome: 'Dobar dan! Pitajte me bilo što o MangAI-ju: web stranice, AI asistenti, automatizacija, javna nabava ili kako teče suradnja. Odgovaram na temelju sadržaja ove stranice.',
@@ -137,6 +139,7 @@
     typing: 'Pišem odgovor',
     aiError: 'Trenutno ne mogu odgovoriti.',
     rateLimited: 'Postavili ste puno pitanja u kratkom vremenu. Pričekajte nekoliko minuta ili pišite na marko@mangai.hr.',
+    limitReached: 'Ovaj razgovor je dosegnuo ograničenje duljine. Iz dosadašnjeg razgovora možete pripremiti projektni sažetak i pregledati ga prije slanja ili ostaviti kontakt pa će MangAI preuzeti dalje.',
     formName: 'Ime i prezime',
     formEmail: 'E-pošta',
     formPhone: 'Telefon',
@@ -191,7 +194,7 @@
   var SUMMARY_LISTS = { integracije: true, otvorena_pitanja: true };
   var SUMMARY_MIN_TURNS = 3;      // koliko pitanja posjetitelja treba za ponudu sažetka (ako savjetnik ranije ne predloži kontakt)
   var SUMMARY_MIN_CHARS = 200;
-  var API_TOTAL_CHARS = 5800;     // poslužitelj odbija zahtjev iznad 6000 znakova
+  var API_TOTAL_CHARS = 23800;    // poslužitelj ograničava zbroj na 24000 znakova (LIMITS.maxTotalChars)
 
   var ICON_CHAT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>';
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -512,6 +515,22 @@
     updateSummaryBar();
   }
 
+  /* Poslužitelj javlja da je razgovor dosegnuo svoj budžet ili broj upita: to nije tehnička greška. */
+  function isConversationLimit(data) {
+    return !!data && (data.error === 'conversation_budget' || data.error === 'conversation_turns');
+  }
+
+  /* Ponuda umjesto greške: projektni sažetak (traka sa sažetkom) ili kontakt. Povijest ostaje, pa sažetak može nastati iz nje. */
+  function showConversationLimit() {
+    history.pop(); // pitanje na koje nema odgovora ne ostaje u povijesti
+    summaryOffered = true;
+    appendMessage(STRINGS.limitReached, false);
+    flowState = { step: 'contact_cta' };
+    setQuickReplies([STRINGS.contactCta], 'options');
+    updateSummaryBar();
+    save();
+  }
+
   function askQuestion(text) {
     hideLeadForm();
     clearQuickReplies();
@@ -524,7 +543,7 @@
     setPending(true);
     var typing = showTyping();
 
-    fetch(CHAT_API, {
+    return fetch(CHAT_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: apiMessages(), lang: isEn ? 'en' : 'hr', page: window.location.pathname, sesija: sesija })
@@ -543,6 +562,10 @@
             setQuickReplies([STRINGS.contactCta], 'options');
           }
           save();
+          return;
+        }
+        if (res.status === 429 && isConversationLimit(res.data)) {
+          showConversationLimit();
           return;
         }
         if (res.status === 429) {
@@ -677,10 +700,10 @@
 
   /* ---------- Projektni sažetak ---------- */
 
-  /* Povijest za poslužitelj: svaka poruka najviše MAX_INPUT znakova, a zbroj ispod ograničenja poslužitelja
-     (dulji odgovori savjetnika inače bi sljedeći zahtjev odbijeni kao predugački). Najstarije poruke otpadaju prve. */
+  /* Povijest za poslužitelj: poruka posjetitelja najviše MAX_INPUT, odgovor savjetnika najviše MAX_REPLY znakova,
+     a zbroj ispod ograničenja poslužitelja. Najstarije poruke otpadaju prve. */
   function apiMessages(extra) {
-    var msgs = history.map(function (m) { return { role: m.role, content: String(m.content).slice(0, MAX_INPUT) }; });
+    var msgs = history.map(function (m) { return { role: m.role, content: String(m.content).slice(0, m.role === 'assistant' ? MAX_REPLY : MAX_INPUT) }; });
     if (extra) msgs.push(extra);
     var total = msgs.reduce(function (n, m) { return n + m.content.length; }, 0);
     while (msgs.length > 1 && total > API_TOTAL_CHARS) total -= msgs.shift().content.length;
@@ -1127,6 +1150,8 @@
       renderMarkdownInto: renderMarkdownInto,
       buildSummaryForm: buildSummaryForm,
       apiMessages: apiMessages,
+      render: render,
+      askQuestion: askQuestion,
       summaryEligible: summaryEligible,
       setHistory: function (h) { history = h; },
       setOffered: function (v) { summaryOffered = !!v; },
