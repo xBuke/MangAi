@@ -317,12 +317,12 @@ test('čuvanje: rok je konfiguriran, obavijest je konstanta, funkcija čišćenj
 
 /* ---------- projektni sažetak i privola ---------- */
 
-const GOOD = JSON.stringify({ industrija: 'hotel', problem: 'Ručne rezervacije', postojeci_sustavi: 'PMS', predlozeno_rjesenje: 'Moguće rješenje podložno tehničkoj provjeri', integracije: ['PMS'], otvorena_pitanja: ['Koji PMS?'], kompleksnost: 'visoka', sljedeci_korak: 'Kratki razgovor' });
+const GOOD = JSON.stringify({ industrija: 'hotel', opis_poslovanja: 'Obiteljski hotel s 20 soba', problem: 'Ručne rezervacije', postojeci_sustavi: 'PMS', predlozeno_rjesenje: 'Moguće rješenje podložno tehničkoj provjeri', integracije: ['PMS'], otvorena_pitanja: ['Koji PMS?'], kompleksnost: 'visoka', sljedeci_korak: 'Kratki razgovor' });
 
-test('sažetak: strukturiran, svih osam polja, sanitiziran', () => {
+test('sažetak: strukturiran, svih devet polja, sanitiziran', () => {
   const r = parseSummary('Evo: ' + GOOD);
   assert.equal(r.ok, true);
-  assert.deepEqual(Object.keys(r.summary), ['industrija', 'problem', 'postojeci_sustavi', 'predlozeno_rjesenje', 'integracije', 'otvorena_pitanja', 'kompleksnost', 'sljedeci_korak']);
+  assert.deepEqual(Object.keys(r.summary), ['industrija', 'opis_poslovanja', 'problem', 'postojeci_sustavi', 'predlozeno_rjesenje', 'integracije', 'otvorena_pitanja', 'kompleksnost', 'sljedeci_korak']);
   const dirty = parseSummary(JSON.stringify({ industrija: '<b>hotel</b>', problem: 'Košta 3000 EUR, javite se na a@b.hr', kompleksnost: 'ogromna' }));
   assert.ok(!/<b>/.test(dirty.summary.industrija));
   assert.equal(dirty.summary.problem, 'nije navedeno');
