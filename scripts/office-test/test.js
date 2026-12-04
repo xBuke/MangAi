@@ -102,12 +102,23 @@ globalThis.fetch = async (url, opts) => {
   }
   if (u.startsWith('https://api.github.com/')) {
     mock.github++;
-    if (opts && opts.method && opts.method !== 'GET') { mock.gh.push({ method: opts.method, path: u.slice(22), body: JSON.parse(opts.body) }); return json(201, u.endsWith('/pulls') ? { html_url: 'https://github.com/pr/7', number: 7 } : {}); }
+    if (opts && opts.method && opts.method !== 'GET') {
+      const body = JSON.parse(opts.body);
+      mock.gh.push({ method: opts.method, path: u.slice(22), body });
+      if (mock.branches && u.endsWith('/git/refs')) mock.branches[String(body.ref).replace('refs/heads/', '')] = body.sha;
+      return json(201, u.endsWith('/pulls') ? { html_url: 'https://github.com/pr/7', number: 7 } : {});
+    }
+    if (/\/pulls\?/.test(u)) return json(200, mock.prs || []);
     if (/\/commits\/.+\/status$/.test(u)) return json(200, { statuses: [{ context: 'Vercel', state: mock.preview || 'success', target_url: 'https://pregled-grane.vercel.app', description: 'Deployment has completed' }] });
     if (u.includes('/deployments')) return json(200, []);
     const rm = /\/repos\/([\w.-]+\/[\w.-]+)$/.exec(u);
     if (rm) return json(200, { default_branch: 'main', private: !mock.publicRepos.includes(rm[1]), permissions: { push: true } });
-    if (u.includes('/git/ref/heads/')) return json(200, { object: { sha: 'baza123' } });
+    if (u.includes('/git/ref/heads/')) {
+      // mock.branches: koje grane ured/… postoje (bez toga postoji svaka, kao i dosad)
+      const name = decodeURIComponent(u.split('/git/ref/heads/')[1]);
+      if (mock.branches && name.startsWith('ured/') && !mock.branches[name]) return json(404, {});
+      return json(200, { object: { sha: (mock.branches && mock.branches[name]) || 'baza123' } });
+    }
     if (/\/contents\/.+\?ref=ured/.test(u)) return json(404, {});
     if (u.endsWith('/user')) return mock.githubUser ? json(200, { login: mock.githubUser.login }, mock.githubUser.scopes === undefined ? {} : { 'x-oauth-scopes': mock.githubUser.scopes }) : json(401, {});
     if (u.includes('/user/repos')) return mock.githubUser ? json(200, mock.githubUser.repos || []) : json(401, {});
@@ -184,7 +195,7 @@ function reset(limits) {
     update office.settings set value = '{}' where key = 'alerts';
     update office.settings set value = '${JSON.stringify(Object.assign({ monthly_usd: 100, daily_usd: 5, task_usd: 2, debate_rounds: 3, max_parallel: 2, max_iterations: 4, max_depth: 2, max_turn_tasks: 12, max_delegations: 2, tz: 'Europe/Zagreb' }, limits || {}))}' where key = 'limits';
     insert into office.settings (key, value) values ('context', '{"repo": "test/znanje", "branch": "main", "core": ["core/STANJE.md"]}');`);
-  mock.calls = []; mock.github = 0; mock.githubStatus = 0; mock.githubUser = null; mock.sent = []; mock.sendStatus = 200; mock.gh = []; mock.publicRepos = []; mock.model = () => text('ok');
+  mock.calls = []; mock.github = 0; mock.githubStatus = 0; mock.githubUser = null; mock.sent = []; mock.sendStatus = 200; mock.gh = []; mock.publicRepos = []; mock.branches = null; mock.prs = null; mock.model = () => text('ok');
   for (const k of ['OFFICE_ZOHO_CLIENT_ID', 'OFFICE_ZOHO_CLIENT_SECRET', 'OFFICE_GOOGLE_CLIENT_ID', 'OFFICE_GOOGLE_CLIENT_SECRET', 'OFFICE_GITHUB_WRITE_TOKEN', 'OFFICE_GITHUB_EXEC_TOKEN']) delete process.env[k];
   Object.assign(ma, { sessions: [], agents: [], envs: [], calls: [], files: {}, fail: null }); managed._reset(); mock.preview = null;
   context._reset();
@@ -1271,6 +1282,53 @@ test('samostalni PR (postavka vlasnika): provjerena izmjena postaje PR bez odobr
   mock.model = () => (++n === 1 ? tool('repo_prijedlog', { repo: 'test/web', naslov: 'Ispravak naslova', datoteke: [{ put: 'index.html', sadrzaj: '<h1>Novo</h1>' }] }, 'tp') : text('TL;DR: PR otvoren.'));
   await send('@engineering ispravi naslov'); await drain();
   assert.equal(mock.gh.filter((x) => x.path.endsWith('/pulls')).length, 1);
+});
+
+test('radna grana: posao u više koraka ide na istu granu ured/… i jedan pull request; naziv izvan „ured/” se odbija; oznaka agenta ispred naredbe vrijedi', async () => {
+  reset(); await allowExec();
+  await http('POST', { headers: H2(), body: { akcija: 'alati', pr_auto: true } });
+  mock.branches = {}; // nijedna grana ured/… još ne postoji
+  const ok = [maUse('bash', { command: 'node --test lib/' }, 'u1'), maResult('u1', '# pass 2\n# fail 0'), maMsg('Gotovo.')];
+  await delegate({ radna_grana: 'ured/redizajn' });
+  assert.equal(ma.sessions[0].create.resources[0].checkout, undefined, 'prva sesija kreće s glavne grane');
+  maFinish(ma.sessions[0], { events: ok, files: [{ path: 'lib/zbroj.js', status: 'A', b64: 'eA==' }] });
+  await step();
+  assert.equal((await execTask()).status, 'COMPLETED');
+  assert.deepEqual(mock.gh.map((x) => x.method + ' ' + x.path.replace('/repos/test/web', '')), ['POST /git/refs', 'PUT /contents/lib/zbroj.js', 'POST /pulls']);
+  assert.deepEqual([mock.gh[0].body.ref, mock.gh[0].body.sha], ['refs/heads/ured/redizajn', SHA], 'radna grana nastaje od commita na kojem je sesija radila');
+  assert.deepEqual([mock.gh[2].body.head, mock.gh[2].body.base], ['ured/redizajn', 'main']);
+  assert.match(mock.gh[2].body.body, /radna grana ureda/);
+  await drain();
+
+  // drugi korak istog posla: sesija kreće s radne grane, izmjene su novi commit na istom PR-u (nema nove grane ni novog PR-a)
+  mock.gh = []; mock.prs = [{ number: 7, html_url: 'https://github.com/pr/7' }];
+  await delegate({ radna_grana: 'ured/redizajn', naslov: 'Drugi dio' });
+  assert.deepEqual(ma.sessions[1].create.resources[0].checkout, { type: 'branch', name: 'ured/redizajn' });
+  maFinish(ma.sessions[1], { events: ok, files: [{ path: 'lib/razlika.js', status: 'A', b64: 'eA==' }] });
+  await step();
+  const second = (await rows("select * from office.tasks where kind = 'exec' order by id"))[1];
+  assert.equal(second.status, 'COMPLETED');
+  assert.match(second.result, /dodane na radnu granu ured\/redizajn; pull request za cijeli posao je https:\/\/github\.com\/pr\/7/);
+  assert.deepEqual(mock.gh.map((x) => x.method + ' ' + x.path.replace('/repos/test/web', '')), ['PUT /contents/lib/razlika.js']);
+  assert.equal(mock.gh[0].body.branch, 'ured/redizajn');
+  await drain();
+
+  // grana se u međuvremenu promijenila: ništa se ne prepisuje, izmjene idu u zasebnu granu s PR-om prema radnoj grani
+  mock.gh = []; mock.branches['ured/redizajn'] = 'b'.repeat(40);
+  await delegate({ radna_grana: 'ured/redizajn', naslov: 'Treći dio' });
+  maFinish(ma.sessions[2], { events: ok, files: [{ path: 'lib/umnozak.js', status: 'A', b64: 'eA==' }] });
+  await step();
+  assert.deepEqual(mock.gh.map((x) => x.method + ' ' + x.path.replace('/repos/test/web', '')), ['POST /git/refs', 'PUT /contents/lib/umnozak.js', 'POST /pulls']);
+  assert.match(mock.gh[0].body.ref, /^refs\/heads\/ured\/engineering-/); assert.equal(mock.gh[2].body.base, 'ured/redizajn');
+
+  // naziv izvan „ured/” se odbija prije ičega; glavna grana se ne može ni navesti
+  const b = await engine.base();
+  for (const bad of ['main', 'Ured/x', 'ured/', 'ured/a/b', 'feature/x']) assert.equal(execLayer.check(b, 'engineering', { repo: 'test/web', zadatak: 'x'.repeat(40), radna_grana: bad }).ok, false, bad);
+  assert.equal(execLayer.check(b, 'engineering', { repo: 'test/web', zadatak: 'x'.repeat(40), radna_grana: 'ured/redizajn' }).job.work, 'ured/redizajn');
+
+  // „@orchestrator /execute …” je naredba, a ne običan razgovor
+  assert.deepEqual([engine.parse('@orchestrator /execute napravi').command, engine.parse('@orchestrator /execute napravi').body], ['execute', 'napravi']);
+  assert.equal(engine.parse('@all bok /execute').command, null);
 });
 
 test('izvršenje: isti zadatak ne pokreće dvije sesije; pokretanje bez potvrde se provjerava po naslovu; neuspjeh ne troši', async () => {

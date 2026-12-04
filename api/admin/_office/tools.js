@@ -43,9 +43,10 @@ function definitions(a, kind, noWeb) {
       input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, put: { type: 'string' }, grana: { type: 'string', description: 'Grana; izostavi za glavnu' }, od: { type: 'integer', description: 'Prvi redak (za nastavak čitanja)' }, redaka: { type: 'integer', description: 'Najviše redaka u ovom dijelu' }, brojevi: { type: 'boolean', description: 'Ispiši broj retka i tabulator na početku svakog retka' } }, required: ['repo', 'put'] } });
     t.push({ name: 'repo_pregled', description: 'Stanje gradnje pregleda (Vercel preview) za granu ili pull request granu: gradi se, uspjelo ili palo, i adresa pregleda. Samo čitanje; produkciju ne može pokrenuti nitko iz ureda.',
       input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, grana: { type: 'string', description: 'Naziv grane (npr. ured/…) ili commit' } }, required: ['repo', 'grana'] } });
-    if (a.write) t.push({ name: 'repo_prijedlog', description: 'Predloži izmjenu kao pull request u novoj grani: navedi CIJELI novi sadržaj svake datoteke. Ništa se ne spaja u glavnu granu. ' + (a.pr_auto ? 'PR nastaje odmah, bez vlasnikova odobrenja (njegova postavka); spajanje radi samo on. Za izmjenu koju treba testirati koristi pokreni_izvrsenje ako ga imaš.' : 'Izmjena koda ili javnog repozitorija prvo čeka vlasnikovo odobrenje; Markdown u bazi znanja otvara PR odmah.'),
+    if (a.write) t.push({ name: 'repo_prijedlog', description: 'Predloži izmjenu kao pull request u novoj grani: navedi CIJELI novi sadržaj svake datoteke. Ništa se ne spaja u glavnu granu. ' + (a.pr_auto ? 'PR nastaje odmah, bez vlasnikova odobrenja (njegova postavka); spajanje radi samo on. Za izmjenu koju treba testirati koristi pokreni_izvrsenje ako ga imaš. Repozitorij može biti javan, a PR je tada odmah vidljiv svima: u datoteke ne stavljaj ništa iz privatne baze znanja što nije namijenjeno javnosti (pipeline, financije, kontakti, ponude, interne odluke, sadržaj pošte).' : 'Izmjena koda ili javnog repozitorija prvo čeka vlasnikovo odobrenje; Markdown u bazi znanja otvara PR odmah.'),
       input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, naslov: { type: 'string' }, opis: { type: 'string', description: 'Što se mijenja i zašto' },
-        datoteke: { type: 'array', items: { type: 'object', properties: { put: { type: 'string' }, sadrzaj: { type: 'string' } }, required: ['put', 'sadrzaj'] } } }, required: ['repo', 'naslov', 'datoteke'] } });
+        datoteke: { type: 'array', items: { type: 'object', properties: { put: { type: 'string' }, sadrzaj: { type: 'string' } }, required: ['put', 'sadrzaj'] } },
+        radna_grana: { type: 'string', description: 'Za posao u više koraka: zajednička radna grana koja počinje s „ured/” (npr. ured/naziv-projekta); izmjene se nadovezuju na nju i ostaje jedan pull request. Izostavi za jednokratnu izmjenu.' } }, required: ['repo', 'naslov', 'datoteke'] } });
   }
   return t;
 }
@@ -88,7 +89,7 @@ async function call(name, input, x) {
       const summary = c.change.files.map((f) => '- ' + f.path + ' (' + Math.max(1, Math.round(Buffer.byteLength(f.content, 'utf8') / 1024)) + ' kB)').join('\n');
       if (repo.direct(c.change, x.contextRepo) || a.pr_auto) {
         const pr = await repo.open(c.change, { agent: x.agent, task: x.task });
-        return { used: r + ': PR #' + pr.number, text: 'Pull request je otvoren: ' + pr.url + ' (grana ' + pr.branch + '). Nije spojen; u odgovoru vlasniku navedi poveznicu i što PR mijenja.' };
+        return { used: r + ': PR #' + pr.number, text: (pr.reused ? 'Izmjene su dodane na radnu granu ' + pr.branch + '; pull request za cijeli posao: ' + pr.url + '.' : 'Pull request je otvoren: ' + pr.url + ' (grana ' + pr.branch + ').') + ' Nije spojen; u odgovoru vlasniku navedi poveznicu i što PR mijenja.' };
       }
       const key = await vault.stash({ type: 'github_pr', change: c.change, agent: x.agent, task: x.task });
       return { text: 'Izmjena je spremljena kao zahtjev za odobrenje. Pull request NIJE otvoren; u odgovoru vlasniku reci da čeka odobrenje i sažmi izmjenu.',
