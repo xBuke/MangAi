@@ -9,6 +9,7 @@ const { BLOCKED_TERMS } = require('./config');
 const CONTACT_MARKER = '[[KONTAKT]]';
 const TOPICS = ['web_stranica', 'ai_chatbot', 'automatizacija', 'aplikacija', 'odrzavanje', 'javna_nabava', 'pristupacnost', 'cijena', 'rok_i_suradnja', 'o_mangaiju', 'kontakt', 'nevezano', 'ostalo'];
 const TOPIC_RE = /\[\[TEMA:\s*([a-z_]+)\s*\]\]/i;
+const KNOWLEDGE_RE = /\[\[ZNANJE:\s*([^\]]{5,400})\]\]/i;
 
 const SAFE_REPLY = {
   cijena: {
@@ -63,7 +64,8 @@ function stripHtml(text) {
 /**
  * @param {string} raw odgovor modela
  * @param {{ lang?: 'hr'|'en', allowedPaths?: Set<string>, blockedTerms?: string[], maxChars?: number }} [opts]
- * @returns {{ reply: string, contact: boolean, tema: string, guard: string|null }}
+ * @returns {{ reply: string, contact: boolean, tema: string, guard: string|null, prijedlog: string|null }}
+ * prijedlog je prijedlog nove činjenice za bazu znanja; ide samo u red za ručnu provjeru, nikad u odgovor.
  */
 function sanitizeReply(raw, opts) {
   const o = opts || {};
@@ -73,6 +75,8 @@ function sanitizeReply(raw, opts) {
   const contact = text.indexOf(CONTACT_MARKER) !== -1;
   const topicMatch = text.match(TOPIC_RE);
   const tema = topicMatch && TOPICS.indexOf(topicMatch[1].toLowerCase()) !== -1 ? topicMatch[1].toLowerCase() : 'ostalo';
+  const knowledgeMatch = text.match(KNOWLEDGE_RE);
+  const prijedlog = knowledgeMatch ? stripHtml(knowledgeMatch[1]).trim() || null : null;
   text = text.split(CONTACT_MARKER).join('').replace(/\[\[[^\]]*\]\]/g, '');
 
   text = stripHtml(text);
@@ -88,8 +92,8 @@ function sanitizeReply(raw, opts) {
   else if (PRICE_RE.test(text)) guard = 'cijena';
   else if ((blockedRe && blockedRe.test(text)) || CLIENT_CLAIM_RE.test(text)) guard = 'reference';
 
-  if (guard) return { reply: SAFE_REPLY[guard][lang], contact: false, tema: guard === 'cijena' ? 'cijena' : tema, guard };
-  return { reply: text, contact, tema, guard: null };
+  if (guard) return { reply: SAFE_REPLY[guard][lang], contact: false, tema: guard === 'cijena' ? 'cijena' : tema, guard, prijedlog: null };
+  return { reply: text, contact, tema, guard: null, prijedlog };
 }
 
 module.exports = { sanitizeReply, stripHtml, CONTACT_MARKER, TOPICS, SAFE_REPLY };
