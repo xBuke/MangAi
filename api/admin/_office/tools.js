@@ -19,7 +19,7 @@ function available(b) {
   const cfg = b.tools || {};
   const accounts = Object.keys(mail.PROVIDERS).filter((p) => b.vault && b.vault['mail:' + p] && mail.configured(p));
   const repos = Array.from(new Set([(b.context_repo || '')].concat(Array.isArray(cfg.repos) ? cfg.repos : []).filter((r) => repo.REPO.test(String(r)))));
-  return { web: cfg.web_search !== false, web_max: Math.min(8, Math.max(1, Number(cfg.web_max) || 3)), accounts, repos: repo.canRead() ? repos : [], write: repo.canWrite() };
+  return { web: cfg.web_search !== false, web_max: Math.min(8, Math.max(1, Number(cfg.web_max) || 3)), accounts, repos: repo.canRead() ? repos : [], write: repo.canWrite(), pr_auto: cfg.pr_auto === true && repo.canWrite() };
 }
 
 function definitions(a, kind, noWeb) {
@@ -43,7 +43,7 @@ function definitions(a, kind, noWeb) {
       input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, put: { type: 'string' }, grana: { type: 'string', description: 'Grana; izostavi za glavnu' }, od: { type: 'integer', description: 'Prvi redak (za nastavak čitanja)' }, redaka: { type: 'integer', description: 'Najviše redaka u ovom dijelu' } }, required: ['repo', 'put'] } });
     t.push({ name: 'repo_pregled', description: 'Stanje gradnje pregleda (Vercel preview) za granu ili pull request granu: gradi se, uspjelo ili palo, i adresa pregleda. Samo čitanje; produkciju ne može pokrenuti nitko iz ureda.',
       input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, grana: { type: 'string', description: 'Naziv grane (npr. ured/…) ili commit' } }, required: ['repo', 'grana'] } });
-    if (a.write) t.push({ name: 'repo_prijedlog', description: 'Predloži izmjenu kao pull request u novoj grani: navedi CIJELI novi sadržaj svake datoteke. Ništa se ne spaja u glavnu granu. Izmjena koda ili javnog repozitorija prvo čeka vlasnikovo odobrenje; Markdown u bazi znanja otvara PR odmah.',
+    if (a.write) t.push({ name: 'repo_prijedlog', description: 'Predloži izmjenu kao pull request u novoj grani: navedi CIJELI novi sadržaj svake datoteke. Ništa se ne spaja u glavnu granu. ' + (a.pr_auto ? 'PR nastaje odmah, bez vlasnikova odobrenja (njegova postavka); spajanje radi samo on. Za izmjenu koju treba testirati koristi pokreni_izvrsenje ako ga imaš.' : 'Izmjena koda ili javnog repozitorija prvo čeka vlasnikovo odobrenje; Markdown u bazi znanja otvara PR odmah.'),
       input_schema: { type: 'object', properties: { repo: { type: 'string', enum: a.repos }, naslov: { type: 'string' }, opis: { type: 'string', description: 'Što se mijenja i zašto' },
         datoteke: { type: 'array', items: { type: 'object', properties: { put: { type: 'string' }, sadrzaj: { type: 'string' } }, required: ['put', 'sadrzaj'] } } }, required: ['repo', 'naslov', 'datoteke'] } });
   }
@@ -86,7 +86,7 @@ async function call(name, input, x) {
       if (!c.ok) return { text: c.error };
       if (!a.write) return { text: 'Pisanje na GitHub nije postavljeno; opiši izmjenu u odgovoru.' };
       const summary = c.change.files.map((f) => '- ' + f.path + ' (' + Math.max(1, Math.round(Buffer.byteLength(f.content, 'utf8') / 1024)) + ' kB)').join('\n');
-      if (repo.direct(c.change, x.contextRepo)) {
+      if (repo.direct(c.change, x.contextRepo) || a.pr_auto) {
         const pr = await repo.open(c.change, { agent: x.agent, task: x.task });
         return { used: r + ': PR #' + pr.number, text: 'Pull request je otvoren: ' + pr.url + ' (grana ' + pr.branch + '). Nije spojen; u odgovoru vlasniku navedi poveznicu i što PR mijenja.' };
       }

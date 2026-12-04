@@ -107,7 +107,7 @@ function integrations(ctx, x) {
 
 function setLimits(input) {
   const ranges = { monthly_usd: [0, 10000], daily_usd: [0, 1000], task_usd: [0.01, 100], debate_rounds: [2, 6], max_parallel: [1, 5],
-    max_iterations: [1, 8], max_depth: [0, 3], max_turn_tasks: [1, 30], max_delegations: [0, 5], exec_usd: [0.05, 20], exec_minutes: [2, 120] };
+    max_iterations: [1, 20], max_depth: [0, 3], max_turn_tasks: [1, 30], max_delegations: [0, 5], exec_usd: [0.05, 20], exec_minutes: [2, 120] };
   const out = {};
   for (const [k, [lo, hi]] of Object.entries(ranges)) {
     if (input[k] === undefined || input[k] === '') continue;
@@ -215,6 +215,7 @@ async function action(b, req) {
       }
       // izvršenje (sandbox s terminalom): uključeno/isključeno i repozitoriji koje se smije klonirati; baza znanja nikad
       if (typeof b.exec === 'boolean') v.exec = b.exec;
+      if (typeof b.pr_auto === 'boolean') v.pr_auto = b.pr_auto; // PR bez odobrenja; spajanje u glavnu granu uvijek ostaje vlasniku
       if (Array.isArray(b.exec_repos)) {
         const list = b.exec_repos.map((r) => String(r).trim()).filter(Boolean);
         const kb = String((await db.q("select to_jsonb(value->>'repo') from settings where key = 'context'")) || '').toLowerCase();

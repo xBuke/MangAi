@@ -1161,6 +1161,38 @@ test('izvršenje: Engineering delegira, sesija radi u pozadini, ured preuzme izm
   assert.match(pv.poruka, /Vercel: USPJELO · https:\/\/pregled-grane\.vercel\.app/);
 });
 
+test('samostalni PR (postavka vlasnika): provjerena izmjena postaje PR bez odobrenja; neprovjerena i dalje čeka vlasnika; spajanja nema', async () => {
+  reset(); await allowExec();
+  assert.equal((await http('POST', { headers: H2(), body: { akcija: 'alati', pr_auto: true } })).status, 200);
+  await delegate();
+  const s = ma.sessions[0];
+  maFinish(s, { events: [maUse('bash', { command: 'cat lib/zbroj.js' }, 'u0'), maResult('u0', 'x'), maUse('bash', { command: 'node --test lib/' }, 'u1'), maResult('u1', '# pass 2\n# fail 0'), maMsg('Gotovo, test prolazi.')],
+    files: [{ path: 'lib/zbroj.js', status: 'A', b64: 'eA==' }] });
+  await step();
+  let t = await execTask();
+  assert.equal(t.status, 'COMPLETED');
+  assert.match(t.result, /predane kao pull request https:\/\/github\.com\/pr\/7[\s\S]+PR NIJE spojen[\s\S]+Čitanje koda: alatom 0 datoteka, naredbama i pretragom 1 puta[\s\S]+Pull request: https:\/\/github\.com\/pr\/7/);
+  assert.equal((await rows('select count(*)::int n from office.approvals'))[0].n, 0);
+  assert.deepEqual(mock.gh.map((x) => x.method + ' ' + x.path.replace('/repos/test/web', '')), ['POST /git/refs', 'PUT /contents/lib/zbroj.js', 'POST /pulls']);
+  assert.ok(!mock.gh.some((x) => /merge/.test(x.path)), 'ured nikad ne spaja');
+  assert.equal((await execRow()).pr.number, 7);
+  assert.match(sysText(mock.calls[0].body), /Pull requestovi: vlasnik je uključio samostalno otvaranje/);
+  // izmjena bez ijedne provjere (ili s palom provjerom) ne ide sama
+  reset(); await allowExec();
+  await http('POST', { headers: H2(), body: { akcija: 'alati', pr_auto: true } });
+  await delegate();
+  maFinish(ma.sessions[0], { files: [{ path: 'a.js', status: 'M', b64: 'eA==' }] });
+  await step();
+  t = await execTask();
+  assert.equal(t.status, 'WAITING_FOR_APPROVAL'); assert.match(t.result, /čekaju vlasnikovo odobrenje za pull request \(u zapisu nema nijedne provjere, pa PR nije otvoren sam\)/);
+  assert.equal(mock.gh.length, 0);
+  // i prijedlog datoteka (repo_prijedlog) tada otvara PR odmah
+  mock.gh = []; let n = 0;
+  mock.model = () => (++n === 1 ? tool('repo_prijedlog', { repo: 'test/web', naslov: 'Ispravak naslova', datoteke: [{ put: 'index.html', sadrzaj: '<h1>Novo</h1>' }] }, 'tp') : text('TL;DR: PR otvoren.'));
+  await send('@engineering ispravi naslov'); await drain();
+  assert.equal(mock.gh.filter((x) => x.path.endsWith('/pulls')).length, 1);
+});
+
 test('izvršenje: isti zadatak ne pokreće dvije sesije; pokretanje bez potvrde se provjerava po naslovu; neuspjeh ne troši', async () => {
   reset(); await allowExec();
   // pružatelj vrati 500 nakon što je sesiju ipak stvorio: ishod nepoznat
