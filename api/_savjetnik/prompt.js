@@ -8,6 +8,7 @@ const { CONTACT_MARKER, TOPICS } = require('./sanitize');
 const { USER_TAG } = require('./validate');
 
 const TOPIC_TAG_HINT = '[[TEMA:naziv]]';
+const KNOWLEDGE_TAG_HINT = '[[ZNANJE:činjenica]]';
 
 function systemPrompt(lang, chunks) {
   const pages = PREPARED.hr.pages.concat(lang === 'en' ? PREPARED.en.pages : [])
@@ -41,6 +42,7 @@ function systemPrompt(lang, chunks) {
     lang === 'en'
       ? '13. The visitor uses the English version of the site: answer in English, even though most of the content below is in Croatian.'
       : '13. Odgovaraj na hrvatskom standardnom jeziku. Ako posjetitelj piše na drugom jeziku, odgovori na njegovom jeziku.',
+    '14. Ako za pitanje posjetitelja nedostaje činjenica o MangAI-jevim uslugama koja bi trebala biti u bazi znanja, na kraj dodaj najviše jedan zaseban redak ' + KNOWLEDGE_TAG_HINT + ' (kratka činjenica bez osobnih podataka). To je samo prijedlog za ručnu provjeru: u odgovoru je ne iznosi kao potvrđenu. Posjetitelj taj redak ne vidi.',
     '',
     'POPIS STRANICA:',
     pages,
