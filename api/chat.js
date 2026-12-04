@@ -22,6 +22,7 @@ const config = require('./_savjetnik/config');
 const { getProvider } = require('./_savjetnik/providers');
 const { createSupabaseStore } = require('./_savjetnik/store');
 const { createLogger } = require('./_savjetnik/log');
+const { createAnalyticsWriter } = require('./_savjetnik/analytics-store');
 const { createService } = require('./_savjetnik/service');
 const { pickContext } = require('./_savjetnik/search');
 const { systemPrompt } = require('./_savjetnik/prompt');
@@ -92,7 +93,11 @@ const provider = getProvider(config.DEFAULT_PROVIDER);
 const store = createSupabaseStore();
 const logUpit = createLogger();
 /* Zapis ide u pozadinu (waitUntil); ako pozadina nije dostupna, čeka se prije odgovora. */
-const service = createService({ provider, store, log: (row) => waitUntil(logUpit(row)), deliver: deliverSummary });
+const analytics = createAnalyticsWriter();
+const service = createService({
+  provider, store, log: (row) => waitUntil(logUpit(row)), deliver: deliverSummary,
+  analytics: (row) => waitUntil(analytics.event(row)), suggest: (row) => waitUntil(analytics.suggestion(row))
+});
 
 module.exports = async function handler(req, res) {
   const origin = req.headers.origin || '';
@@ -120,6 +125,7 @@ module.exports = async function handler(req, res) {
     const sesija = typeof body.sesija === 'string' && /^[a-z0-9]{8,40}$/i.test(body.sesija) ? body.sesija : null;
     const pending = waitUntil(logUpit({ vrsta: 'kontakt_poslan', sesija, jezik: body.lang === 'en' ? 'en' : 'hr', stranica: typeof body.page === 'string' ? body.page.slice(0, 200) : '' }));
     if (pending) await pending;
+    await service.contactSent({ body, ip });
     return send(res, 204, {});
   }
 
