@@ -6,7 +6,8 @@
  * - nikad odjavljenima i nikad u isključena mjesta (popis po proizvodu)
  * - kampanja proizvoda stoji dok je zaustavljena (tri povrata pošte ili ijedna pritužba; zaustavlja je vlasnik ili zakazani zadatak)
  * „Hladna” je poruka primatelju koji je u tablici leadova sa statusom novo ili spreman. Odgovor nekome tko nam je pisao nije hladan
- * i na njega se odnosi samo zabrana za odjavljene.
+ * i na njega se odnosi samo zabrana za odjavljene. Isto vrijedi za lead iz savjetnika na mangai.hr (kanal 'chat'): sam je ostavio
+ * kontakt uz privolu i čeka da mu se javimo, pa pravila hladne pošte za njega ne vrijede i ne označava se „poslano”.
  * Postavke: office.settings ključ 'outreach' = { daily, until, excluded: { '*': [...], <proizvod>: [...] }, stop: { <proizvod>: razlog } }.
  */
 const db = require('./db');
@@ -41,7 +42,7 @@ async function check(to, phase) {
       'cfg', (select value from settings where key = 'outreach'),
       'now', to_char(now() at time zone ($1->>'tz'), 'HH24:MI'),
       'rows', (select coalesce(jsonb_agg(to_jsonb(x) order by x.id), '[]'::jsonb) from (
-        select l.id, l.product, l.name, l.place, l.legal_form, l.status, lower(l.email) as email,
+        select l.id, l.product, l.name, l.place, l.legal_form, l.status, l.channel, lower(l.email) as email,
           (select count(*) from leads d where d.product = l.product and d.sent_at = (now() at time zone ($1->>'tz'))::date) as today
         from leads l where l.email is not null and lower(l.email) in (select jsonb_array_elements_text($1->'to'))) x))`, { to: list, tz: TZ });
   } catch (e) {
@@ -52,7 +53,7 @@ async function check(to, phase) {
   const no = (error) => ({ ok: false, error, cold: [] });
   const out = s.rows.find((x) => x.status === 'odjava');
   if (out) return no('Primatelj ' + out.email + ' se odjavio i ne smije dobiti nikakvu poruku (lead id ' + out.id + ').');
-  const cold = s.rows.filter((x) => x.status === 'novo' || x.status === 'spreman');
+  const cold = s.rows.filter((x) => (x.status === 'novo' || x.status === 'spreman') && x.channel !== 'chat');
   const perProduct = {};
   for (const x of cold) {
     const where = 'lead id ' + x.id + ', ' + x.name;

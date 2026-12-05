@@ -8,9 +8,13 @@
  */
 const db = require('./db');
 
-const STATUS = ['novo', 'spreman', 'poslano', 'odgovorio', 'proba', 'kupac', 'ne', 'ne_sada', 'odjava', 'preskoci'];
-const STATUS_HR = { novo: 'novo', spreman: 'spreman za mail', poslano: 'poslano', odgovorio: 'odgovorio', proba: 'proba', kupac: 'kupac', ne: 'ne', ne_sada: 'ne sada', odjava: 'odjava', preskoci: 'preskoči' };
-const CHANNEL = ['mail', 'pismo', 'telefon', 'obrazac', 'drugo'];
+const STATUS = ['novo', 'spreman', 'poslano', 'odgovorio', 'proba', 'kupac', 'ne', 'ne_sada', 'odjava', 'preskoci', 'javljeno', 'ponuda'];
+/* tijek leada iz savjetnika (proizvod web): novo → javljeno → ponuda → kupac / ne */
+const WEB_FLOW = ['novo', 'javljeno', 'ponuda', 'kupac', 'ne'];
+const WEB_HR = { novo: 'Novo', javljeno: 'Javio sam se', ponuda: 'Ponuda poslana', kupac: 'Posao', ne: 'Ne' };
+const { INDUSTRIES } = require('../../_savjetnik/lead');
+const STATUS_HR = { novo: 'novo', spreman: 'spreman za mail', poslano: 'poslano', odgovorio: 'odgovorio', proba: 'proba', kupac: 'kupac', ne: 'ne', ne_sada: 'ne sada', odjava: 'odjava', preskoci: 'preskoči', javljeno: 'javio sam se', ponuda: 'ponuda poslana' };
+const CHANNEL = ['mail', 'pismo', 'telefon', 'obrazac', 'chat', 'drugo']; // 'chat': lead iz savjetnika na mangai.hr (proizvod 'web', api/_savjetnik/lead.js)
 const SCORE = ['vruce', 'toplo', 'hladno'];
 const PRODUCT = /^[a-z0-9][a-z0-9-]{1,29}$/;
 const NAMES = ['leadovi_popis', 'lead_azuriraj', 'lead_dodaj'];
@@ -24,7 +28,7 @@ const NOT_READY = 'Tablica leadova još nije postavljena u bazi ureda (vlasnik t
 function definitions() {
   return [
     { name: 'leadovi_popis', description: 'Popis leadova iz tablice ureda, s brojem po statusu. Koristi filtre; odjednom stiže najviše 30 redaka (nastavak uz „od”). Lead s oznakom ODJAVLJEN ne smije dobiti nikakvu poruku.',
-      input_schema: { type: 'object', properties: { proizvod: { type: 'string', description: 'npr. spiso ili podrum' }, status: { type: 'string', enum: STATUS }, zemlja: { type: 'string', description: 'Dvoslovna oznaka, npr. HR ili SI' },
+      input_schema: { type: 'object', properties: { proizvod: { type: 'string', description: 'npr. spiso, podrum ili web (leadovi iz savjetnika na mangai.hr: kontakt, kada i kako se javiti, budžet i sažetak razgovora)' }, status: { type: 'string', enum: STATUS }, zemlja: { type: 'string', description: 'Dvoslovna oznaka, npr. HR ili SI' },
         zupanija: { type: 'string' }, trazi: { type: 'string', description: 'Dio naziva, mjesta ili e-adrese' }, broj: { type: 'integer', description: 'Najviše 30' }, od: { type: 'integer', description: 'Preskoči prvih N redaka' } }, required: ['proizvod'] } },
     { name: 'lead_azuriraj', description: 'Promijeni status ili bilješku jednog leada (po id-u iz popisa). Status „spreman” postavlja samo vlasnik; lead u statusu „odjava” se ne mijenja. U bilješku upiši što se dogodilo i izvor, kratko.',
       input_schema: { type: 'object', properties: { id: { type: 'integer' }, status: { type: 'string', enum: STATUS.filter((s) => s !== 'spreman') }, biljeska: { type: 'string', description: 'Najviše 500 znakova' } }, required: ['id'] } },
@@ -53,9 +57,11 @@ async function list(f) {
       'counts', (select coalesce(jsonb_object_agg(status, n), '{}'::jsonb) from (select status, count(*) n from leads where ($1->>'product' is null or product = $1->>'product') group by 1) c),
       'products', (select coalesce(jsonb_agg(product order by product), '[]'::jsonb) from (select distinct product from leads) d),
       'rows', (select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) from (
-        select f.id, f.product, f.name, f.country, f.region, f.place, f.email, f.channel, f.legal_form, f.status, f.score, f.source, f.note, f.sent_at, f.updated_at,
+        select f.id, f.product, f.name, f.country, f.region, f.place, f.email, f.channel, f.legal_form, f.status, f.score, f.source, f.note, f.sent_at, f.updated_at, f.created_at,
+               f.contact_name, f.phone, f.contact_how, f.contact_when, f.budget, f.page, f.consent_at, f.summary, f.industry, f.seen_at, f.followup,
+               case when $1->>'product' = 'web' then f.conversation end as conversation,
                exists (select 1 from leads o where o.status = 'odjava' and o.email is not null and f.email is not null and lower(o.email) = lower(f.email)) as unsubscribed
-        from f order by f.id limit ($1->>'limit')::int offset ($1->>'offset')::int) x))`, p);
+        from f order by case when f.product = 'web' then -extract(epoch from f.created_at) else f.id end limit ($1->>'limit')::int offset ($1->>'offset')::int) x))`, p);
 }
 
 /** Promjena statusa ili bilješke. by = id agenta ili 'user'. */
@@ -65,21 +71,31 @@ async function update(u) {
   const status = u.status === undefined || u.status === null || u.status === '' ? null : String(u.status);
   if (status && !STATUS.includes(status)) return { ok: false, error: 'Nepoznat status. Dopušteni: ' + STATUS.join(', ') + '.' };
   const note = u.note === undefined || u.note === null ? null : (str(u.note, 500) || '');
-  if (!status && note === null) return { ok: false, error: 'Navedi status ili bilješku.' };
+  const industry = u.industry === undefined || u.industry === null || u.industry === '' ? null : String(u.industry);
+  if (industry && !Object.prototype.hasOwnProperty.call(INDUSTRIES, industry)) return { ok: false, error: 'Nepoznata branša.' };
+  const seen = u.seen === true;
+  if (!status && note === null && !industry && !seen) return { ok: false, error: 'Navedi status ili bilješku.' };
   const row = await db.q("select to_jsonb(l) from leads l where l.id = ($1->>'id')::bigint", { id });
   if (!row) return { ok: false, error: 'Lead s tim id-om ne postoji.' };
   if (u.by !== 'user') {
     if (status === 'spreman') return { ok: false, error: 'Status „spreman” postavlja samo vlasnik (odobrenje prvog vala). Predloži mu ga u odgovoru.' };
     if (row.status === 'odjava') return { ok: false, error: 'Ovaj lead se odjavio; ne mijenja se i ne smije dobiti nikakvu poruku.' };
   }
+  if (!status && note === null && !industry && seen) {
+    /* otvaranje u uredu: samo oznaka pregledano, bez zapisa u povijest */
+    await db.q("with u as (update leads set seen_at = coalesce(seen_at, now()) where id = ($1->>'id')::bigint returning id) select to_jsonb(count(*)) from u", { id });
+    return { ok: true, lead: { id, name: row.name, status: row.status }, from: row.status };
+  }
   const out = await db.q(`with u as (update leads set
+        industry = coalesce($1->>'industry', industry),
+        seen_at = coalesce(seen_at, case when $1->>'by' = 'user' then now() end),
         status = coalesce($1->>'status', status),
         note = case when $1 ? 'note' then nullif($1->>'note', '') else note end,
         sent_at = case when $1->>'status' = 'poslano' and sent_at is null then current_date else sent_at end,
-        history = history || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('at', now(), 'by', $1->>'by', 'from', status, 'to', $1->>'status', 'note', $1->>'note'))),
+        history = history || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('at', now(), 'by', $1->>'by', 'from', case when $1 ? 'status' then status end, 'to', $1->>'status', 'note', $1->>'note', 'industry', $1->>'industry'))),
         updated_at = now()
-      where id = ($1->>'id')::bigint returning id, name, status, note)
-    select (select to_jsonb(u) from u)`, Object.assign({ id, by: str(u.by, 30) || 'user' }, status ? { status } : {}, note === null ? {} : { note }));
+      where id = ($1->>'id')::bigint returning id, name, status, note, industry)
+    select (select to_jsonb(u) from u)`, Object.assign({ id, by: str(u.by, 30) || 'user' }, status ? { status } : {}, note === null ? {} : { note }, industry ? { industry } : {}));
   return { ok: true, lead: out, from: row.status };
 }
 
@@ -103,9 +119,20 @@ async function add(a) {
   return r.id ? { ok: true, id: r.id } : { ok: false, dup: r.dup, error: 'Lead s tim kontaktom već postoji za ovaj proizvod (id ' + r.dup + ').' };
 }
 
+/** Leadovi iz savjetnika za karticu „Leadovi” u uredu: svi iz zadnjih 12 mjeseci, novi prvi, s razgovorom i nacrtom prve poruke. */
+async function webList() {
+  return db.q(`select jsonb_build_object(
+      'rows', coalesce((select jsonb_agg(to_jsonb(x) order by x.created_at desc) from (
+        select id, name, contact_name, email, phone, contact_how, contact_when, budget, page, consent_at, summary, conversation, industry, score, status,
+               note, seen_at, followup, created_at, updated_at, history
+          from leads where product = 'web' order by created_at desc limit 300) x), '[]'::jsonb),
+      'unseen', (select count(*) from leads where product = 'web' and seen_at is null and status = 'novo'))`, {});
+}
+
 const line = (r) => '- id ' + r.id + ' | ' + (STATUS_HR[r.status] || r.status) + (r.unsubscribed && r.status !== 'odjava' ? ' | ODJAVLJEN (isti kontakt se odjavio drugdje)' : '') + (r.score ? ' | ' + r.score : '') + ' | ' + r.name
   + ' | ' + [r.country, r.region, r.place].filter(Boolean).join(', ') + ' | ' + (r.legal_form || 'pravni oblik nepoznat') + ' | ' + r.channel + (r.email ? ': ' + r.email : '')
-  + (r.sent_at ? ' | poslano ' + r.sent_at : '') + (r.note ? ' | bilješka: ' + r.note : '');
+  + (r.sent_at ? ' | poslano ' + r.sent_at : '') + (r.note ? ' | bilješka: ' + r.note : '')
+  + (r.product === 'web' ? ' | kontakt: ' + [r.contact_name, r.phone, r.contact_how, r.contact_when].filter(Boolean).join(', ') + (r.budget ? ' | budžet: ' + r.budget : '') : '');
 
 /** Poziv alata agenta. x = { agent }. Vraća { text, used? }. */
 async function call(name, input, x) {
@@ -134,4 +161,4 @@ async function call(name, input, x) {
   return { text: 'Nepoznat alat.' };
 }
 
-module.exports = { STATUS, STATUS_HR, CHANNEL, SCORE, NAMES, definitions, handles, call, list, update, add, missing };
+module.exports = { WEB_FLOW, WEB_HR, webList, STATUS, STATUS_HR, CHANNEL, SCORE, NAMES, definitions, handles, call, list, update, add, missing };

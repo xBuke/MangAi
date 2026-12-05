@@ -10,7 +10,8 @@ function num(name, fallback) {
 }
 
 /*
- * Razine modela. "economy" = jednostavna pitanja i sažetak projekta, "advanced" = složeno savjetovanje.
+ * Razine modela. "advanced" (Sonnet) vodi svaki razgovor (Markova odluka 5. 12. 2026.); "economy" (Haiku) radi sažetak
+ * i kartice za kontakt te preuzima razgovor kad se približi dnevni budžet ili budžet razgovora.
  * Cijene su USD po milijun tokena i služe samo za procjenu troška; provjeriti prema službenom cjeniku
  * pružatelja prije puštanja u rad.
  */
@@ -48,8 +49,8 @@ const SUMMARY = {
 };
 
 const BUDGET = {
-  dailyUsd: num('CHAT_DAILY_BUDGET_USD', 5),            // tvrdo ograničenje po danu (Europe/Zagreb)
-  conversationUsd: num('CHAT_CONVERSATION_BUDGET_USD', 0.50),
+  dailyUsd: num('CHAT_DAILY_BUDGET_USD', 10),            // tvrdo ograničenje po danu (Europe/Zagreb)
+  conversationUsd: num('CHAT_CONVERSATION_BUDGET_USD', 1),
   softStopRatio: 0.8,                                   // iznad toga svi upiti idu na ekonomičan model
   charsPerToken: 3                                      // pesimistična procjena ulaznih tokena
 };

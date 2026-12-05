@@ -2177,6 +2177,9 @@ test('hladna pošta: tvrda pravila pri nacrtu i slanju, zaustavljanje kampanje i
   assert.ok((await draft('ured@od-vrgorac.hr')).approval, 'za Spiso je Vrgorac dopušten');
   assert.ok((await draft('stari@kontakt.hr')).approval, 'odgovor postojećem kontaktu nije hladna pošta');
   assert.ok((await draft('netko@drugi.hr')).approval, 'primatelj izvan tablice leadova nije hladna pošta');
+  // lead iz savjetnika (kanal chat) sam je tražio da mu se javimo: nije hladna pošta ni bez pravnog oblika, ni iz isključenog mjesta, ni poslije podne
+  admin("insert into office.leads (product, name, place, email, channel, status) values ('web', 'Servis klima', 'Ploče', 'kupac@servis.hr', 'chat', 'novo')");
+  assert.ok((await draft('kupac@servis.hr')).approval, 'lead iz savjetnika nije hladna pošta');
 
   // slanje nakon odobrenja: sat, dnevni broj i odjave vrijede i tada
   const pay = (to) => ({ type: 'mail_send', mail: { account: 'zoho', to: [to], subject: 'Spiso', body: 'Tekst' } });
@@ -2184,13 +2187,15 @@ test('hladna pošta: tvrda pravila pri nacrtu i slanju, zaustavljanje kampanje i
   await assert.rejects(ext.execute(pay('ured@od-zagreb.hr')), /samo do 00:00/);
   assert.equal(mock.sent.length, 0);
   assert.match(await ext.execute(pay('stari@kontakt.hr')), /Poruka je poslana/, 'odgovor ide i izvan jutra');
+  assert.doesNotMatch(await ext.execute(pay('kupac@servis.hr')), /označen kao poslano/, 'lead iz savjetnika ide i izvan jutra i zadržava svoj tijek');
+  assert.equal(admin("select status from office.leads where email = 'kupac@servis.hr'"), 'novo');
   admin(`update office.settings set value = '{"until": "24:00", "daily": 1}' where key = 'outreach'`);
   assert.match(await ext.execute(pay('ured@od-zagreb.hr')), /označen kao poslano/);
   const l1 = JSON.parse(admin('select to_jsonb(l) from office.leads l where id = 1'));
   assert.equal(l1.status, 'poslano'); assert.ok(l1.sent_at); assert.equal(l1.history[l1.history.length - 1].by, 'ured');
   await assert.rejects(ext.execute(pay('ured@od-vrgorac.hr')), /Dnevna granica od 1 hladnih poruka za spiso/);
   await assert.rejects(ext.execute(pay('ne@odjava.hr')), /odjavio/);
-  assert.equal(mock.sent.length, 2);
+  assert.equal(mock.sent.length, 3);
 
   // zaustavljanje kampanje: naredba vlasnika, vrijedi i za već odobrene poruke, ostale postavke ostaju
   admin(`update office.settings set value = '{"until": "24:00", "daily": 20}' where key = 'outreach'`);

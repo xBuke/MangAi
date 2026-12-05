@@ -1156,7 +1156,9 @@ async function state(since) {
       'counts', jsonb_build_object(
           'working', (select count(*) from tasks where status = 'IN_PROGRESS'),
           'runnable', (select count(*) from tasks where status in ('QUEUED', 'WAITING_FOR_AGENT', 'REVIEW')),
-          'pending_approvals', (select count(*) from approvals where status = 'PENDING')),
+          'pending_approvals', (select count(*) from approvals where status = 'PENDING'),
+          /* leadovi iz savjetnika koje vlasnik još nije otvorio (brojač na kartici Leadovi; stupci iz scripts/sql/web_leadovi.sql) */
+          'web_leads_new', (select count(*) from leads where product = 'web' and status = 'novo' and seen_at is null)),
       'usage', jsonb_build_object(
           'day', (select coalesce(sum(usd), 0) from c where created_at >= (select d0 from t)),
           'week', (select coalesce(sum(usd), 0) from c where created_at >= (select w0 from t)),

@@ -42,6 +42,7 @@
   .btn:disabled { opacity: .5; cursor: default; background: var(--accent); color: var(--ink); }
   .btn-ghost { background: transparent; border: 1px solid var(--line); }
   .btn-ghost:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  a.btn { text-decoration: none; }
   .login-card .btn { width: 100%; margin-top: 16px; padding: 12px; }
   .err { color: var(--bad); font-size: 13px; margin: 10px 0 0; }
 
@@ -138,6 +139,7 @@
         <button type="button" data-dana="90" aria-pressed="false">90 dana</button>
         <button type="button" data-dana="365" aria-pressed="false">Godina</button>
       </div>
+      <a class="btn btn-ghost" href="/ured#leadovi" title="Leadovi iz savjetnika u CRM-u ureda: kontakt, sažetak i razgovor">Leadovi (CRM)</a>
       <button type="button" class="btn btn-ghost" id="refresh">Osvježi</button>
       <button type="button" class="btn btn-ghost" id="logout">Odjava</button>
     </div>
@@ -153,7 +155,7 @@
         <div class="card"><h2>Pitanja</h2><span class="num px" id="k-pitanja">–</span><p id="k-promjena"></p></div>
         <div class="card"><h2>Razgovori</h2><span class="num px" id="k-razgovori">–</span><p>Posjetitelji s barem jednim pitanjem</p></div>
         <div class="card"><h2>Ponuđen kontakt</h2><span class="num px" id="k-ponuden">–</span><p>Odgovori s gumbom za kontakt</p></div>
-        <div class="card"><h2>Poslan kontakt</h2><span class="num px" id="k-poslan">–</span><p id="k-poslan-sub">Obrasci poslani iz savjetnika</p></div>
+        <div class="card"><h2>Poslan kontakt</h2><span class="num px" id="k-poslan">–</span><p id="k-poslan-sub">Kartice i obrasci poslani iz savjetnika</p></div>
         <div class="card"><h2>Kvaliteta</h2><span class="num px" id="k-greske">–</span><p id="k-greske-sub">neuspjelih odgovora</p></div>
       </section>
 

@@ -132,7 +132,7 @@ test('sažetak: gumb, uputa i napomena o prijenosu (HR i EN)', () => {
 
 /* ---------- „Zatražite ponudu” ---------- */
 
-test('ponuda: razgovor s podacima o projektu vodi ravno u sažetak, bez njih u dva kratka pitanja', () => {
+test('ponuda: razgovor s podacima o projektu vodi ravno u karticu za kontakt, bez njih u dva kratka pitanja', () => {
   const { api } = loadWidget('/', 'hr');
   api.setHistory([]);
   assert.equal(api.hasProjectData(), false);
@@ -142,7 +142,7 @@ test('ponuda: razgovor s podacima o projektu vodi ravno u sažetak, bez njih u d
   assert.equal(api.hasProjectData(), true, 'broje se samo poruke posjetitelja');
   const w = read('chat-widget.js');
   const fn = w.slice(w.indexOf('function requestQuote()'), w.indexOf('/* ---------- Projektni sažetak'));
-  assert.match(fn, /if \(hasProjectData\(\)\) \{[^}]*openSummary\(\);/);
+  assert.match(fn, /if \(hasProjectData\(\)\) \{[^}]*openCard\(\);/);
   assert.match(fn, /startFlow\(GUIDED_FLOW\);/);
   assert.match(w, /\.mangai-chat-offer'\)\.addEventListener\('click', requestQuote\)/, '„Zatražite ponudu” u podnožju');
   const flow = JSON.parse(read('chat/knowledge.hr.json')).flows.savjetnik.steps;
@@ -242,10 +242,10 @@ test('sažetak: poslužitelj generira šest polja, na engleskom traži engleski 
 
 /* ---------- prijenos u obrazac; savjetnik ne šalje ---------- */
 
-test('slanje: savjetnik nema put slanja; sažetak se prenosi u obrazac, a kontakt se upisuje ondje', () => {
+test('slanje: prijenos sažetka u obrazac ne zove mrežu; poslužitelj ne šalje e-poštu (obavijest o kartici šalje preglednik)', () => {
   const w = read('chat-widget.js');
   assert.ok(!/posalji_sazetak/.test(w), 'widget ne šalje sažetak poslužitelju');
-  assert.ok(!/posalji_sazetak|formsubmit/i.test(read('api/chat.js')), 'poslužitelj savjetnika ne šalje e-poštu');
+  assert.ok(!/posalji_sazetak|formsubmit\.co|notifyLead\(/i.test(read('api/chat.js')), 'poslužitelj savjetnika ne šalje e-poštu');
   assert.equal(typeof makeService('x').service.submit, 'undefined');
   const fn = w.slice(w.indexOf('function transferSummary'), w.indexOf('/* Nakon prelaska na stranicu s obrascem'));
   assert.ok(!/fetch\(/.test(fn), 'prijenos ne zove mrežu');

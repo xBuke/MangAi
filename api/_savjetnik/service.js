@@ -3,8 +3,8 @@
  * provider.complete → sanitizacija. Sve vanjske ovisnosti (model, pohrana, zapis, slanje) ubrizgavaju
  * se kroz deps pa se cijeli tok testira s mock providerom.
  *
- * Savjetnik nema alata: model samo vraća tekst. Jedina nuspojava je zapis (redigiranog) upita.
- * Savjetnik ne šalje upite; sažetak upita posjetitelj sam prenosi u obrazac na stranici.
+ * Savjetnik nema alata: model samo vraća tekst. Nuspojave: zapis (redigiranog) upita i, kad posjetitelj sam pošalje
+ * karticu za kontakt uz privolu, lead u CRM-u ureda i obavijest Marku (lead.js).
  */
 
 const { MODELS, LIMITS, SUMMARY, BUDGET, RATE_LIMIT } = require('./config');
@@ -16,6 +16,7 @@ const { pickContext, allowedPaths } = require('./search');
 const usage = require('./usage');
 const { hashKey } = require('./store');
 const { buildSummaryRequest, parseSummary } = require('./summary');
+const lead = require('./lead');
 const { buildQuestionEvent, buildContactEvent } = require('./analytics');
 
 const REFUSAL = {
@@ -64,7 +65,8 @@ function createService(deps) {
     try {
       reservation = await usage.reserve(store, { day, sessionKey, estimateUsd, limits: LIMITS, ignoreConversationLimits });
       const nearAnyLimit = reservation.ok && (reservation.nearLimit || reservation.nearConversationLimit);
-      const conversationFull = !reservation.ok && reservation.reason === 'conversation_budget';
+      /* Haiku je rezerva: kad Sonnet više ne stane u budžet razgovora ili dana, razgovor nastavlja ekonomičan model */
+      const conversationFull = !reservation.ok && (reservation.reason === 'conversation_budget' || reservation.reason === 'daily_budget');
       if (tier === 'advanced' && (nearAnyLimit || conversationFull)) {
         // dnevni budžet ili budžet razgovora je pri kraju: skuplji model se ne koristi, rezervacija se ponavlja za ekonomičan
         if (reservation.ok) await usage.release(store, { day, estimateUsd });
@@ -187,13 +189,73 @@ function createService(deps) {
     return reply(200, { summary: parsed.summary }, { meta: { tier: called.tier, reason: decision.reason, model: called.result.model } });
   }
 
+  /* Kartica za kontakt: model iz razgovora složi sažetak, kontakt, budžet i ocjenu. Ništa se ne sprema ni šalje. */
+  async function draft({ body, ip, request }) {
+    const v = validateChatBody(body);
+    if (!v.ok) return reply(v.status, { error: v.error });
+    const rl = await limited(ip, 'sazetak', RATE_LIMIT.summaryMax);
+    if (rl) return rl;
+    const sessionKey = sessionKeyOf(v.sesija, ip);
+    const req = lead.draftRequest(v.messages, v.lang, v.kontekst, await scanOf(v.sken));
+    const called = await callModel({ tier: 'economy', system: req.system, messages: req.messages, sessionKey, request, maxOutputTokens: SUMMARY.maxOutputTokens, ignoreConversationLimits: true });
+    if (called.error) return called.error;
+    const parsed = lead.parseDraft(called.result.text);
+    if (!parsed.ok) return reply(502, { error: 'invalid_summary' });
+    await track(buildQuestionEvent({
+      sessionKey, lang: v.lang, userMessages: userMessagesOf(v.messages), summary: true, tema: 'kontakt',
+      usage: called.result.usage, costUsd: usage.costUsd(MODELS[called.tier], called.result.usage), tier: called.tier
+    }));
+    return reply(200, { kartica: parsed.draft });
+  }
+
+  /* Posjetitelj je pregledao karticu, označio privolu i poslao: lead u CRM, obavijest Marku. */
+  async function submitLead({ body, ip, request }) {
+    const v = validateChatBody(body);
+    if (!v.ok) return reply(v.status, { error: v.error });
+    const rl = await limited(ip, 'lead', RATE_LIMIT.summaryMax);
+    if (rl) return rl;
+    const checked = lead.validateLead(body && body.kartica, body && body.privola);
+    if (!checked.ok) return reply(400, { error: checked.error });
+    if (!deps.leadDb) return reply(503, { error: 'not_configured' });
+    const sessionKey = sessionKeyOf(v.sesija, ip);
+    let saved;
+    try {
+      /* zadnja poruka je oznaka slanja kartice iz widgeta (validacija traži poruku posjetitelja na kraju), ne dio razgovora */
+      saved = await lead.saveLead(checked.lead, { sessionKey: hashKey(sessionKey, salt).slice(0, 24), page: v.page, messages: v.messages.slice(0, -1), lang: v.lang }, deps.leadDb);
+    } catch (e) {
+      await logRow({ vrsta: 'pitanje', sesija: v.sesija, jezik: v.lang, stranica: v.page, tema: 'kontakt', greska: 'lead_spremanje: ' + String((e && (e.code || e.message)) || e).slice(0, 80) });
+      return reply(503, { error: 'unavailable' });
+    }
+    /* Commercial: nacrt prve poruke (WhatsApp ili mail) u pozadini; posjetitelj ne čeka, vlasnik ga pregleda i pošalje sam */
+    if (saved.id) {
+      const job = (async () => {
+        try {
+          const fr = lead.followupRequest(checked.lead);
+          const called = await callModel({ tier: 'economy', system: fr.system, messages: fr.messages, sessionKey, request, maxOutputTokens: 600, ignoreConversationLimits: true });
+          if (called.error) return;
+          const f = lead.parseFollowup(called.result.text, fr.kanal);
+          if (f) await lead.saveFollowup(saved.id, f, deps.leadDb);
+        } catch (e) { /* lead je spremljen i bez nacrta */ }
+      })();
+      if (deps.background) deps.background(job); else await job;
+    }
+    const notified = deps.notify ? await deps.notify(checked.lead, saved.id, { page: v.page }) : { ok: false, via: 'none' };
+    /* zapis ide kao „kontakt_poslan” (dopuštene vrste u zabiljezi_chat_upit), pa ga admin broji među poslanim kontaktima */
+    await logRow({ vrsta: 'kontakt_poslan', sesija: v.sesija, jezik: v.lang, stranica: v.page, tema: 'kartica', kontakt: true, greska: notified.ok || notified.via === 'preglednik' ? null : 'obavijest: ' + String(notified.message || notified.via).slice(0, 150) });
+    await track(buildContactEvent({ sessionKey, lang: v.lang, source: 'kartica' }));
+    /* obavijest nije poslana sa poslužitelja: preglednik je šalje sam (podaci su posjetiteljevi, upravo ih je poslao) */
+    const out = { ok: true, id: saved.id, obavijest: Boolean(notified.ok) };
+    if (!notified.ok) out.mail = lead.mailBody(checked.lead, saved.id, { page: v.page, preview: Boolean(deps.preview) });
+    return reply(200, out);
+  }
+
   /* Widget javlja da je korisnik poslao obrazac (tvrdnja klijenta, vodi se kao zaseban izvor). */
   async function contactSent({ body, ip }) {
     if (await limited(ip, 'kontakt', RATE_LIMIT.summaryMax)) return;
     await track(buildContactEvent({ sessionKey: sessionKeyOf(validSesija(body && body.sesija), ip), lang: body && body.lang, source: 'obrazac_widget' }));
   }
 
-  return { chat, summary, contactSent, SAFE_REPLY };
+  return { chat, summary, draft, submitLead, contactSent, SAFE_REPLY };
 }
 
 module.exports = { createService, REFUSAL };

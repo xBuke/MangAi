@@ -52,6 +52,8 @@ Pravila održavanja:
 
 ## Javni proizvodi
 
+- Spiso je vlastiti MangAI proizvod za odvjetničke urede: rokovi, spisi i naplata na jednom mjestu. Lansiran je i dostupan na spiso.mangai.hr. [izvor: /]
+- Podrum je vlastiti MangAI proizvod u razvoju i javno još nije dostupan. [izvor: /]
 - Besplatna provjera pristupačnosti web stranice: unosom adrese dobiva se automatska ocjena i popis uočenih nedostataka. Automatska provjera ne zamjenjuje stručni pregled. [izvor: /pristupacnost/]
 - Savjetnik na web stranici odgovara na pitanja o MangAI-ju i pomaže opisati projekt. [izvor: repozitorij]
 - Blog s vodičima o web stranicama, AI-ju, automatizaciji i javnoj nabavi. [izvor: /blog/]
@@ -64,11 +66,12 @@ Pravila održavanja:
 - Izrada ide u kratkim koracima uz redoviti pregled napretka. [izvor: /usluge/]
 - Predaja uključuje sustav, upute i pristupne podatke; održavanje je po dogovoru. [izvor: /usluge/]
 - Rad je uglavnom na daljinu, a sastanci uživo po dogovoru. [izvor: /o-nama/]
+- Kontakt se može ostaviti izravno u savjetniku: savjetnik složi sažetak razgovora i kontakt, posjetitelj ih provjeri, označi privolu i pošalje. Marko se zatim javi na odabrani način (poziv, WhatsApp ili e-pošta). [izvor: repozitorij]
 - Savjetnik na web stranici daje samo okvirne smjernice. Svaki prijedlog je moguće rješenje podložno tehničkoj provjeri. [procjena]
 
 ## Ograničenja
 
-- Savjetnik ne daje cijene, rokove ni obećanja o funkcionalnostima; to se utvrđuje pisanom ponudom nakon razgovora. [izvor: /usluge/]
+- Savjetnik ne daje cijene ni obećanja o funkcionalnostima. Rok može navesti samo okvirno, kao raspon; cijena, točan rok i opseg utvrđuju se pisanom ponudom nakon razgovora. [izvor: /usluge/]
 - Savjetnik ne daje pravne, porezne ni medicinske savjete. [izvor: /usluge/ai-chatbot/]
 - Savjetnik nema pristup sustavima, bazama ni dokumentima naručitelja i ne može slati poruke u ime korisnika. [izvor: repozitorij]
 - Ne može se unaprijed jamčiti da je neki proces moguće automatizirati ni da se neki sustav može povezati; to ovisi o API-ju i podacima sustava. [procjena]

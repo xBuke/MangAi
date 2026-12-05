@@ -8,6 +8,8 @@
  *   { "event": "sazetak", "messages": [...] }                       → { "summary": {...} }   (ništa se ne šalje)
  *   Savjetnik ne šalje upite: sažetak se u pregledniku prenosi u obrazac za upit, a šalje ga posjetitelj.
  *   { "event": "kontakt_poslan" }                                   → 204 (statistika)
+ *   { "event": "kartica", "messages": [...] }                       → { "kartica": {...} }   (sažetak + kontakt iz razgovora; ništa se ne sprema)
+ *   { "event": "lead", "messages": [...], "kartica": {...}, "privola": true } → { "ok": true, "id" }  (CRM ureda + obavijest Marku)
  *
  * Logika je u api/_savjetnik/ (config.js: modeli, budžet, ograničenja; providers/: sloj prema modelu;
  * scripts/sql/savjetnik_sigurnost.sql: rate limit i budžet u Supabaseu).
@@ -26,6 +28,7 @@ const { createService } = require('./_savjetnik/service');
 const { createScanLoader } = require('./_savjetnik/sken');
 const { pickContext } = require('./_savjetnik/search');
 const { systemPrompt } = require('./_savjetnik/prompt');
+const officeDb = require('./admin/_office/db');
 
 const ALLOWED_ORIGINS = [/^https:\/\/(www\.)?mangai\.hr$/, /^https:\/\/[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
 
@@ -73,7 +76,14 @@ const analytics = createAnalyticsWriter();
 const service = createService({
   provider, store, log: (row) => waitUntil(logUpit(row)),
   analytics: (row) => waitUntil(analytics.event(row)), suggest: (row) => waitUntil(analytics.suggestion(row)),
-  loadScan: createScanLoader()
+  loadScan: createScanLoader(),
+  /* CRM ureda (office.leads) i obavijest Marku; bez konfiguracije ureda kartica vraća 503, a widget nudi obrazac */
+  leadDb: officeDb.ready() ? officeDb : null,
+  preview: process.env.VERCEL_ENV !== 'production',
+  background: (p) => { const pending = waitUntil(p); return pending; },
+  /* FormSubmit iza Cloudflarea odbija zahtjeve s Vercela (403 „Just a moment”, provjereno 5. 12. 2026.), pa obavijest šalje
+     preglednik posjetitelja (widget), kao stranica skenera. notifyLead ostaje za slanje sa poslužitelja kad se spoji Zoho ureda. */
+  notify: async () => ({ ok: false, via: 'preglednik' })
 });
 
 module.exports = async function handler(req, res) {
@@ -108,6 +118,8 @@ module.exports = async function handler(req, res) {
 
   let out;
   if (body.event === 'sazetak') out = await service.summary({ body, ip, request: req });
+  else if (body.event === 'kartica') out = await service.draft({ body, ip, request: req });
+  else if (body.event === 'lead') out = await service.submitLead({ body, ip, request: req });
   else out = await service.chat({ body, ip, request: req });
 
   const headers = out.retryAfter ? { 'Retry-After': String(out.retryAfter) } : {};
