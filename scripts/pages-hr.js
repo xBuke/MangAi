@@ -580,7 +580,7 @@ const javni = {
   lastmod: '2026-12-04',
   heroHtml: `
                 <div class="hero-actions">
-                    <a href="mailto:marko@mangai.hr?subject=Poziv%20za%20dostavu%20ponude" class="btn btn-primary">Pošaljite poziv za dostavu ponude</a>
+                    <a href="mailto:marko@mangai.hr?subject=Poziv%20za%20dostavu%20ponude" class="btn btn-primary" data-mjesto="javni-sektor-poziv">Pošaljite poziv za dostavu ponude</a>
                     <a href="/kontakt/" class="btn btn-ghost">Pošaljite upit</a>
                 </div>
                 <p class="gov-channel">Poziv i dokumentaciju pošaljite na <a href="mailto:marko@mangai.hr">marko@mangai.hr</a>. Na postupke objavljene u EOJN RH javljamo se izravno. Telefon: <a href="tel:+385923557476">092 355 7476</a>.</p>
@@ -593,7 +593,7 @@ const javni = {
   ctaTitle: 'Imate pripremljen poziv ili opis posla?',
   ctaText: 'Pošaljite poziv za dostavu ponude ili ukratko opišite što trebate. Na poziv odgovaramo u traženom roku, s jasnim opsegom, cijenom, rokom i dokumentima koje naručitelj traži.',
   ctaActions: `
-                        <a href="mailto:marko@mangai.hr?subject=Poziv%20za%20dostavu%20ponude" class="btn btn-primary">Pošaljite poziv za dostavu ponude</a>
+                        <a href="mailto:marko@mangai.hr?subject=Poziv%20za%20dostavu%20ponude" class="btn btn-primary" data-mjesto="javni-sektor-poziv">Pošaljite poziv za dostavu ponude</a>
                         <a href="/kontakt/" class="btn btn-ghost">Pošaljite upit</a>
                         <a href="tel:+385923557476" class="btn btn-ghost">Nazovite 092 355 7476</a>`,
   body: `
@@ -648,7 +648,7 @@ const javni = {
                     <ul class="commitments">
                         <li><strong>Dokumentacija</strong><span>Uz sustav predajemo dokumentaciju, pristupne podatke i obuku djelatnika za uređivanje.</span></li>
                         <li><strong>Izvorni kod i prava ostaju vama</strong><span>Predajemo kod, dokumentaciju i pristupe, pa sustav može održavati i netko drugi.</span></li>
-                        <li><strong>Pristupačnost</strong><span>Web stranice radimo prema WCAG 2.1 AA i Zakonu o pristupačnosti mrežnih stranica, uz izjavu o pristupačnosti.</span></li>
+                        <li><strong>Pristupačnost</strong><span>Web stranice radimo prema WCAG 2.1 AA i Zakonu o pristupačnosti mrežnih stranica, uz izjavu o pristupačnosti. <a class="inline" href="/pristupacnost/" data-mjesto="javni-sektor">Provjerite pristupačnost svoje stranice</a></span></li>
                         <li><strong>E-račun i zaštita podataka</strong><span>E-račun, ugovor o obradi osobnih podataka i uvjeti hostinga rješavaju se uz dogovor i ovise o konkretnom ugovoru.</span></li>
                         <li><strong>Na terenu kad treba</strong><span>Sjedište je u Pločama, a na sastanke i primopredaju dolazimo po dogovoru bilo gdje u Hrvatskoj.</span></li>
                     </ul>

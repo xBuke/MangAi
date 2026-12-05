@@ -415,7 +415,7 @@ test('stranice: en/index.html čuva canonical, hreflang i JSON-LD, a struktura p
     assert.match(hero, /<button type="button" class="btn btn-line" data-open-chat="1">/, 'sporedna radnja otvara savjetnika');
     assert.match(hero, /href="\/javni-sektor\/"/, 'put za javne naručitelje je na prvom ekranu');
     const biz = h === hr ? 'tvrtke' : 'business';
-    assert.match(hero, new RegExp('<a href="#' + biz + '">(Za tvrtke i obrte|For companies and trades)</a>'), 'ulaz za tvrtke i obrte je na prvom ekranu');
+    assert.match(hero, new RegExp('<a href="#' + biz + '"[^>]*>(Za tvrtke i obrte|For companies and trades)</a>'), 'ulaz za tvrtke i obrte je na prvom ekranu');
     assert.match(h, new RegExp('<article class="entry" id="' + biz + '">'), 'ulaz vodi do postojećeg poslovnog bloka');
     assert.match(hero, /class="demo-tag">Demo · /, 'isječak je označen kao demo');
     assert.equal((h.match(/<article class="ex">/g) || []).length, 2, 'dva istaknuta primjera');

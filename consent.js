@@ -11,6 +11,12 @@
  *   generate_lead  – slanje kontakt forme
  *   contact_click  – klik na telefon / e-poštu (method: phone | email)
  *   chat_open      – otvaranje savjetnika
+ *   ulaz           – klik na označeni ulaz (data-mjesto): cilj skener | savjetnik | poziv | upit
+ *   skener_ulaz, skener_dovrsen, skener_greska, skener_odabir – stranica skenera (assets/v2/pristupacnost.js)
+ *   upit_prijenos  – nalaz ili sažetak prenesen u obrazac (chat-widget.js)
+ *   upit_poslan    – potvrđeno slanje: povratak s FormSubmita (?sent=true)
+ * Svi nose samo oznaku mjesta na webu (mjesto) i vrstu koraka. Kontakt, tekst razgovora i adrese skeniranih
+ * stranica ne šalju se; na stranici skenera iz adrese stranice uklanja se upit (?url=, ?id=).
  * Drugi skripti mogu slati događaje preko window.mangaiTrack(ime, parametri).
  */
 (function () {
@@ -45,6 +51,7 @@
     }
   }[lang];
 
+  var sentAtLoad = /[?&]sent=true(&|#|$)/.test(location.search);
   var gaReady = /^G-[A-Z0-9]{6,}$/.test(GA_ID) && GA_ID !== 'G-XXXXXXXXXX';
   var gaLoaded = false;
 
@@ -83,7 +90,10 @@
     window.gtag = gtag;
     gtag('consent', 'update', { analytics_storage: 'granted' });
     gtag('js', new Date());
-    gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    var cfg = { allow_google_signals: false, allow_ad_personalization_signals: false };
+    /* skener: adresa provjerene stranice može stajati u ?url=, pa se u analitiku šalje stranica bez upita */
+    if (/^\/pristupacnost\//.test(location.pathname)) cfg.page_location = location.origin + location.pathname;
+    gtag('config', GA_ID, cfg);
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
@@ -108,15 +118,33 @@
   function applyChoice(analytics) {
     if (analytics) {
       loadGA();
+      flushQueue(true);
     } else {
+      flushQueue(false);
       if (gaLoaded) gtag('consent', 'update', { analytics_storage: 'denied' });
       removeGACookies();
     }
   }
 
+  /* Događaji prije odluke o privoli čekaju u redu; šalju se samo ako posjetitelj pristane, inače se odbacuju. */
+  var queue = [];
   window.mangaiTrack = function (name, params) {
     if (gaLoaded) gtag('event', name, params || {});
+    else if (queue.length < 20) queue.push([name, params || {}]);
   };
+  function flushQueue(send) {
+    var q = queue; queue = [];
+    if (send) q.forEach(function (e) { gtag('event', e[0], e[1]); });
+  }
+
+  /* Oznaka mjesta na webu s kojeg je posjetitelj krenuo prema skeneru, savjetniku ili obrascu (bez osobnih podataka). */
+  var MJESTO_KEY = 'mangai_mjesto';
+  function setMjesto(v) {
+    try { sessionStorage.setItem(MJESTO_KEY, String(v).slice(0, 40)); } catch (e) { /* ništa */ }
+  }
+  function getMjesto() {
+    try { return sessionStorage.getItem(MJESTO_KEY) || 'izravno'; } catch (e) { return 'izravno'; }
+  }
 
   // ---------- banner ----------
   var css = '' +
@@ -204,9 +232,17 @@
     var t = e.target;
     if (!t || !t.closest) return;
     if (t.closest('[data-cookie-settings]')) { e.preventDefault(); showBanner(); return; }
+    var ulaz = t.closest('[data-mjesto]');
+    if (ulaz) {
+      var m = ulaz.getAttribute('data-mjesto');
+      var href = ulaz.getAttribute('href') || '';
+      var cilj = href.indexOf('mailto:') === 0 ? 'poziv' : href.indexOf('/pristupacnost') === 0 ? 'skener' : ulaz.hasAttribute('data-open-chat') ? 'savjetnik' : 'upit';
+      setMjesto(m);
+      window.mangaiTrack('ulaz', { mjesto: m, cilj: cilj });
+    }
     var a = t.closest('a[href^="tel:"], a[href^="mailto:"]');
     if (a) {
-      window.mangaiTrack('contact_click', { method: a.getAttribute('href').indexOf('tel:') === 0 ? 'phone' : 'email' });
+      window.mangaiTrack('contact_click', { method: a.getAttribute('href').indexOf('tel:') === 0 ? 'phone' : 'email', mjesto: ulaz ? ulaz.getAttribute('data-mjesto') : 'ostalo' });
       return;
     }
     if (t.closest('.mangai-chat-launcher')) window.mangaiTrack('chat_open');
@@ -215,12 +251,53 @@
   document.addEventListener('submit', function (e) {
     var f = e.target;
     if (f && f.id === 'contact-form') {
-      window.mangaiTrack('generate_lead', { form: location.pathname });
+      var src = upitIzvor();
+      window.mangaiTrack('generate_lead', { form: location.pathname, izvor: src.izvor, mjesto: src.mjesto });
     }
   }, true);
 
+  /* Odakle je upit došao u obrazac: 'skener', 'savjetnik', 'savjetnik_skener' ili 'obrazac' (ručno ispunjen). */
+  function upitIzvor() {
+    var o = null;
+    try { o = JSON.parse(sessionStorage.getItem('mangai_upit_izvor') || 'null'); } catch (e) { o = null; }
+    return { izvor: (o && o.izvor) || 'obrazac', mjesto: (o && o.mjesto) || getMjesto() };
+  }
+
+  /* Potvrđeno slanje: FormSubmit vraća posjetitelja na ?sent=true. Nacrt i oznaka izvora tada se brišu. */
+  function potvrdiSlanje() {
+    /* Skripta stranice nakon povratka makne ?sent=true iz adrese i prikaže poruku o uspjehu; vrijedi oboje. */
+    var ok = document.getElementById('contact-success');
+    var f = document.getElementById('contact-form');
+    var prikazano = !!(ok && !ok.hidden && f && f.hidden);
+    if (!sentAtLoad && !prikazano) return;
+    var src = upitIzvor();
+    window.mangaiTrack('upit_poslan', { izvor: src.izvor, mjesto: src.mjesto, form: location.pathname });
+    try {
+      sessionStorage.removeItem('mangai_upit_izvor');
+      sessionStorage.removeItem('mangai_upit_nacrt');
+      sessionStorage.removeItem('mangai_chat_sazetak');
+    } catch (e) { /* ništa */ }
+  }
+
+  /* Pregledne i lokalne adrese (ne mangai.hr): obrazac ide na testno odredište koje ništa ne šalje i ne sprema. */
+  function testnoOdrediste() {
+    if (/(^|\.)mangai\.hr$/.test(location.hostname)) return;
+    var f = document.getElementById('contact-form');
+    if (!f || !/formsubmit\.co/.test(f.getAttribute('action') || '')) return;
+    f.setAttribute('action', '/api/test-upit');
+    var next = f.querySelector('input[name="_next"]');
+    if (next) next.value = next.value.replace(/^https:\/\/mangai\.hr/, '');
+    var n = document.createElement('p');
+    n.className = 'mangai-test-note full';
+    n.setAttribute('style', 'grid-column:1/-1;margin:0 0 4px;padding:8px 12px;border:1px dashed #8A5B00;border-radius:6px;font-size:.9rem;color:#1B2321;background:#fff');
+    n.textContent = 'Testna adresa: obrazac ide na testno odredište. Ništa se ne šalje na info@mangai.hr i ništa se ne sprema.';
+    f.insertBefore(n, f.firstChild);
+  }
+
   // ---------- start ----------
   function init() {
+    testnoOdrediste();
+    potvrdiSlanje(); // prije odluke o privoli događaj čeka u redu
     if (!gaReady) return; // bez ID-a nema ni banera ni poveznice
     addFooterLink();
     var c = readChoice();

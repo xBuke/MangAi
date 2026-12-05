@@ -9,10 +9,12 @@ const { neutralize } = require('./validate');
 const { sanitizeReply, stripHtml } = require('./sanitize');
 const { redactPII } = require('./retention');
 
+const { scanBlock } = require('./sken');
+
 const FIELDS = ['tip_organizacije', 'problem_i_cilj', 'prvi_opseg', 'integracije', 'poznati_rok', 'otvorena_pitanja'];
 const UNKNOWN = 'nije navedeno';
 
-function buildSummaryRequest(messages, lang, kontekst) {
+function buildSummaryRequest(messages, lang, kontekst, sken) {
   const transcript = messages.map((m) => (m.role === 'user' ? 'POSJETITELJ: ' : 'SAVJETNIK: ') + m.content).join('\n');
   const system = [
     'Sastavljaš sažetak upita iz razgovora posjetitelja sa savjetnikom tvrtke MangAI. Posjetitelj će ga pregledati, urediti i sam poslati kroz obrazac za upit.',
@@ -26,6 +28,10 @@ function buildSummaryRequest(messages, lang, kontekst) {
   ];
   if (kontekst === 'javni') system.push('Posjetitelj je označio da piše kao javni naručitelj; to je njegova oznaka, a ne potvrđena činjenica. Samu oznaku ne spominji u sažetku.');
   if (kontekst === 'poslovni') system.push('Posjetitelj je označio da piše kao tvrtka ili obrt; to je njegova oznaka, a ne potvrđena činjenica. Samu oznaku ne spominji u sažetku.');
+  if (sken) {
+    system.push('Razgovor se odnosi na rezultat automatske provjere pristupačnosti. U problem_i_cilj navedi stranicu, koliko je stranica pregledano i najteže nalaze; u otvorena_pitanja navedi što traži ručni pregled. Ne tvrdi da je stranica usklađena ni neusklađena sa zakonom.');
+    system.push(scanBlock(sken).split('\nKAKO ODGOVARATI')[0]);
+  }
   return { system: system.join('\n'), messages: [{ role: 'user', content: '<razgovor>\n' + transcript + '\n</razgovor>' }] };
 }
 

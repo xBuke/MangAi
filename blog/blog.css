@@ -225,3 +225,9 @@
 .post-ukratko p { margin: 0; }
 .post-ukratko p + p { margin-top: 8px; }
 .post-ukratko-title { font-family: var(--font-display); font-weight: 700; margin-bottom: 6px !important; }
+
+/* Ulaz iz članka: skener, savjetnik ili slanje poziva */
+.post-skok { display: inline-block; font: inherit; font-weight: 600; color: var(--graphite, #1B2321); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--accent, #FFC93C); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.post-skok:hover, .post-skok:focus-visible { text-decoration-color: currentColor; }
+.post-skok-blok { margin: 22px 0; padding: 14px 16px; border: 1px solid var(--line, #DAD9D2); border-left: 4px solid var(--accent, #FFC93C); border-radius: 6px; background: #fff; }
+.post-skok-blok .post-skok { display: block; margin-top: 8px; }

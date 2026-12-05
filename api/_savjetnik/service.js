@@ -38,6 +38,8 @@ function createService(deps) {
   const suggest = async (row) => { if (deps.suggest) { try { await deps.suggest(row); } catch (e) { /* ništa */ } } };
   const sessionKeyOf = (sesija, ip) => (sesija ? 's:' + hashKey(sesija, salt) : 'i:' + hashKey(ip, salt));
   const reply = (status, body, extra) => Object.assign({ status, body }, extra || {});
+  /* Kontekst skeniranja pristupačnosti: čita ga poslužitelj po oznaci; greška ili nepoznata oznaka znači razgovor bez tog konteksta. */
+  const scanOf = async (id) => { if (!id || !deps.loadScan) return null; try { return (await deps.loadScan(id)) || null; } catch (e) { return null; } };
 
   async function limited(ip, kind, max) {
     try {
@@ -120,7 +122,8 @@ function createService(deps) {
     const sessionKey = sessionKeyOf(sesija, ip);
     const userTurns = messages.filter((m) => m.role === 'user').map((m) => m.content);
     const chunks = pickContext(lang, userTurns.slice(-2).join(' '), page);
-    const system = systemPrompt(lang, chunks, kontekst);
+    const sken = await scanOf(v.sken);
+    const system = systemPrompt(lang, chunks, kontekst, sken);
     const modelMessages = toModelMessages(messages);
 
     const decision = route({ messages });
@@ -171,7 +174,7 @@ function createService(deps) {
     const rl = await limited(ip, 'sazetak', RATE_LIMIT.summaryMax);
     if (rl) return rl;
     const sessionKey = v.sesija ? 's:' + hashKey(v.sesija, salt) : 'i:' + hashKey(ip, salt);
-    const req = buildSummaryRequest(v.messages, v.lang, v.kontekst);
+    const req = buildSummaryRequest(v.messages, v.lang, v.kontekst, await scanOf(v.sken));
     const decision = route({ messages: v.messages, task: 'summary' });
     const called = await callModel({ tier: decision.tier, system: req.system, messages: req.messages, sessionKey, request, maxOutputTokens: SUMMARY.maxOutputTokens, ignoreConversationLimits: true });
     if (called.error) return called.error;

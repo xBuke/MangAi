@@ -50,8 +50,9 @@ function fail(error, status) {
 }
 
 /**
- * @returns {{ok:true, messages, lang, page, sesija, kontekst} | {ok:false, error:string, status:number}}
+ * @returns {{ok:true, messages, lang, page, sesija, kontekst, sken} | {ok:false, error:string, status:number}}
  * kontekst: '' | 'javni' | 'poslovni' – oznaka koju je posjetitelj odabrao (ili stranica s koje je otvorio savjetnika); nije potvrđena činjenica.
+ * sken: oznaka spremljenog rezultata skenera pristupačnosti (UUID) ili null; sam rezultat čita poslužitelj.
  * Greške: bad_request (tip/oblik), empty (prazno), too_long (poruka/zbroj predugačak), too_many (previše poruka).
  */
 function validateChatBody(body) {
@@ -96,7 +97,8 @@ function validateChatBody(body) {
     lang: body.lang === 'en' ? 'en' : 'hr',
     page: typeof body.page === 'string' ? stripControl(body.page).slice(0, LIMITS.maxPageChars) : '',
     sesija,
-    kontekst: body.kontekst === 'javni' || body.kontekst === 'poslovni' ? body.kontekst : ''
+    kontekst: body.kontekst === 'javni' || body.kontekst === 'poslovni' ? body.kontekst : '',
+    sken: typeof body.sken === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.sken) ? body.sken.toLowerCase() : null
   };
 }
 
