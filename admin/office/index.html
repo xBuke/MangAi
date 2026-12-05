@@ -1649,7 +1649,7 @@ function viewAnalytics() {
     el('div', { class: 'kpis' }, ...kp.filter((x) => x[1] !== null && x[1] !== undefined).map((x) => el('div', {}, el('b', { text: String(x[1]) }), el('span', { text: x[0] })))),
     barList('Branše', top(m.industrije).map((x) => Object.assign(x, { oznaka: IND[x.kljuc] || (x.kljuc === 'nepoznato' ? 'Nepoznato' : x.oznaka) }))),
     barList('Najčešći problemi', top(m.najcesci_problemi)), barList('Tehnologije i integracije', top(m.tehnologije_i_integracije)),
-    barList('Odustajanja po fazama', top(m.odustajanja_po_fazama)), barList('Teme', (SV.teme || []).map((x) => ({ oznaka: x.tema.replace(/_/g, ' '), broj: x.broj }))),
+    barList('Odustajanja po fazama', top(m.odustajanja_po_fazama).map((x) => Object.assign(x, { oznaka: ({ discovery: 'upoznavanje', qualification: 'kvalifikacija', solution: 'rješenje', value: 'vrijednost', conversion: 'kontakt' })[x.kljuc] || x.oznaka }))), barList('Teme', (SV.teme || []).map((x) => ({ oznaka: x.tema.replace(/_/g, ' '), broj: x.broj }))),
     barList('Stranice', (SV.stranice || []).map((x) => ({ oznaka: x.stranica, broj: x.broj }))),
     m.neodgovorena_pitanja && m.neodgovorena_pitanja.najnovija && m.neodgovorena_pitanja.najnovija.length ? el('details', { 'data-key': 'neodg' }, el('summary', { class: 'lw-sec', text: 'Pitanja bez potvrđenog odgovora (' + m.neodgovorena_pitanja.broj + ')' }),
       ...m.neodgovorena_pitanja.najnovija.map((q) => el('p', { class: 'lw-p', text: (q.pitanje || q.tekst || '') + (q.razlog ? ' · ' + q.razlog : '') }))) : null,
