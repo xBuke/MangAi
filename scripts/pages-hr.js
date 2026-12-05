@@ -10,6 +10,8 @@
  *   description meta opis (do ~160 znakova)
  *   h1, lead    naslov i uvodni odlomak
  *   heroActions false = bez gumba u zaglavlju stranice
+ *   heroHtml    vlastiti HTML radnji u zaglavlju stranice (zamjenjuje zadane gumbe)
+ *   ctaTitle, ctaText, ctaActions  vlastiti završni poziv (inače zajednički)
  *   body        HTML sekcija ispod zaglavlja
  *   faq         [{q, a}] – prikazuje se i ide u FAQPage shemu
  *   schema      dodatni JSON-LD objekti (BreadcrumbList i FAQPage dodaju se sami)
@@ -572,9 +574,28 @@ const javni = {
   nav: '/javni-sektor/',
   crumbs: [['/', 'Početna'], [null, 'Javni sektor']],
   metaTitle: 'Web stranice i e-usluge za općine, gradove i ustanove',
-  description: 'Pristupačne web stranice (WCAG 2.1 AA), e-usluge za građane, AI asistent i održavanje za javne naručitelje. Jednostavna nabava i EOJN, e-račun i predaja izvornog koda.',
+  description: 'Pristupačne web stranice (WCAG 2.1 AA), e-usluge za građane, AI asistent i održavanje za javne naručitelje. Jednostavna nabava i EOJN, dokumentacija i predaja izvornog koda.',
   h1: 'Za javne naručitelje',
-  lead: 'Web stranice, e-usluge i održavanje za općine, gradove, škole, ustanove i turističke zajednice, uz urednu dokumentaciju, e-račun i predaju izvornog koda.',
+  lead: 'Web stranice, e-usluge i održavanje za općine, gradove, škole, ustanove i turističke zajednice, uz urednu dokumentaciju i predaju izvornog koda.',
+  lastmod: '2026-12-04',
+  heroHtml: `
+                <div class="hero-actions">
+                    <a href="mailto:marko@mangai.hr?subject=Poziv%20za%20dostavu%20ponude" class="btn btn-primary">Pošaljite poziv za dostavu ponude</a>
+                    <a href="/kontakt/" class="btn btn-ghost">Pošaljite upit</a>
+                </div>
+                <p class="gov-channel">Poziv i dokumentaciju pošaljite na <a href="mailto:marko@mangai.hr">marko@mangai.hr</a>. Na postupke objavljene u EOJN RH javljamo se izravno. Telefon: <a href="tel:+385923557476">092 355 7476</a>.</p>
+                <ul class="gov-jump" aria-label="Na ovoj stranici">
+                    <li><a href="#obveze">E-račun, dokumentacija i predaja koda</a></li>
+                    <li><a href="#cpv">CPV oznake</a></li>
+                    <li><a href="#nabava">Kako izgleda nabava</a></li>
+                    <li><button type="button" class="linkish" data-open-chat="1" data-chat-context="javni">Pitajte savjetnika</button></li>
+                </ul>`,
+  ctaTitle: 'Imate pripremljen poziv ili opis posla?',
+  ctaText: 'Pošaljite poziv za dostavu ponude ili ukratko opišite što trebate. Na poziv odgovaramo u traženom roku, s jasnim opsegom, cijenom, rokom i dokumentima koje naručitelj traži.',
+  ctaActions: `
+                        <a href="mailto:marko@mangai.hr?subject=Poziv%20za%20dostavu%20ponude" class="btn btn-primary">Pošaljite poziv za dostavu ponude</a>
+                        <a href="/kontakt/" class="btn btn-ghost">Pošaljite upit</a>
+                        <a href="tel:+385923557476" class="btn btn-ghost">Nazovite 092 355 7476</a>`,
   body: `
         <section class="section" aria-labelledby="gov-usluge-title">
             <div class="wrap">
@@ -600,7 +621,7 @@ const javni = {
                     </li>
                     <li>
                         <h3>AI asistent za građane i turiste</h3>
-                        <p>Odgovara na česta pitanja na temelju vaših službenih dokumenata, na hrvatskom i stranim jezicima. <a href="/demo/opcina/">Pogledajte demo za općinu</a>.</p>
+                        <p>Odgovara na česta pitanja na temelju vaših službenih dokumenata, na hrvatskom i stranim jezicima. <a href="/demo/opcina/">Pogledajte demo za općinu</a> (izmišljeni podaci, nije isporučeni projekt).</p>
                         <p class="examples"><strong>Uključuje:</strong> asistent turističke zajednice, upute za građane, radno vrijeme i kontakti.</p>
                     </li>
                     <li>
@@ -617,7 +638,7 @@ const javni = {
             </div>
         </section>
 
-        <section class="section gov" aria-labelledby="obveze-title">
+        <section class="section gov" id="obveze" aria-labelledby="obveze-title">
             <div class="wrap">
                 <div class="section-head">
                     <h2 id="obveze-title">Što možete očekivati</h2>
@@ -625,13 +646,13 @@ const javni = {
                 </div>
                 <div class="gov-grid">
                     <ul class="commitments">
-                        <li><strong>E-račun</strong><span>Račune izdajemo kao e-račune, u skladu s propisima o elektroničkom izdavanju računa.</span></li>
+                        <li><strong>Dokumentacija</strong><span>Uz sustav predajemo dokumentaciju, pristupne podatke i obuku djelatnika za uređivanje.</span></li>
                         <li><strong>Izvorni kod i prava ostaju vama</strong><span>Predajemo kod, dokumentaciju i pristupe, pa sustav može održavati i netko drugi.</span></li>
-                        <li><strong>Pristupačnost</strong><span>Web stranice radimo prema WCAG 2.1 AA i Zakonu o pristupačnosti mrežnih stranica.</span></li>
-                        <li><strong>GDPR</strong><span>Ugovor o obradi podataka i hosting u EU kad sustav obrađuje osobne podatke.</span></li>
+                        <li><strong>Pristupačnost</strong><span>Web stranice radimo prema WCAG 2.1 AA i Zakonu o pristupačnosti mrežnih stranica, uz izjavu o pristupačnosti.</span></li>
+                        <li><strong>E-račun i zaštita podataka</strong><span>E-račun, ugovor o obradi osobnih podataka i uvjeti hostinga rješavaju se uz dogovor i ovise o konkretnom ugovoru.</span></li>
                         <li><strong>Na terenu kad treba</strong><span>Sjedište je u Pločama, a na sastanke i primopredaju dolazimo po dogovoru bilo gdje u Hrvatskoj.</span></li>
                     </ul>
-                    <div class="cpv">
+                    <div class="cpv" id="cpv">
                         <h3>Područja nabave (CPV)</h3>
                         <p>Usluge koje nudimo, prema zajedničkom rječniku javne nabave.</p>
                         <dl>
@@ -643,14 +664,14 @@ const javni = {
                             <div><dt>80500000</dt><dd>Usluge osposobljavanja</dd></div>
                         </dl>
                         <div class="gov-cta">
-                            <p>Pošaljite poziv na dostavu ponude na <a class="inline" href="mailto:marko@mangai.hr">marko@mangai.hr</a>.</p>
+                            <p>Pošaljite poziv za dostavu ponude na <a class="inline" href="mailto:marko@mangai.hr?subject=Poziv%20za%20dostavu%20ponude">marko@mangai.hr</a>.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="section" aria-labelledby="nabava-title">
+        <section class="section" id="nabava" aria-labelledby="nabava-title">
             <div class="wrap page-split">
                 <div class="prose">
                     <h2 id="nabava-title">Kako izgleda nabava</h2>
@@ -669,7 +690,7 @@ const javni = {
         </section>`,
   faq: [
     { q: 'Javljate li se na pozive za dostavu ponuda?', a: 'Da. Poziv pošaljite na marko@mangai.hr, a na postupke objavljene u EOJN RH javljamo se izravno. Ponudu šaljemo u traženom roku.' },
-    { q: 'Izdajete li e-račune?', a: 'Da. Svi računi izdaju se kao e-računi, u skladu s propisima o elektroničkom izdavanju računa.' },
+    { q: 'Izdajete li e-račune?', a: 'E-račun se rješava uz dogovor i ovisi o konkretnom ugovoru, kao i ugovor o obradi osobnih podataka i uvjeti hostinga.' },
     { q: 'Što dobivamo pri predaji?', a: 'Izvorni kod, dokumentaciju, pristupne podatke, izjavu o pristupačnosti za web stranice i obuku djelatnika za uređivanje. Domena, hosting i korisnički računi vode se na naručitelja kad god je to moguće.' },
     { q: 'Može li obrt biti ponuditelj?', a: 'Može. Obrt sudjeluje u jednostavnoj i javnoj nabavi kao i tvrtka, a uvjete sposobnosti određuje naručitelj u dokumentaciji o nabavi.' },
   ],
@@ -707,7 +728,7 @@ const primjeri = {
             <div class="wrap">
                 <ul class="demo-list demo-list-rich">
                     ${DEMOS.map(([href, sector, what]) => `<li><a href="${href}"><span class="demo-sector">${sector}</span><span class="demo-what">${what}</span><span class="demo-open">Isprobaj demo</span></a></li>`).join('\n                    ')}
-                    <li><a href="/kontakt/"><span class="demo-sector">Vaša djelatnost?</span><span class="demo-what">Opišite kako radite, pa zajedno vidimo kako bi asistent izgledao kod vas.</span><span class="demo-open">Pošalji upit</span></a></li>
+                    <li><a href="/kontakt/"><span class="demo-sector">Vaša djelatnost?</span><span class="demo-what">Opišite kako radite, pa zajedno vidimo kako bi asistent izgledao kod vas.</span><span class="demo-open">Pošaljite upit</span></a></li>
                 </ul>
                 <p class="demo-note">Svaki demo traje oko pola minute i radi s izmišljenim podacima. Prava verzija radi se prema vašim procesima, sustavima i vizualnom identitetu.</p>
             </div>
@@ -908,7 +929,7 @@ const kontakt = {
                         </div>
                         <p class="form-consent">Podatke koristimo samo za odgovor na vaš upit. Više u <a href="/privacy_hr.html">pravilima privatnosti</a>.</p>
                         <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">Pošalji upit</button>
+                            <button type="submit" class="btn btn-primary">Pošaljite upit</button>
                             <span class="form-helper">ili nazovite 092 355 7476</span>
                         </div>
                     </form>

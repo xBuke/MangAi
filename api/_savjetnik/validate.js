@@ -50,7 +50,8 @@ function fail(error, status) {
 }
 
 /**
- * @returns {{ok:true, messages, lang, page, sesija} | {ok:false, error:string, status:number}}
+ * @returns {{ok:true, messages, lang, page, sesija, kontekst} | {ok:false, error:string, status:number}}
+ * kontekst: '' | 'javni' | 'poslovni' – oznaka koju je posjetitelj odabrao (ili stranica s koje je otvorio savjetnika); nije potvrđena činjenica.
  * Greške: bad_request (tip/oblik), empty (prazno), too_long (poruka/zbroj predugačak), too_many (previše poruka).
  */
 function validateChatBody(body) {
@@ -94,7 +95,8 @@ function validateChatBody(body) {
     messages: merged,
     lang: body.lang === 'en' ? 'en' : 'hr',
     page: typeof body.page === 'string' ? stripControl(body.page).slice(0, LIMITS.maxPageChars) : '',
-    sesija
+    sesija,
+    kontekst: body.kontekst === 'javni' || body.kontekst === 'poslovni' ? body.kontekst : ''
   };
 }
 

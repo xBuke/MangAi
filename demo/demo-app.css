@@ -582,3 +582,11 @@
 @media (max-width: 900px) { .demo-others ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sub .demo-page { padding: 0; }
 .sub .section h2.demo-col-title { font-family: var(--f-body); text-transform: uppercase; font-size: 12px; font-weight: 600; letter-spacing: .06em; line-height: 1.3; color: var(--gray); margin-bottom: 12px; }
+
+/* 4. 12. 2026.: uvod demoa na svijetloj podlozi (kao ostale stranice), bez pomaknutih sjena */
+.page-hero .demo-kicker { background: #FFF4D2; border: 0; border-radius: 4px; color: #8A5B00; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; padding: 5px 9px; }
+.page-hero h1 { max-width: 20ch; font-size: clamp(2.1rem, 4.3vw, 3.6rem); }
+.page-hero .demo-hint { color: var(--ink-2); }
+.demo-col-title { text-transform: none; letter-spacing: 0; font-size: 13.5px; }
+.board { border-color: var(--line); border-top: 3px solid var(--demo-accent); border-radius: 10px; box-shadow: 0 12px 32px -18px rgba(27, 35, 33, .25); }
+.phone, .browser { box-shadow: 0 12px 32px -18px rgba(27, 35, 33, .3); }

@@ -674,3 +674,54 @@ html[lang="en"] .hero h1 { font-size: clamp(2.6rem, 8.6vw, 9rem); }
   .sec-head.is-right > div + div { border-top: 0; }
 }
 #contact-success:focus { outline: none; }
+
+/* ===== 4. 12. 2026.: ozbiljniji izgled =====
+   Bez piksel-tipografije, tamne mreže, ukrasnih oznaka u izborniku i animacija koje odgađaju sadržaj.
+   Jedan čitki font (Geist, ima hrvatske znakove), grafitni tekst, mango žuta samo kao akcent. */
+:root { --f-pixel: var(--f-body); --paper: #F7F6F2; --graphite: #1B2321; --ink: #1B2321; --accent-ink: #8A5B00; }
+.px { text-transform: none; font-weight: 620; letter-spacing: -.028em; }
+.h-l { font-size: clamp(1.9rem, 3.5vw, 3rem); line-height: 1.08; }
+.logo-word { font-size: 23px; text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.m-menu a.m-link { font-size: clamp(1.7rem, 7vw, 2.3rem); text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.mq-list li { font-size: clamp(1.26rem, 1.5vw, 1.46rem); text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.t-card .t-sector { font-size: clamp(1.18rem, 1.44vw, 1.38rem); text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.t-card.is-cta .t-shot span { font-size: clamp(2.8rem, 4.4vw, 4.12rem); font-weight: 650; letter-spacing: -.03em; }
+.gcard .g-label { font-size: clamp(1.55rem, 1.74vw, 1.75rem); text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.plate-name { font-size: 2.24rem; text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.step-n { font-size: clamp(3.08rem, 4.18vw, 3.96rem); font-weight: 650; letter-spacing: -.03em; }
+.folder .f-paper b { font-size: 15px; text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.sent h3 { font-size: 1.91rem; text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.bubble { font-size: 1.12rem; text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.foot-word { font-size: clamp(2.6rem, 9vw, 8.5rem); text-transform: none; font-weight: 620; letter-spacing: -.028em; line-height: 1.08; }
+.logo svg { width: 30px; height: 30px; }
+.logo-word { font-weight: 700; letter-spacing: -.03em; }
+.logo-word b { color: #B9770E; }
+/* izbornik: obične poveznice, bez tamne pločice i kvadratića */
+.nav-pill { background: transparent; color: var(--ink); padding: 0; gap: 6px; }
+.nav-pill a { font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 8px 12px; }
+.nav-pill a::before { content: none; }
+.nav-pill a:hover, .nav-pill a:focus-visible { background: rgba(27, 35, 33, .06); }
+.btn { letter-spacing: 0; text-transform: none; font-size: 15px; font-weight: 600; height: 44px; padding: 0 14px 0 18px; border-radius: 6px; }
+.btn-ghost, .btn-line { font-weight: 500; }
+/* sadržaj je vidljiv odmah: bez ulaznih animacija teksta i blokova */
+.js [data-reveal] > * { opacity: 1; transform: none; }
+.js .split.is-pending .l > span { transform: none; }
+.js .pxa.is-hidden rect { opacity: 1; transform: none; }
+
+/* podnožje: mirno, grafitno, bez mozaika od blokova i bez divovskog natpisa (4. 12. 2026.) */
+.foot-blocks { display: none; }
+.footer { background: var(--graphite); color: #fff; }
+.foot-cols h2 { color: rgba(255, 255, 255, .62); }
+.foot-cols a, .foot-cols address { color: #fff; }
+.foot-legal { color: rgba(255, 255, 255, .66); }
+.foot-word { font-size: 1.5rem; line-height: 1.2; color: #fff; }
+.foot-bottom { align-items: center; border-top: 1px solid rgba(255, 255, 255, .14); margin-top: 8px; padding-top: 22px; }
+.foot-cta-title { font-family: var(--f-body); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 620; letter-spacing: -.02em; line-height: 1.15; text-transform: none; max-width: 22rem; margin-bottom: 18px; color: #fff; }
+.footer .btn-dark { --b-bg: var(--accent); --b-fg: var(--ink); }
+.footer .btn-dark::before { background: #fff; }
+.footer .btn-dark:hover, .footer .btn-dark:focus-visible { color: var(--ink); }
+.footer :focus-visible { outline-color: #fff; }
+.btn-dashed { border: 1px solid var(--ink); border-radius: 6px; height: 44px; padding: 0 18px; }
+.btn { height: auto; min-height: 44px; padding-block: 8px; line-height: 1.25; text-align: left; }
+.form input:focus, .form select:focus, .form textarea:focus { box-shadow: none; outline: 2px solid var(--graphite); outline-offset: 1px; }
+.form label { text-transform: none; letter-spacing: 0; font-size: 13.5px; font-weight: 600; }

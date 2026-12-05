@@ -42,7 +42,7 @@ const LIMITS = {
   requestTimeoutMs: 25000
 };
 
-/* Sažetak projekta ima vlastiti limit izlaza: devet polja u JSON-u ne stane u 500 tokena ekonomične razine. */
+/* Sažetak upita ima vlastiti limit izlaza: polja u JSON-u ne stanu u limit ekonomične razine. */
 const SUMMARY = {
   maxOutputTokens: num('CHAT_MAX_OUTPUT_SUMMARY', 1500)
 };

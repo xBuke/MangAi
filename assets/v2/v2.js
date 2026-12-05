@@ -75,13 +75,13 @@
       onView(h, play, { threshold: 0.1, rootMargin: '0px 0px -8% 0px' });
     }
   }
-  $$('.page-hero h1, .blog-index .section-head h1, .legal h1').forEach(function (h) { if (!h.hasAttribute('data-split')) h.setAttribute('data-split', 'load'); });
+  /* Naslovi podstranica ostaju običan tekst (bez animacije slova koja odgađa sadržaj). */
   $$('[data-split]').forEach(splitHeading);
 
   /* ---------- Hero: mreža kockica koje se pale pod mišem ---------- */
   var gridEl = $('[data-grid]');
   if (gridEl) initGrid(gridEl, '.hero-row, [data-hole]');
-  $$('.page-hero').forEach(function (el) { initGrid(el, '.wrap > *'); });
+  /* Uvod podstranica je bez mreže. */
 
   function initGrid(el, holeSel) {
     var canvas = document.createElement('canvas');
@@ -637,7 +637,8 @@
 
   /* ---------- Footer: pikselne stepenice ---------- */
   var fb = $('[data-foot-blocks]');
-  if (fb) initFootBlocks(fb);
+  /* Podnožje je bez mozaika (element je skriven u v2.css). */
+  if (fb && fb.offsetParent !== null) initFootBlocks(fb);
   function initFootBlocks(el) {
     var cells = [];
     function build() {

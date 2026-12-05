@@ -27,7 +27,11 @@
   var lastFocus = null;
   var summaryBar = null;
   var summaryView = null;
-  var summaryOffered = false;  // savjetnik je predložio kontakt ili sažetak
+  var summaryOffered = false;
+  /* Kontekst razgovora: '' (općenito), 'javni' ili 'poslovni'. Dolazi sa stranice s koje je savjetnik otvoren, a posjetitelj ga može promijeniti. */
+  var kontekst = /^\/(en\/)?javni-sektor/.test(window.location.pathname) ? 'javni' : /^\/usluge\//.test(window.location.pathname) ? 'poslovni' : '';
+  var contextSelect = null, govLine = null;
+  var kontekstChosen = false;   // posjetitelj je na ovoj stranici sam odabrao kontekst (ulaz s kartice ili izbornik)  // savjetnik je predložio kontakt ili sažetak
   var summaryBusy = false;
   var summaryRun = 0;          // povećava se pri svakom otvaranju/zatvaranju pogleda, pa zakašnjeli odgovor ne oživi zatvoren pogled
 
@@ -77,7 +81,7 @@
     typing: 'Writing an answer',
     aiError: 'I can\'t answer right now.',
     rateLimited: 'You\'ve asked a lot of questions in a short time. Please wait a few minutes, or write to marko@mangai.hr.',
-    limitReached: 'This conversation has reached its length limit. You can prepare a project summary from what we discussed and review it before sending, or leave your contact details and MangAI will take it from there.',
+    limitReached: 'This conversation has reached its length limit. You can prepare an enquiry summary from what we discussed and review it before sending, or leave your contact details and MangAI will take it from there.',
     formName: 'Full name',
     formEmail: 'Email',
     formPhone: 'Phone',
@@ -109,22 +113,25 @@
     summaryQuestions: 'Questions asked in the advisor:',
     summaryNote: 'Additional details:',
     subject: 'MangAI – enquiry from the advisor (EN)',
-    summaryBtn: 'Prepare project summary',
-    summaryFields: ['Industry', 'Business description', 'Identified problems', 'Existing systems', 'Proposed solution', 'Required integrations', 'Open questions', 'Potential complexity', 'Recommended next step'],
-    summaryHint: 'Check the details and correct anything that is wrong before sending.',
-    summaryName: 'Full name',
-    summaryEmail: 'Email',
-    summaryPhone: 'Phone (optional)',
-    summaryConsentBefore: 'We send the summary and your contact details to MangAI only if you confirm. Read how we process data in the ',
-    summaryConsentLink: 'privacy policy',
-    summaryConsentAfter: '.',
+    summaryBtn: 'Prepare enquiry summary',
+    contextLabel: 'Conversation for',
+    contextOptions: ['General', 'Public body', 'Company or trade'],
+    starters: {
+      javni: ['Can an assistant answer citizens from our regulations?', 'What must a municipality website have?', 'How do you hand over source code and documentation?'],
+      poslovni: ['We lose enquiries that arrive through several channels', 'We need an app instead of Excel sheets', 'Can you connect our existing software?']
+    },
+    govDirect: 'Have a request for quotation ready? Send it to ',
+    sourcesLabel: 'Sources',
+    summaryTransfer: 'Carry over to the enquiry form',
+    summaryTransferNote: 'The summary goes into the enquiry form. You add your contact details there and send it yourself.',
+    summaryTransferred: 'The summary is in the enquiry form. Add your contact details and send it when ready.',
+    summaryFormNote: 'Summary prepared with the AI advisor on mangai.hr and reviewed by the sender.',
+    summaryFields: ['Type of organisation', 'Problem and goal', 'Proposed first scope', 'Integrations', 'Known deadline', 'Open questions'],
+    summaryHint: 'Check the details and correct anything that is wrong. Nothing is sent from here.',
     summaryPrivacyHref: '/privacy.html',
     summaryLoading: 'Preparing the summary…',
     summaryBack: 'Back to the conversation',
-    summaryUnknown: 'not specified',
-    summarySend: 'Send summary',
-    summarySent: 'The summary has been sent. We will get back to you.',
-    complexityLevels: { niska: 'Low', srednja: 'Medium', visoka: 'High' }
+    summaryUnknown: 'not specified'
   } : {
     launcher: 'Pitajte',
     launcherAria: 'Pitajte MangAI savjetnika',
@@ -139,7 +146,7 @@
     typing: 'Pišem odgovor',
     aiError: 'Trenutno ne mogu odgovoriti.',
     rateLimited: 'Postavili ste puno pitanja u kratkom vremenu. Pričekajte nekoliko minuta ili pišite na marko@mangai.hr.',
-    limitReached: 'Ovaj razgovor je dosegnuo ograničenje duljine. Iz dosadašnjeg razgovora možete pripremiti projektni sažetak i pregledati ga prije slanja ili ostaviti kontakt pa će MangAI preuzeti dalje.',
+    limitReached: 'Ovaj razgovor je dosegnuo ograničenje duljine. Iz dosadašnjeg razgovora možete pripremiti sažetak upita i pregledati ga prije slanja ili ostaviti kontakt pa će MangAI preuzeti dalje.',
     formName: 'Ime i prezime',
     formEmail: 'E-pošta',
     formPhone: 'Telefon',
@@ -171,26 +178,29 @@
     summaryQuestions: 'Pitanja postavljena u savjetniku:',
     summaryNote: 'Dodatni opis:',
     subject: 'MangAI – upit iz savjetnika',
-    summaryBtn: 'Pripremi projektni sažetak',
-    summaryFields: ['Industrija', 'Opis poslovanja', 'Prepoznati problemi', 'Postojeći sustavi', 'Predloženo rješenje', 'Potrebne integracije', 'Otvorena pitanja', 'Potencijalna složenost', 'Preporučeni sljedeći korak'],
-    summaryHint: 'Provjerite podatke i ispravite što nije točno prije slanja.',
-    summaryName: 'Ime i prezime',
-    summaryEmail: 'E-pošta',
-    summaryPhone: 'Telefon (neobavezno)',
-    summaryConsentBefore: 'Sažetak i kontaktne podatke šaljemo MangAI-ju samo ako ih vi potvrdite. Kako obrađujemo podatke, pročitajte u ',
-    summaryConsentLink: 'pravilima privatnosti',
-    summaryConsentAfter: '.',
+    summaryBtn: 'Pripremi sažetak upita',
+    contextLabel: 'Razgovor za',
+    contextOptions: ['Općenito', 'Javni naručitelj', 'Tvrtka ili obrt'],
+    starters: {
+      javni: ['Može li asistent odgovarati građanima iz naših pravilnika?', 'Što mora imati web stranica općine?', 'Kako predajete izvorni kod i dokumentaciju?'],
+      poslovni: ['Gubimo upite koji stižu s više kanala', 'Trebamo aplikaciju umjesto Excel tablica', 'Možete li povezati naše postojeće programe?']
+    },
+    govDirect: 'Imate gotov poziv za dostavu ponude? Pošaljite ga na ',
+    sourcesLabel: 'Izvori',
+    summaryTransfer: 'Prenesi u obrazac za upit',
+    summaryTransferNote: 'Sažetak se prenosi u obrazac za upit. Kontakt upisujete ondje i upit šaljete sami.',
+    summaryTransferred: 'Sažetak je u obrascu za upit. Dodajte kontakt i pošaljite kad budete spremni.',
+    summaryFormNote: 'Sažetak je pripremljen uz AI savjetnika na mangai.hr, a pregledao ga je pošiljatelj.',
+    summaryFields: ['Tip organizacije', 'Problem i cilj', 'Predloženi prvi opseg', 'Integracije', 'Poznati rok', 'Otvorena pitanja'],
+    summaryHint: 'Provjerite podatke i ispravite što nije točno. Odavde se ništa ne šalje.',
     summaryPrivacyHref: '/privacy_hr.html',
     summaryLoading: 'Pripremam sažetak…',
     summaryBack: 'Natrag na razgovor',
-    summaryUnknown: 'nije navedeno',
-    summarySend: 'Pošalji sažetak',
-    summarySent: 'Sažetak je poslan. Javit ćemo vam se.',
-    complexityLevels: { niska: 'Niska', srednja: 'Srednja', visoka: 'Visoka' }
+    summaryUnknown: 'nije navedeno'
   };
 
-  /* Polja projektnog sažetka (ključevi su isti kao u api/_savjetnik/summary.js); redoslijed prati summaryFields. */
-  var SUMMARY_KEYS = ['industrija', 'opis_poslovanja', 'problem', 'postojeci_sustavi', 'predlozeno_rjesenje', 'integracije', 'otvorena_pitanja', 'kompleksnost', 'sljedeci_korak'];
+  /* Polja sažetka upita (ključevi su isti kao u api/_savjetnik/summary.js); redoslijed prati summaryFields. */
+  var SUMMARY_KEYS = ['tip_organizacije', 'problem_i_cilj', 'prvi_opseg', 'integracije', 'poznati_rok', 'otvorena_pitanja'];
   var SUMMARY_LISTS = { integracije: true, otvorena_pitanja: true };
   var SUMMARY_MIN_TURNS = 3;      // koliko pitanja posjetitelja treba za ponudu sažetka (ako savjetnik ranije ne predloži kontakt)
   var SUMMARY_MIN_CHARS = 200;
@@ -319,6 +329,7 @@
         lang: isEn ? 'en' : 'hr',
         history: history.slice(-MAX_HISTORY),
         offered: summaryOffered,
+        kontekst: kontekst,
         transcript: transcript.slice(-40)
       }));
     } catch (e) { /* privatni način ili isključena pohrana */ }
@@ -330,6 +341,8 @@
       if (!data || data.lang !== (isEn ? 'en' : 'hr') || !data.transcript || !data.transcript.length) return false;
       history = data.history || [];
       summaryOffered = data.offered === true;
+      /* razgovor u tijeku nosi kontekst koji je posjetitelj odabrao, i kad prijeđe na drugu stranicu */
+      if (!kontekstChosen && (data.kontekst === 'javni' || data.kontekst === 'poslovni' || data.kontekst === '')) setContext(data.kontekst);
       transcript = [];
       messagesEl.innerHTML = '';
       data.transcript.forEach(function (m) { appendMessage(m.text, m.isUser, m.html); });
@@ -377,6 +390,15 @@
         '</div>' +
         '<button type="button" class="mangai-chat-restart">' + esc(STRINGS.restart) + '</button>' +
         '<button type="button" class="mangai-chat-close" aria-label="' + esc(STRINGS.closeAria) + '">' + ICON_CLOSE + '</button>' +
+      '</div>' +
+      '<div class="mangai-chat-context">' +
+        '<label for="mangai-chat-context">' + esc(STRINGS.contextLabel) + '</label>' +
+        '<select id="mangai-chat-context">' +
+          '<option value="">' + esc(STRINGS.contextOptions[0]) + '</option>' +
+          '<option value="javni">' + esc(STRINGS.contextOptions[1]) + '</option>' +
+          '<option value="poslovni">' + esc(STRINGS.contextOptions[2]) + '</option>' +
+        '</select>' +
+        '<p class="mangai-chat-gov" hidden>' + esc(STRINGS.govDirect) + '<a href="mailto:marko@mangai.hr">marko@mangai.hr</a></p>' +
       '</div>' +
       '<div class="mangai-chat-messages" aria-live="polite"></div>' +
       '<div class="mangai-chat-summary" hidden></div>' +
@@ -443,6 +465,24 @@
     }
   }
 
+  /* Izvori odgovora: samo poveznice na stranice ove domene koje je vratio poslužitelj; naslov ide kao tekst. */
+  function appendSources(node, sources) {
+    if (!node || !Array.isArray(sources) || !sources.length) return;
+    var wrap = document.createElement('p');
+    wrap.className = 'mangai-chat-sources';
+    wrap.appendChild(document.createTextNode(STRINGS.sourcesLabel + ': '));
+    var n = 0;
+    sources.forEach(function (src) {
+      if (n >= 3 || !src || typeof src.url !== 'string' || !/^\/(?!\/)[A-Za-z0-9\-._~\/#?=&%]*$/.test(src.url)) return;
+      if (n++) wrap.appendChild(document.createTextNode(' · '));
+      var a = document.createElement('a');
+      a.setAttribute('href', src.url);
+      a.textContent = String(src.title || src.url).slice(0, 80);
+      wrap.appendChild(a);
+    });
+    if (n) (node.querySelector('.mangai-chat-msg-bubble') || node).appendChild(wrap);
+  }
+
   function appendMessage(text, isUser, formatted) {
     if (!messagesEl || !text) return null;
     var div = document.createElement('div');
@@ -494,7 +534,8 @@
 
   function showSuggestions() {
     flowState = null;
-    setQuickReplies((knowledge && knowledge.quick_replies) || [], 'questions');
+    /* Neobavezna početna pitanja: prate odabrani kontekst; unos je slobodan od prve poruke. */
+    setQuickReplies(STRINGS.starters[kontekst] || (knowledge && knowledge.quick_replies) || [], 'questions');
   }
 
   /* ---------- AI razgovor ---------- */
@@ -520,7 +561,7 @@
     return !!data && (data.error === 'conversation_budget' || data.error === 'conversation_turns');
   }
 
-  /* Ponuda umjesto greške: projektni sažetak (traka sa sažetkom) ili kontakt. Povijest ostaje, pa sažetak može nastati iz nje. */
+  /* Ponuda umjesto greške: sažetak upita (traka sa sažetkom) ili kontakt. Povijest ostaje, pa sažetak može nastati iz nje. */
   function showConversationLimit() {
     history.pop(); // pitanje na koje nema odgovora ne ostaje u povijesti
     summaryOffered = true;
@@ -546,7 +587,7 @@
     return fetch(CHAT_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: apiMessages(), lang: isEn ? 'en' : 'hr', page: window.location.pathname, sesija: sesija })
+      body: JSON.stringify({ messages: apiMessages(), lang: isEn ? 'en' : 'hr', page: window.location.pathname, sesija: sesija, kontekst: kontekst })
     })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, data: data }; });
@@ -555,7 +596,8 @@
         typing.remove();
         if (res.status === 200 && res.data && res.data.reply) {
           history.push({ role: 'assistant', content: res.data.reply });
-          appendMessage(res.data.reply, false, true);
+          var bubble = appendMessage(res.data.reply, false, true);
+          appendSources(bubble, res.data.sources);
           if (res.data.contact) {
             summaryOffered = true;
             flowState = { step: 'contact_cta' };
@@ -730,15 +772,7 @@
     return l;
   }
 
-  function summaryInput(id, type, autocomplete) {
-    var input = document.createElement('input');
-    input.type = type;
-    input.id = id;
-    if (autocomplete) input.setAttribute('autocomplete', autocomplete);
-    return input;
-  }
-
-  /* Obrazac sa svih devet polja (uređivih) i kontaktom. Vrijednosti idu isključivo preko .value / textContent. */
+  /* Obrazac sa šest uređivih polja, bez kontakta (kontakt se upisuje tek u obrascu za upit). Vrijednosti idu isključivo preko .value / textContent. */
   function buildSummaryForm(summary) {
     var form = document.createElement('form');
     form.className = 'mangai-chat-summary-form';
@@ -754,54 +788,21 @@
     SUMMARY_KEYS.forEach(function (key, i) {
       var id = 'mangai-chat-sum-' + key;
       var value = summary ? summary[key] : '';
-      var control;
-      if (key === 'kompleksnost') {
-        control = document.createElement('select');
-        ['niska', 'srednja', 'visoka'].forEach(function (level) {
-          var opt = document.createElement('option');
-          opt.value = level;
-          opt.textContent = STRINGS.complexityLevels[level];
-          control.appendChild(opt);
-        });
-        control.value = STRINGS.complexityLevels[value] ? value : 'srednja';
-      } else {
-        control = document.createElement('textarea');
-        control.rows = SUMMARY_LISTS[key] ? 3 : 2;
-        control.setAttribute('placeholder', STRINGS.summaryUnknown);
-        var text = Array.isArray(value) ? value.join('\n') : (typeof value === 'string' ? value : '');
-        control.value = /^(nije navedeno|not specified)$/i.test(text.trim()) ? '' : text;
-      }
+      var control = document.createElement('textarea');
+      control.rows = SUMMARY_LISTS[key] ? 3 : 2;
+      control.setAttribute('placeholder', STRINGS.summaryUnknown);
+      var text = Array.isArray(value) ? value.join('\n') : (typeof value === 'string' ? value : '');
+      control.value = /^(nije navedeno|not specified)$/i.test(text.trim()) ? '' : text;
       control.id = id;
       form.appendChild(summaryLabel(STRINGS.summaryFields[i], id));
       form.appendChild(control);
       controls[key] = control;
     });
 
-    var name = summaryInput('mangai-chat-sum-name', 'text', 'name');
-    var email = summaryInput('mangai-chat-sum-email', 'email', 'email');
-    var phone = summaryInput('mangai-chat-sum-phone', 'tel', 'tel');
-    form.appendChild(summaryLabel(STRINGS.summaryName, name.id));
-    form.appendChild(name);
-    form.appendChild(summaryLabel(STRINGS.summaryEmail, email.id));
-    form.appendChild(email);
-    form.appendChild(summaryLabel(STRINGS.summaryPhone, phone.id));
-    form.appendChild(phone);
-
-    var consentLabel = document.createElement('label');
-    consentLabel.className = 'mangai-chat-consent';
-    var consent = summaryInput('mangai-chat-sum-consent', 'checkbox');
-    var consentText = document.createElement('span');
-    consentText.appendChild(document.createTextNode(STRINGS.summaryConsentBefore));
-    var policy = document.createElement('a');
-    policy.setAttribute('href', STRINGS.summaryPrivacyHref);
-    policy.setAttribute('target', '_blank');
-    policy.setAttribute('rel', 'noopener');
-    policy.textContent = STRINGS.summaryConsentLink;
-    consentText.appendChild(policy);
-    consentText.appendChild(document.createTextNode(STRINGS.summaryConsentAfter));
-    consentLabel.appendChild(consent);
-    consentLabel.appendChild(consentText);
-    form.appendChild(consentLabel);
+    var note = document.createElement('p');
+    note.className = 'mangai-chat-summary-hint';
+    note.textContent = STRINGS.summaryTransferNote;
+    form.appendChild(note);
 
     var error = document.createElement('p');
     error.className = 'mangai-chat-form-error';
@@ -812,7 +813,7 @@
     var submit = document.createElement('button');
     submit.type = 'submit';
     submit.className = 'mangai-chat-submit';
-    submit.textContent = STRINGS.summarySend;
+    submit.textContent = STRINGS.summaryTransfer;
     form.appendChild(submit);
 
     function read() {
@@ -828,7 +829,7 @@
       return out;
     }
 
-    return { form: form, controls: controls, name: name, email: email, phone: phone, consent: consent, error: error, submit: submit, read: read };
+    return { form: form, controls: controls, error: error, submit: submit, read: read };
   }
 
   function clearNode(node) {
@@ -885,6 +886,7 @@
       body: JSON.stringify({
         event: 'sazetak',
         messages: apiMessages({ role: 'user', content: STRINGS.summaryBtn }),
+        kontekst: kontekst,
         lang: isEn ? 'en' : 'hr',
         page: window.location.pathname,
         sesija: sesija
@@ -899,7 +901,7 @@
           var old = summaryView.querySelector('.mangai-chat-summary-msg');
           if (old) old.remove();
           var built = buildSummaryForm(res.data.summary);
-          built.form.addEventListener('submit', function (e) { e.preventDefault(); submitSummary(built); });
+          built.form.addEventListener('submit', function (e) { e.preventDefault(); transferSummary(built); });
           summaryView.appendChild(built.form);
           var first = built.controls[SUMMARY_KEYS[0]];
           if (first && first.focus) first.focus();
@@ -917,56 +919,70 @@
       });
   }
 
-  /* Slanje MangAI-ju: samo uz ime, ispravnu e-adresu i označenu privolu; sažetak šalje poslužitelj (event posalji_sazetak). */
-  function submitSummary(built) {
-    var name = built.name.value.trim();
-    var email = built.email.value.trim();
-    var phone = built.phone.value.trim();
-    var error = !name ? STRINGS.formErrorName
-      : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? STRINGS.formErrorEmail
-      : !built.consent.checked ? STRINGS.formErrorConsent
-      : '';
-    if (error) {
-      built.error.textContent = error;
-      built.error.hidden = false;
-      return;
-    }
-    built.error.hidden = true;
-    built.submit.disabled = true;
-    built.submit.textContent = STRINGS.sending;
+  /* Sažetak ide u postojeći obrazac za upit (isti na početnoj i na stranici kontakta): posjetitelj ondje upisuje kontakt
+     i sam šalje. Ako obrasca nema na ovoj stranici, sažetak putuje na stranicu s obrascem. Savjetnik ništa ne šalje. */
+  var TRANSFER_KEY = 'mangai_chat_sazetak';
 
-    fetch(CHAT_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        event: 'posalji_sazetak',
-        summary: built.read(),
-        consent: true,
-        contact: { ime: name, email: email, telefon: phone },
-        lang: isEn ? 'en' : 'hr',
-        sesija: sesija
-      })
-    })
-      .then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, data: data }; });
-      })
-      .then(function (res) {
-        if (res.status === 200 && res.data && res.data.sent === true) {
-          closeSummary();
-          appendMessage(STRINGS.summarySent, false);
-          summaryOffered = false;
-          save();
-          return;
-        }
-        throw new Error('summary submit ' + res.status);
-      })
-      .catch(function (err) {
-        if (window.console) console.warn('MangAI savjetnik: slanje sažetka nije uspjelo', err);
-        built.error.textContent = /429/.test(String(err && err.message)) ? STRINGS.rateLimited : STRINGS.sendError;
-        built.error.hidden = false;
-        built.submit.disabled = false;
-        built.submit.textContent = STRINGS.summarySend;
-      });
+  function summaryText(data) {
+    var lines = [];
+    SUMMARY_KEYS.forEach(function (key, i) {
+      var v = data[key];
+      var text = Array.isArray(v) ? v.join('; ') : String(v || '');
+      if (text) lines.push(STRINGS.summaryFields[i] + ': ' + text);
+    });
+    lines.push('');
+    lines.push(STRINGS.summaryFormNote);
+    return lines.join('\n');
+  }
+
+  function fillEnquiryForm(payload) {
+    var form = document.getElementById('contact-form');
+    var field = form && form.querySelector('#description, textarea[name="opis"]');
+    if (!form || !field || !payload || typeof payload.text !== 'string') return false;
+    field.value = payload.text.slice(0, 4000);
+    var who = form.querySelector('#who');
+    if (who && payload.kontekst === 'javni') {
+      for (var i = 0; i < who.options.length; i++) {
+        if (/javni|public/i.test(who.options[i].value + ' ' + who.options[i].text)) { who.selectedIndex = i; break; }
+      }
+    }
+    var note = form.querySelector('.mangai-transfer-note');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'mangai-transfer-note full';
+      note.setAttribute('role', 'status');
+      form.insertBefore(note, form.firstChild);
+    }
+    note.textContent = STRINGS.summaryTransferred;
+    /* Pomak i fokus idu nakon što se ploča savjetnika zatvori i vrati fokus na gumb koji ju je otvorio. */
+    var first = form.querySelector('#name, input[name="ime"]') || field;
+    setTimeout(function () {
+      try { form.scrollIntoView({ block: 'start' }); } catch (e) { form.scrollIntoView(); }
+      if (first && first.focus) first.focus({ preventScroll: true });
+    }, 80);
+    return true;
+  }
+
+  function transferSummary(built) {
+    var payload = { text: summaryText(built.read()), kontekst: kontekst };
+    closeSummary();
+    summaryOffered = false;
+    appendMessage(STRINGS.summaryTransferred, false);
+    save();
+    close();
+    if (fillEnquiryForm(payload)) return;
+    try { sessionStorage.setItem(TRANSFER_KEY, JSON.stringify(payload)); } catch (e) { /* bez pohrane sažetak ostaje u razgovoru */ }
+    window.location.href = isEn ? '/en/#contact' : '/kontakt/#contact-form';
+  }
+
+  /* Nakon prelaska na stranicu s obrascem: preuzmi sažetak koji je posjetitelj prenio. */
+  function receiveTransfer() {
+    var raw = null;
+    try { raw = sessionStorage.getItem(TRANSFER_KEY); } catch (e) { return; }
+    if (!raw) return;
+    var payload = null;
+    try { payload = JSON.parse(raw); } catch (e) { payload = null; }
+    if (fillEnquiryForm(payload)) { try { sessionStorage.removeItem(TRANSFER_KEY); } catch (e) { /* ništa */ } }
   }
 
   /* ---------- Vođeni tijek (ponuda) ---------- */
@@ -1084,8 +1100,22 @@
 
   /* ---------- Otvaranje / zatvaranje ---------- */
 
+  function setContext(value) {
+    kontekst = value === 'javni' || value === 'poslovni' ? value : '';
+    if (contextSelect) contextSelect.value = kontekst;
+    if (govLine) govLine.hidden = kontekst !== 'javni';
+    /* dok razgovor još nije počeo, početna pitanja prate promjenu konteksta */
+    if (quickRepliesEl && !history.length && !flowState && quickRepliesEl.getAttribute('data-kind') === 'questions') showSuggestions();
+  }
+
   function show() {
     render();
+    if (!contextSelect) {
+      contextSelect = panel.querySelector('#mangai-chat-context');
+      govLine = panel.querySelector('.mangai-chat-gov');
+      if (contextSelect) contextSelect.addEventListener('change', function () { kontekstChosen = true; setContext(contextSelect.value); if (history.length) save(); });
+    }
+    setContext(kontekst);
     if (panel.hidden) {
       lastFocus = document.activeElement;
       panel.hidden = false;
@@ -1155,16 +1185,24 @@
       summaryEligible: summaryEligible,
       setHistory: function (h) { history = h; },
       setOffered: function (v) { summaryOffered = !!v; },
+      summaryText: summaryText,
+      fillEnquiryForm: fillEnquiryForm,
+      transferSummary: transferSummary,
+      appendSources: appendSources,
+      setContext: function (v) { kontekst = v; },
       strings: STRINGS
     };
   }
 
   function init() {
     render();
+    receiveTransfer();
     document.addEventListener('click', function (e) {
       var opener = e.target.closest('[data-open-chat="1"]');
       if (opener) {
         e.preventDefault();
+        var ctx = opener.getAttribute('data-chat-context');
+        if (ctx !== null) { kontekst = ctx === 'javni' || ctx === 'poslovni' ? ctx : ''; kontekstChosen = true; }
         var question = opener.getAttribute('data-chat-question');
         if (question) { window.MangAIChat.ask(question); return; }
         open(opener.getAttribute('data-chat-flow') || null);

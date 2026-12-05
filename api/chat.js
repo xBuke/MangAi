@@ -2,12 +2,11 @@
  * MangAI savjetnik – odgovara na pitanja posjetitelja iz javne baze znanja i sadržaja mangai.hr.
  *
  * POST /api/chat
- *   { "messages": [{ "role": "user"|"assistant", "content": "..." }], "lang": "hr"|"en", "page": "/usluge/", "sesija": "..." }
+ *   { "messages": [{ "role": "user"|"assistant", "content": "..." }], "lang": "hr"|"en", "page": "/usluge/", "sesija": "...", "kontekst": ""|"javni"|"poslovni" }
  * → { "reply": "...", "contact": true|false, "sources": [{ "url", "title" }] }
  *
  *   { "event": "sazetak", "messages": [...] }                       → { "summary": {...} }   (ništa se ne šalje)
- *   { "event": "posalji_sazetak", "summary": {...}, "consent": true, "contact": { "ime", "email", "telefon" } }
- *                                                                    → { "sent": true }       (samo uz privolu i kontakt)
+ *   Savjetnik ne šalje upite: sažetak se u pregledniku prenosi u obrazac za upit, a šalje ga posjetitelj.
  *   { "event": "kontakt_poslan" }                                   → 204 (statistika)
  *
  * Logika je u api/_savjetnik/ (config.js: modeli, budžet, ograničenja; providers/: sloj prema modelu;
@@ -65,38 +64,13 @@ function waitUntil(promise) {
   return promise;
 }
 
-/* Slanje sažetka MangAI-ju; poziva se samo nakon provjere privole (summary.prepareSubmission). */
-async function deliverSummary(payload) {
-  const lines = [
-    'Industrija: ' + payload.sazetak.industrija,
-    'Opis poslovanja: ' + payload.sazetak.opis_poslovanja,
-    'Problem: ' + payload.sazetak.problem,
-    'Postojeći sustavi: ' + payload.sazetak.postojeci_sustavi,
-    'Predloženo rješenje (podložno tehničkoj provjeri): ' + payload.sazetak.predlozeno_rjesenje,
-    'Integracije: ' + (payload.sazetak.integracije.join('; ') || 'nije navedeno'),
-    'Otvorena pitanja: ' + (payload.sazetak.otvorena_pitanja.join('; ') || 'nema'),
-    'Kompleksnost: ' + payload.sazetak.kompleksnost,
-    'Sljedeći korak: ' + payload.sazetak.sljedeci_korak
-  ];
-  const r = await fetch('https://formsubmit.co/ajax/info@mangai.hr', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: 'https://mangai.hr', Referer: 'https://mangai.hr/' },
-    body: JSON.stringify({
-      ime: payload.kontakt.ime, email: payload.kontakt.email, telefon: payload.kontakt.telefon,
-      upit: lines.join('\n'), _subject: 'MangAI – projektni sažetak iz savjetnika (uz privolu)', _template: 'table', _captcha: 'false'
-    })
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!(data && (data.success === true || data.success === 'true'))) throw new Error('slanje nije uspjelo');
-}
-
 const provider = getProvider(config.DEFAULT_PROVIDER);
 const store = createSupabaseStore();
 const logUpit = createLogger();
 /* Zapis ide u pozadinu (waitUntil); ako pozadina nije dostupna, čeka se prije odgovora. */
 const analytics = createAnalyticsWriter();
 const service = createService({
-  provider, store, log: (row) => waitUntil(logUpit(row)), deliver: deliverSummary,
+  provider, store, log: (row) => waitUntil(logUpit(row)),
   analytics: (row) => waitUntil(analytics.event(row)), suggest: (row) => waitUntil(analytics.suggestion(row))
 });
 
@@ -132,7 +106,6 @@ module.exports = async function handler(req, res) {
 
   let out;
   if (body.event === 'sazetak') out = await service.summary({ body, ip, request: req });
-  else if (body.event === 'posalji_sazetak') out = await service.submit({ body, ip });
   else out = await service.chat({ body, ip, request: req });
 
   const headers = out.retryAfter ? { 'Retry-After': String(out.retryAfter) } : {};
