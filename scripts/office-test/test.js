@@ -2083,3 +2083,168 @@ test('leadovi: agent čita, dodaje i mijenja status; „spreman” i odjavljene 
   } finally { admin('alter table office.leads_x rename to leads'); }
   assert.ok(leads.STATUS.includes('spreman'));
 });
+
+
+test('izvještaji izvana, lista poziva u jutarnjem pregledu i blokada izmjene koda', async () => {
+  const reports = require(path.join(root, '_office', 'reports.js'));
+  admin('truncate office.reports restart identity');
+  const x = { available: { reports: true }, agent: 'orchestrator' };
+  assert.ok(ext.definitions({ reports: true, accounts: [], repos: [] }, 'daily').some((d) => d.name === 'izvjestaji'));
+  assert.ok(!ext.definitions({ accounts: [], repos: [] }, 'daily').some((d) => d.name === 'izvjestaji'));
+  assert.ok(ext.handles('izvjestaji') && reports.handles('izvjestaji'));
+  assert.match((await ext.call('izvjestaji', {}, { available: {}, agent: 'orchestrator' })).text, /isključeni/);
+  assert.match((await ext.call('izvjestaji', {}, x)).text, /Nema izvještaja\. Poznati izvori: još nijedan/);
+
+  // zadaci izvan ureda upisuju izravno u bazu; ured čita najnovije prve, po želji jedan izvor
+  admin("insert into office.reports (source, title, body, created_at) values ('spiso-val', 'Spiso val 7. 12.', 'Poslano 20. Odgovorio 1.', now() - interval '1 day'), ('radar-it-nabava', 'Radar 8. 12.', 'Novi postupak: Grad Primjer, rok 15. 12.', now())");
+  const all = await ext.call('izvjestaji', {}, x);
+  assert.match(all.text, /PODATAK IZ IZVJEŠTAJA ZAKAZANIH ZADATAKA/);
+  assert.ok(all.text.indexOf('radar-it-nabava') < all.text.indexOf('spiso-val'), 'najnoviji je prvi');
+  const one = await ext.call('izvjestaji', { izvor: 'spiso-val' }, x);
+  assert.match(one.text, /Poslano 20/); assert.doesNotMatch(one.text, /Grad Primjer/);
+  assert.match((await ext.call('izvjestaji', { izvor: 'Nešto!' }, x)).text, /kratka oznaka/);
+  assert.match((await ext.call('izvjestaji', { izvor: 'nema-ga' }, x)).text, /Nema izvještaja za izvor nema-ga\. Poznati izvori: radar-it-nabava, spiso-val/);
+  admin("insert into office.reports (source, title, body) values ('spiso-val', 'Dug', repeat('a', 5000))");
+  const long = await ext.call('izvjestaji', { izvor: 'spiso-val', broj: 1 }, x);
+  assert.match(long.text, /\[skraćeno\]/); assert.ok(long.text.length < 3400);
+  assert.throws(() => admin("insert into office.reports (source, title, body) values ('Loš izvor', 'x', 'y')"), /check/i);
+
+  // baza bez tablice: poruka umjesto greške
+  admin('alter table office.reports rename to reports_x');
+  try { assert.match((await ext.call('izvjestaji', {}, x)).text, /još nije postavljena/); } finally { admin('alter table office.reports_x rename to reports'); }
+
+  // jutarnji pregled čita izvještaje i slaže listu poziva
+  reset();
+  let seen = '';
+  mock.model = (body) => { seen = lastUser(body); return text('TL;DR: mirno jutro.'); };
+  await send('/jutro');
+  await drain();
+  assert.match(seen, /alat izvjestaji/); assert.match(seen, /listu poziva: do pet kontakata/); assert.match(seen, /Ne izmišljaj brojeve/);
+
+  // izmjena koda: uz code_write=false prijedlog se nudi samo za bazu znanja, a kod se odbija prije ikakvog poziva GitHubu
+  const a = { accounts: [], repos: ['xBuke/marko', 'xBuke/MangAi'], write: true, pr_auto: true, code_write: false, context: 'xBuke/marko' };
+  const def = ext.definitions(a, 'chat').find((d) => d.name === 'repo_prijedlog');
+  assert.deepEqual(def.input_schema.properties.repo.enum, ['xBuke/marko']);
+  assert.match(def.description, /SAMO ZA BAZU ZNANJA/);
+  const no = await ext.call('repo_prijedlog', { repo: 'xBuke/MangAi', naslov: 'Izmjena', datoteke: [{ put: 'index.html', sadrzaj: '<p>x</p>' }] }, { available: a, agent: 'engineering', contextRepo: 'xBuke/marko' });
+  assert.match(no.text, /Kod se iz ureda ne mijenja/); assert.equal(no.approval, undefined);
+  assert.ok(!ext.definitions({ accounts: [], repos: ['xBuke/MangAi'], write: true, code_write: false, context: 'xBuke/marko' }, 'chat').some((d) => d.name === 'repo_prijedlog'), 'bez baze znanja na popisu alat se ne nudi');
+  // bez te postavke ponaša se kao prije
+  assert.deepEqual(ext.definitions(Object.assign({}, a, { code_write: true }), 'chat').find((d) => d.name === 'repo_prijedlog').input_schema.properties.repo.enum, ['xBuke/marko', 'xBuke/MangAi']);
+  // postavka se sprema kroz isti zahtjev kao i ostali alati
+  assert.equal((await quality({ akcija: 'alati', code_write: false, reports: true })).status, 200);
+  const cfg = JSON.parse(admin("select value from office.settings where key = 'tools'"));
+  assert.equal(cfg.code_write, false); assert.equal(cfg.reports, true);
+
+  // čitanje cijele stranice: isključeno dok ga vlasnik ne uključi; bez weba u zadnjem koraku
+  assert.equal(ext.available({ tools: {} }).fetch, false);
+  const av = ext.available({ tools: { web_fetch: true, fetch_max: 9 } });
+  assert.deepEqual([av.fetch, av.fetch_max], [true, 5]);
+  assert.deepEqual(ext.definitions(av, 'chat').find((d) => d.name === 'web_fetch'), { type: 'web_fetch_20250910', name: 'web_fetch', max_uses: 5, max_content_tokens: 12000 });
+  assert.ok(!ext.definitions(av, 'chat', true).some((d) => d.name === 'web_fetch'));
+  assert.equal((await quality({ akcija: 'alati', web_fetch: true })).status, 200);
+  assert.equal(JSON.parse(admin("select value from office.settings where key = 'tools'")).web_fetch, true);
+  assert.equal((await quality({ akcija: 'obavijesti', on: true, svakih: 30 })).status, 200);
+  assert.deepEqual((await http('GET', { headers: H() })).body.notify, { on: true, every_min: 30 });
+  admin("delete from office.settings where key = 'notify'");
+});
+
+
+test('hladna pošta: tvrda pravila pri nacrtu i slanju, zaustavljanje kampanje i obavijest o zahtjevima', async () => {
+  const outreach = require(path.join(root, '_office', 'outreach.js'));
+  reset();
+  admin("truncate office.leads restart identity; delete from office.settings where key in ('outreach', 'notify')");
+  assert.match((await callback('state=' + encodeURIComponent(await connectZoho()) + '&code=k')).location, /spojeno/);
+  admin(`insert into office.leads (product, name, place, email, legal_form, status) values
+    ('spiso', 'OD Zagreb d.o.o.', 'Zagreb', 'ured@od-zagreb.hr', 'd.o.o.', 'novo'),
+    ('spiso', 'OD Metković j.t.d.', 'Metković', 'ured@od-metkovic.hr', 'j.t.d.', 'novo'),
+    ('spiso', 'Odvjetnik Obrt', 'Split', 'ured@obrt.hr', 'obrt', 'novo'),
+    ('podrum', 'Vinarija bez oblika', 'Ljubljana', 'info@klet.si', null, 'novo'),
+    ('spiso', 'Odjavljeni d.o.o.', 'Rijeka', 'ne@odjava.hr', 'd.o.o.', 'odjava'),
+    ('spiso', 'Već pisali d.o.o.', 'Osijek', 'stari@kontakt.hr', 'd.o.o.', 'odgovorio'),
+    ('podrum', 'Klet Vrgorac d.o.o.', 'Vrgorac', 'info@vrgorac.hr', 'd.o.o.', 'novo'),
+    ('spiso', 'OD Vrgorac d.o.o.', 'Vrgorac', 'Ured@OD-Vrgorac.hr', 'd.o.o.', 'spreman')`);
+  assert.ok(outreach.legalPerson('j.t.d.') && outreach.legalPerson('ostalo') && !outreach.legalPerson('OPG') && !outreach.legalPerson('') && !outreach.legalPerson('paušalni obrt'));
+
+  // nacrt: što ne smije van, ne postaje ni zahtjev za odobrenje
+  const draft = (to) => ext.call('posta_nacrt', { racun: 'zoho', prima: to, naslov: 'Spiso', tekst: 'Poštovani, ...' }, { available: { accounts: ['zoho'] }, agent: 'commercial' });
+  assert.match((await draft('ne@odjava.hr')).text, /NIJE spremljen.*odjavio/);
+  assert.match((await draft('ured@od-metkovic.hr')).text, /Metković je na popisu isključenih područja za spiso/);
+  assert.match((await draft('ured@obrt.hr')).text, /samo pravnim osobama.*fizička osoba/);
+  assert.match((await draft('info@klet.si')).text, /nije upisan/);
+  assert.match((await draft('info@vrgorac.hr')).text, /isključenih područja za podrum/);
+  assert.equal((await draft('ne@odjava.hr')).approval, undefined);
+  assert.ok((await draft('ured@od-vrgorac.hr')).approval, 'za Spiso je Vrgorac dopušten');
+  assert.ok((await draft('stari@kontakt.hr')).approval, 'odgovor postojećem kontaktu nije hladna pošta');
+  assert.ok((await draft('netko@drugi.hr')).approval, 'primatelj izvan tablice leadova nije hladna pošta');
+  // lead iz savjetnika (kanal chat) sam je tražio da mu se javimo: nije hladna pošta ni bez pravnog oblika, ni iz isključenog mjesta, ni poslije podne
+  admin("insert into office.leads (product, name, place, email, channel, status) values ('web', 'Servis klima', 'Ploče', 'kupac@servis.hr', 'chat', 'novo')");
+  assert.ok((await draft('kupac@servis.hr')).approval, 'lead iz savjetnika nije hladna pošta');
+
+  // slanje nakon odobrenja: sat, dnevni broj i odjave vrijede i tada
+  const pay = (to) => ({ type: 'mail_send', mail: { account: 'zoho', to: [to], subject: 'Spiso', body: 'Tekst' } });
+  admin(`insert into office.settings (key, value) values ('outreach', '{"until": "00:00"}')`);
+  await assert.rejects(ext.execute(pay('ured@od-zagreb.hr')), /samo do 00:00/);
+  assert.equal(mock.sent.length, 0);
+  assert.match(await ext.execute(pay('stari@kontakt.hr')), /Poruka je poslana/, 'odgovor ide i izvan jutra');
+  assert.doesNotMatch(await ext.execute(pay('kupac@servis.hr')), /označen kao poslano/, 'lead iz savjetnika ide i izvan jutra i zadržava svoj tijek');
+  assert.equal(admin("select status from office.leads where email = 'kupac@servis.hr'"), 'novo');
+  admin(`update office.settings set value = '{"until": "24:00", "daily": 1}' where key = 'outreach'`);
+  assert.match(await ext.execute(pay('ured@od-zagreb.hr')), /označen kao poslano/);
+  const l1 = JSON.parse(admin('select to_jsonb(l) from office.leads l where id = 1'));
+  assert.equal(l1.status, 'poslano'); assert.ok(l1.sent_at); assert.equal(l1.history[l1.history.length - 1].by, 'ured');
+  await assert.rejects(ext.execute(pay('ured@od-vrgorac.hr')), /Dnevna granica od 1 hladnih poruka za spiso/);
+  await assert.rejects(ext.execute(pay('ne@odjava.hr')), /odjavio/);
+  assert.equal(mock.sent.length, 3);
+
+  // zaustavljanje kampanje: naredba vlasnika, vrijedi i za već odobrene poruke, ostale postavke ostaju
+  admin(`update office.settings set value = '{"until": "24:00", "daily": 20}' where key = 'outreach'`);
+  const lastNotice = async () => (await rows("select content from office.messages where author = 'system' order by id desc limit 1"))[0].content;
+  await send('/kampanja spiso stani 3 povrata pošte 5. 12.');
+  assert.match(await lastNotice(), /Kampanja za spiso je zaustavljena/);
+  await assert.rejects(ext.execute(pay('ured@od-vrgorac.hr')), /zaustavljena: 3 povrata pošte 5\. 12\./);
+  assert.match((await draft('ured@od-vrgorac.hr')).text, /zaustavljena/);
+  await send('/kampanja');
+  assert.match(await lastNotice(), /najviše 20 dnevno.*do 24:00[\s\S]*spiso: Metković, Ploče, Opuzen, Gradac[\s\S]*Zaustavljene kampanje: spiso/);
+  await send('/kampanja spiso nastavi');
+  assert.match(await lastNotice(), /ponovno dopuštena/);
+  assert.match(await ext.execute(pay('ured@od-vrgorac.hr')), /označen kao poslano/);
+  assert.deepEqual(JSON.parse(admin("select value from office.settings where key = 'outreach'")), { until: '24:00', daily: 20, stop: {} });
+  await send('/kampanja Spiso! stani');
+  assert.match(await lastNotice(), /kratka oznaka/);
+
+  // baza bez tablice leadova: pošta radi kao prije
+  admin('alter table office.leads rename to leads_x');
+  try { assert.match(await ext.execute(pay('netko@drugi.hr')), /Poruka je poslana/); } finally { admin('alter table office.leads_x rename to leads'); }
+
+  // obavijest o zahtjevima: isključena dok je vlasnik ne uključi; ide samo na adresu spojenog računa; isti zahtjev jednom
+  mock.sent = [];
+  admin("insert into office.approvals (agent_id, action, details) values ('commercial', 'Poslati e-poruku na klijent@firma.hr: Ponuda', 'tekst nacrta')");
+  assert.equal(await engine.notifyPending(), 0);
+  assert.equal((await quality({ akcija: 'obavijesti', on: 'da' })).status, 400);
+  assert.equal((await quality({ akcija: 'obavijesti', on: true })).status, 200);
+  assert.equal(await engine.notifyPending(), 1);
+  assert.deepEqual([mock.sent[0].toAddress, mock.sent[0].fromAddress], ['marko@test.hr', 'marko@test.hr']);
+  assert.match(mock.sent[0].subject, /1 zahtjev čeka/);
+  assert.match(mock.sent[0].content, /#\d+ · commercial · Poslati e-poruku na klijent@firma\.hr: Ponuda/);
+  assert.doesNotMatch(mock.sent[0].content, /tekst nacrta/, 'sadržaj nacrta ne ide u obavijest');
+  assert.equal(await engine.notifyPending(), 0, 'isti zahtjev se ne javlja dvaput');
+  admin("insert into office.approvals (agent_id, action) values ('marketing', 'Objaviti članak'), ('intelligence', 'Dodati 12 leadova')");
+  assert.equal(await engine.notifyPending(), 0, 'ne češće od zadanog razmaka');
+  const older = () => admin("update office.settings set value = value || jsonb_build_object('last_at', now() - interval '1 hour') where key = 'notify'");
+  older();
+  assert.equal(await engine.notifyPending(), 2);
+  assert.match(mock.sent[1].subject, /2 zahtjeva čeka/);
+  // neuspjelo slanje ne guta obavijest
+  admin("insert into office.approvals (agent_id, action) values ('commercial', 'Treći zahtjev')"); older();
+  mock.sendStatus = 500;
+  assert.equal(await engine.notifyPending(), 0);
+  mock.sendStatus = 200; older();
+  assert.equal(await engine.notifyPending(), 1);
+  assert.equal(mock.sent.length, 3);
+  // bez spojene pošte ništa se ne šalje i ništa se ne troši
+  admin("insert into office.approvals (agent_id, action) values ('commercial', 'Četvrti zahtjev')"); older();
+  assert.equal((await http('POST', { headers: H(), body: { akcija: 'odspoji', racun: 'zoho' } })).status, 200);
+  assert.equal(await engine.notifyPending(), 0);
+  assert.equal(mock.sent.length, 3);
+});

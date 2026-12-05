@@ -217,6 +217,9 @@ async function action(b, req) {
       }
       // izvršenje (sandbox s terminalom): uključeno/isključeno i repozitoriji koje se smije klonirati; baza znanja nikad
       if (typeof b.exec === 'boolean') v.exec = b.exec;
+      if (typeof b.code_write === 'boolean') v.code_write = b.code_write; // false: agenti ne predlažu izmjene koda, samo Markdown u bazi znanja
+      if (typeof b.reports === 'boolean') v.reports = b.reports; // čitanje izvještaja zakazanih zadataka
+      if (typeof b.web_fetch === 'boolean') v.web_fetch = b.web_fetch; // čitanje cijele web stranice (poslužiteljski alat)
       if (typeof b.pr_auto === 'boolean') v.pr_auto = b.pr_auto; // PR bez odobrenja; spajanje u glavnu granu uvijek ostaje vlasniku
       if (Array.isArray(b.exec_repos)) {
         const list = b.exec_repos.map((r) => String(r).trim()).filter(Boolean);
@@ -226,6 +229,14 @@ async function action(b, req) {
         v.exec_repos = list;
       }
       await count("insert into settings (key, value) values ('tools', $1) on conflict (key) do update set value = settings.value || excluded.value, updated_at = now()", v);
+      return [200, { ok: true }];
+    }
+    case 'obavijesti': {
+      // obavijest e-poštom kad nešto čeka odobrenje: ide sa spojenog računa na adresu tog istog računa
+      if (typeof b.on !== 'boolean') return [400, { error: 'bad_request' }];
+      const v = { on: b.on };
+      if (b.svakih !== undefined) { const m = Math.round(Number(b.svakih)); if (!(m >= 5 && m <= 720)) return [400, { error: 'bad_request' }]; v.every_min = m; }
+      await count("insert into settings (key, value) values ('notify', $1) on conflict (key) do update set value = settings.value || excluded.value, updated_at = now()", v);
       return [200, { ok: true }];
     }
     case 'spoji': {
@@ -394,7 +405,7 @@ module.exports = async function handler(req, res) {
       let ok = false;
       try { ok = await db.q("select to_jsonb(office.tick_check($1->>'t'))", { t: tick }); } catch (e) { ok = false; }
       if (ok !== true) return send(res, 401, { error: 'prijava' });
-      const job = engine.due().catch(() => 0).then(() => drain(req)).catch((e) => console.error('office: otkucaj', e && e.message));
+      const job = engine.due().catch(() => 0).then(() => drain(req)).catch((e) => console.error('office: otkucaj', e && e.message)).then(() => engine.notifyPending()).catch((e) => console.error('office: obavijest', e && e.message));
       if (!background(job)) await job;
       return send(res, 202, { ok: true });
     }

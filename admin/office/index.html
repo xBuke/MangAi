@@ -902,18 +902,27 @@ function viewMore() {
   const reposBox = el('textarea', { rows: 3, value: (T.repos || []).join('\n'), placeholder: 'npr. xBuke/MangAi (jedan po retku)' });
   const execOn = el('input', { type: 'checkbox', checked: T.exec !== false });
   const prAuto = el('input', { type: 'checkbox', checked: T.pr_auto === true });
+  const fetchOn = el('input', { type: 'checkbox', checked: T.web_fetch === true });
+  const codeOn = el('input', { type: 'checkbox', checked: T.code_write !== false });
+  const notifyOn = el('input', { type: 'checkbox', checked: (S.notify || {}).on === true, onchange: () => post({ akcija: 'obavijesti', on: notifyOn.checked }, 'veze') });
   const execBox = el('textarea', { rows: 2, value: (T.exec_repos || []).join('\n'), placeholder: 'npr. xBuke/MangAi (jedan po retku)' });
   const toolBox = el('details', { class: 'fold', 'data-key': 'alati' }, el('summary', { text: 'Postavke alata' }),
     el('label', { style: 'color:var(--text);font-size:16px' }, webOn, 'Web pretraga (oko 1 cent po pretrazi)'),
+    el('label', { style: 'color:var(--text);font-size:16px;margin-top:14px' }, fetchOn, 'Čitanje cijele web stranice'),
+    el('p', { class: 'note', style: 'margin:4px 0 0', text: 'Agent smije otvoriti samo adresu koja se već pojavila u razgovoru ili u rezultatima pretrage. Plaća se samo pročitani tekst.' }),
+    el('label', { style: 'color:var(--text);font-size:16px;margin-top:14px' }, notifyOn, 'Javi mi e-poštom kad nešto čeka odobrenje'),
+    el('p', { class: 'note', style: 'margin:4px 0 0', text: 'Poruka ide sa spojenog računa pošte na adresu tog istog računa, najviše jednom u 20 minuta. Sprema se odmah.' }),
     el('label', { text: 'Repozitoriji koje agenti smiju čitati i predlagati izmjene (uz bazu znanja)' }), reposBox,
     el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Bez postavke ispod izmjena koda prvo čeka tvoje odobrenje; pull request s Markdownom u bazi znanja otvara se odmah. Ništa se ne spaja u glavnu granu.' }),
+    el('label', { style: 'color:var(--text);font-size:16px;margin-top:14px' }, codeOn, 'Agenti smiju predlagati izmjene koda'),
+    el('p', { class: 'note', style: 'margin:4px 0 0', text: 'Isključeno: agenti kod samo čitaju, a pull request smiju otvoriti jedino za Markdown u bazi znanja. Kod se piše izvan ureda.' }),
     el('label', { style: 'color:var(--text);font-size:16px;margin-top:14px' }, prAuto, 'Pull request bez mog odobrenja'),
     el('p', { class: 'note', style: 'margin:4px 0 0', text: 'Agenti sami otvaraju PR u novoj grani (izvršenje samo kad je zadnja provjera prošla). Spajanje u glavnu granu i produkciju uvijek radiš ti.' }),
     el('label', { style: 'color:var(--text);font-size:16px;margin-top:14px' }, execOn, 'Izvršenje u sandboxu (terminal, ovisnosti, build, testovi)'),
     el('label', { text: 'Repozitoriji koje izvršni agent smije klonirati' }), execBox,
     el('p', { class: 'note', style: 'margin:8px 0 0', text: 'Izvršni agent radi u izoliranom okruženju kod Anthropica: nema pristup produkciji, bazama ni tajnama i ne može sam objaviti izmjene. Baza znanja se nikad ne klonira. Ne upisuj repozitorije sa stvarnim podacima klijenata. Privatni repozitorij traži OFFICE_GITHUB_EXEC_TOKEN (samo čitanje). Strop po sesiji je pod Budžet i ograničenja.' }),
     el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Spremi alate', onclick: () => post({ akcija: 'alati', web_search: webOn.checked, repos: reposBox.value.split('\n').map((x) => x.trim()).filter(Boolean),
-      exec: execOn.checked, pr_auto: prAuto.checked, exec_repos: execBox.value.split('\n').map((x) => x.trim()).filter(Boolean) }, 'veze') })));
+      exec: execOn.checked, pr_auto: prAuto.checked, web_fetch: fetchOn.checked, code_write: codeOn.checked, exec_repos: execBox.value.split('\n').map((x) => x.trim()).filter(Boolean) }, 'veze') })));
   const checkOut = !check ? null : el('div', { class: 'out', text: check.error ? 'Provjera nije uspjela: ' + check.error : [
     'Anthropic: ' + (check.anthropic.mode ? (check.anthropic.ok ? 'radi' : 'ne radi. ' + check.anthropic.error) : 'nije postavljen'),
     'Baza znanja: ' + (check.github.status === 'ready' ? 'čita se, ' + check.github.files + ' dokumenata' : check.github.status === 'not_configured' ? 'token nije postavljen'

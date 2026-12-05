@@ -287,6 +287,16 @@ create unique index if not exists leads_ext_key on office.leads (product, ext_ke
 create index if not exists leads_pick on office.leads (product, status, id);
 create index if not exists leads_email on office.leads (lower(email)) where email is not null;
 
+-- izvještaji izvana: sažeci koje zakazani zadaci izvan ureda upisuju nakon svakog pokretanja; ured ih samo čita (alat izvjestaji, jutarnji pregled).
+create table if not exists office.reports (
+  id bigint generated always as identity primary key,
+  source text not null check (source ~ '^[a-z0-9][a-z0-9-]{1,39}$'),
+  title text not null,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists reports_recent on office.reports (created_at desc, id desc);
+
 -- ---------------------------------------------------------------- prava
 
 alter table office.private enable row level security;
@@ -304,9 +314,10 @@ alter table office.trace enable row level security;
 alter table office.reviews enable row level security;
 alter table office.lessons enable row level security;
 alter table office.leads enable row level security;
+alter table office.reports enable row level security;
 
 do $$ declare t text; begin
-  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule', 'exec_sessions', 'trace', 'reviews', 'lessons', 'leads'] loop
+  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule', 'exec_sessions', 'trace', 'reviews', 'lessons', 'leads', 'reports'] loop
     execute format('revoke all on office.%I from public', t);
     execute format('grant select, insert, update, delete on office.%I to office_app', t);
     execute format('drop policy if exists office_app_all on office.%I', t);
