@@ -33,7 +33,8 @@ const usd = (n) => Number(n || 0).toFixed(4).replace('.', ',') + ' USD';
 const clip = (s, n) => { const t = String(s === null || s === undefined ? '' : s).trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const TOOL_HR = { ucitaj_dokument: 'Čita dokument iz baze znanja', pitaj_agenta: 'Obraća se kolegi', zatrazi_odobrenje: 'Traži odobrenje', web_search: 'Pretražuje web', web_fetch: 'Čita web stranicu',
   posta_popis: 'Pregledava poštu', posta_procitaj: 'Čita poruku', posta_nacrt: 'Priprema nacrt poruke', repo_datoteke: 'Lista datoteke repozitorija', repo_procitaj: 'Čita kod',
-  repo_pregled: 'Provjerava stanje gradnje', repo_prijedlog: 'Predlaže izmjenu (pull request)', pokreni_izvrsenje: 'Pokreće izvršenje u sandboxu' };
+  repo_pregled: 'Provjerava stanje gradnje', repo_prijedlog: 'Predlaže izmjenu (pull request)', pokreni_izvrsenje: 'Pokreće izvršenje u sandboxu',
+  leadovi_popis: 'Čita tablicu leadova', lead_azuriraj: 'Mijenja status leada', lead_dodaj: 'Dodaje lead' };
 
 /** Ulaz alata u čitljivom obliku: bez sadržaja datoteka i tijela poruka (oni su u rezultatu, a trag ostaje kratak). */
 function inputText(input) {
@@ -563,6 +564,7 @@ function capabilities(b) {
       row('Pošta: slanje', 'APPROVAL', has('posta_nacrt'), has('posta_nacrt') ? 'priprema nacrt; šalje se tek nakon tvog odobrenja' : 'nijedan račun nije spojen'),
       row('GitHub: čitanje koda', 'READ', has('repo_procitaj'), av.repos.length ? av.repos.join(', ') : 'GitHub token nije postavljen'),
       row('GitHub: pull request', 'APPROVAL', has('repo_prijedlog'), has('repo_prijedlog') ? (av.pr_auto ? 'nova grana i PR odmah, bez odobrenja (tvoja postavka); spajanje radiš ti' : 'nova grana i PR; kod nakon tvog odobrenja, Markdown u bazi znanja odmah; spajanje radiš ti') : 'token za pisanje nije postavljen'),
+      row('Leadovi: tablica ureda', 'PREPARE', has('leadovi_popis'), has('leadovi_popis') ? 'čita, dodaje i mijenja status; „spreman” postavljaš samo ti; odjavljene ne dira' : 'isključeno u postavkama alata'),
       row('Vercel pregled: stanje gradnje', 'READ', has('repo_pregled'), has('repo_pregled') ? 'samo čitanje; produkcijski deploy nije moguć' : 'GitHub token nije postavljen'),
       row('Izvršenje: terminal, ovisnosti, build, testovi', 'EXECUTE', has(exec.TOOL), ex.ok ? ex.label + ' · ' + ex.repos.join(', ') + ' · do ' + ex.usd + ' USD i ' + ex.minutes + ' min po pokretanju · ' + (av.pr_auto ? 'provjerene izmjene same postaju PR' : 'izmjene čekaju odobrenje za PR') : ex.why),
       row('Obraćanje kolegama', 'READ', has('pitaj_agenta'), has('pitaj_agenta') ? 'do ' + L.max_delegations + ' po zadatku' : b.paused === true ? 'ured je pauziran' : 'nedostupno'),

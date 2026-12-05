@@ -1315,7 +1315,7 @@ function archList() {
   return out;
 }
 /* ----- kvaliteta i pamćenje ----- */
-let archView = ['poslovi', 'kvaliteta', 'pamcenje'].includes(keep.get('arhiva-pogled')) ? keep.get('arhiva-pogled') : 'poslovi';
+let archView = ['poslovi', 'kvaliteta', 'pamcenje', 'leadovi'].includes(keep.get('arhiva-pogled')) ? keep.get('arhiva-pogled') : 'poslovi';
 let Q = null, qBusy = false, qErr = null, qAt = 0;
 const CRIT = { zahtjev: 'Napravljeno što je traženo', utemeljenost: 'Utemeljeno na dokazima', uporabljivost: 'Odmah uporabljivo', jasnoca: 'Jasno i kratko' };
 const sc = (v) => (v === null || v === undefined || v === '' ? '—' : Number(v).toFixed(1).replace('.', ','));
@@ -1403,8 +1403,56 @@ function ratingCard(d) {
         el('button', { class: 'btn sm', type: 'button', 'aria-pressed': String(Boolean(o && o.vote === -1)), text: 'Loše', onclick: () => vote(-1) })),
       note, el('label', { class: 'sw' }, mem, 'Zapamti napomenu kao pouku za ubuduće')));
 }
+/* Leadovi: ista tablica koju agenti čitaju i mijenjaju alatima; ovdje je vlasnik vidi i ispravlja. */
+let LD = null, ldBusy = false, ldErr = null, ldAt = 0, ldTimer = null;
+let ldF = { proizvod: keep.get('lead-proizvod') || '', status: '', q: '', od: 0 };
+const LD_CLS = { novo: 'mut', spreman: 'act', poslano: 'info', odgovorio: 'ok', proba: 'ok', kupac: 'ok', ne: 'bad', ne_sada: 'info', odjava: 'bad', preskoci: 'mut' };
+async function loadLeads() {
+  if (ldBusy) return;
+  ldBusy = true;
+  try { LD = await call({ akcija: 'leadovi', proizvod: ldF.proizvod || undefined, status: ldF.status || undefined, q: ldF.q || undefined, od: ldF.od }); ldErr = null; } catch (e) { ldErr = 'Leadovi se nisu učitali (' + e.message + ').'; }
+  ldBusy = false; ldAt = Date.now();
+  if (tab === 'archive' && archView === 'leadovi') renderView(true);
+}
+async function leadSet(id, body, done) {
+  try { await call(Object.assign({ akcija: 'lead', id }, body)); if (done) toast(done); } catch (e) { toast((e.data && e.data.error) || 'Nije spremljeno (' + e.message + ').', true); }
+  await loadLeads();
+}
+function viewLeads() {
+  if (!ldBusy && Date.now() - ldAt > 20000) loadLeads();
+  if (!LD) return [el('p', { class: ldErr ? 'err' : 'note', text: ldErr || 'Učitavam leadove…' }), ldErr ? el('button', { class: 'btn sm', type: 'button', text: 'Pokušaj ponovno', onclick: () => loadLeads() }) : null];
+  if (!LD.ready) return [el('p', { class: 'note', text: 'Tablica leadova još nije postavljena u bazi ureda (čeka dopunu baze iz scripts/sql/office.sql).' })];
+  const lab = (s) => (LD.labels && LD.labels[s]) || s;
+  const reload = () => { ldF.od = 0; ldAt = 0; loadLeads(); };
+  const prod = el('select', { 'aria-label': 'Proizvod', onchange: (e) => { ldF.proizvod = e.target.value; keep.set('lead-proizvod', ldF.proizvod); reload(); } },
+    el('option', { value: '', text: 'Svi proizvodi' }), ...LD.products.map((p) => el('option', { value: p, selected: p === ldF.proizvod, text: p })));
+  const stat = el('select', { 'aria-label': 'Status', onchange: (e) => { ldF.status = e.target.value; reload(); } },
+    el('option', { value: '', text: 'Svi statusi' }), ...LD.statuses.map((s) => el('option', { value: s, selected: s === ldF.status, text: lab(s) + (LD.counts[s] ? ' (' + LD.counts[s] + ')' : '') })));
+  const find = el('input', { type: 'search', placeholder: 'Naziv, mjesto ili e-adresa', value: ldF.q, 'aria-label': 'Pretraži leadove', enterKeyHint: 'search',
+    oninput: (e) => { ldF.q = e.target.value; clearTimeout(ldTimer); ldTimer = setTimeout(reload, 400); } });
+  const sum = LD.statuses.filter((s) => LD.counts[s]).map((s) => lab(s) + ' ' + LD.counts[s]).join(' · ');
+  const row = (r) => {
+    const pick = el('select', { 'aria-label': 'Status za ' + r.name, onchange: (e) => leadSet(r.id, { status: e.target.value }, 'Status je spremljen.') },
+      ...LD.statuses.map((s) => el('option', { value: s, selected: s === r.status, text: lab(s) })));
+    const note = el('input', { type: 'text', maxLength: 500, value: r.note || '', placeholder: 'Bilješka', 'aria-label': 'Bilješka za ' + r.name,
+      onchange: (e) => leadSet(r.id, { biljeska: e.target.value }, 'Bilješka je spremljena.') });
+    return el('div', { class: 'ls' },
+      el('div', { class: 'ls-t', text: r.name }),
+      el('div', { class: 'ls-m' }, el('span', { class: 'pill ' + (LD_CLS[r.status] || 'mut'), text: lab(r.status) }), r.unsubscribed && r.status !== 'odjava' ? el('span', { class: 'pill bad', text: 'odjavljen drugdje' }) : null,
+        el('span', { text: [r.product, r.country, r.region, r.place].filter(Boolean).join(' · ') }), r.legal_form ? el('span', { text: r.legal_form }) : null,
+        r.email ? el('span', { text: r.channel + ': ' + r.email }) : el('span', { text: r.channel }), r.sent_at ? el('span', { text: 'poslano ' + r.sent_at }) : null),
+      el('div', { class: 'ls-new' }, note, pick));
+  };
+  const more = ldF.od + LD.rows.length < LD.total;
+  return [el('div', { class: 'ar-top' }, find, prod, stat),
+    el('p', { class: 'note', text: (sum || 'Nema leadova.') + (LD.total ? ' · prikazano ' + (ldF.od + 1) + '–' + (ldF.od + LD.rows.length) + ' od ' + LD.total : '') }),
+    el('div', { class: 'card' }, ...(LD.rows.length ? LD.rows.map(row) : [el('p', { class: 'note', text: 'Nijedan lead ne odgovara filtru.' })])),
+    el('div', { class: 'ls-new' }, ldF.od > 0 ? el('button', { class: 'btn sm', type: 'button', text: 'Prethodni', onclick: () => { ldF.od = Math.max(0, ldF.od - 60); ldAt = 0; loadLeads(); } }) : null,
+      more ? el('button', { class: 'btn sm', type: 'button', text: 'Sljedeći', onclick: () => { ldF.od += 60; ldAt = 0; loadLeads(); } }) : null)];
+}
 function viewArchive() {
-  const head = segm([['poslovi', 'Poslovi'], ['kvaliteta', 'Kvaliteta'], ['pamcenje', 'Pamćenje']], archView, (v) => { archView = v; keep.set('arhiva-pogled', v); renderView(true); });
+  const head = segm([['poslovi', 'Poslovi'], ['leadovi', 'Leadovi'], ['kvaliteta', 'Kvaliteta'], ['pamcenje', 'Pamćenje']], archView, (v) => { archView = v; keep.set('arhiva-pogled', v); renderView(true); });
+  if (archView === 'leadovi') return [head].concat(viewLeads());
   if (archView !== 'poslovi') return [head].concat(archView === 'kvaliteta' ? viewQuality() : viewMemory());
   if (!archBusy && Date.now() - archAt > 15000) loadArchive();
   return [head, el('div', { class: 'ar-top' }, el('input', { type: 'search', placeholder: 'Pretraži poslove', value: archQ, 'aria-label': 'Pretraži arhivu: tekst zahtjeva, naslovi i rezultati zadataka', enterKeyHint: 'search',
