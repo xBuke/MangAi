@@ -269,10 +269,10 @@
         {
           "id": "rec_gov_tender",
           "messages": [
-            "Poziv na dostavu ponude pošaljite na marko@mangai.hr, ili ostavite kontakt ispod pa vam se javimo. Odgovaramo s pitanjima ili ponudom u roku koji traži poziv."
+            "Poziv na dostavu ponude pošaljite na marko@mangai.hr ili ga ukratko opišite u obrascu za upit. Odgovaramo s pitanjima ili ponudom u roku koji traži poziv."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Želite li ostaviti kontakt?"
+          "soft_cta_question": "Želite li prenijeti upit u obrazac?"
         }
       ]
     }

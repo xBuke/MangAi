@@ -15,9 +15,11 @@
 .hero-s-actions { margin-top: clamp(22px, 3vw, 32px); display: flex; flex-wrap: wrap; gap: 12px; }
 .btn-line { --b-bg: transparent; --b-fg: var(--graphite); box-shadow: inset 0 0 0 1px var(--graphite); }
 button.btn { cursor: pointer; border: 0; }
-.hero-s-gov { margin-top: clamp(20px, 2.6vw, 28px); padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: .98rem; max-width: 36rem; }
-.hero-s-gov a { font-weight: 600; color: var(--graphite); text-underline-offset: 4px; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
-.hero-s-gov span { color: var(--gray); }
+.hero-s-paths { list-style: none; padding: 16px 0 0; margin: clamp(20px, 2.6vw, 28px) 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; max-width: 36rem; }
+.hero-s-paths li { display: grid; gap: 3px; align-content: start; }
+.hero-s-paths a { justify-self: start; font-weight: 600; font-size: .98rem; color: var(--graphite); text-underline-offset: 4px; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.hero-s-paths a:hover, .hero-s-paths a:focus-visible { text-decoration-color: var(--graphite); }
+.hero-s-paths span { color: var(--gray); font-size: .9rem; line-height: 1.35; }
 
 /* isječak iz demoa: razgovor koji postaje zapis */
 .demo-shot { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(18px, 2vw, 26px); box-shadow: 0 1px 2px rgba(27, 35, 33, .04), 0 12px 32px -18px rgba(27, 35, 33, .25); }
@@ -90,6 +92,8 @@ button.btn { cursor: pointer; border: 0; }
   .sv-grid, .steps-s { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {
+  .hero-s-paths span { display: none; }
+  .hero-s-paths { gap: 8px 20px; }
   .entries-grid, .ex-grid, .hand-grid, .sv-grid, .steps-s { grid-template-columns: 1fr; }
   .ex dl > div, .demo-record > div { grid-template-columns: 1fr; gap: 2px; }
   .hero-s-actions .btn { flex: 1 1 100%; justify-content: center; }

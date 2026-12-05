@@ -124,10 +124,67 @@ test('sažetak: gumb, uputa i napomena o prijenosu (HR i EN)', () => {
   const widget = read('chat-widget.js');
   [
     'Pripremi sažetak upita', 'Prepare enquiry summary',
-    'Prenesi u obrazac za upit', 'Carry over to the enquiry form',
-    'Sažetak se prenosi u obrazac za upit. Kontakt upisujete ondje i upit šaljete sami.',
-    'The summary goes into the enquiry form. You add your contact details there and send it yourself.'
+    "summaryTransfer: 'Prenesi u upit'", "summaryTransfer: 'Carry over to the enquiry'",
+    'Sažetak se prenosi u obrazac za upit. Kontakt upisujete ondje, a upit se šalje tek kad ga sami pošaljete.',
+    'The summary goes into the enquiry form. You enter your contact details there, and the enquiry is sent only when you send it.'
   ].forEach((s) => assert.ok(widget.includes(s), 'nedostaje: ' + s));
+});
+
+/* ---------- „Zatražite ponudu” ---------- */
+
+test('ponuda: razgovor s podacima o projektu vodi ravno u sažetak, bez njih u dva kratka pitanja', () => {
+  const { api } = loadWidget('/', 'hr');
+  api.setHistory([]);
+  assert.equal(api.hasProjectData(), false);
+  api.setHistory([user('Bok')]);
+  assert.equal(api.hasProjectData(), false, 'pozdrav nije opis projekta');
+  api.setHistory([user('Imamo servis klima uređaja i gubimo upite koji stižu s weba.'), { role: 'assistant', content: 'x'.repeat(500) }]);
+  assert.equal(api.hasProjectData(), true, 'broje se samo poruke posjetitelja');
+  const w = read('chat-widget.js');
+  const fn = w.slice(w.indexOf('function requestQuote()'), w.indexOf('/* ---------- Projektni sažetak'));
+  assert.match(fn, /if \(hasProjectData\(\)\) \{[^}]*openSummary\(\);/);
+  assert.match(fn, /startFlow\(GUIDED_FLOW\);/);
+  assert.match(w, /\.mangai-chat-offer'\)\.addEventListener\('click', requestQuote\)/, '„Zatražite ponudu” u podnožju');
+  const flow = JSON.parse(read('chat/knowledge.hr.json')).flows.savjetnik.steps;
+  assert.deepEqual(flow[0].options, ['Obrt ili tvrtka', 'Udruga ili ustanova', 'Javni naručitelj', 'Privatna osoba'], 'prvo pitanje: za koga je projekt');
+  assert.ok(flow.find((x) => x.id === 'biz_need').options.length >= 4 && flow.find((x) => x.id === 'gov_need').options.length >= 4, 'drugo pitanje: što treba');
+  for (const f of ['chat/knowledge.hr.json', 'chat/knowledge.en.json']) assert.ok(!/ostavite kontakt ispod|leave your details below/i.test(read(f)), f + ': u savjetniku se kontakt više ne ostavlja');
+});
+
+test('ponuda: sažetak iz dva kratka pitanja nosi tip organizacije i potrebu, ostalo dopunjuje posjetitelj', () => {
+  const { api } = loadWidget('/', 'hr');
+  api.setHistory([]);
+  api.setAnswers(['Javni naručitelj', 'AI asistent za građane ili turiste']);
+  const s = api.localSummary();
+  assert.deepEqual(Object.keys(s), FIELDS);
+  assert.equal(s.tip_organizacije, 'Javni naručitelj');
+  assert.equal(s.problem_i_cilj, 'AI asistent za građane ili turiste');
+  assert.deepEqual([s.prvi_opseg, s.poznati_rok, Array.from(s.integracije).length, Array.from(s.otvorena_pitanja).length], ['', '', 0, 0]);
+  // kad poslužitelj ne složi sažetak, prenose se posjetiteljeve vlastite poruke
+  api.setAnswers([]);
+  api.setHistory([user('Prva poruka.'), { role: 'assistant', content: 'odgovor' }, user('Druga poruka s opisom.')]);
+  assert.equal(api.localSummary().problem_i_cilj, 'Prva poruka.\nDruga poruka s opisom.');
+});
+
+test('prijenos: tip organizacije bira stavku u izborniku „Tko ste”, a u opisu ostaje samo kad kaže više', () => {
+  const { api } = loadWidget('/', 'hr');
+  const HR = ['Obrt ili tvrtka', 'Udruga ili ustanova', 'Javni naručitelj', 'Privatna osoba'];
+  const pick = (tip, ctx) => api.orgIndex(tip, ctx || '', HR);
+  assert.equal(pick('Javni naručitelj'), 2);
+  assert.equal(pick('obrt ili tvrtka'), 0);
+  assert.equal(pick('Općina (oko 3.000 stanovnika)'), 2);
+  assert.equal(pick('Tvrtka za servis klima uređaja'), 0);
+  assert.equal(pick('Osnovna škola'), 1);
+  assert.equal(pick('Osnovna škola', 'javni'), 2, 'odabrani kontekst „javni naručitelj” ima prednost');
+  assert.equal(pick('', 'poslovni'), 0);
+  assert.equal(pick('nešto treće'), -1, 'nepoznat tip ne dira izbornik');
+  const en = loadWidget('/en/', 'en').api;
+  assert.equal(en.orgIndex('Public body', '', ['Business', 'Association or institution', 'Public body', 'Individual']), 2);
+  // opis: bez retka o tipu kad ga izbornik već nosi
+  const data = { tip_organizacije: 'Javni naručitelj', problem_i_cilj: 'AI asistent za građane', prvi_opseg: '', integracije: [], poznati_rok: '', otvorena_pitanja: [] };
+  assert.ok(!/Tip organizacije/.test(api.summaryText(data, true)));
+  assert.match(api.summaryText(data, true), /^Problem i cilj: AI asistent za građane$/m);
+  assert.match(api.summaryText(Object.assign({}, data, { tip_organizacije: 'Općina (oko 3.000 stanovnika)' }), false), /^Tip organizacije: Općina \(oko 3\.000 stanovnika\)$/m);
 });
 
 test('sažetak: nepoznata polja ostaju prazna za dopunu, popisi se prikazuju po jedan u retku', () => {
@@ -155,7 +212,7 @@ test('sažetak: posjetitelj može ispraviti svako polje, a ispravak ide u tekst 
   assert.match(text, /^Tip organizacije: Grad$/m);
   assert.match(text, /^Integracije: Web; Pisarnica$/m);
   assert.match(text, /^Poznati rok: do kraja ožujka$/m);
-  assert.match(text, /pregledao ga je pošiljatelj/);
+  assert.match(text, /Preneseno iz razgovora s AI savjetnikom na mangai\.hr; pregledao pošiljatelj\./);
 });
 
 test('sažetak: prazna polja ne ulaze u tekst upita', () => {
@@ -357,6 +414,9 @@ test('stranice: en/index.html čuva canonical, hreflang i JSON-LD, a struktura p
     assert.match(hero, /<a href="#contact" class="btn">/, 'glavna radnja vodi na obrazac');
     assert.match(hero, /<button type="button" class="btn btn-line" data-open-chat="1">/, 'sporedna radnja otvara savjetnika');
     assert.match(hero, /href="\/javni-sektor\/"/, 'put za javne naručitelje je na prvom ekranu');
+    const biz = h === hr ? 'tvrtke' : 'business';
+    assert.match(hero, new RegExp('<a href="#' + biz + '">(Za tvrtke i obrte|For companies and trades)</a>'), 'ulaz za tvrtke i obrte je na prvom ekranu');
+    assert.match(h, new RegExp('<article class="entry" id="' + biz + '">'), 'ulaz vodi do postojećeg poslovnog bloka');
     assert.match(hero, /class="demo-tag">Demo · /, 'isječak je označen kao demo');
     assert.equal((h.match(/<article class="ex">/g) || []).length, 2, 'dva istaknuta primjera');
     assert.ok(!/carousel|class="lab[ "]/.test(h), 'bez karusela');

@@ -256,10 +256,10 @@
         {
           "id": "rec_gov_tender",
           "messages": [
-            "Send the request for quotes to marko@mangai.hr, or leave your details below and we'll get in touch. We reply with questions or a quote within the deadline the request sets."
+            "Send the request for quotes to marko@mangai.hr or describe it briefly in the enquiry form. We reply with questions or a quote within the deadline the request sets."
           ],
           "soft_cta": true,
-          "soft_cta_question": "Would you like to leave your details?"
+          "soft_cta_question": "Would you like to carry the enquiry over to the form?"
         }
       ]
     }

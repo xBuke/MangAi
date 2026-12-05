@@ -357,10 +357,16 @@ test('sažetak: generiranje ne šalje ništa, a servis nema put slanja', async (
   assert.equal(service.submit, undefined);
 });
 
-test('privola: widget ne šalje upit bez označene privole', () => {
+test('kontakt: savjetnik nema vlastiti obrazac ni slanje; kontakt se upisuje samo u obrascu stranice', () => {
   const w = read('chat-widget.js');
-  assert.match(w, /mangai-chat-consent/);
-  assert.match(w, /formErrorConsent/);
+  assert.ok(!/formsubmit/i.test(w), 'widget ne šalje e-poštu');
+  assert.ok(!/mangai-chat-form"|mangai-chat-name|mangai-chat-email|mangai-chat-consent|type="email"|type="tel"/.test(w), 'u savjetniku nema polja za kontakt');
+  assert.ok(!/kontakt_poslan/.test(w));
+  for (const page of ['index.html', 'en/index.html', 'kontakt/index.html']) {
+    const h = read(page);
+    assert.match(h, /<form id="contact-form"[^>]*action="https:\/\/formsubmit\.co\/info@mangai\.hr" method="POST">/, page + ': upit šalje posjetitelj kroz obrazac');
+    assert.match(h, /<button type="submit" class="btn[^"]*">(Pošaljite upit|Send an enquiry)/, page);
+  }
 });
 
 /* ---------- provider adapter ---------- */
