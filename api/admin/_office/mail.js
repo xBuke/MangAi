@@ -151,8 +151,11 @@ const zoho = {
     return plain(d && d.data && d.data.content, 6000);
   },
   async send(s, mail) {
-    await http(zapi(s.pub.dc) + '/accounts/' + s.pub.account_id + '/messages', { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, zhead(s.token)),
-      body: JSON.stringify({ fromAddress: s.pub.email, toAddress: mail.to.join(','), subject: mail.subject, content: mail.body, mailFormat: 'plaintext' }) }, 'Zoho slanje');
+    // odgovor u istoj niti: Zoho „Reply to an email” (POST …/messages/{messageId}, action reply); inače nova poruka
+    const r = mail.reply ? /^(\d{5,25}):(\d{5,25})$/.exec(String(mail.reply)) : null;
+    if (mail.reply && !r) throw new MailError('bad_id', 'Neispravna oznaka poruke na koju se odgovara.');
+    await http(zapi(s.pub.dc) + '/accounts/' + s.pub.account_id + '/messages' + (r ? '/' + r[2] : ''), { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, zhead(s.token)),
+      body: JSON.stringify(Object.assign({ fromAddress: s.pub.email, toAddress: mail.to.join(','), subject: mail.subject, content: mail.body, mailFormat: 'plaintext' }, r ? { action: 'reply' } : {})) }, r ? 'Zoho odgovor' : 'Zoho slanje');
   }
 };
 
@@ -219,7 +222,10 @@ function draft(p, input) {
   if (!API[p]) return { ok: false, error: 'Nepoznat račun pošte.' };
   if (!to) return { ok: false, error: 'Primatelj mora biti jedna do pet valjanih e-adresa odvojenih zarezom.' };
   if (!subject || !body) return { ok: false, error: 'Nacrt mora imati naslov i tekst.' };
-  return { ok: true, mail: { account: p, to, subject, body } };
+  // odgovor u niti (samo Zoho): oznaka poruke iz popisa; drugdje i bez oznake ide kao nova poruka
+  const reply = String(input.odgovor_na || '').trim();
+  if (reply && (p !== 'zoho' || !/^\d{5,25}:\d{5,25}$/.test(reply))) return { ok: false, error: p !== 'zoho' ? 'Odgovor u niti radi samo za Zoho račun; pošalji kao novu poruku (bez odgovor_na).' : 'odgovor_na mora biti oznaka poruke iz popisa (posta_popis).' };
+  return { ok: true, mail: Object.assign({ account: p, to, subject, body }, reply ? { reply } : {}) };
 }
 
 /** Stvarno slanje. Poziva se isključivo iz izvršavanja odobrene radnje. */
@@ -227,7 +233,7 @@ async function send(mail) {
   const to = recipients((mail.to || []).join(','));
   if (!API[mail.account] || !to || !mail.subject || !mail.body) throw new MailError('bad_mail', 'Nacrt nije potpun.');
   const s = await session(mail.account);
-  await API[mail.account].send(s, { to, subject: oneLine(mail.subject, 200), body: String(mail.body) });
+  await API[mail.account].send(s, { to, subject: oneLine(mail.subject, 200), body: String(mail.body), reply: mail.reply || null });
   return { from: s.pub.email, to };
 }
 
