@@ -17,10 +17,12 @@ const vault = require('./vault');
 const exec = require('./exec');
 const repo = require('./repo');
 const quality = require('./quality');
+const outreach = require('./outreach');
+const mail = require('./mail');
 const { adapters, cost, estimate } = require('./providers');
 
 const AGENTS = ['orchestrator', 'commercial', 'engineering', 'intelligence', 'marketing'];
-const COMMANDS = ['debate', 'execute', 'status', 'cost', 'pause', 'resume', 'stop', 'approve', 'reject', 'daily', 'jutro', 'retry', 'help'];
+const COMMANDS = ['debate', 'execute', 'status', 'cost', 'pause', 'resume', 'stop', 'approve', 'reject', 'daily', 'jutro', 'retry', 'kampanja', 'help'];
 const RELATIONS = { pitanje: 'question', revizija: 'review_request', osporavanje: 'challenge', podzadatak: 'subtask' };
 const MSG_KIND = { opinion: 'opinion', review: 'review', synthesis: 'result', answer: 'answer', daily: 'result' };
 
@@ -34,7 +36,7 @@ const clip = (s, n) => { const t = String(s === null || s === undefined ? '' : s
 const TOOL_HR = { ucitaj_dokument: 'Čita dokument iz baze znanja', pitaj_agenta: 'Obraća se kolegi', zatrazi_odobrenje: 'Traži odobrenje', web_search: 'Pretražuje web', web_fetch: 'Čita web stranicu',
   posta_popis: 'Pregledava poštu', posta_procitaj: 'Čita poruku', posta_nacrt: 'Priprema nacrt poruke', repo_datoteke: 'Lista datoteke repozitorija', repo_procitaj: 'Čita kod',
   repo_pregled: 'Provjerava stanje gradnje', repo_prijedlog: 'Predlaže izmjenu (pull request)', pokreni_izvrsenje: 'Pokreće izvršenje u sandboxu',
-  leadovi_popis: 'Čita tablicu leadova', lead_azuriraj: 'Mijenja status leada', lead_dodaj: 'Dodaje lead' };
+  leadovi_popis: 'Čita tablicu leadova', lead_azuriraj: 'Mijenja status leada', lead_dodaj: 'Dodaje lead', izvjestaji: 'Čita izvještaje zakazanih zadataka' };
 
 /** Ulaz alata u čitljivom obliku: bez sadržaja datoteka i tijela poruka (oni su u rezultatu, a trag ostaje kratak). */
 function inputText(input) {
@@ -71,6 +73,7 @@ function traceBlocks(tr, out, callId) {
   for (const blk of out.content || []) {
     if (blk.type === 'thinking' && blk.thinking) tr.add('think', 'Razmišljanje', blk.thinking, {}, callId);
     else if (blk.type === 'server_tool_use') tr.add('tool', TOOL_HR[blk.name] || blk.name, inputText(blk.input), { name: blk.name, server: true }, callId);
+    else if (blk.type === 'web_fetch_tool_result' && blk.content) tr.add('tool', 'Pročitana stranica', blk.content.type === 'web_fetch_tool_result_error' ? 'nije uspjelo: ' + short(blk.content.error_code, 60) : short(blk.content.url, 200), { name: 'web_fetch', result: true }, callId);
     else if (blk.type === 'web_search_tool_result' && Array.isArray(blk.content)) {
       tr.add('tool', 'Rezultati pretrage', blk.content.filter((r) => r && r.title).slice(0, 8).map((r) => '- ' + short(r.title, 110) + (r.url ? ' (' + String(r.url).replace(/^https?:\/\//, '').slice(0, 70) + ')' : '')).join('\n'), { name: 'web_search', result: true }, callId);
     }
@@ -183,6 +186,7 @@ const HELP = [
   '/status — stanje zadataka · /cost — potrošnja · /daily — dnevni izvještaj · /jutro — jutarnji pregled pošte i rokova',
   '/pause i /resume — pauza novih autonomnih aktivnosti · /stop [id] — zaustavljanje zadataka',
   '/approve [id] [napomena] i /reject [id] [napomena] — odluka o zahtjevu · /retry id — ponovi blokiran ili neuspio zadatak',
+  '/kampanja — pravila hladne pošte · /kampanja spiso stani razlog · /kampanja spiso nastavi',
   'Obraćanje: @all, @orchestrator, @commercial, @engineering, @intelligence, @marketing. Bez oznake poruku raspoređuje orchestrator.',
   'Oznaka !vazno traži najjači model za završni odgovor.'
 ].join('\n');
@@ -225,6 +229,7 @@ async function submit(o) {
           : d.follow && d.follow.status === 'APPROVED' ? ' Odluka je zabilježena; nastavak nije pokrenut jer je ured pauziran ili je agent isključen, pa radnju provodiš ti.' : '') }] });
     }
     case 'retry': return notice(await retry(p.body));
+    case 'kampanja': return notice(await outreach.command(p.body));
     default:
   }
 
@@ -441,6 +446,43 @@ async function due() {
   return rows.length;
 }
 
+/**
+ * Obavijest vlasniku e-poštom kad nešto čeka odobrenje (odluka 5. 12. 2026.). Poziva se iz pozadinskog otkucaja.
+ * - Šalje se isključivo sa spojenog računa na adresu TOG ISTOG računa (poruka samom sebi), pa se ne može iskoristiti za slanje trećima.
+ * - Jedna poruka skuplja sve zahtjeve novije od zadnje obavijesti; ne šalje se češće od razmaka u postavkama (zadano 20 min).
+ * - Isključena je dok vlasnik ne uključi (settings 'notify' = { on: true }) i dok pošta nije spojena.
+ */
+async function notifyPending() {
+  const s = await db.q(`select jsonb_build_object(
+    'cfg', (select value from settings where key = 'notify'),
+    'vault', (select coalesce(jsonb_object_agg(substr(key, 7), value - 'box'), '{}'::jsonb) from settings where key like 'vault:mail:%'),
+    'rows', (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'agent', a.agent_id, 'action', a.action) order by a.id), '[]'::jsonb) from approvals a
+      where a.status = 'PENDING' and a.id > coalesce(((select value from settings where key = 'notify')->>'last_id')::bigint, 0)),
+    'recent', coalesce((select (now() - (value->>'last_at')::timestamptz) < make_interval(mins => greatest(5, least(720, coalesce((value->>'every_min')::int, 20)))) from settings where key = 'notify' and value ? 'last_at'), false))`);
+  const cfg = s.cfg || {};
+  if (cfg.on !== true || !s.rows.length || s.recent) return 0;
+  const p = Object.keys(mail.PROVIDERS).find((k) => s.vault['mail:' + k] && s.vault['mail:' + k].email && mail.configured(k));
+  if (!p) return 0;
+  const last = s.rows[s.rows.length - 1].id;
+  // preuzimanje: samo jedan otkucaj pošalje obavijest za isti skup zahtjeva
+  const mine = await db.q(`with u as (update settings set value = value || jsonb_build_object('last_id', ($1->>'last')::bigint, 'last_at', now()), updated_at = now()
+      where key = 'notify' and coalesce((value->>'last_id')::bigint, 0) < ($1->>'last')::bigint returning 1) select to_jsonb(count(*)) from u`, { last });
+  if (!mine) return 0;
+  const n = s.rows.length;
+  const body = 'U uredu ' + (n === 1 ? 'jedan zahtjev čeka' : n + ' zahtjeva čeka') + ' tvoju odluku:\n\n'
+    + s.rows.slice(0, 15).map((a) => '#' + a.id + ' · ' + (a.agent || 'ured') + ' · ' + short(a.action, 160)).join('\n') + (n > 15 ? '\n… i još ' + (n - 15) : '')
+    + '\n\nOtvori ured: ' + (short(cfg.url, 200) || 'https://mangai.hr/ured') + '\nNišta se ne šalje i ne mijenja dok ne odobriš.\n\n(Automatska obavijest MangAI ureda; isključuje se pod Više → Veze → Postavke alata.)';
+  try {
+    await mail.send({ account: p, to: [s.vault['mail:' + p].email], subject: 'Ured: ' + (n === 1 ? '1 zahtjev čeka' : n + ' zahtjeva čeka') + ' tvoje odobrenje', body });
+    return n;
+  } catch (e) {
+    // neuspjelo slanje: vrati brojač da sljedeći otkucaj pokuša ponovno (razmak i dalje vrijedi)
+    await db.q("with u as (update settings set value = value || jsonb_build_object('last_id', ($1->>'prev')::bigint), updated_at = now() where key = 'notify' returning 1) select to_jsonb(count(*)) from u", { prev: Number(cfg.last_id) || 0 }).catch(() => {});
+    console.error('office: obavijest', e && e.message);
+    return 0;
+  }
+}
+
 async function retry(arg) {
   const id = (String(arg || '').match(/\d+/) || [])[0];
   if (!id) return 'Navedi broj zadatka, npr. /retry 12.';
@@ -560,10 +602,13 @@ function capabilities(b) {
     return { id: agent.id, name: agent.name, enabled: agent.enabled, provider: agent.provider, tools: names, list: [
       row('Baza znanja', 'READ', has('ucitaj_dokument'), has('ucitaj_dokument') ? 'jezgra uz svaki zadatak, ostalo po potrebi' : 'baza znanja nije spojena'),
       row('Web pretraga', 'READ', has('web_search'), has('web_search') ? 'do ' + av.web_max + ' pretraga po odgovoru' : 'isključena'),
+      // red postoji samo dok je alat uključen: isključen po zadanom ne treba stajati u popisu onoga što agent nema
+      ...(has('web_fetch') ? [row('Web: čitanje cijele stranice', 'READ', true, 'do ' + av.fetch_max + ' stranica po odgovoru; samo adrese koje su se već pojavile u razgovoru')] : []),
       row('Pošta: čitanje', 'READ', has('posta_popis'), av.accounts.length ? av.accounts.join(', ') : 'nijedan račun nije spojen'),
       row('Pošta: slanje', 'APPROVAL', has('posta_nacrt'), has('posta_nacrt') ? 'priprema nacrt; šalje se tek nakon tvog odobrenja' : 'nijedan račun nije spojen'),
       row('GitHub: čitanje koda', 'READ', has('repo_procitaj'), av.repos.length ? av.repos.join(', ') : 'GitHub token nije postavljen'),
-      row('GitHub: pull request', 'APPROVAL', has('repo_prijedlog'), has('repo_prijedlog') ? (av.pr_auto ? 'nova grana i PR odmah, bez odobrenja (tvoja postavka); spajanje radiš ti' : 'nova grana i PR; kod nakon tvog odobrenja, Markdown u bazi znanja odmah; spajanje radiš ti') : 'token za pisanje nije postavljen'),
+      row('GitHub: pull request', 'APPROVAL', has('repo_prijedlog'), has('repo_prijedlog') ? (av.code_write === false ? 'samo baza znanja (Markdown); kod se iz ureda ne mijenja' : av.pr_auto ? 'nova grana i PR odmah, bez odobrenja (tvoja postavka); spajanje radiš ti' : 'nova grana i PR; kod nakon tvog odobrenja, Markdown u bazi znanja odmah; spajanje radiš ti') : 'token za pisanje nije postavljen'),
+      row('Izvještaji zakazanih zadataka', 'READ', has('izvjestaji'), has('izvjestaji') ? 'čita sažetke koje zadaci izvan ureda upisuju nakon pokretanja' : 'isključeno u postavkama alata'),
       row('Leadovi: tablica ureda', 'PREPARE', has('leadovi_popis'), has('leadovi_popis') ? 'čita, dodaje i mijenja status; „spreman” postavljaš samo ti; odjavljene ne dira' : 'isključeno u postavkama alata'),
       row('Vercel pregled: stanje gradnje', 'READ', has('repo_pregled'), has('repo_pregled') ? 'samo čitanje; produkcijski deploy nije moguć' : 'GitHub token nije postavljen'),
       row('Izvršenje: terminal, ovisnosti, build, testovi', 'EXECUTE', has(exec.TOOL), ex.ok ? ex.label + ' · ' + ex.repos.join(', ') + ' · do ' + ex.usd + ' USD i ' + ex.minutes + ' min po pokretanju · ' + (av.pr_auto ? 'provjerene izmjene same postaju PR' : 'izmjene čekaju odobrenje za PR') : ex.why),
@@ -695,7 +740,7 @@ async function instruction(b, c, hist, fx) {
       break;
     case 'daily':
       if (st.morning) {
-        parts.push('# Zadatak: jutarnji pregled\nNitko te nije pitao: radiš samostalno i pripremaš vlasniku jutro. Redom:\n1. Ako imaš alat posta_popis, pregledaj nepročitane poruke na svakom spojenom računu; posta_procitaj koristi samo za poruke koje traže reakciju (upit, odgovor klijenta, rok, račun).\n2. Iz baze znanja izdvoji rokove u sljedećih sedam dana i otvorene ponude bez odgovora.\n3. Za poruku koja traži odgovor pripremi nacrt alatom posta_nacrt. Ništa se ne šalje bez vlasnikova odobrenja; cijene i obveze koje nisu u bazi znanja ne nudiš.\n4. Završi izvještajem do 200 riječi: „TL;DR:”, što je stiglo, što čeka odobrenje, tri prijedloga za danas poredana po blizini naplaćenoj fakturi.\nAko pošta nije spojena, reci to u jednoj rečenici i odradi ostalo.' + (body ? '\nNapomena vlasnika: ' + body : '') + '\n\n# Stanje ureda\n' + await statusText());
+        parts.push('# Zadatak: jutarnji pregled\nNitko te nije pitao: radiš samostalno i pripremaš vlasniku jutro. Redom:\n1. Ako imaš alat posta_popis, pregledaj nepročitane poruke na svakom spojenom računu; posta_procitaj koristi samo za poruke koje traže reakciju (upit, odgovor klijenta, rok, račun).\n2. Ako imaš alat izvjestaji, pročitaj zadnje izvještaje zakazanih zadataka i izdvoji što traži vlasnikovu reakciju (odgovor naručitelja, rok, zainteresiran lead).\n3. Iz baze znanja izdvoji rokove u sljedećih sedam dana i otvorene ponude bez odgovora.\n4. Za poruku koja traži odgovor pripremi nacrt alatom posta_nacrt. Ništa se ne šalje bez vlasnikova odobrenja; cijene i obveze koje nisu u bazi znanja ne nudiš.\n5. Složi listu poziva: do pet kontakata koje vrijedi danas nazvati, poredanih po blizini naplaćenoj fakturi. Kandidati su leadovi sa statusom „odgovorio” ili „proba” (alat leadovi_popis), naručitelji iz izvještaja i pošte koji su tražili ponudu ili se njihov odgovor čeka dulje od tjedan dana, te otvorene ponude iz baze znanja. Za svakog napiši tko je, javni broj telefona (iz bilješke leada ili sa službene stranice; ako ga ne nađeš, napiši „broj nije nađen”) i tri rečenice: zašto baš sad, što reći, što tražiti. Ne izmišljaj brojeve, imena ni razloge; preskoči odjavljene i isključena područja. Ako nema kandidata s razlogom, napiši to u jednoj rečenici.\n6. Završi izvještajem do 350 riječi: „TL;DR:”, što je stiglo, što čeka odobrenje, lista poziva, tri prijedloga za danas poredana po blizini naplaćenoj fakturi.\nAko pošta nije spojena, reci to u jednoj rečenici i odradi ostalo.' + (body ? '\nNapomena vlasnika: ' + body : '') + '\n\n# Stanje ureda\n' + await statusText());
         break;
       }
       parts.push('# Zadatak: dnevni poslovni izvještaj\nNa temelju baze znanja i stanja ureda ispod napiši kratak izvještaj: rokovi u sljedećih sedam dana, što je danas napravljeno u uredu, što čeka vlasnikovu odluku, tri prijedloga za sutra poredana po blizini naplaćenoj fakturi. Ne izmišljaj događaje kojih nema u izvorima.' + (body ? '\nNapomena vlasnika: ' + body : '') + '\n\n# Stanje ureda\n' + await statusText() + '\n' + await costText());
@@ -1133,6 +1178,7 @@ async function state(since) {
       'context_status', (select value from settings where key = 'ctx_status'),
       'owner_rules', coalesce((select value from settings where key = 'owner_rules'), '""'::jsonb),
       'tools', coalesce((select value from settings where key = 'tools'), '{}'::jsonb),
+      'notify', coalesce((select value - 'last_id' - 'last_at' from settings where key = 'notify'), '{}'::jsonb),
       'quality', (select value from settings where key = 'quality'),
       'vault', (select coalesce(jsonb_object_agg(substr(key, 7), value - 'box'), '{}'::jsonb) from settings where key like 'vault:%'),
       'schedule', (select coalesce(jsonb_agg(to_jsonb(s) order by s.local_time), '[]'::jsonb) from schedule s))`, { since: since || 0 });
@@ -1262,5 +1308,5 @@ async function flow(o) {
   return main;
 }
 
-module.exports = { parse, submit, work, state, base, decide, due, retry, stop, capabilities, extractJson, debateTasks, archive, flow, flows, quality, AGENTS, HELP,
+module.exports = { parse, submit, work, state, base, decide, due, notifyPending, retry, stop, capabilities, extractJson, debateTasks, archive, flow, flows, quality, AGENTS, HELP,
   _internal: { statusText, costText, tierOf, modelFor, facts, history, followUp, turnBranch, workType } };
