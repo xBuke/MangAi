@@ -29,7 +29,7 @@ function buildSummaryRequest(messages, lang, kontekst, sken) {
   if (kontekst === 'javni') system.push('Posjetitelj je označio da piše kao javni naručitelj; to je njegova oznaka, a ne potvrđena činjenica. Samu oznaku ne spominji u sažetku.');
   if (kontekst === 'poslovni') system.push('Posjetitelj je označio da piše kao tvrtka ili obrt; to je njegova oznaka, a ne potvrđena činjenica. Samu oznaku ne spominji u sažetku.');
   if (sken) {
-    system.push('Razgovor se odnosi na rezultat automatske provjere pristupačnosti. U problem_i_cilj navedi stranicu, koliko je stranica pregledano i najteže nalaze; u otvorena_pitanja navedi što traži ručni pregled. Ne tvrdi da je stranica usklađena ni neusklađena sa zakonom.');
+    system.push('Razgovor se odnosi na rezultat automatske provjere pristupačnosti. U problem_i_cilj navedi stranicu, koliko je stranica pregledano i najteže nalaze; u otvorena_pitanja navedi što traži ručni pregled. Ne tvrdi da je stranica usklađena ni neusklađena sa zakonom. Piši iz perspektive pošiljatelja upita (npr. „Na našoj stranici provjera je našla…”), a ne u trećem licu („Posjetitelj je…”).');
     system.push(scanBlock(sken).split('\nKAKO ODGOVARATI')[0]);
   }
   return { system: system.join('\n'), messages: [{ role: 'user', content: '<razgovor>\n' + transcript + '\n</razgovor>' }] };

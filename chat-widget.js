@@ -930,8 +930,8 @@
       if (who && typeof payload.org === 'number' && payload.org >= 0 && payload.org < ORG_OPTIONS.length) {
         var wanted = ORG_OPTIONS[payload.org].toLowerCase();
         Array.prototype.forEach.call(who.options, function (o) { if (String(o.textContent).trim().toLowerCase() === wanted) who.value = o.value; });
-      } else if (who && fromScan) {
-        unselect(who, STRINGS.choose); /* skener ne zna tko je pošiljatelj */
+      } else if (who) {
+        unselect(who, STRINGS.choose); /* tip organizacije koji nije poznat ne pretpostavlja se: bira ga pošiljatelj */
       }
       /* rok koji posjetitelj nije naveo ostaje neodabran */
       if (timeline) unselect(timeline, STRINGS.notSelected);

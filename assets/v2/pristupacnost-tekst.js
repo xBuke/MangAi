@@ -97,7 +97,8 @@
     }
     var prvi = p[0];
     var t = 'Prvo riješite: ' + prvi.naslov + '.';
-    if (prvi.tezina === 'critical' || prvi.tezina === 'serious') t += ' Takva prepreka dijelu posjetitelja onemogućuje korištenje stranice.';
+    if (prvi.tezina === 'critical') t += ' Takva prepreka dijelu posjetitelja onemogućuje korištenje stranice.';
+    else if (prvi.tezina === 'serious') t += ' Takva prepreka dijelu posjetitelja znatno otežava korištenje stranice.';
     return t;
   }
 
