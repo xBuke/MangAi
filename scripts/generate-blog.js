@@ -93,7 +93,8 @@ const V2_HEAD_LINKS = `    <link rel="preload" href="/assets/v2/fonts/jersey-10-
     <link rel="stylesheet" href="/assets/v2/pages.css">`;
 
 /** Pikselni mango (logo) */
-const LOGO_SVG = '<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect width="16" height="16" rx="3" fill="#0D1514"/><rect x="10" y="1" width="2" height="1" fill="#8FD16A"/><rect x="8" y="2" width="3" height="1" fill="#8FD16A"/><rect x="11" y="2" width="1" height="1" fill="#5FA544"/><rect x="8" y="3" width="2" height="1" fill="#8FD16A"/><rect x="10" y="3" width="1" height="1" fill="#5FA544"/><rect x="6" y="4" width="3" height="1" fill="#FFC93C"/><rect x="9" y="4" width="1" height="1" fill="#0D1514"/><rect x="4" y="5" width="8" height="1" fill="#FFC93C"/><rect x="3" y="6" width="1" height="1" fill="#FFC93C"/><rect x="4" y="6" width="2" height="1" fill="#FFF1C2"/><rect x="6" y="6" width="7" height="1" fill="#FFC93C"/><rect x="3" y="7" width="1" height="1" fill="#FFC93C"/><rect x="4" y="7" width="1" height="1" fill="#FFF1C2"/><rect x="5" y="7" width="8" height="1" fill="#FFC93C"/><rect x="13" y="7" width="1" height="1" fill="#F08A2C"/><rect x="2" y="8" width="11" height="1" fill="#FFC93C"/><rect x="13" y="8" width="1" height="1" fill="#F08A2C"/><rect x="2" y="9" width="10" height="1" fill="#FFC93C"/><rect x="12" y="9" width="2" height="1" fill="#F08A2C"/><rect x="2" y="10" width="1" height="1" fill="#F08A2C"/><rect x="3" y="10" width="8" height="1" fill="#FFC93C"/><rect x="11" y="10" width="3" height="1" fill="#F08A2C"/><rect x="3" y="11" width="1" height="1" fill="#F08A2C"/><rect x="4" y="11" width="6" height="1" fill="#FFC93C"/><rect x="10" y="11" width="3" height="1" fill="#F08A2C"/><rect x="13" y="11" width="1" height="1" fill="#D96E12"/><rect x="3" y="12" width="3" height="1" fill="#F08A2C"/><rect x="6" y="12" width="2" height="1" fill="#FFC93C"/><rect x="8" y="12" width="4" height="1" fill="#F08A2C"/><rect x="12" y="12" width="1" height="1" fill="#D96E12"/><rect x="4" y="13" width="1" height="1" fill="#D96E12"/><rect x="5" y="13" width="6" height="1" fill="#F08A2C"/><rect x="11" y="13" width="1" height="1" fill="#D96E12"/><rect x="6" y="14" width="4" height="1" fill="#D96E12"/></svg>';
+/* Čist mango znak (bez piksela); isti je u index.html i en/index.html. */
+const LOGO_SVG = '<svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><path d="M17 7.2c5.7 0 10 4.1 10 9.6 0 6.1-5 10.6-11.3 10.6C10 27.4 5.6 23.5 5.6 18 5.6 11.9 10.6 7.2 17 7.2z" fill="#FFC93C"/><path d="M17.4 7.3c.5-2.6 2.6-4.3 5.6-4.4.3 2.9-1.7 4.9-5.6 4.4z" fill="#5E9E3E"/></svg>';
 
 function jsonLd(obj) {
   return `    <script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n    </script>\n`;
@@ -126,7 +127,7 @@ const L = {
     menu: 'Otvori izbornik',
     navAria: 'Glavni izbornik',
     nav: [['/usluge/', 'Usluge'], ['/primjeri/', 'Primjeri'], ['/javni-sektor/', 'Javni sektor'], ['/o-nama/', 'O nama'], ['/blog/', 'Blog']],
-    cta: 'Pošalji upit',
+    cta: 'Pošaljite upit',
     contact: '/kontakt/',
     tagline: 'Web stranice, aplikacije i AI sustavi po mjeri za tvrtke, ustanove i javne naručitelje.',
     bizTitle: 'Podaci o obrtu',
@@ -155,7 +156,7 @@ const L = {
     back: 'Svi članci',
     ctaTitle: 'Želite ovo u svom poslovanju?',
     ctaText: 'Opišite ukratko što trebate. Nakon uvodnog razgovora dobivate pisani prijedlog s opsegom i rokom.',
-    ctaBtn: 'Pošalji upit',
+    ctaBtn: 'Pošaljite upit',
     advisorBtn: 'Pokreni savjetnika',
     titleKey: 'title_hr',
     excerptKey: 'excerpt_hr',
@@ -546,21 +547,24 @@ function pagePage(t, page) {
         <section class="section page-cta-band">
             <div class="wrap">
                 <div class="post-cta page-cta">
-                    <h2>${t.ctaTitle}</h2>
-                    <p>${t.ctaText}</p>
-                    <div class="post-cta-actions">
+                    <h2>${page.ctaTitle || t.ctaTitle}</h2>
+                    <p>${page.ctaText || t.ctaText}</p>
+                    <div class="post-cta-actions">${page.ctaActions || `
                         <a href="${t.contact}" class="btn btn-primary">${t.ctaBtn}</a>
-                        <a href="tel:+385923557476" class="btn btn-ghost">Nazovi 092 355 7476</a>
+                        <a href="tel:+385923557476" class="btn btn-ghost">Nazovite 092 355 7476</a>`}
                     </div>
                 </div>
             </div>
         </section>`
     : '';
-  const heroActions = page.heroActions
+  /* heroHtml: vlastite radnje u uvodu stranice (npr. poziv za dostavu ponude) umjesto zadanih gumba. */
+  const heroActions = page.heroHtml
+    ? page.heroHtml
+    : page.heroActions
     ? `
                 <div class="hero-actions">
                     <a href="${t.contact}" class="btn btn-primary">${t.cta}</a>
-                    <a href="tel:+385923557476" class="btn btn-ghost">Nazovi 092 355 7476</a>
+                    <a href="tel:+385923557476" class="btn btn-ghost">Nazovite 092 355 7476</a>
                 </div>`
     : '';
 

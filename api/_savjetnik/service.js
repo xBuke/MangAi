@@ -3,8 +3,8 @@
  * provider.complete → sanitizacija. Sve vanjske ovisnosti (model, pohrana, zapis, slanje) ubrizgavaju
  * se kroz deps pa se cijeli tok testira s mock providerom.
  *
- * Savjetnik nema alata: model samo vraća tekst. Jedini nuspojava je zapis (redigiranog) upita i,
- * uz izričitu privolu, slanje projektnog sažetka kroz deps.deliver.
+ * Savjetnik nema alata: model samo vraća tekst. Jedina nuspojava je zapis (redigiranog) upita.
+ * Savjetnik ne šalje upite; sažetak upita posjetitelj sam prenosi u obrazac na stranici.
  */
 
 const { MODELS, LIMITS, SUMMARY, BUDGET, RATE_LIMIT } = require('./config');
@@ -15,7 +15,7 @@ const { systemPrompt } = require('./prompt');
 const { pickContext, allowedPaths } = require('./search');
 const usage = require('./usage');
 const { hashKey } = require('./store');
-const { buildSummaryRequest, parseSummary, prepareSubmission } = require('./summary');
+const { buildSummaryRequest, parseSummary } = require('./summary');
 const { buildQuestionEvent, buildContactEvent } = require('./analytics');
 
 const REFUSAL = {
@@ -102,7 +102,7 @@ function createService(deps) {
   async function chat({ body, ip, request }) {
     const v = validateChatBody(body);
     if (!v.ok) return reply(v.status, { error: v.error });
-    const { messages, lang, page, sesija } = v;
+    const { messages, lang, page, sesija, kontekst } = v;
     const started = Date.now();
     const lastQuestion = messages[messages.length - 1].content;
     const base = { sesija, jezik: lang, stranica: page, pitanje: lastQuestion };
@@ -120,7 +120,7 @@ function createService(deps) {
     const sessionKey = sessionKeyOf(sesija, ip);
     const userTurns = messages.filter((m) => m.role === 'user').map((m) => m.content);
     const chunks = pickContext(lang, userTurns.slice(-2).join(' '), page);
-    const system = systemPrompt(lang, chunks);
+    const system = systemPrompt(lang, chunks, kontekst);
     const modelMessages = toModelMessages(messages);
 
     const decision = route({ messages });
@@ -141,7 +141,8 @@ function createService(deps) {
     const seen = new Set();
     const sources = [];
     chunks.forEach((c) => {
-      if (!c.url || seen.has(c.url) || sources.length >= 3) return;
+      /* pravne stranice (privatnost, uvjeti) ne nude se kao izvor odgovora o rješenju */
+      if (!c.url || seen.has(c.url) || sources.length >= 3 || /^\/(en\/)?(privacy|terms|uvjeti)/.test(c.url)) return;
       seen.add(c.url);
       sources.push({ url: c.url, title: c.title });
     });
@@ -163,14 +164,14 @@ function createService(deps) {
     });
   }
 
-  /* Generiranje projektnog sažetka (ekonomičan model, vlastiti limit izlaza, cijela dopuštena povijest). Ništa se ne šalje i ne sprema. */
+  /* Generiranje sažetka upita (ekonomičan model, vlastiti limit izlaza, cijela dopuštena povijest). Ništa se ne šalje i ne sprema. */
   async function summary({ body, ip, request }) {
     const v = validateChatBody(body);
     if (!v.ok) return reply(v.status, { error: v.error });
     const rl = await limited(ip, 'sazetak', RATE_LIMIT.summaryMax);
     if (rl) return rl;
     const sessionKey = v.sesija ? 's:' + hashKey(v.sesija, salt) : 'i:' + hashKey(ip, salt);
-    const req = buildSummaryRequest(v.messages, v.lang);
+    const req = buildSummaryRequest(v.messages, v.lang, v.kontekst);
     const decision = route({ messages: v.messages, task: 'summary' });
     const called = await callModel({ tier: decision.tier, system: req.system, messages: req.messages, sessionKey, request, maxOutputTokens: SUMMARY.maxOutputTokens, ignoreConversationLimits: true });
     if (called.error) return called.error;
@@ -183,30 +184,13 @@ function createService(deps) {
     return reply(200, { summary: parsed.summary }, { meta: { tier: called.tier, reason: decision.reason, model: called.result.model } });
   }
 
-  /* Slanje sažetka MangAI-ju: samo uz izričitu privolu i kontakt podatke. */
-  async function submit({ body, ip }) {
-    const check = prepareSubmission({ summary: body && body.summary, consent: body && body.consent, contact: body && body.contact });
-    if (!check.ok) return reply(400, { error: check.error });
-    const rl = await limited(ip, 'sazetak', RATE_LIMIT.summaryMax);
-    if (rl) return rl;
-    if (!deps.deliver) return reply(503, { error: 'delivery_not_configured' });
-    try {
-      await deps.deliver(check.payload);
-    } catch (e) {
-      return reply(502, { error: 'delivery_failed' });
-    }
-    await logRow({ vrsta: 'kontakt_poslan', sesija: typeof body.sesija === 'string' ? body.sesija.slice(0, 40) : null, jezik: body.lang === 'en' ? 'en' : 'hr', stranica: '' });
-    await track(buildContactEvent({ sessionKey: sessionKeyOf(validSesija(body && body.sesija), ip), lang: body && body.lang, source: 'sazetak_privola' }));
-    return reply(200, { sent: true });
-  }
-
   /* Widget javlja da je korisnik poslao obrazac (tvrdnja klijenta, vodi se kao zaseban izvor). */
   async function contactSent({ body, ip }) {
     if (await limited(ip, 'kontakt', RATE_LIMIT.summaryMax)) return;
     await track(buildContactEvent({ sessionKey: sessionKeyOf(validSesija(body && body.sesija), ip), lang: body && body.lang, source: 'obrazac_widget' }));
   }
 
-  return { chat, summary, submit, contactSent, SAFE_REPLY };
+  return { chat, summary, contactSent, SAFE_REPLY };
 }
 
 module.exports = { createService, REFUSAL };

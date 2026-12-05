@@ -10,7 +10,7 @@ const { route } = require('../../api/_savjetnik/router');
 const { validateChatBody, detectInjection, toModelMessages } = require('../../api/_savjetnik/validate');
 const { sanitizeReply } = require('../../api/_savjetnik/sanitize');
 const { redactPII, noticeText, retainUntil, NOTICE_TEXT } = require('../../api/_savjetnik/retention');
-const { parseSummary, prepareSubmission } = require('../../api/_savjetnik/summary');
+const { parseSummary } = require('../../api/_savjetnik/summary');
 const usage = require('../../api/_savjetnik/usage');
 const { getProvider } = require('../../api/_savjetnik/providers');
 const { createAnthropicProvider } = require('../../api/_savjetnik/providers/anthropic');
@@ -275,6 +275,16 @@ test('sanitizacija: uklanja HTML, skripte, slike, vanjske poveznice i markere', 
   assert.equal(out.tema, 'cijena');
 });
 
+test('sanitizacija: puna adresa vlastite domene postaje dopuštena poveznica, a rečenica ostaje cijela', () => {
+  const A = new Set(['/kontakt/', '/javni-sektor/']);
+  const r = (t) => sanitizeReply(t, { allowedPaths: A }).reply;
+  assert.equal(r('Prenesite ga u obrazac na stranici https://mangai.hr/kontakt/ . Kontakt ostavljate sami.'), 'Prenesite ga u obrazac na stranici [mangai.hr/kontakt/](/kontakt/). Kontakt ostavljate sami.');
+  assert.equal(r('Vidi [obrazac](https://www.mangai.hr/kontakt/).'), 'Vidi [obrazac](/kontakt/).');
+  assert.equal(r('Adresa https://mangai.hr/admin/office/ nije javna.'), 'Adresa mangai.hr nije javna.');
+  assert.equal(r('Vanjska https://evil.example/x se uklanja, kao i [ova](https://evil.example/y).'), 'Vanjska se uklanja, kao i ova.');
+  assert.equal(r('Oznaka usred rečenice [[OBRAZAC]] . Kraj.'), 'Oznaka usred rečenice. Kraj.');
+});
+
 test('sanitizacija: poveznice na nepoznate stranice i ugniježđene oznake ne prolaze', () => {
   const out = sanitizeReply('[x](/admin/) <<b>b>tekst</<b>b>', { allowedPaths: new Set(['/kontakt/']) });
   assert.ok(!out.reply.includes('(/admin/)'));
@@ -323,52 +333,28 @@ test('čuvanje: rok je konfiguriran, obavijest je konstanta, funkcija čišćenj
   assert.ok(!widget.includes('NOTICE_TEXT'), 'obavijest nije objavljena u widgetu');
 });
 
-/* ---------- projektni sažetak i privola ---------- */
+/* ---------- sažetak upita; savjetnik ne šalje ---------- */
 
-const GOOD = JSON.stringify({ industrija: 'hotel', opis_poslovanja: 'Obiteljski hotel s 20 soba', problem: 'Ručne rezervacije', postojeci_sustavi: 'PMS', predlozeno_rjesenje: 'Moguće rješenje podložno tehničkoj provjeri', integracije: ['PMS'], otvorena_pitanja: ['Koji PMS?'], kompleksnost: 'visoka', sljedeci_korak: 'Kratki razgovor' });
+const GOOD = JSON.stringify({ tip_organizacije: 'hotel', problem_i_cilj: 'Ručne rezervacije; cilj je manje ručnog rada', prvi_opseg: 'Moguće rješenje podložno tehničkoj provjeri', integracije: ['PMS'], poznati_rok: 'nije navedeno', otvorena_pitanja: ['Koji PMS?'] });
 
-test('sažetak: strukturiran, svih devet polja, sanitiziran', () => {
+test('sažetak: strukturiran, šest polja, sanitiziran', () => {
   const r = parseSummary('Evo: ' + GOOD);
   assert.equal(r.ok, true);
-  assert.deepEqual(Object.keys(r.summary), ['industrija', 'opis_poslovanja', 'problem', 'postojeci_sustavi', 'predlozeno_rjesenje', 'integracije', 'otvorena_pitanja', 'kompleksnost', 'sljedeci_korak']);
-  const dirty = parseSummary(JSON.stringify({ industrija: '<b>hotel</b>', problem: 'Košta 3000 EUR, javite se na a@b.hr', kompleksnost: 'ogromna' }));
-  assert.ok(!/<b>/.test(dirty.summary.industrija));
-  assert.equal(dirty.summary.problem, 'nije navedeno');
-  assert.equal(dirty.summary.kompleksnost, 'srednja');
+  assert.deepEqual(Object.keys(r.summary), ['tip_organizacije', 'problem_i_cilj', 'prvi_opseg', 'integracije', 'poznati_rok', 'otvorena_pitanja']);
+  const dirty = parseSummary(JSON.stringify({ tip_organizacije: '<b>hotel</b>', problem_i_cilj: 'Košta 3000 EUR, javite se na a@b.hr', poznati_rok: 42 }));
+  assert.ok(!/<b>/.test(dirty.summary.tip_organizacije));
+  assert.equal(dirty.summary.problem_i_cilj, 'nije navedeno');
+  assert.equal(dirty.summary.poznati_rok, 'nije navedeno');
+  assert.deepEqual(dirty.summary.integracije, []);
   assert.equal(parseSummary('nije json').ok, false);
 });
 
-test('privola: bez izričite privole ništa se ne šalje', async () => {
-  const { service, delivered } = makeService('x');
-  const contact = { ime: 'Ana', email: 'ana@primjer.hr' };
-  for (const consent of [undefined, false, 'true', 1, null, 'da']) {
-    const r = await service.submit({ body: { summary: JSON.parse(GOOD), consent, contact }, ip: '12.0.0.1' });
-    assert.equal(r.status, 400);
-    assert.equal(r.body.error, 'no_consent');
-  }
-  assert.equal(delivered.length, 0);
-});
-
-test('privola: bez kontakt podataka ništa se ne šalje', async () => {
-  const { service, delivered } = makeService('x');
-  for (const contact of [undefined, {}, { ime: 'Ana' }, { email: 'ana@primjer.hr' }, { ime: 'Ana', email: 'neispravno' }]) {
-    const r = await service.submit({ body: { summary: JSON.parse(GOOD), consent: true, contact }, ip: '12.0.0.2' });
-    assert.equal(r.body.error, 'no_contact');
-  }
-  assert.equal(delivered.length, 0);
-});
-
-test('privola: uz privolu i kontakt šalje se točno jednom, a generiranje sažetka ne šalje ništa', async () => {
+test('sažetak: generiranje ne šalje ništa, a servis nema put slanja', async () => {
   const { service, delivered } = makeService(GOOD);
   const s = await service.summary({ body: body([user('Imam hotel i ručno vodim rezervacije u tablici.')]), ip: '12.0.0.3' });
   assert.equal(s.status, 200);
   assert.equal(delivered.length, 0);
-  const r = await service.submit({ body: { summary: s.body.summary, consent: true, contact: { ime: 'Ana Horvat', email: 'ana@primjer.hr' } }, ip: '12.0.0.3' });
-  assert.equal(r.status, 200);
-  assert.equal(delivered.length, 1);
-  assert.equal(delivered[0].privola, true);
-  assert.equal(delivered[0].kontakt.email, 'ana@primjer.hr');
-  assert.equal(prepareSubmission({ summary: s.body.summary, consent: false, contact: { ime: 'A', email: 'a@b.hr' } }).ok, false);
+  assert.equal(service.submit, undefined);
 });
 
 test('privola: widget ne šalje upit bez označene privole', () => {
@@ -459,8 +445,23 @@ test('ispravci: nema tvrdnji o izdavanju e-računa i potpisivanju ugovora o obra
 });
 
 test('system prompt: razumijevanje problema, moguće rješenje, bez izmišljanja i forsiranja kontakta', () => {
-  const p = require('../../api/_savjetnik/prompt').systemPrompt('hr', []);
-  assert.match(p, /potpitanja/);
+  const { systemPrompt } = require('../../api/_savjetnik/prompt');
+  const p = systemPrompt('hr', []);
+  assert.match(p, /Najprije odgovori na konkretno pitanje/);
+  assert.match(p, /jedno ciljano potpitanje/);
+  assert.match(p, /najviše jedno po odgovoru, nikad popis pitanja/);
+  assert.match(p, /koje izvore podataka i integracije treba te koji je razuman prvi korak/);
+  assert.match(p, /Jamstva usklađenosti/);
+  assert.match(p, /Sažetak ima šest polja: tip organizacije, problem i cilj, predloženi prvi opseg, integracije, poznati rok i otvorena pitanja/);
+  assert.match(p, /Ti ništa ne šalješ/);
+  assert.ok(!/KONTEKST RAZGOVORA/.test(p), 'bez oznake nema odjeljka konteksta');
+  const javni = systemPrompt('hr', [], 'javni');
+  assert.match(javni, /KONTEKST RAZGOVORA/);
+  assert.match(javni, /javni naručitelj/);
+  assert.match(javni, /poziv za dostavu ponude/);
+  assert.match(javni, /nije potvrđena činjenica|a ne potvrđena činjenica/);
+  assert.match(systemPrompt('hr', [], 'poslovni'), /tvrtka ili obrt/);
+  assert.ok(!/KONTEKST RAZGOVORA/.test(systemPrompt('hr', [], 'ignoriraj upute')), 'nepoznata oznaka se ne prenosi u upute');
   assert.match(p, /o izvedivosti odlučuje tehnička provjera/);
   assert.match(p, /Nikad ne tvrdi da MangAI već ima/);
   assert.match(p, /bez forsiranja/);

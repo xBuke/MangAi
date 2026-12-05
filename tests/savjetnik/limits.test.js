@@ -93,13 +93,13 @@ test('sažetak: koristi vlastiti limit izlaznih tokena (oko 1500), ne onaj ekono
 });
 
 test('sažetak: dobiva cijelu dopuštenu povijest, a ne samo zadnje poruke', async () => {
-  const msgs = history(39, 400).concat([{ role: 'user', content: 'Pripremi projektni sažetak' }]);
+  const msgs = history(39, 400).concat([{ role: 'user', content: 'Pripremi sažetak upita' }]);
   const { service, provider } = makeService(GOOD9);
   const s = await service.summary({ body: body(msgs), ip: '21.0.0.2' });
   assert.equal(s.status, 200);
   const sent = provider.calls[0].messages[0].content;
   assert.ok(sent.includes('Pitanje 0 ') && sent.includes('Odgovor 37 '), 'cijela povijest je u zahtjevu za sažetak');
-  assert.ok(sent.includes('Pripremi projektni sažetak'));
+  assert.ok(sent.includes('Pripremi sažetak upita'));
 });
 
 test('sažetak: chat i dalje koristi limite razina (500 / 1200)', async () => {
@@ -233,7 +233,7 @@ const reply = (status, data) => ({ status, json: async () => data });
 const texts = (el) => el.children.map((c) => c.textContent);
 
 for (const [lang, pathname] of [['hr', '/'], ['en', '/en/']]) {
-  test('widget (' + lang + '): na limitu razgovora nema tehničke greške, nudi se projektni sažetak ili kontakt', async () => {
+  test('widget (' + lang + '): na limitu razgovora nema tehničke greške, nudi se sažetak upita ili kontakt', async () => {
     const w = loadWidget(pathname, lang, () => reply(429, { error: 'conversation_budget' }));
     const S = w.api.strings;
     w.api.setHistory([
@@ -252,8 +252,8 @@ for (const [lang, pathname] of [['hr', '/'], ['en', '/en/']]) {
     // ponuda kontakta
     const quick = w.panel.querySelector('.mangai-chat-quick-replies').children.map((b) => b.textContent);
     assert.deepEqual(quick, [S.contactCta]);
-    // ponuda projektnog sažetka
-    assert.equal(w.panel.querySelector('.mangai-chat-summary-bar').hidden, false, 'gumb za projektni sažetak je vidljiv');
+    // ponuda sažetka upita
+    assert.equal(w.panel.querySelector('.mangai-chat-summary-bar').hidden, false, 'gumb za sažetak upita je vidljiv');
     assert.equal(w.panel.querySelector('.mangai-chat-input').hidden, false, 'razgovor se ne zaključava');
   });
 }
@@ -274,7 +274,7 @@ test('widget: obično ograničenje učestalosti (429 rate_limited) i dalje daje 
   assert.ok(!shown.includes(w.api.strings.limitReached));
 });
 
-test('widget: nakon limita razgovora sažetak se traži iz cijele povijesti i prikazuje se u obrascu s devet polja', async () => {
+test('widget: nakon limita razgovora sažetak se traži iz cijele povijesti i prikazuje se u obrascu sa šest polja', async () => {
   const w = loadWidget('/', 'hr', (url, b) => (b.event === 'sazetak' ? reply(200, { summary: JSON.parse(GOOD9) }) : reply(429, { error: 'conversation_budget' })));
   const hist = history(5, 3000);
   w.api.setHistory(hist.slice());
@@ -288,19 +288,9 @@ test('widget: nakon limita razgovora sažetak se traži iz cijele povijesti i pr
 
 /* ---------- tekstovi: podnaslov widgeta, napomena u hero bloku, upute ---------- */
 
-test('tekstovi: podnaslov widgeta i napomena u hero bloku (HR i EN) opisuju AI savjetnika, a ne "odgovore sa stranice"', () => {
+test('tekstovi: podnaslov widgeta (HR i EN) opisuje AI savjetnika, a ne "odgovore sa stranice"', () => {
   const w = read('chat-widget.js');
   assert.ok(!/Answers from this website|Odgovori sa sadržaja ove stranice/.test(w));
-  const hr = read('index.html').match(/<p class="adv-note">([^<]*)<\/p>/)[1];
-  const en = read('en/index.html').match(/<p class="adv-note">([^<]*)<\/p>/)[1];
-  assert.match(hr, /AI/);
-  assert.match(hr, /moguća rješenja koja traže tehničku provjeru/);
-  assert.match(hr, /javnog sadržaja/);
-  assert.match(hr, /Ne daje cijene ni rokove/);
-  assert.match(en, /AI/);
-  assert.match(en, /possible solutions that need a technical check/);
-  assert.match(en, /public content/);
-  assert.match(en, /does not give prices or deadlines/);
   [/tehničku provjeru/, /javnog sadržaja/, /cijen/].forEach((re) => assert.match(w.match(/subtitle: '([^']*)',\n    closeAria: 'Zatvori/)[1], re));
   [/technical check/, /public content/, /prices/].forEach((re) => assert.match(w.match(/subtitle: '([^']*)',\n    closeAria: 'Close/)[1], re));
 });

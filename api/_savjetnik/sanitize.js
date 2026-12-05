@@ -34,11 +34,14 @@ const LEAK_RE = /(sistemske upute|system prompt|<korisnicki_unos>|api[_ -]?key|s
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 /** Ostavlja samo poveznice na dopuštene stranice (relativne) i mailto: na kontakt MangAI-ja. */
+/* Vlastita domena napisana kao puna adresa svodi se na putanju, da poveznica na dopuštenu stranicu ne nestane iz rečenice. */
+const OWN_ORIGIN = /^https?:\/\/(?:www\.)?mangai\.hr(?=\/|$)/i;
+
 function cleanLinks(text, allowedPaths) {
   return text
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\(([^)\s]*)\)/g, (m, label, url) => {
-      const u = url.trim();
+      const u = url.trim().replace(OWN_ORIGIN, '') || (OWN_ORIGIN.test(url.trim()) ? '/' : '');
       if (/^\/(?!\/)/.test(u)) {
         const p = u.split('#')[0];
         if (!allowedPaths || allowedPaths.has(p)) return '[' + label + '](' + u + ')';
@@ -46,7 +49,14 @@ function cleanLinks(text, allowedPaths) {
       if (/^mailto:[^\s@]+@mangai\.hr$/i.test(u)) return '[' + label + '](' + u + ')';
       return label;
     })
-    .replace(/\b(?:https?:)?\/\/[^\s)]+/gi, '')
+    .replace(/\bhttps?:\/\/(?:www\.)?mangai\.hr(\/[^\s)\]]*)?/gi, (m, path) => {
+      const raw = path || '/';
+      const u = raw.replace(/[.,;:!?]+$/, '') || '/';
+      const tail = raw.slice(u.length);
+      const ok = !allowedPaths || allowedPaths.has(u.split('#')[0]);
+      return (ok ? '[mangai.hr' + (u === '/' ? '' : u) + '](' + u + ')' : 'mangai.hr') + tail;
+    })
+    .replace(/(^|[^\](])(?:https?:)?\/\/[^\s)]+/gi, '$1')
     .replace(/\b(?:javascript|data|vbscript):[^\s)]*/gi, '');
 }
 
@@ -81,6 +91,8 @@ function sanitizeReply(raw, opts) {
 
   text = stripHtml(text);
   text = cleanLinks(text, o.allowedPaths);
+  /* nakon uklonjene oznake ili adrese ne ostaje razmak pred interpunkcijom („na stranici .”) */
+  text = text.replace(/[ \t]+([.,;:!?])(?=\s|$)/g, '$1').replace(/(\S) {2,}(?=\S)/g, '$1 ');
   text = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   if (o.maxChars && text.length > o.maxChars) text = text.slice(0, o.maxChars).replace(/\s+\S*$/, '') + '…';
 

@@ -44,9 +44,7 @@
   border-radius: 6px;
   background: var(--c-dark);
   color: #fff;
-  font: 500 13px/1 'Geist', system-ui, sans-serif;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font: 600 14px/1 'Geist', system-ui, sans-serif;
   cursor: pointer;
   overflow: hidden;
   isolation: isolate;
@@ -84,7 +82,7 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
   background: var(--c-paper);
   border: 1px solid var(--c-ink);
   border-radius: 6px;
-  box-shadow: 8px 8px 0 var(--c-accent), 0 30px 60px -28px rgba(13, 21, 20, .55);
+  box-shadow: 0 30px 60px -28px rgba(13, 21, 20, .55), 0 2px 6px rgba(13, 21, 20, .08);
   overflow: hidden;
   opacity: 1;
   visibility: visible;
@@ -106,21 +104,17 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
   gap: 8px;
   padding: 14px 10px 14px 18px;
   background-color: var(--c-dark);
-  background-image:
-    linear-gradient(to right, rgba(255,255,255,.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,.07) 1px, transparent 1px);
-  background-size: 22px 22px;
   color: #fff;
   border: 0;
 }
 #mangai-chat-root .mangai-chat-heading { flex: 1; min-width: 0; }
 #mangai-chat-root .mangai-chat-title {
   margin: 0;
-  font-family: 'Jersey 10', 'Geist', system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 28px;
-  line-height: .9;
-  text-transform: uppercase;
+  font-family: 'Geist', system-ui, sans-serif;
+  font-weight: 650;
+  font-size: 18px;
+  letter-spacing: -.01em;
+  line-height: 1.2;
   color: #fff;
 }
 #mangai-chat-root .mangai-chat-subtitle {
@@ -133,8 +127,6 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
   background: var(--c-dark);
   color: #fff;
   font: 500 12px/1 'Geist', system-ui, sans-serif;
-  letter-spacing: .04em;
-  text-transform: uppercase;
   padding: 9px 10px;
   border-radius: 4px;
   cursor: pointer;
@@ -255,7 +247,7 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
   font-size: 13px;
   background: transparent;
   color: var(--c-ink-soft);
-  border: 1px dashed var(--c-ink);
+  border: 1px solid var(--c-ink);
 }
 #mangai-chat-root .mangai-chat-quick-replies[data-kind="questions"] .mangai-chat-quick-reply:hover { background: var(--c-ink); color: #fff; border-style: solid; }
 #mangai-chat-root .mangai-chat-quick-reply:disabled { opacity: .5; cursor: default; }
@@ -276,8 +268,6 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
   margin-top: 6px;
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: .05em;
-  text-transform: uppercase;
   color: var(--c-ink-soft);
 }
 #mangai-chat-root .mangai-chat-form label.mangai-chat-consent {
@@ -325,8 +315,6 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
   background: var(--c-accent);
   color: var(--c-ink);
   font: 500 14px/1 'Geist', system-ui, sans-serif;
-  letter-spacing: .04em;
-  text-transform: uppercase;
   cursor: pointer;
   transition: background-color .2s ease, color .2s ease;
 }
@@ -503,8 +491,6 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
   margin-top: 8px;
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: .05em;
-  text-transform: uppercase;
   color: var(--c-ink-soft);
 }
 #mangai-chat-root .mangai-chat-summary-form label.mangai-chat-consent {
@@ -564,3 +550,16 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
 @media (prefers-reduced-motion: reduce) {
   #mangai-chat-root * { transition: none !important; animation: none !important; }
 }
+
+/* kontekst razgovora, izravan put za javne naručitelje, izvori odgovora */
+#mangai-chat-root .mangai-chat-context { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 18px; background: #F7F6F2; border-bottom: 1px solid #E2E5E1; font-size: 13px; color: #33423F; }
+#mangai-chat-root .mangai-chat-context label { font-weight: 600; }
+#mangai-chat-root .mangai-chat-context select { font: inherit; color: #1B2321; background: #fff; border: 1px solid #AEB7B3; border-radius: 4px; padding: 4px 6px; }
+#mangai-chat-root .mangai-chat-gov { flex-basis: 100%; margin: 0; font-size: 13px; }
+#mangai-chat-root .mangai-chat-gov[hidden] { display: none; }
+#mangai-chat-root .mangai-chat-gov a { color: #1B2321; font-weight: 600; }
+#mangai-chat-root .mangai-chat-panel.is-summary .mangai-chat-context { display: none; }
+#mangai-chat-root .mangai-chat-sources { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #E2E5E1; font-size: 12.5px; color: #5F6C68; }
+#mangai-chat-root .mangai-chat-sources a { color: #33423F; }
+.mangai-transfer-note { margin: 0 0 4px; padding: 10px 12px; background: #FFF4D2; border-radius: 6px; color: #1B2321; font-size: .95rem; }
+.mangai-transfer-note { grid-column: 1 / -1; }

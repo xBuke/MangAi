@@ -1,0 +1,135 @@
+/* MangAI – početna (4. 12. 2026.): svijetla neutralna podloga, grafitni tekst, mango žuta samo kao akcent.
+   Dopunjuje v2.css; učitava se samo na naslovnici (HR i EN). Bez dekorativnih animacija. */
+
+.hero-s, .entries, .band { padding-inline: var(--pad); }
+.hero-s { background: var(--paper); border-bottom: 1px solid var(--line); }
+.hero-s-grid, .entries-grid, .band > * { max-width: 1240px; margin-inline: auto; }
+
+/* ---------- Prvi ekran ---------- */
+.hero-s-grid {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center;
+  padding-block: clamp(36px, 6vw, 88px);
+}
+.hero-s h1 { font-size: clamp(2.1rem, 4.3vw, 3.7rem); font-weight: 640; letter-spacing: -.035em; line-height: 1.04; color: var(--graphite); max-width: 15em; }
+.hero-s-lede { margin-top: clamp(16px, 2vw, 24px); font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.5; color: var(--ink-2); max-width: 36rem; }
+.hero-s-actions { margin-top: clamp(22px, 3vw, 32px); display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-line { --b-bg: transparent; --b-fg: var(--graphite); box-shadow: inset 0 0 0 1px var(--graphite); }
+button.btn { cursor: pointer; border: 0; }
+.hero-s-gov { margin-top: clamp(20px, 2.6vw, 28px); padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: .98rem; max-width: 36rem; }
+.hero-s-gov a { font-weight: 600; color: var(--graphite); text-underline-offset: 4px; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.hero-s-gov span { color: var(--gray); }
+
+/* isječak iz demoa: razgovor koji postaje zapis */
+.demo-shot { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(18px, 2vw, 26px); box-shadow: 0 1px 2px rgba(27, 35, 33, .04), 0 12px 32px -18px rgba(27, 35, 33, .25); }
+.demo-tag { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--accent-ink); background: #FFF4D2; border-radius: 4px; padding: 4px 8px; }
+.demo-title { margin-top: 12px; font-size: 1.08rem; font-weight: 600; letter-spacing: -.01em; color: var(--graphite); }
+.demo-chat { margin-top: 14px; display: grid; gap: 8px; }
+.demo-chat .b { max-width: 86%; padding: 9px 12px; border-radius: 10px; font-size: .95rem; line-height: 1.4; }
+.demo-chat .who { display: block; font-size: 11px; font-weight: 600; color: var(--gray); margin-bottom: 2px; }
+.demo-chat .user { justify-self: end; background: #FFF4D2; color: var(--graphite); }
+.demo-chat .bot { justify-self: start; background: var(--paper); color: var(--graphite); }
+.demo-rec-title { margin-top: 16px; font-size: 12px; font-weight: 600; color: var(--gray); }
+.demo-record { margin: 8px 0 14px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.demo-record > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 10px; padding: 8px 12px; font-size: .92rem; }
+.demo-record > div + div { border-top: 1px solid var(--line); }
+.demo-record dt { color: var(--gray); }
+.demo-record dd { margin: 0; color: var(--graphite); font-weight: 500; }
+
+.more { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; font-weight: 600; color: var(--graphite); text-decoration: none; }
+.more:hover, .more:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.more .arr { background: var(--graphite); --arr-c: #fff; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; font-size: .95rem; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.linkish:hover, .linkish:focus-visible { color: var(--graphite); }
+
+/* ---------- Dva ulaza ---------- */
+.entries { background: #fff; padding-block: clamp(28px, 4vw, 56px); }
+.entries-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+.entry { border: 1px solid var(--line); border-radius: 10px; padding: clamp(20px, 2.4vw, 32px); display: flex; flex-direction: column; gap: 14px; scroll-margin-top: calc(var(--nav-h) + 16px); }
+.entry-k, .ex-k { font-size: 13px; font-weight: 600; color: var(--accent-ink); }
+.entry h2 { font-size: clamp(1.35rem, 2vw, 1.75rem); font-weight: 620; letter-spacing: -.025em; line-height: 1.15; color: var(--graphite); }
+.entry ul, .hand ul { list-style: none; padding: 0; display: grid; gap: 8px; color: var(--ink-2); line-height: 1.45; }
+.entry li, .hand li { position: relative; padding-left: 18px; }
+.entry li::before, .hand li::before { content: ''; position: absolute; left: 0; top: .6em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+.entry-actions { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+
+/* ---------- Pojasevi ---------- */
+.band { padding-block: clamp(44px, 6vw, 88px); background: #fff; scroll-margin-top: var(--nav-h); }
+.band-alt { background: var(--paper); border-block: 1px solid var(--line); }
+.band-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: clamp(22px, 3vw, 36px); }
+.band-head h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 630; letter-spacing: -.03em; line-height: 1.1; color: var(--graphite); }
+.band-head p { color: var(--gray); max-width: 30rem; line-height: 1.45; }
+
+.ex-grid, .sv-grid, .hand-grid { display: grid; gap: clamp(16px, 2vw, 28px); }
+.ex-grid, .hand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ex, .sv, .hand { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(20px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 12px; }
+.ex h3, .sv h3, .hand h3 { font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; color: var(--graphite); }
+.ex dl { margin: 0; display: grid; gap: 10px; }
+.ex dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 12px; }
+.ex dt { font-size: .9rem; font-weight: 600; color: var(--gray); }
+.ex dd { margin: 0; color: var(--ink-2); line-height: 1.45; }
+.ex .more { margin-top: auto; padding-top: 6px; }
+.ex-foot { margin-top: clamp(20px, 2.6vw, 32px); display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: baseline; justify-content: space-between; scroll-margin-top: calc(var(--nav-h) + 16px); }
+.sv a, .end-cta a:not(.btn) { color: var(--graphite); font-weight: 600; text-underline-offset: 4px; }
+.sv p, .hand p { color: var(--ink-2); line-height: 1.45; }
+.sv ul { list-style: none; padding: 0; margin: auto 0 0; display: grid; gap: 8px; padding-top: 6px; }
+
+/* ---------- Suradnja i predaja ---------- */
+.steps-s { list-style: none; padding: 0; margin: 0 auto clamp(18px, 2.4vw, 28px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); }
+.steps-s li { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(18px, 2vw, 24px); }
+.steps-s .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--graphite); font-size: 14px; font-weight: 700; }
+.steps-s h3 { margin-top: 12px; font-size: 1.08rem; font-weight: 620; color: var(--graphite); }
+.steps-s p { margin-top: 6px; color: var(--ink-2); line-height: 1.45; font-size: .97rem; }
+.end-cta { margin-top: clamp(22px, 3vw, 36px); display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; color: var(--ink-2); }
+
+/* postojeći dijelovi ispod (blog, pitanja, kontakt) na istoj mirnoj podlozi */
+.light.frame::before, .light.frame::after { display: none; }
+
+@media (max-width: 980px) {
+  .hero-s-grid { grid-template-columns: 1fr; }
+  .sv-grid, .steps-s { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .entries-grid, .ex-grid, .hand-grid, .sv-grid, .steps-s { grid-template-columns: 1fr; }
+  .ex dl > div, .demo-record > div { grid-template-columns: 1fr; gap: 2px; }
+  .hero-s-actions .btn { flex: 1 1 100%; justify-content: center; }
+}
+.hand .tech { font-size: .9rem; color: var(--gray); border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* ---------- Blog na početnoj i podnožje ---------- */
+.news-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.news-r li { border-right: 1px solid var(--line); }
+.news-r li:last-child { border-right: 0; }
+.news-r a { display: flex; flex-direction: column; gap: 14px; height: 100%; min-height: 170px; padding: 22px var(--in) 28px; text-decoration: none; }
+.news-r .n-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent-ink); }
+.news-r .n-tag i { display: none; }
+.news-r h3 { font-size: 1.1rem; font-weight: 550; line-height: 1.3; color: var(--graphite); }
+.news-r a:hover h3, .news-r a:focus-visible h3 { text-decoration: underline; text-underline-offset: 3px; }
+.foot-main-r { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+@media (max-width: 1020px) {
+  .news-r { grid-template-columns: 1fr 1fr; }
+  .news-r li:nth-child(2) { border-right: 0; }
+  .news-r li:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 860px) { .foot-main-r { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .news-r { grid-template-columns: 1fr; }
+  .news-r li { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+.ex-grid { scroll-margin-top: calc(var(--nav-h) + 16px); }
+
+/* ---------- MangAI Labs: vlastiti proizvodi i prototipovi s oznakom stanja ---------- */
+.labs-s { list-style: none; padding: 0; margin-block: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+.lab-s { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(16px, 1.6vw, 22px); display: flex; flex-direction: column; gap: 8px; }
+.lab-s h3 { font-size: 1.08rem; font-weight: 620; letter-spacing: -.015em; line-height: 1.25; color: var(--graphite); }
+.lab-s > p { color: var(--ink-2); line-height: 1.45; font-size: .95rem; }
+.lab-s .lab-s-state { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ink-2); }
+.lab-s-state i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gray); }
+.lab-s-state.is-live i { background: #2E7D4F; }
+.lab-s-state.is-proto i { background: #C98A12; }
+.lab-s-state.is-dev i { background: #fff; box-shadow: inset 0 0 0 2px var(--gray); }
+.lab-s-link { margin-top: auto; align-self: flex-start; padding: 6px 0 0; font-size: .92rem; background: none; border: 0; cursor: pointer; font-family: inherit; text-align: left; }
+#labs { scroll-margin-top: var(--nav-h); }
+@media (max-width: 1100px) { .labs-s { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .labs-s { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .labs-s { grid-template-columns: 1fr; } }
