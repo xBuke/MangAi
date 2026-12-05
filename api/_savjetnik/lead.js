@@ -6,9 +6,10 @@
  *   parseDraft(text)                              → { ok, draft } (sažetak + kontakt + budžet + ocjena)
  *   validateLead(body)                            → { ok, lead } ili { ok:false, error }
  *   saveLead(lead, extra, db)                     → { id } (dopuna baze: scripts/sql/web_leadovi.sql)
- *   notifyLead(lead, id, opts)                    → { ok, via } (FormSubmit na info@mangai.hr sa poslužitelja)
- *   Ako slanje s poslužitelja ne uspije, odgovor nosi `mail` (naslov i polja) i widget šalje istu obavijest
- *   iz preglednika na FormSubmit, kao stranica skenera (FormSubmit je aktiviran za mangai.hr).
+ *   mailBody(lead, id, opts)                      → tijelo obavijesti; odgovor na `lead` ga nosi kao `mail`, a widget ga šalje
+ *                                                   iz preglednika na FormSubmit (aktiviran za mangai.hr), kao stranica skenera
+ *   notifyLead(lead, id, opts)                    → slanje sa poslužitelja; sada se ne koristi jer FormSubmit iza Cloudflarea
+ *                                                   odbija Vercel (403, 5. 12. 2026.). Za Zoho ureda kad se spoji.
  *
  * Odluke: claude/PITAJ_MANGAI_PRODAJA.md u projektu Orkestar (5. 12. 2026.).
  */

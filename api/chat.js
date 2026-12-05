@@ -28,7 +28,6 @@ const { createService } = require('./_savjetnik/service');
 const { createScanLoader } = require('./_savjetnik/sken');
 const { pickContext } = require('./_savjetnik/search');
 const { systemPrompt } = require('./_savjetnik/prompt');
-const { notifyLead } = require('./_savjetnik/lead');
 const officeDb = require('./admin/_office/db');
 
 const ALLOWED_ORIGINS = [/^https:\/\/(www\.)?mangai\.hr$/, /^https:\/\/[a-z0-9-]+\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
@@ -81,7 +80,9 @@ const service = createService({
   /* CRM ureda (office.leads) i obavijest Marku; bez konfiguracije ureda kartica vraća 503, a widget nudi obrazac */
   leadDb: officeDb.ready() ? officeDb : null,
   preview: process.env.VERCEL_ENV !== 'production',
-  notify: (l, id, extra) => notifyLead(l, id, Object.assign({ preview: process.env.VERCEL_ENV !== 'production' }, extra))
+  /* FormSubmit iza Cloudflarea odbija zahtjeve s Vercela (403 „Just a moment”, provjereno 5. 12. 2026.), pa obavijest šalje
+     preglednik posjetitelja (widget), kao stranica skenera. notifyLead ostaje za slanje sa poslužitelja kad se spoji Zoho ureda. */
+  notify: async () => ({ ok: false, via: 'preglednik' })
 });
 
 module.exports = async function handler(req, res) {

@@ -242,10 +242,10 @@ test('sažetak: poslužitelj generira šest polja, na engleskom traži engleski 
 
 /* ---------- prijenos u obrazac; savjetnik ne šalje ---------- */
 
-test('slanje: savjetnik nema put slanja; sažetak se prenosi u obrazac, a kontakt se upisuje ondje', () => {
+test('slanje: prijenos sažetka u obrazac ne zove mrežu; poslužitelj ne šalje e-poštu (obavijest o kartici šalje preglednik)', () => {
   const w = read('chat-widget.js');
   assert.ok(!/posalji_sazetak/.test(w), 'widget ne šalje sažetak poslužitelju');
-  assert.ok(!/posalji_sazetak|formsubmit/i.test(read('api/chat.js')), 'poslužitelj savjetnika ne šalje e-poštu');
+  assert.ok(!/posalji_sazetak|formsubmit\.co|notifyLead\(/i.test(read('api/chat.js')), 'poslužitelj savjetnika ne šalje e-poštu');
   assert.equal(typeof makeService('x').service.submit, 'undefined');
   const fn = w.slice(w.indexOf('function transferSummary'), w.indexOf('/* Nakon prelaska na stranicu s obrascem'));
   assert.ok(!/fetch\(/.test(fn), 'prijenos ne zove mrežu');
