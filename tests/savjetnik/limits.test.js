@@ -301,3 +301,10 @@ test('upute: kad ne zna, kaže to i nudi provjeru; zabrane i privatnost ostaju',
   ['Konkretne cijene, iznosi, popusti i datumi isporuke', 'Reference, imena klijenata', 'Ne tražiš OIB, IBAN', 'PRIVATNOST', 'najviše 12 mjeseci'].forEach((s) => assert.ok(p.includes(s), s));
 });
 
+
+test('widget: odgovor s oznakom kontakta otvara karticu tek nakon što zahtjev završi (regresija 5. 12.)', async () => {
+  const w = loadWidget('/', 'hr', (url, b) => (b.event === 'kartica' ? reply(200, { kartica: { ime: 'Ana', telefon: '091 111 2222' } }) : reply(200, { reply: 'Kako se zovete?', contact: true, sources: [] })));
+  await w.api.askQuestion('Želim da me nazovete');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(w.calls.some((c) => c.body.event === 'kartica'), 'zatražena je kartica');
+});

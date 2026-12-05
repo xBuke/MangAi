@@ -159,7 +159,8 @@ test('obavijest: FormSubmit dobiva polja i _replyto; greška mreže ne baca', as
 test('widget: kontakt iz odgovora otvara karticu, nema više skoka u obrazac; obrazac ostaje rezerva', () => {
   const w = read('chat-widget.js');
   const ask = w.slice(w.indexOf('function askQuestion'), w.indexOf('/* ---------- Zahtjev za ponudu'));
-  assert.match(ask, /if \(res\.data\.contact\) \{[\s\S]*?openCard\(\);/);
+  assert.match(ask, /if \(res\.data\.contact\) \{[\s\S]*?cardAfterReply = true;/);
+  assert.match(ask, /setPending\(false\);\s*if \(cardAfterReply\) \{ cardAfterReply = false; openCard\(\); \}/, 'kartica se otvara tek kad zahtjev završi');
   assert.match(w, /event: 'kartica'/);
   assert.match(w, /event: 'lead', messages: apiMessages\(\), kartica: kartica, privola: true/);
   assert.match(w, /viaForm\.addEventListener\('click', function \(\) \{ transferSummary\(built\.summary\); \}\)/);

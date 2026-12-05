@@ -32,6 +32,7 @@
   var contextSelect = null, govLine = null;
   var kontekstChosen = false;   // posjetitelj je na ovoj stranici sam odabrao kontekst (ulaz s kartice ili izbornik)  // savjetnik je predložio kontakt ili sažetak
   var summaryBusy = false;
+  var cardAfterReply = false;   // odgovor je nosio oznaku kontakta: kartica se otvara kad zahtjev završi
   var sken = null;             // kontekst skeniranja pristupačnosti: { id, povratak, opis } (postavlja stranica skenera)
   var summaryRun = 0;          // povećava se pri svakom otvaranju/zatvaranju pogleda, pa zakašnjeli odgovor ne oživi zatvoren pogled
 
@@ -635,9 +636,10 @@
           appendSources(bubble, res.data.sources);
           save();
           if (res.data.contact) {
-            /* savjetnik je skupio dovoljno (ili posjetitelj traži kontakt): kartica se sama popuni iz razgovora */
+            /* savjetnik je skupio dovoljno (ili posjetitelj traži kontakt): kartica se sama popuni iz razgovora,
+               čim ovaj zahtjev završi (dok je `pending`, openCard ništa ne radi) */
             summaryOffered = true;
-            openCard();
+            cardAfterReply = true;
           }
           return;
         }
@@ -670,7 +672,10 @@
           save();
         });
       })
-      .then(function () { setPending(false); });
+      .then(function () {
+        setPending(false);
+        if (cardAfterReply) { cardAfterReply = false; openCard(); }
+      });
   }
 
   /* ---------- Zahtjev za ponudu: sažetak → postojeći obrazac za upit ---------- */
