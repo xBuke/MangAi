@@ -63,17 +63,14 @@ button.btn { cursor: pointer; border: 0; }
 .ex-grid, .hand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ex, .sv, .hand { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(20px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 12px; }
-.ex h3, .sv h3, .hand h3, .own h3 { font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; color: var(--graphite); }
+.ex h3, .sv h3, .hand h3 { font-size: 1.2rem; font-weight: 620; letter-spacing: -.02em; color: var(--graphite); }
 .ex dl { margin: 0; display: grid; gap: 10px; }
 .ex dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 12px; }
 .ex dt { font-size: .9rem; font-weight: 600; color: var(--gray); }
 .ex dd { margin: 0; color: var(--ink-2); line-height: 1.45; }
 .ex .more { margin-top: auto; padding-top: 6px; }
 .ex-foot { margin-top: clamp(20px, 2.6vw, 32px); display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: baseline; justify-content: space-between; scroll-margin-top: calc(var(--nav-h) + 16px); }
-.own { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; color: var(--ink-2); }
-.own h3 { font-size: .95rem; }
-.own ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
-.own a, .sv a, .end-cta a:not(.btn) { color: var(--graphite); font-weight: 600; text-underline-offset: 4px; }
+.sv a, .end-cta a:not(.btn) { color: var(--graphite); font-weight: 600; text-underline-offset: 4px; }
 .sv p, .hand p { color: var(--ink-2); line-height: 1.45; }
 .sv ul { list-style: none; padding: 0; margin: auto 0 0; display: grid; gap: 8px; padding-top: 6px; }
 
@@ -120,3 +117,19 @@ button.btn { cursor: pointer; border: 0; }
   .news-r li { border-right: 0; border-bottom: 1px solid var(--line); }
 }
 .ex-grid { scroll-margin-top: calc(var(--nav-h) + 16px); }
+
+/* ---------- MangAI Labs: vlastiti proizvodi i prototipovi s oznakom stanja ---------- */
+.labs-s { list-style: none; padding: 0; margin-block: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+.lab-s { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(16px, 1.6vw, 22px); display: flex; flex-direction: column; gap: 8px; }
+.lab-s h3 { font-size: 1.08rem; font-weight: 620; letter-spacing: -.015em; line-height: 1.25; color: var(--graphite); }
+.lab-s > p { color: var(--ink-2); line-height: 1.45; font-size: .95rem; }
+.lab-s .lab-s-state { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--ink-2); }
+.lab-s-state i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gray); }
+.lab-s-state.is-live i { background: #2E7D4F; }
+.lab-s-state.is-proto i { background: #C98A12; }
+.lab-s-state.is-dev i { background: #fff; box-shadow: inset 0 0 0 2px var(--gray); }
+.lab-s-link { margin-top: auto; align-self: flex-start; padding: 6px 0 0; font-size: .92rem; background: none; border: 0; cursor: pointer; font-family: inherit; text-align: left; }
+#labs { scroll-margin-top: var(--nav-h); }
+@media (max-width: 1100px) { .labs-s { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .labs-s { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .labs-s { grid-template-columns: 1fr; } }

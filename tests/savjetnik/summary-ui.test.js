@@ -348,8 +348,8 @@ test('stranice: en/index.html čuva canonical, hreflang i JSON-LD, a struktura p
   assert.match(hr, /<h1 id="hero-title">Web stranice, aplikacije i AI asistenti za tvrtke i javni sektor<\/h1>/);
   ['id="services"', 'id="labs"', 'id="public-sector"', 'id="how"', 'id="faq"', 'id="contact"'].forEach((id) => assert.ok(en.includes(id), id));
   ['id="usluge"', 'id="labs"', 'id="javni-sektor"', 'id="kako"', 'id="pitanja"', 'id="contact"'].forEach((id) => assert.ok(hr.includes(id), id));
-  // redoslijed početne: ponuda i dvije radnje → dva ulaza → dva primjera → usluge po potrebi → suradnja i predaja → obrazac
-  for (const [h, order] of [[hr, ['class="hero-s"', 'class="entries"', 'id="primjeri"', 'id="usluge"', 'id="kako"', 'id="contact"']], [en, ['class="hero-s"', 'class="entries"', 'id="labs"', 'id="services"', 'id="how"', 'id="contact"']]]) {
+  // redoslijed početne: ponuda → dva ulaza → dva primjera → usluge po potrebi → MangAI Labs → suradnja i predaja → obrazac
+  for (const [h, order] of [[hr, ['class="hero-s"', 'class="entries"', 'id="primjeri"', 'id="usluge"', 'id="labs"', 'id="kako"', 'id="contact"']], [en, ['class="hero-s"', 'class="entries"', 'id="examples"', 'id="services"', 'id="labs"', 'id="how"', 'id="contact"']]]) {
     const at = order.map((x) => h.indexOf(x));
     assert.ok(at.every((n) => n > -1), 'nedostaje dio: ' + order[at.findIndex((n) => n < 0)]);
     assert.deepEqual(at.slice().sort((a, b) => a - b), at, 'dijelovi početne idu zadanim redom');
@@ -360,6 +360,11 @@ test('stranice: en/index.html čuva canonical, hreflang i JSON-LD, a struktura p
     assert.match(hero, /class="demo-tag">Demo · /, 'isječak je označen kao demo');
     assert.equal((h.match(/<article class="ex">/g) || []).length, 2, 'dva istaknuta primjera');
     assert.ok(!/carousel|class="lab[ "]/.test(h), 'bez karusela');
+    // MangAI Labs: pet stavki, svaka s oznakom stanja; ono što nije lansirano ne zove se proizvodom u radu
+    const labs = h.slice(h.indexOf('id="labs"'), h.indexOf(h === hr ? 'id="kako"' : 'id="how"'));
+    assert.equal((labs.match(/<li class="lab-s">/g) || []).length, 5);
+    assert.equal((labs.match(/class="lab-s-state is-(live|proto|dev)"/g) || []).length, 5);
+    assert.match(labs, /class="lab-s-state is-dev"><i aria-hidden="true"><\/i>(U razvoju|In development)<\/p>\s*<h3>Podrum<\/h3>/);
   }
   assert.ok(!/referenc|reference|klijent[ai]? (su|je) |our clients/i.test(hr.slice(hr.indexOf('id="primjeri"'), hr.indexOf('id="usluge"')).replace(/Nisu isporučeni projekti ni reference\./, '')), 'demo nije predstavljen kao referenca');
   assert.match(en, /<script src="\/chat-widget\.js" defer>/);
