@@ -341,6 +341,9 @@ function background(promise) {
   return false;
 }
 
+/** Broj radnih traka jednog otkucaja: prati postavku max_parallel (1 do 5); bez postavke dvije. */
+const lanes = (limits) => Math.max(1, Math.min(5, Math.round(Number(limits && limits.max_parallel)) || 2));
+
 async function drain(req) {
   const owner = crypto.randomUUID(); let n = 0;
   const loop = async () => {
@@ -350,7 +353,9 @@ async function drain(req) {
       n++;
     }
   };
-  await Promise.all([loop(), loop()]); // baza sama ograničava broj istodobnih zadataka (max_parallel)
+  // Broj radnih traka prati postavku max_parallel (baza je ionako ograničava); prije su bile uvijek dvije, pa veća postavka nije imala učinka.
+  const b = await engine.base().catch(() => null);
+  await Promise.all(Array.from({ length: lanes(b && b.limits) }, () => loop()));
   return n;
 }
 
@@ -432,3 +437,5 @@ module.exports = async function handler(req, res) {
     return send(res, 500, { error: 'greska' });
   }
 };
+
+module.exports.lanes = lanes;

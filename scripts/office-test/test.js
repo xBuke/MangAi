@@ -23,7 +23,7 @@ const root = path.join(__dirname, '..', '..', 'api', 'admin');
 const db = require(path.join(root, '_office', 'db.js'));
 const engine = require(path.join(root, '_office', 'engine.js'));
 const context = require(path.join(root, '_office', 'context.js'));
-const { adapters, cost, estimate } = require(path.join(root, '_office', 'providers.js'));
+const { adapters, cost, estimate, _resetThreadCache } = require(path.join(root, '_office', 'providers.js'));
 const handler = require(path.join(root, 'office.js'));
 const execLayer = require(path.join(root, '_office', 'exec.js'));
 const ext = require(path.join(root, '_office', 'tools.js'));
@@ -364,6 +364,24 @@ test('bez oznake: orchestrator jeftinim modelom odlučuje tko radi; rezultat se 
   assert.deepEqual(kinds, ['orchestrator:plan', 'commercial:chat', 'engineering:chat', 'orchestrator:result']);
 });
 
+test('raspodjela na jednog agenta: odgovara izravno i u cijelosti, bez objedinjavanja, i kad model zatraži „objedini”', async () => {
+  reset();
+  mock.model = (body) => {
+    const a = agentOf(body); const u = lastUser(body);
+    if (a === 'orchestrator' && /ISKLJUČIVO JSON/.test(u)) return text('{"odgovor": null, "agenti": [{"agent": "commercial", "zadatak": "Procijeni ponudu za općinu"}], "objedini": true, "obrazlozenje": "Treba ti prodajni pogled."}');
+    assert.equal(a, 'commercial', 'nema drugog poziva orchestratora');
+    assert.ok(!/do oko 250 riječi/.test(u), 'jedini agent ne dobiva uputu za kratak prilog');
+    return text('COMMERCIAL-ODGOVOR');
+  };
+  await send('koliko je realna ponuda za općinu?');
+  assert.equal(await drain(), 2);
+  const t = await rows('select agent_id, kind, status from office.tasks order by id');
+  assert.deepEqual(t.map((x) => x.agent_id + ':' + x.kind + ':' + x.status), ['orchestrator:route:COMPLETED', 'commercial:chat:COMPLETED']);
+  assert.equal(mock.calls.length, 2, 'dva poziva modela umjesto tri');
+  const kinds = (await rows("select author, kind from office.messages where author <> 'user' order by id")).map((x) => x.author + ':' + x.kind);
+  assert.deepEqual(kinds, ['orchestrator:plan', 'commercial:chat']);
+});
+
 test('jednostavno pitanje orchestrator riješi sam, bez drugih agenata', async () => {
   reset();
   mock.model = () => text('{"odgovor": "Dobro jutro. Nema hitnog.", "agenti": [], "objedini": false}');
@@ -419,6 +437,11 @@ test('agent pita kolegu: podzadatak, čekanje, nastavak s odgovorom; dokument se
   assert.deepEqual(t.map((x) => x.status), ['COMPLETED', 'COMPLETED']);
   assert.equal(t[0].result, 'Ponuda je izvediva; šaljem nacrt na odobrenje.');
   assert.equal(t[0].iterations, 3);
+  // keš razgovora: prvi poziv bez oznake (nema tko čitati), od drugog koraka alata oznaka je na vrhu zahtjeva i pomiče se sama
+  const loop = mock.calls.filter((c) => agentOf(c.body) === 'commercial').map((c) => [c.body.messages.length, Boolean(c.body.cache_control)]);
+  assert.deepEqual(loop, [[1, false], [3, true], [5, true]]);
+  assert.deepEqual(mock.calls.find((c) => agentOf(c.body) === 'commercial' && c.body.cache_control).body.cache_control, { type: 'ephemeral' });
+  assert.equal(mock.calls.find((c) => agentOf(c.body) === 'engineering').body.cache_control, undefined, 'jedan poziv bez alata u tijeku ne plaća upis u keš');
   assert.ok(t[0].links[0].docs.includes('projekti/SPISO.md'), 'korišteni dokument je evidentiran');
   const m = await rows("select author, kind, to_agents, call_id from office.messages where author <> 'user' order by id");
   assert.deepEqual(m.map((x) => x.author + ':' + x.kind + ':' + x.to_agents.join()), ['commercial:question:engineering', 'engineering:answer:commercial', 'commercial:chat:']);
@@ -575,6 +598,8 @@ test('najviše dva istodobna zadatka (max_parallel)', async () => {
   const a = await db.fn('claim', { owner: 'a' }); const b = await db.fn('claim', { owner: 'b' }); const c = await db.fn('claim', { owner: 'c' });
   assert.ok(a.task && b.task);
   assert.deepEqual([c.task, c.reason], [null, 'parallel']);
+  // broj radnih traka jednog otkucaja prati istu postavku (prije su bile uvijek dvije)
+  assert.deepEqual([{ max_parallel: 3 }, {}, { max_parallel: 9 }, { max_parallel: 0 }, null].map(handler.lanes), [3, 2, 5, 2, 2]);
 });
 
 test('nestali radnik: zakup istekne, zadatak se ponovi, a nakon najvećeg broja pokušaja je FAILED', async () => {
@@ -719,6 +744,28 @@ test('ograničenja suradnje: dubina i broj obraćanja', async () => {
   assert.equal((await rows('select status from office.tasks order by id'))[0].status, 'REVIEW', 'čeka isključivo reviziju');
   await drain();
   assert.deepEqual((await rows('select status from office.tasks order by id')).map((x) => x.status), ['COMPLETED', 'COMPLETED']);
+});
+
+test('keš razgovora: ako ga API odbije, poziv se ponavlja bez oznake, posao ide dalje i oznaka se više ne šalje', async () => {
+  reset();
+  mock.docs['projekti/SPISO.md'] = 'Spiso: 9 blokada.';
+  let step = 0; const seen = [];
+  mock.model = (body) => {
+    seen.push(Boolean(body.cache_control));
+    if (body.cache_control) return { __status: 400, type: 'invalid_request_error', message: 'cache_control: Extra inputs are not permitted' };
+    step++;
+    if (step <= 2) return tool('ucitaj_dokument', { put: 'projekti/SPISO.md' }, 'tu_' + step);
+    return text('Gotovo bez keša.');
+  };
+  try {
+    await send('@commercial provjeri Spiso');
+    await drain();
+    const t = await rows('select status, result, iterations from office.tasks order by id');
+    assert.deepEqual([t[0].status, t[0].result, t[0].iterations], ['COMPLETED', 'Gotovo bez keša.', 3]);
+    assert.deepEqual(seen, [false, true, false, false], 'jedno odbijanje, jedno ponavljanje, zatim bez oznake');
+    const calls = await rows('select status from office.calls order by created_at');
+    assert.ok(calls.every((c) => c.status === 'done'), 'odbijeni zahtjev nije zaseban neuspjeli poziv');
+  } finally { _resetThreadCache(); }
 });
 
 test('adapter: stream daje isti rezultat kao običan poziv (tekst, alat, potrošnja)', async () => {
