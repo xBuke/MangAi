@@ -112,6 +112,17 @@ test('lead: poslana kartica ide u office.leads (web, chat) i Marku stiže obavij
   assert.equal(logs[0].vrsta, 'kontakt_poslan');
 });
 
+test('lead: kad obavijest sa poslužitelja ne prođe, odgovor nosi tijelo obavijesti za preglednik', async () => {
+  const db = fakeDb();
+  const s = createService({ provider: createMockProvider(DRAFT), store: createMemoryStore(), salt: 'x', log: async () => {}, leadDb: db, preview: true,
+    notify: async () => ({ ok: false, via: 'formsubmit', message: 'http 403' }) });
+  const r = await s.submitLead({ body: body(convo.concat({ role: 'assistant', content: 'Kartica je ispod.' }, user('Pošalji Marku')), { kartica: CARD, privola: true }), ip: '30.0.0.9' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.obavijest, false);
+  assert.match(r.body.mail._subject, /^\[PREVIEW\] Lead s weba/);
+  assert.equal(r.body.mail['Mobitel'], '091 234 5678');
+});
+
 test('lead: bez privole, bez kontakta ili bez CRM-a nema spremanja ni obavijesti', async () => {
   let x = service();
   let r = await x.s.submitLead({ body: body(convo, { kartica: CARD, privola: false }), ip: '30.0.0.3' });
@@ -144,7 +155,7 @@ test('obavijest: naslov nosi ocjenu, način i vrijeme; preview je označen; pove
 test('obavijest: FormSubmit dobiva polja i _replyto; greška mreže ne baca', async () => {
   const l = lead.validateLead(CARD, true).lead;
   let sent = null;
-  const ok = await lead.notifyLead(l, 7, { page: '/' }, async (url, opts) => { sent = { url, opts }; return { ok: true, status: 200, json: async () => ({ success: 'true' }) }; });
+  const ok = await lead.notifyLead(l, 7, { page: '/' }, async (url, opts) => { sent = { url, opts }; return { ok: true, status: 200, text: async () => JSON.stringify({ success: 'true' }) }; });
   assert.ok(ok.ok);
   assert.equal(sent.url, 'https://formsubmit.co/ajax/info@mangai.hr');
   const b = JSON.parse(sent.opts.body);
@@ -152,6 +163,9 @@ test('obavijest: FormSubmit dobiva polja i _replyto; greška mreže ne baca', as
   assert.equal(b['Ime'], 'Ivana Horvat');
   const fail = await lead.notifyLead(l, 7, {}, async () => { throw new Error('offline'); });
   assert.equal(fail.ok, false);
+  const refused = await lead.notifyLead(l, 7, {}, async () => ({ ok: false, status: 403, text: async () => '<html>Make sure you open this page through a web server</html>' }));
+  assert.equal(refused.ok, false);
+  assert.match(refused.message, /^http 403 /, 'razlog odbijanja ostaje u zapisu');
 });
 
 /* ---------- widget: oznaka [[KONTAKT]] otvara karticu; kartica se šalje tek uz privolu ---------- */

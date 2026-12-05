@@ -6,7 +6,9 @@
  *   parseDraft(text)                              → { ok, draft } (sažetak + kontakt + budžet + ocjena)
  *   validateLead(body)                            → { ok, lead } ili { ok:false, error }
  *   saveLead(lead, extra, db)                     → { id } (dopuna baze: scripts/sql/web_leadovi.sql)
- *   notifyLead(lead, id, opts)                    → { ok, via } (FormSubmit na info@mangai.hr)
+ *   notifyLead(lead, id, opts)                    → { ok, via } (FormSubmit na info@mangai.hr sa poslužitelja)
+ *   Ako slanje s poslužitelja ne uspije, odgovor nosi `mail` (naslov i polja) i widget šalje istu obavijest
+ *   iz preglednika na FormSubmit, kao stranica skenera (FormSubmit je aktiviran za mangai.hr).
  *
  * Odluke: claude/PITAJ_MANGAI_PRODAJA.md u projektu Orkestar (5. 12. 2026.).
  */
@@ -160,11 +162,17 @@ function mailText(lead, id, extra) {
   };
 }
 
-/** Obavijest Marku preko FormSubmita (aktiviran za mangai.hr, stiže na info@mangai.hr). Greška nikad ne ruši spremanje leada. */
-async function notifyLead(lead, id, extra, doFetch) {
+/** Tijelo zahtjeva za FormSubmit (isto sa poslužitelja i iz preglednika). */
+function mailBody(lead, id, extra) {
   const m = mailText(lead, id, extra);
   const body = Object.assign({ _subject: m.subject, _template: 'table', _captcha: 'false' }, m.fields);
   if (lead.email) body._replyto = lead.email;
+  return body;
+}
+
+/** Obavijest Marku preko FormSubmita (aktiviran za mangai.hr, stiže na info@mangai.hr). Greška nikad ne ruši spremanje leada. */
+async function notifyLead(lead, id, extra, doFetch) {
+  const body = mailBody(lead, id, extra);
   try {
     const r = await (doFetch || fetch)('https://formsubmit.co/ajax/info@mangai.hr', {
       method: 'POST',
@@ -172,11 +180,14 @@ async function notifyLead(lead, id, extra, doFetch) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(8000)
     });
-    const d = await r.json().catch(() => ({}));
-    return { ok: r.ok && String(d.success) === 'true', via: 'formsubmit', status: r.status, message: String(d.message || '').slice(0, 160) };
+    const text = await r.text().catch(() => '');
+    let d = {};
+    try { d = JSON.parse(text); } catch (e) { d = {}; }
+    const ok = r.ok && String(d.success) === 'true';
+    return { ok, via: 'formsubmit', status: r.status, message: ok ? '' : ('http ' + r.status + ' ' + String(d.message || text).replace(/\s+/g, ' ')).slice(0, 160) };
   } catch (e) {
     return { ok: false, via: 'formsubmit', message: String((e && e.message) || e).slice(0, 160) };
   }
 }
 
-module.exports = { draftRequest, parseDraft, validateLead, saveLead, notifyLead, mailText, CONTACT_KEYS, HOW, SCORE };
+module.exports = { mailBody, draftRequest, parseDraft, validateLead, saveLead, notifyLead, mailText, CONTACT_KEYS, HOW, SCORE };

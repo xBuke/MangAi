@@ -228,9 +228,12 @@ function createService(deps) {
     }
     const notified = deps.notify ? await deps.notify(checked.lead, saved.id, { page: v.page }) : { ok: false, via: 'none' };
     /* zapis ide kao „kontakt_poslan” (dopuštene vrste u zabiljezi_chat_upit), pa ga admin broji među poslanim kontaktima */
-    await logRow({ vrsta: 'kontakt_poslan', sesija: v.sesija, jezik: v.lang, stranica: v.page, tema: 'kartica', kontakt: true, greska: notified.ok ? null : 'obavijest: ' + String(notified.message || notified.via).slice(0, 80) });
+    await logRow({ vrsta: 'kontakt_poslan', sesija: v.sesija, jezik: v.lang, stranica: v.page, tema: 'kartica', kontakt: true, greska: notified.ok ? null : 'obavijest: ' + String(notified.message || notified.via).slice(0, 150) });
     await track(buildContactEvent({ sessionKey, lang: v.lang, source: 'kartica' }));
-    return reply(200, { ok: true, id: saved.id, obavijest: Boolean(notified.ok) });
+    /* obavijest sa poslužitelja nije prošla: preglednik je šalje sam (podaci su posjetiteljevi, upravo ih je poslao) */
+    const out = { ok: true, id: saved.id, obavijest: Boolean(notified.ok) };
+    if (!notified.ok) out.mail = lead.mailBody(checked.lead, saved.id, { page: v.page, preview: Boolean(deps.preview) });
+    return reply(200, out);
   }
 
   /* Widget javlja da je korisnik poslao obrazac (tvrdnja klijenta, vodi se kao zaseban izvor). */

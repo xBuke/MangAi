@@ -32,6 +32,7 @@
   var contextSelect = null, govLine = null;
   var kontekstChosen = false;   // posjetitelj je na ovoj stranici sam odabrao kontekst (ulaz s kartice ili izbornik)  // savjetnik je predložio kontakt ili sažetak
   var summaryBusy = false;
+  var leadSent = false;          // kartica je poslana u ovom razgovoru: traka „Ostavite kontakt” se više ne nudi
   var cardAfterReply = false;   // odgovor je nosio oznaku kontakta: kartica se otvara kad zahtjev završi
   var sken = null;             // kontekst skeniranja pristupačnosti: { id, povratak, opis } (postavlja stranica skenera)
   var summaryRun = 0;          // povećava se pri svakom otvaranju/zatvaranju pogleda, pa zakašnjeli odgovor ne oživi zatvoren pogled
@@ -731,7 +732,7 @@
   function updateSummaryBar() {
     if (!summaryBar) return;
     var viewOpen = panel && panel.classList.contains('is-summary');
-    summaryBar.hidden = !(summaryEligible() && !pending && !summaryBusy && !viewOpen);
+    summaryBar.hidden = !(summaryEligible() && !leadSent && !pending && !summaryBusy && !viewOpen);
   }
 
   function summaryLabel(text, forId) {
@@ -1111,6 +1112,8 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, data: data }; }); })
       .then(function (res) {
         if (res.status === 200 && res.data && res.data.ok) {
+          if (res.data.mail && typeof res.data.mail === 'object') notifyFromBrowser(res.data.mail);
+          leadSent = true;
           closeSummary();
           summaryOffered = false;
           track('lead_poslan', { mjesto: currentPlace(), kontekst: kontekst || 'opcenito', kako: d.kako });
@@ -1133,6 +1136,16 @@
         if (built.submit.isConnected) { built.submit.disabled = false; built.submit.textContent = STRINGS.cardSend; }
         updateSummaryBar();
       });
+  }
+
+  /* Rezerva: kad poslužitelj ne uspije poslati obavijest Marku, šalje je preglednik na FormSubmit (aktiviran za mangai.hr),
+     kao stranica skenera. Tijelo je složio poslužitelj iz kartice koju je posjetitelj upravo poslao; lead je već u CRM-u. */
+  var NOTIFY_URL = 'https://formsubmit.co/ajax/info@mangai.hr';
+  function notifyFromBrowser(mail) {
+    try {
+      fetch(NOTIFY_URL, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(mail) })
+        .catch(function () { /* lead je u CRM-u i bez obavijesti */ });
+    } catch (e) { /* ništa */ }
   }
 
   /* ---------- Pozdrav prema stranici i oblačić uz gumb ---------- */
@@ -1485,6 +1498,7 @@
       answers = [];
       sken = null;
       summaryOffered = false;
+      leadSent = false;
       closeSummary();
       flowState = null;
       clearStore();

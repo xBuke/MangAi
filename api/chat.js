@@ -80,6 +80,7 @@ const service = createService({
   loadScan: createScanLoader(),
   /* CRM ureda (office.leads) i obavijest Marku; bez konfiguracije ureda kartica vraća 503, a widget nudi obrazac */
   leadDb: officeDb.ready() ? officeDb : null,
+  preview: process.env.VERCEL_ENV !== 'production',
   notify: (l, id, extra) => notifyLead(l, id, Object.assign({ preview: process.env.VERCEL_ENV !== 'production' }, extra))
 });
 

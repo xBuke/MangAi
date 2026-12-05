@@ -358,14 +358,16 @@ test('sažetak: generiranje ne šalje ništa, a servis nema put slanja', async (
   assert.equal(service.submit, undefined);
 });
 
-test('kontakt: savjetnik nema vlastiti obrazac ni slanje; kontakt se upisuje samo u obrascu stranice', () => {
+test('kontakt (5. 12. 2026.): kontakt se šalje samo iz kartice uz privolu; obrazac stranice ostaje', () => {
   const w = read('chat-widget.js');
-  assert.ok(!/formsubmit/i.test(w), 'widget ne šalje e-poštu');
-  assert.ok(!/mangai-chat-form"|mangai-chat-name|mangai-chat-email|mangai-chat-consent|type="email"|type="tel"/.test(w), 'u savjetniku nema polja za kontakt');
+  /* jedino slanje e-pošte iz widgeta je rezervna obavijest nakon što je lead već spremljen (tijelo složi poslužitelj) */
+  assert.deepEqual(w.match(/formsubmit\.co[^'"]*/gi), ['formsubmit.co/ajax/info@mangai.hr']);
+  assert.match(w, /if \(res\.data\.mail && typeof res\.data\.mail === 'object'\) notifyFromBrowser\(res\.data\.mail\);/);
+  assert.match(w, /if \(!c\.privola\.checked\) return \[STRINGS\.cardErrConsent/);
   assert.ok(!/kontakt_poslan/.test(w));
   for (const page of ['index.html', 'en/index.html', 'kontakt/index.html']) {
     const h = read(page);
-    assert.match(h, /<form id="contact-form"[^>]*action="https:\/\/formsubmit\.co\/info@mangai\.hr" method="POST">/, page + ': upit šalje posjetitelj kroz obrazac');
+    assert.match(h, /<form id="contact-form"[^>]*action="https:\/\/formsubmit\.co\/info@mangai\.hr" method="POST">/, page + ': obrazac i dalje postoji kao rezerva');
     assert.match(h, /<button type="submit" class="btn[^"]*">(Pošaljite upit|Send an enquiry)/, page);
   }
 });
