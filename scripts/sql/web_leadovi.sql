@@ -11,6 +11,10 @@
 --   consent_at    trenutak privole
 --   summary       sažetak razgovora (jsonb, polja iz api/_savjetnik/summary.js)
 --   conversation  razgovor (jsonb, [{role, content}])
+--   industry      branša s fiksnog popisa (api/_savjetnik/lead.js INDUSTRIES); savjetnik je bira, vlasnik ispravlja
+--   seen_at       kad je vlasnik prvi put otvorio lead u uredu (brojač neotvorenih)
+--   followup      nacrt prve poruke ({kanal, naslov, tekst, at}) koji vlasnik pregleda i pošalje sam
+-- Statusi za tijek web-leada: novo → javljeno (javio sam se) → ponuda (ponuda poslana) → kupac (posao) / ne.
 --
 -- Čuvanje: web-leadovi se brišu 12 mjeseci nakon nastanka, ili 30 dana nakon što dobiju status 'ne' ili 'odjava'
 -- (30 dana da slučajan klik u sučelju ne izbriše lead odmah). Posao 'web-leadovi-ocisti' u pg_cronu, jednom dnevno.
@@ -26,6 +30,12 @@ alter table office.leads add column if not exists page text;
 alter table office.leads add column if not exists consent_at timestamptz;
 alter table office.leads add column if not exists summary jsonb;
 alter table office.leads add column if not exists conversation jsonb;
+alter table office.leads add column if not exists industry text;
+alter table office.leads add column if not exists seen_at timestamptz;
+alter table office.leads add column if not exists followup jsonb;
+
+alter table office.leads drop constraint if exists leads_status_check;
+alter table office.leads add constraint leads_status_check check (status in ('novo', 'spreman', 'poslano', 'odgovorio', 'proba', 'kupac', 'ne', 'ne_sada', 'odjava', 'preskoci', 'javljeno', 'ponuda'));
 
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'leads_contact_how_check' and conrelid = 'office.leads'::regclass) then

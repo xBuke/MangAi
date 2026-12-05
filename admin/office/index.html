@@ -243,6 +243,51 @@ details>summary::-webkit-details-marker{display:none}
   .cmds{grid-template-columns:repeat(4,1fr)}
   #sheet{display:none}
 }
+/* ---------- Leadovi: leadovi iz savjetnika, razgovori po branšama, analitika ---------- */
+#tabs button{position:relative}
+.tbadge{position:absolute;top:2px;left:calc(50% + 10px);min-width:19px;height:19px;border-radius:10px;background:var(--mango);color:var(--ink);font-size:12px;font-weight:700;line-height:19px;text-align:center;padding:0 5px}
+@media(min-width:900px){.tbadge{position:static;margin-left:auto;margin-right:6px}}
+.bub{width:100%;display:block;margin:0 0 6px;touch-action:manipulation}
+.bub g{cursor:pointer}
+.bub circle.o{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.bub circle.f{fill:var(--mango)}
+.bub g.on circle.o{stroke:var(--text);stroke-width:2.5}
+.bub text{fill:var(--text);font:600 13px var(--sans);text-anchor:middle;pointer-events:none}
+.bub text.s{fill:var(--muted);font-weight:500;font-size:12px}
+.bub-key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 12px}
+.bub-key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.lw{padding:12px 0;border-top:1px solid var(--line)}
+.lw-h{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.lw-h b{font-size:16px;font-weight:650}
+.lw-h .dot{width:9px;height:9px;border-radius:50%;background:var(--mango);flex:none;align-self:center}
+.lw-h .when{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.lw-m{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--muted);margin-top:5px}
+.lw-p{margin:6px 0 0;font-size:14.5px;line-height:1.45}
+.lw.hot{background:linear-gradient(90deg,color-mix(in srgb,var(--mango) 14%,transparent),transparent 60%);border-radius:0 10px 10px 0;padding-left:10px;margin-left:-10px;border-left:3px solid var(--mango)}
+.lw-d{margin-top:12px;display:grid;gap:12px}
+.lw-act{display:flex;gap:8px;flex-wrap:wrap}
+.lw-act a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--text)}
+.lw-act a.btn.pri{background:var(--mango);color:var(--ink);border-color:var(--mango)}
+.lw-flow{display:flex;gap:6px;flex-wrap:wrap}
+.lw-flow button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.lw-flow button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.lw dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0;font-size:14px}
+.lw dt{color:var(--muted)}.lw dd{margin:0;white-space:pre-wrap}
+.lw-fu{border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.lw-fu textarea{width:100%;min-height:96px;margin:6px 0 8px}
+.lw-fu .lbl,.lw-sec{font-size:13px;color:var(--muted);font-weight:600}
+.chatv{display:flex;flex-direction:column;gap:6px}
+.chatv p{margin:0;max-width:86%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.chatv p.u{align-self:flex-end;background:var(--mango);color:var(--ink);border-bottom-right-radius:4px}
+.chatv p.a{align-self:flex-start;background:var(--raised);border-bottom-left-radius:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.kpis div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpis b{display:block;font-size:24px;font-weight:700;line-height:1.1}
+.kpis span{font-size:12.5px;color:var(--muted)}
+.bars{display:grid;gap:5px;margin:0 0 14px}
+.bars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:14px;position:relative;padding:3px 8px;border-radius:6px;overflow:hidden}
+.bars div i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--mango) 22%,transparent);z-index:0}
+.bars div span{position:relative;z-index:1}
 /* ---------- karta ureda, graf posla, tok rada, arhiva ---------- */
 #view>.col.wide{max-width:1120px}
 @media(max-width:899px){#tabs button[data-tab=cost]{display:none}}
@@ -479,6 +524,7 @@ details>summary::-webkit-details-marker{display:none}
     <div class="brand d-only">MangAI ured</div>
     <nav id="tabs" role="tablist" aria-label="Dijelovi ureda">
       <button role="tab" data-tab="chat" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5z"/></svg></span>Razgovor</button>
+      <button role="tab" data-tab="leads" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4.5"/><circle cx="16.5" cy="15" r="3.5"/><circle cx="17" cy="6.5" r="2"/></svg></span>Leadovi<span id="leadBadge" class="tbadge" hidden></span></button>
       <button role="tab" data-tab="map" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="2.5" y="16" width="7" height="5" rx="1.5"/><rect x="14.5" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg></span>Karta</button>
       <button role="tab" data-tab="tasks" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.4 1.4L7.5 4.8M3.5 12l1.4 1.4 2.6-2.6M3.5 18l1.4 1.4 2.6-2.6"/></svg></span>Zadaci</button>
       <button role="tab" data-tab="cost" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5M2.5 20h19"/></svg></span>Trošak</button>
@@ -618,6 +664,7 @@ function member(a, onpick) {
 
 function renderChrome() {
   const L = S.limits, u = S.usage;
+  paintLeadBadge();
   $('teamBtn').replaceChildren(...S.agents.map((a) => el('i', { class: !a.enabled ? 'off' : a.active && a.active.status === 'IN_PROGRESS' ? 'on' : '', style: '--c:' + color(a) })));
   const share = L.daily_usd ? u.day / L.daily_usd : 0;
   $('spend').textContent = money(u.day) + ' danas';
@@ -1476,6 +1523,161 @@ function viewLeads() {
     el('div', { class: 'ls-new' }, ldF.od > 0 ? el('button', { class: 'btn sm', type: 'button', text: 'Prethodni', onclick: () => { ldF.od = Math.max(0, ldF.od - 60); ldAt = 0; loadLeads(); } }) : null,
       more ? el('button', { class: 'btn sm', type: 'button', text: 'Sljedeći', onclick: () => { ldF.od += 60; ldAt = 0; loadLeads(); } }) : null)];
 }
+/* ---------- Leadovi: leadovi iz savjetnika (CRM), razgovori po branšama, analitika savjetnika ---------- */
+let LW = null, lwBusy = false, lwErr = null, lwAt = 0, SV = null, svBusy = false, svAt = 0, svErr = null;
+let lwView = ['leadovi', 'razgovori', 'analitika'].includes(keep.get('lw-pogled')) ? keep.get('lw-pogled') : 'leadovi';
+let lwInd = '', lwStatus = '', lwOpen = null, lwStamp = 0;
+const IND = { turizam_smjestaj: 'Turizam i smještaj', ugostiteljstvo: 'Ugostiteljstvo', javni_sektor: 'Javni sektor', zdravstvo: 'Zdravstvo', pravo_i_racunovodstvo: 'Pravo i računovodstvo',
+  nekretnine: 'Nekretnine', trgovina: 'Trgovina i webshop', obrt_i_usluge: 'Obrt i usluge', proizvodnja_i_logistika: 'Proizvodnja i logistika', obrazovanje: 'Obrazovanje', ostalo: 'Ostalo' };
+const SCORE_HR = { vruce: 'vruće', toplo: 'toplo', hladno: 'hladno' }, SCORE_CLS = { vruce: 'act', toplo: 'info', hladno: 'mut' };
+const HOW = { poziv: 'poziv', whatsapp: 'WhatsApp', mail: 'e-pošta' };
+const indName = (k) => IND[k] || IND.ostalo;
+const ago = (t) => { const d = new Date(t), m = Math.round((Date.now() - d) / 60000); return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : d.toLocaleDateString('hr-HR', { day: 'numeric', month: 'numeric' }); };
+async function loadLW() {
+  if (lwBusy) return; lwBusy = true;
+  try { LW = await call({ akcija: 'leadovi_web' }); lwErr = null; } catch (e) { lwErr = 'Leadovi se nisu učitali (' + e.message + ').'; }
+  lwBusy = false; lwAt = Date.now(); lwStamp++; if (tab === 'leads') renderView(true);
+}
+async function loadSV() {
+  if (svBusy) return; svBusy = true;
+  try { SV = await call({ akcija: 'savjetnik', dana: 30 }); svErr = null; } catch (e) { svErr = 'Razgovori savjetnika nisu se učitali (' + e.message + ').'; }
+  svBusy = false; svAt = Date.now(); lwStamp++; if (tab === 'leads') renderView(true);
+}
+async function lwSet(id, body, done) {
+  try { await call(Object.assign({ akcija: 'lead', id }, body)); if (done) toast(done); } catch (e) { toast((e.data && e.data.error) || 'Nije spremljeno (' + e.message + ').', true); }
+  await loadLW(); load();
+}
+function paintLeadBadge() {
+  const n = S && S.counts ? Number(S.counts.web_leads_new || 0) : 0, b = $('leadBadge');
+  if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n);
+}
+/* Mapa mjehurića: jedan po branši; veličina = razgovori u zadnjih 30 dana, žuto = udio razgovora koji su ostavili kontakt. */
+function bubbleData() {
+  const m = {};
+  const add = (k) => (m[k] = m[k] || { k, razg: 0, lead: 0 });
+  (SV && SV.razgovori || []).forEach((t) => { add(t.industry).razg++; });
+  const since = Date.now() - 30 * 864e5;
+  (LW && LW.rows || []).forEach((r) => { const x = add(r.industry || 'ostalo'); if (new Date(r.created_at) >= since) x.lead++; });
+  return Object.values(m).map((x) => Object.assign(x, { razg: Math.max(x.razg, x.lead) })).filter((x) => x.razg > 0).sort((a, b) => b.razg - a.razg);
+}
+function bubbles(onPick) {
+  const data = bubbleData();
+  if (!data.length) return el('p', { class: 'note', text: SV || LW ? 'U zadnjih 30 dana još nema razgovora razvrstanih po branšama.' : 'Učitavam…' });
+  const W = Math.min(($('view').clientWidth || 360) - 8, 1100), max = data[0].razg;
+  const R = (n) => Math.round(30 + 46 * Math.sqrt(n / max));
+  const placed = [];
+  data.forEach((d, i) => {
+    const r = R(d.razg); let a = 0, x = 0, y = 0;
+    for (let k = 0; k < 4000; k++) { a = k * 0.35; const rad = i ? 4 * a : 0; x = Math.cos(a) * rad * (W / 360); y = Math.sin(a) * rad * 0.62;
+      if (placed.every((p) => Math.hypot(p.x - x, p.y - y) >= p.r + r + 6)) break; }
+    placed.push({ x, y, r, d });
+  });
+  const minX = Math.min(...placed.map((p) => p.x - p.r)), maxX = Math.max(...placed.map((p) => p.x + p.r)), minY = Math.min(...placed.map((p) => p.y - p.r)), maxY = Math.max(...placed.map((p) => p.y + p.r));
+  const sc = Math.min(1, W / (maxX - minX + 8)), H = (maxY - minY + 8) * sc;
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + (maxX - minX + 8) + ' ' + (maxY - minY + 8)); svg.setAttribute('class', 'bub'); svg.setAttribute('height', String(Math.round(H)));
+  svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', 'Branše: veličina je broj razgovora, žuto je udio s kontaktom');
+  const mk = (tag, at) => { const n = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+  placed.forEach((p) => {
+    const cx = p.x - minX + 4, cy = p.y - minY + 4, g = mk('g', { tabindex: '0', role: 'button', 'aria-label': indName(p.d.k) + ': ' + p.d.razg + ' razgovora, ' + p.d.lead + ' s kontaktom' });
+    if (lwInd === p.d.k) g.setAttribute('class', 'on');
+    g.append(mk('circle', { class: 'o', cx, cy, r: p.r }));
+    const share = p.d.razg ? p.d.lead / p.d.razg : 0;
+    if (share > 0) g.append(mk('circle', { class: 'f', cx, cy, r: Math.max(6, p.r * Math.sqrt(share)) }));
+    const t1 = mk('text', { x: cx, y: cy - (p.r > 44 ? 4 : 2) }); t1.textContent = p.r > 44 ? indName(p.d.k) : indName(p.d.k).split(' ')[0];
+    const t2 = mk('text', { class: 's', x: cx, y: cy + 13 }); t2.textContent = p.d.razg + (p.d.lead ? ' · ' + p.d.lead + ' kont.' : '');
+    g.append(t1, t2);
+    const pick = () => onPick(lwInd === p.d.k ? '' : p.d.k);
+    g.addEventListener('click', pick); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    svg.append(g);
+  });
+  return el('div', {}, svg, el('div', { class: 'bub-key' }, el('span', {}, el('i', { style: 'background:var(--surface);border:1px solid var(--line)' }), 'veličina: razgovori u 30 dana'),
+    el('span', {}, el('i', { style: 'background:var(--mango)' }), 'ostavili kontakt'), lwInd ? el('button', { class: 'lnk', type: 'button', text: 'Sve branše', onclick: () => onPick('') }) : null));
+}
+const waNum = (p) => String(p || '').replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '385');
+function webLeadCard(r) {
+  const open = lwOpen === r.id, hot = r.score === 'vruce' && r.status === 'novo', s = r.summary || {};
+  const head = el('button', { class: 'lw-h', type: 'button', 'aria-expanded': String(open), onclick: () => { lwOpen = open ? null : r.id; if (!open && !r.seen_at) { r.seen_at = new Date().toISOString(); lwSet(r.id, { vidjeno: true }); } renderView(true); } },
+    !r.seen_at && r.status === 'novo' ? el('span', { class: 'dot', title: 'Neotvoreno' }) : null, el('b', { text: r.contact_name || r.name }), r.name && r.name !== r.contact_name ? el('span', { class: 'note', style: 'margin:0', text: r.name }) : null,
+    el('span', { class: 'when', text: ago(r.created_at) }));
+  const meta = el('div', { class: 'lw-m' }, el('span', { class: 'pill ' + (SCORE_CLS[r.score] || 'mut'), text: SCORE_HR[r.score] || '—' }), el('span', { class: 'pill', text: indName(r.industry) }),
+    el('span', { class: 'pill mut', text: (LW.labels && LW.labels[r.status]) || r.status }), el('span', { text: [HOW[r.contact_how], r.contact_when].filter(Boolean).join(', ') }), r.budget ? el('span', { text: 'budžet: ' + r.budget }) : null);
+  const kids = [head, meta, s.problem_i_cilj ? el('p', { class: 'lw-p', text: s.problem_i_cilj }) : null];
+  if (open) {
+    const fu = r.followup || null;
+    const txt = el('textarea', { value: fu ? fu.tekst : '', 'aria-label': 'Prva poruka', placeholder: 'Nacrt prve poruke još nije spreman (Commercial ga priprema nakon slanja kartice).' });
+    const subj = fu && fu.naslov ? fu.naslov : 'Vaš upit na mangai.hr';
+    const wa = r.phone ? el('a', { class: 'btn sm pri', target: '_blank', rel: 'noopener', href: '#', text: 'WhatsApp', onclick: (e) => { e.preventDefault(); window.open('https://wa.me/' + waNum(r.phone) + (txt.value ? '?text=' + encodeURIComponent(txt.value) : ''), '_blank', 'noopener'); } }) : null;
+    const tel = r.phone ? el('a', { class: 'btn sm', href: 'tel:' + String(r.phone).replace(/[^\d+]/g, ''), text: 'Nazovi' }) : null;
+    const mail = r.email ? el('a', { class: 'btn sm', href: '#', text: 'Mail', onclick: (e) => { e.preventDefault(); location.href = 'mailto:' + r.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(txt.value || ''); } }) : null;
+    const copy = el('button', { class: 'btn sm', type: 'button', text: 'Kopiraj', onclick: () => { try { navigator.clipboard.writeText(txt.value); toast('Poruka je kopirana.'); } catch (e) { toast('Kopiranje nije uspjelo.', true); } } });
+    const flow = el('div', { class: 'lw-flow', role: 'group', 'aria-label': 'Tijek leada' }, ...(LW.flow || []).map((st) => el('button', { type: 'button', 'aria-pressed': String(st === r.status), text: LW.labels[st] || st,
+      onclick: () => { if (st !== r.status) lwSet(r.id, { status: st }, 'Status: ' + (LW.labels[st] || st) + '.'); } })));
+    const ind = el('select', { 'aria-label': 'Branša', onchange: (e) => lwSet(r.id, { bransa: e.target.value }, 'Branša je spremljena.') }, ...Object.keys(IND).map((k) => el('option', { value: k, selected: k === (r.industry || 'ostalo'), text: IND[k] })));
+    const note = el('input', { type: 'text', maxLength: 500, value: r.note || '', placeholder: 'Bilješka', 'aria-label': 'Bilješka', onchange: (e) => lwSet(r.id, { biljeska: e.target.value }, 'Bilješka je spremljena.') });
+    const facts = [['Kontakt', [r.phone, r.email].filter(Boolean).join(' · ')], ['Prvi opseg', s.prvi_opseg], ['Integracije', (s.integracije || []).join('; ')], ['Rok', s.poznati_rok], ['Otvorena pitanja', (s.otvorena_pitanja || []).join('; ')], ['Stranica', r.page],
+      ['Privola', r.consent_at ? new Date(r.consent_at).toLocaleString('hr-HR') : '']].filter((f) => f[1] && f[1] !== 'nije navedeno');
+    const conv = (r.conversation || []).map((m) => el('p', { class: m.role === 'user' ? 'u' : 'a', text: m.content }));
+    kids.push(el('div', { class: 'lw-d' },
+      el('div', { class: 'lw-act' }, tel, wa, mail),
+      el('div', { class: 'lw-fu' }, el('div', { class: 'lbl', text: 'Prva poruka' + (fu ? ' · ' + (fu.kanal === 'mail' ? 'e-pošta' : 'WhatsApp') + ', nacrt Commerciala: pregledaj i pošalji' : '') }), fu && fu.naslov ? el('div', { class: 'note', style: 'margin:4px 0 0', text: 'Naslov: ' + fu.naslov }) : null, txt, el('div', { class: 'lw-act' }, copy)),
+      el('div', {}, el('div', { class: 'lw-sec', text: 'Tijek' }), flow),
+      el('div', { class: 'ls-new' }, note, ind),
+      facts.length ? el('dl', {}, ...facts.map((f) => [el('dt', { text: f[0] }), el('dd', { text: String(f[1]) })])) : null,
+      conv.length ? el('details', { 'data-key': 'lwc' + r.id }, el('summary', { class: 'lw-sec', text: 'Razgovor (' + conv.length + ' poruka)' }), el('div', { class: 'chatv', style: 'margin-top:8px' }, ...conv)) : null));
+  }
+  return el('div', { class: 'lw' + (hot ? ' hot' : '') }, ...kids);
+}
+function threadCard(t) {
+  const conv = [];
+  t.poruke.forEach((p) => { if (p.pitanje) conv.push(el('p', { class: 'u', text: p.pitanje })); if (p.odgovor) conv.push(el('p', { class: 'a', text: p.odgovor })); });
+  return el('details', { class: 'lw', 'data-key': 'th' + t.sesija },
+    el('summary', { class: 'lw-h' }, el('b', { text: (t.poruke[0] && t.poruke[0].pitanje || '').slice(0, 90) || 'Razgovor' }), el('span', { class: 'when', text: t.do })),
+    el('div', { class: 'lw-m' }, el('span', { class: 'pill', text: indName(t.industry) }), el('span', { text: t.poruke.length + ' pit.' }), t.stranica ? el('span', { text: t.stranica }) : null,
+      t.kontakt_ponuden ? el('span', { class: 'pill info', text: 'ponuđen kontakt' }) : null, ...(t.problemi || []).slice(0, 3).map((p) => el('span', { class: 'pill mut', text: p.replace(/_/g, ' ') }))),
+    el('div', { class: 'chatv', style: 'margin-top:10px' }, ...conv));
+}
+const barList = (title, items, fmt) => !items || !items.length ? null : el('div', {}, el('div', { class: 'lw-sec', text: title }),
+  el('div', { class: 'bars' }, ...(() => { const mx = Math.max(...items.map((x) => x.broj || x.n || 0), 1); return items.slice(0, 10).map((x) => { const n = x.broj || x.n || 0; return el('div', {}, el('i', { style: 'width:' + Math.round(100 * n / mx) + '%' }), el('span', { text: fmt ? fmt(x) : (x.oznaka || x.tema || x.stranica || x.k) }), el('span', { text: String(n) })); }); })()));
+function viewAnalytics() {
+  if (!SV) return [el('p', { class: svErr ? 'err' : 'note', text: svErr || 'Učitavam analitiku…' })];
+  const k = SV.kpi || {}, m = SV.metrike || {};
+  const top = (o) => Array.isArray(o) ? o.map((x) => ({ oznaka: String(x.kljuc || '').replace(/_/g, ' '), kljuc: x.kljuc, broj: x.broj || 0 })) : Object.entries(o || {}).map(([a, b]) => ({ oznaka: a.replace(/_/g, ' '), kljuc: a, broj: b }));
+  const kp = [['Pitanja', k.pitanja], ['Razgovori', k.razgovori], ['Ponuđen kontakt', k.kontakt_ponuden], ['Poslan kontakt', k.kontakt_poslan], ['Greške', k.greske], ['Trošak', m.trosak ? money(m.trosak.ukupno_usd) : null]];
+  return [SV.greske && SV.greske.length ? el('p', { class: 'note', text: 'Dio podataka nije dostupan: ' + SV.greske.join('; ') }) : null,
+    el('p', { class: 'note', text: 'Zadnjih ' + SV.dana + ' dana. Razgovori bez kontakta čuvaju se 30 dana, bez e-adresa i brojeva.' }),
+    el('div', { class: 'kpis' }, ...kp.filter((x) => x[1] !== null && x[1] !== undefined).map((x) => el('div', {}, el('b', { text: String(x[1]) }), el('span', { text: x[0] })))),
+    barList('Branše', top(m.industrije).map((x) => Object.assign(x, { oznaka: IND[x.kljuc] || (x.kljuc === 'nepoznato' ? 'Nepoznato' : x.oznaka) }))),
+    barList('Najčešći problemi', top(m.najcesci_problemi)), barList('Tehnologije i integracije', top(m.tehnologije_i_integracije)),
+    barList('Odustajanja po fazama', top(m.odustajanja_po_fazama)), barList('Teme', (SV.teme || []).map((x) => ({ oznaka: x.tema.replace(/_/g, ' '), broj: x.broj }))),
+    barList('Stranice', (SV.stranice || []).map((x) => ({ oznaka: x.stranica, broj: x.broj }))),
+    m.neodgovorena_pitanja && m.neodgovorena_pitanja.najnovija && m.neodgovorena_pitanja.najnovija.length ? el('details', { 'data-key': 'neodg' }, el('summary', { class: 'lw-sec', text: 'Pitanja bez potvrđenog odgovora (' + m.neodgovorena_pitanja.broj + ')' }),
+      ...m.neodgovorena_pitanja.najnovija.map((q) => el('p', { class: 'lw-p', text: (q.pitanje || q.tekst || '') + (q.razlog ? ' · ' + q.razlog : '') }))) : null,
+    SV.prijedlozi && SV.prijedlozi.length ? el('details', { 'data-key': 'prij' }, el('summary', { class: 'lw-sec', text: 'Prijedlozi za bazu znanja (' + SV.prijedlozi.length + ', ručna provjera)' }),
+      ...SV.prijedlozi.map((q) => el('p', { class: 'lw-p', text: q.tekst || q.text || '' }))) : null];
+}
+function viewLeadsTab() {
+  if (!lwBusy && Date.now() - lwAt > 20000) loadLW();
+  if (!svBusy && Date.now() - svAt > 60000) loadSV();
+  const head = segm([['leadovi', 'Leadovi'], ['razgovori', 'Razgovori'], ['analitika', 'Analitika']], lwView, (v) => { lwView = v; keep.set('lw-pogled', v); renderView(true); });
+  if (lwView === 'analitika') return [head].concat(viewAnalytics());
+  const pick = (k) => { lwInd = k; renderView(true); };
+  const out = [head, bubbles(pick)];
+  if (lwView === 'razgovori') {
+    if (!SV) return out.concat([el('p', { class: svErr ? 'err' : 'note', text: svErr || 'Učitavam razgovore…' })]);
+    const list = SV.razgovori.filter((t) => !lwInd || t.industry === lwInd);
+    return out.concat([el('p', { class: 'note', text: list.length + ' razgovora' + (lwInd ? ' · ' + indName(lwInd) : '') + ' u zadnjih ' + SV.dana + ' dana. Bez imena i kontakta; ono što je posjetitelj ostavio u kartici je pod Leadovi.' }),
+      el('div', { class: 'card' }, ...(list.length ? list.slice(0, 60).map(threadCard) : [el('p', { class: 'note', text: 'Nema razgovora za ovaj filter.' })]))]);
+  }
+  if (!LW) return out.concat([el('p', { class: lwErr ? 'err' : 'note', text: lwErr || 'Učitavam leadove…' })]);
+  if (!LW.ready) return out.concat([el('p', { class: 'note', text: 'Tablica leadova još nije postavljena (scripts/sql/web_leadovi.sql).' })]);
+  const rows = LW.rows.filter((r) => (!lwInd || (r.industry || 'ostalo') === lwInd) && (!lwStatus || r.status === lwStatus))
+    .sort((a, b) => ((b.score === 'vruce' && b.status === 'novo') - (a.score === 'vruce' && a.status === 'novo')) || (a.created_at < b.created_at ? 1 : -1));
+  const cnt = (st) => LW.rows.filter((r) => (!lwInd || (r.industry || 'ostalo') === lwInd) && r.status === st).length;
+  const flt = el('div', { class: 'lw-flow', style: 'margin-bottom:12px' }, el('button', { type: 'button', 'aria-pressed': String(!lwStatus), text: 'Svi', onclick: () => { lwStatus = ''; renderView(true); } }),
+    ...LW.flow.map((st) => el('button', { type: 'button', 'aria-pressed': String(lwStatus === st), text: LW.labels[st] + ' ' + cnt(st), onclick: () => { lwStatus = lwStatus === st ? '' : st; renderView(true); } })));
+  return out.concat([flt, el('div', { class: 'card' }, ...(rows.length ? rows.map(webLeadCard) : [el('p', { class: 'note', text: LW.rows.length ? 'Nijedan lead ne odgovara filteru.' : 'Još nema leadova iz savjetnika. Pojavit će se čim netko pošalje karticu.' })]))]);
+}
 function viewArchive() {
   const head = segm([['poslovi', 'Poslovi'], ['leadovi', 'Leadovi'], ['kvaliteta', 'Kvaliteta'], ['pamcenje', 'Pamćenje']], archView, (v) => { archView = v; keep.set('arhiva-pogled', v); renderView(true); });
   if (archView === 'leadovi') return [head].concat(viewLeads());
@@ -1500,13 +1702,13 @@ function renderView(force) {
   if (editing && !force && !changed && view.childElementCount) return;
   const sig = tab + taskFilter + JSON.stringify(tab === 'tasks' ? [S.tasks.map((t) => [t.id, t.status, t.actual_cost_usd, t.error, t.finished_at]), (S.exec || []).map((e) => [e.id, e.status, e.cost_usd, e.pr && e.pr.number])] : tab === 'cost' ? [S.usage, S.limits] : tab === 'approvals' ? S.approvals
     : tab === 'map' ? [mapMode, mapSpan, flowTurn, FLOW && FLOW.stamp, flowErr, S.agents.map((a) => [a.id, a.enabled, a.day_usd, a.active]), S.tasks.map((t) => [t.id, t.status]), S.flows, S.counts.pending_approvals, (S.exec || []).map((e) => [e.id, e.status])]
-    : tab === 'archive' ? [archGroup, archView] : 0);
+    : tab === 'archive' ? [archGroup, archView] : tab === 'leads' ? [lwView, lwInd, lwStatus, lwOpen, lwStamp] : 0);
   if (sig === viewSig && !force && !changed && tab !== 'more') return;
   viewSig = sig;
   const open = new Set(Array.from(view.querySelectorAll('details[open][data-key]')).map((d) => d.dataset.key));
   const top = changed ? 0 : view.scrollTop;
-  const kids = ({ tasks: viewTasks, cost: viewCost, approvals: viewApprovals, more: viewMore, map: viewMap, archive: viewArchive })[tab]().filter(Boolean);
-  view.replaceChildren(el('div', { class: 'col' + (tab === 'map' ? ' wide' : '') }, ...kids));
+  const kids = ({ tasks: viewTasks, cost: viewCost, approvals: viewApprovals, more: viewMore, map: viewMap, archive: viewArchive, leads: viewLeadsTab })[tab]().filter(Boolean);
+  view.replaceChildren(el('div', { class: 'col' + (tab === 'map' || tab === 'leads' ? ' wide' : '') }, ...kids));
   if (!changed) view.querySelectorAll('details[data-key]').forEach((d) => { if (open.has(d.dataset.key)) d.open = true; });
   viewTab = tab; view.scrollTop = top;
   if (changed && openSec) { const d = view.querySelector('details[data-key="' + openSec + '"]'); if (d) d.scrollIntoView({ block: 'start' }); }
@@ -1555,8 +1757,8 @@ async function fetchState() {
     if (news.length) { M = M.concat(news); lastId = M[M.length - 1].id; }
     S = d; $('login').hidden = true; $('app').hidden = false;
     if (fresh) {
-      /* /ured#leadovi-web: ravno na leadove iz savjetnika (poveznica iz /admin i iz obavijesti) */
-      if (location.hash === '#leadovi-web') { tab = 'archive'; archView = 'leadovi'; ldF.proizvod = 'web'; keep.set('lead-proizvod', 'web'); }
+      /* /ured#leadovi: ravno na karticu Leadovi (preusmjerenje s /admin i poveznica iz obavijesti) */
+      if (/^#leadovi/.test(location.hash || '')) { tab = 'leads'; lwView = 'leadovi'; history.replaceState(null, '', location.pathname); }
       const back = /^#veze=(.*)$/.exec(location.hash || '');
       if (back) { history.replaceState(null, '', location.pathname); openSec = 'veze'; tab = 'more'; const t = decodeURIComponent(back[1]); toast(t === 'spojeno' ? 'Račun je spojen.' : 'Spajanje nije uspjelo. ' + t.replace(/^greska:/, ''), t !== 'spojeno'); }
       setTab(tab, true); grow();

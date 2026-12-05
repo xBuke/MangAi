@@ -1029,7 +1029,7 @@
       return null;
     }
 
-    return { form: form, controls: c, error: error, submit: submit, viaForm: viaForm, read: read, check: check, summary: built, ocjena: card.ocjena || '' };
+    return { form: form, controls: c, error: error, submit: submit, viaForm: viaForm, read: read, check: check, summary: built, ocjena: card.ocjena || '', bransa: card.bransa || '' };
   }
 
   function mountCard(card, note) {
@@ -1104,6 +1104,7 @@
     var kartica = {};
     Object.keys(d).forEach(function (k) { kartica[k] = d[k]; });
     kartica.ocjena = built.ocjena;
+    kartica.bransa = built.bransa;   // branšu bira savjetnik; Marko je ispravlja u uredu
     fetch(CHAT_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

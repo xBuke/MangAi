@@ -209,7 +209,7 @@ function createService(deps) {
   }
 
   /* Posjetitelj je pregledao karticu, označio privolu i poslao: lead u CRM, obavijest Marku. */
-  async function submitLead({ body, ip }) {
+  async function submitLead({ body, ip, request }) {
     const v = validateChatBody(body);
     if (!v.ok) return reply(v.status, { error: v.error });
     const rl = await limited(ip, 'lead', RATE_LIMIT.summaryMax);
@@ -225,6 +225,19 @@ function createService(deps) {
     } catch (e) {
       await logRow({ vrsta: 'pitanje', sesija: v.sesija, jezik: v.lang, stranica: v.page, tema: 'kontakt', greska: 'lead_spremanje: ' + String((e && (e.code || e.message)) || e).slice(0, 80) });
       return reply(503, { error: 'unavailable' });
+    }
+    /* Commercial: nacrt prve poruke (WhatsApp ili mail) u pozadini; posjetitelj ne čeka, vlasnik ga pregleda i pošalje sam */
+    if (saved.id) {
+      const job = (async () => {
+        try {
+          const fr = lead.followupRequest(checked.lead);
+          const called = await callModel({ tier: 'economy', system: fr.system, messages: fr.messages, sessionKey, request, maxOutputTokens: 600, ignoreConversationLimits: true });
+          if (called.error) return;
+          const f = lead.parseFollowup(called.result.text, fr.kanal);
+          if (f) await lead.saveFollowup(saved.id, f, deps.leadDb);
+        } catch (e) { /* lead je spremljen i bez nacrta */ }
+      })();
+      if (deps.background) deps.background(job); else await job;
     }
     const notified = deps.notify ? await deps.notify(checked.lead, saved.id, { page: v.page }) : { ok: false, via: 'none' };
     /* zapis ide kao „kontakt_poslan” (dopuštene vrste u zabiljezi_chat_upit), pa ga admin broji među poslanim kontaktima */

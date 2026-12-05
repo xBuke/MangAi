@@ -80,6 +80,7 @@ const service = createService({
   /* CRM ureda (office.leads) i obavijest Marku; bez konfiguracije ureda kartica vraća 503, a widget nudi obrazac */
   leadDb: officeDb.ready() ? officeDb : null,
   preview: process.env.VERCEL_ENV !== 'production',
+  background: (p) => { const pending = waitUntil(p); return pending; },
   /* FormSubmit iza Cloudflarea odbija zahtjeve s Vercela (403 „Just a moment”, provjereno 5. 12. 2026.), pa obavijest šalje
      preglednik posjetitelja (widget), kao stranica skenera. notifyLead ostaje za slanje sa poslužitelja kad se spoji Zoho ureda. */
   notify: async () => ({ ok: false, via: 'preglednik' })
@@ -118,7 +119,7 @@ module.exports = async function handler(req, res) {
   let out;
   if (body.event === 'sazetak') out = await service.summary({ body, ip, request: req });
   else if (body.event === 'kartica') out = await service.draft({ body, ip, request: req });
-  else if (body.event === 'lead') out = await service.submitLead({ body, ip });
+  else if (body.event === 'lead') out = await service.submitLead({ body, ip, request: req });
   else out = await service.chat({ body, ip, request: req });
 
   const headers = out.retryAfter ? { 'Retry-After': String(out.retryAfter) } : {};

@@ -21,6 +21,7 @@ const repo = require('./_office/repo');
 const ext = require('./_office/tools');
 const exec = require('./_office/exec');
 const leads = require('./_office/leads');
+const savjetnik = require('./_office/savjetnik');
 
 const E = process.env;
 const MAX_MS = (Number(E.OFFICE_MAX_SECONDS) || 280) * 1000; // ispod maxDuration iz vercel.json
@@ -300,9 +301,20 @@ async function action(b, req) {
         return [200, Object.assign({ ready: true, statuses: leads.STATUS, labels: leads.STATUS_HR }, r)];
       } catch (e) { if (leads.missing(e)) return [200, { ready: false }]; throw e; }
     }
+    case 'leadovi_web': {
+      // kartica „Leadovi”: leadovi iz savjetnika (proizvod web) s razgovorom, branšom i nacrtom prve poruke
+      try {
+        const r = await leads.webList();
+        return [200, Object.assign({ ready: true, flow: leads.WEB_FLOW, labels: leads.WEB_HR }, r)];
+      } catch (e) { if (leads.missing(e)) return [200, { ready: false }]; throw e; }
+    }
+    case 'savjetnik': {
+      // razgovori bez kontakta po branšama i analitika savjetnika (prije na /admin)
+      return [200, await savjetnik.overview(b.dana)];
+    }
     case 'lead': {
-      // vlasnikova promjena statusa ili bilješke (smije i „spreman” i ispravak odjave)
-      const r = await leads.update({ id: b.id, status: b.status, note: typeof b.biljeska === 'string' ? b.biljeska : undefined, by: 'user' });
+      // vlasnikova promjena statusa, bilješke ili branše; vidjeno: true samo označi da je lead otvoren
+      const r = await leads.update({ id: b.id, status: b.status, note: typeof b.biljeska === 'string' ? b.biljeska : undefined, industry: b.bransa, seen: b.vidjeno === true, by: 'user' });
       return r.ok ? [200, r] : [400, { error: r.error }];
     }
     case 'uskladi': {

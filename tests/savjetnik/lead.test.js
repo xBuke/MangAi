@@ -148,7 +148,7 @@ test('obavijest: naslov nosi ocjenu, način i vrijeme; preview je označen; pove
   const m = lead.mailText(l, 41, { page: '/', preview: true });
   assert.match(m.subject, /^\[PREVIEW\] Lead s weba \(vruće\): Ivana Horvat, Klima Horvat · poziv, sutra poslijepodne$/);
   assert.equal(m.fields['Mobitel'], '091 234 5678');
-  assert.match(m.fields.CRM, /mangai\.hr\/ured#leadovi-web/);
+  assert.match(m.fields.CRM, /mangai\.hr\/ured#leadovi/);
   assert.ok(!/^\[PREVIEW\]/.test(lead.mailText(l, 41, { page: '/' }).subject));
 });
 
@@ -236,4 +236,98 @@ test('widget: pozdrav prati stranicu', () => {
   assert.match(widgetApi('/usluge/ai-automatizacija/').pageWelcome(), /ručno ponavljate/);
   assert.match(widgetApi('/javni-sektor/').pageWelcome(), /nabavu/);
   assert.match(widgetApi('/').pageWelcome(), /što vas muči u poslu/);
+});
+
+/* ---------- branša, prva poruka, ured (5. 12. 2026., drugi krug) ---------- */
+
+test('branša: savjetnik bira s fiksnog popisa (isti ključevi kao analitika), nepoznato postaje „ostalo”', () => {
+  const src = read('api/_savjetnik/analytics.js');
+  const block = src.slice(src.indexOf('const INDUSTRIES = ['), src.indexOf('];', src.indexOf('const INDUSTRIES = [')));
+  const keys = [...block.matchAll(/\['([a-z_]+)', \//g)].map((m) => m[1]);
+  assert.ok(keys.length >= 10);
+  keys.forEach((k) => assert.ok(k in lead.INDUSTRIES, 'branša iz analitike postoji i u kartici: ' + k));
+  ['turizam_smjestaj', 'ugostiteljstvo', 'javni_sektor', 'obrt_i_usluge', 'ostalo'].forEach((k) => assert.ok(k in lead.INDUSTRIES, k));
+  assert.equal(lead.parseDraft(JSON.stringify({ problem_i_cilj: 'x', bransa: 'obrt_i_usluge' })).draft.bransa, 'obrt_i_usluge');
+  assert.equal(lead.parseDraft(JSON.stringify({ problem_i_cilj: 'x', bransa: 'svemir' })).draft.bransa, 'ostalo');
+  assert.equal(lead.validateLead(Object.assign({}, CARD, { bransa: 'javni_sektor' }), true).lead.bransa, 'javni_sektor');
+  assert.match(lead.draftRequest(convo, 'hr', '', null).system, /bransa: jedna od oznaka/);
+  assert.match(read('chat-widget.js'), /kartica\.bransa = built\.bransa;/);
+});
+
+test('lead: branša ide u bazu; ponovno slanje vraća lead u neotvorene', async () => {
+  const { s, db } = service();
+  await s.submitLead({ body: body(convo.concat({ role: 'assistant', content: 'Kartica.' }, user('Pošalji Marku')), { kartica: Object.assign({}, CARD, { bransa: 'obrt_i_usluge' }), privola: true }), ip: '30.0.1.1' });
+  assert.equal(db.calls[0].params.industry, 'obrt_i_usluge');
+  assert.match(db.calls[0].sql, /industry = excluded\.industry, seen_at = null/);
+});
+
+test('prva poruka: Commercial piše u Markovo ime na odabranom kanalu, bez cijena; sprema se nacrt, ništa se ne šalje', async () => {
+  const l = lead.validateLead(CARD, true).lead;
+  const req = lead.followupRequest(l);
+  assert.equal(req.kanal, 'whatsapp');
+  assert.match(req.system, /Bez cijena, iznosa, rokova isporuke/);
+  assert.match(req.system, /šalje Marko sam/);
+  assert.match(req.messages[0].content, /<kartica>/);
+  assert.equal(lead.followupRequest(Object.assign({}, l, { kako: 'mail' })).kanal, 'mail');
+  const f = lead.parseFollowup('{"naslov":"","tekst":"Bok Ivana, Marko iz MangAI-ja <b>"}', 'whatsapp');
+  assert.equal(f.tekst, 'Bok Ivana, Marko iz MangAI-ja b');
+  assert.equal(lead.parseFollowup('nije json', 'mail'), null);
+  const DRAFT_FU = '{"naslov":"","tekst":"Pozdrav Ivana, ovdje Marko iz MangAI-ja."}';
+  const db = fakeDb();
+  const svc = createService({ provider: createMockProvider(DRAFT_FU), store: createMemoryStore(), salt: 'x', log: async () => {}, leadDb: db, notify: async () => ({ ok: false, via: 'preglednik' }) });
+  await svc.submitLead({ body: body(convo.concat({ role: 'assistant', content: 'Kartica.' }, user('Pošalji Marku')), { kartica: CARD, privola: true }), ip: '30.0.1.2' });
+  assert.equal(db.calls.length, 2, 'lead + nacrt');
+  assert.match(db.calls[1].sql, /update leads set followup/);
+  assert.equal(db.calls[1].params.f.tekst, 'Pozdrav Ivana, ovdje Marko iz MangAI-ja.');
+});
+
+test('ured: razgovori bez kontakta slažu se u niti po sesiji i dobivaju branšu', () => {
+  const { threads } = require('../../api/admin/_office/savjetnik');
+  const t = threads([
+    { id: 3, sesija: 'a1', vrijeme: '2026-12-05 10:02', pitanje: 'A koliko traje?', odgovor: 'Okvirno dva tjedna.', kontakt: true },
+    { id: 2, sesija: 'b2', vrijeme: '2026-12-05 09:00', pitanje: 'Trebam web za općinu', odgovor: 'x' },
+    { id: 1, sesija: 'a1', vrijeme: '2026-12-05 10:00', pitanje: 'Imamo frizerski salon i gubimo termine', odgovor: 'Predlažem…' }
+  ]);
+  assert.equal(t.length, 2);
+  assert.equal(t[0].sesija, 'a1', 'najnoviji razgovor prvi');
+  assert.equal(t[0].poruke[0].pitanje, 'Imamo frizerski salon i gubimo termine', 'poruke idu redom');
+  assert.equal(t[0].industry, 'obrt_i_usluge');
+  assert.equal(t[0].kontakt_ponuden, true);
+  assert.equal(t[1].industry, 'javni_sektor');
+});
+
+test('ured: promjena branše provjerava popis; otvaranje samo označi pregledano', async () => {
+  const leads = require('../../api/admin/_office/leads');
+  const db = require('../../api/admin/_office/db');
+  const seen = [];
+  const saved = Object.assign({}, process.env);
+  process.env.OFFICE_DB_TOKEN = 't'; process.env.OFFICE_SUPABASE_URL = 'https://x.supabase.co'; process.env.OFFICE_SUPABASE_KEY = 'k';
+  db.setTransport(async (sql, p) => { seen.push({ sql, p }); return /select to_jsonb\(l\)/.test(sql) ? { id: 5, name: 'X', status: 'novo' } : { id: 5, name: 'X', status: 'novo' }; });
+  try {
+    assert.equal((await leads.update({ id: 5, industry: 'svemir', by: 'user' })).ok, false);
+    const r = await leads.update({ id: 5, seen: true, by: 'user' });
+    assert.ok(r.ok);
+    assert.match(seen[seen.length - 1].sql, /seen_at = coalesce\(seen_at, now\(\)\)/);
+    assert.ok(!/history/.test(seen[seen.length - 1].sql), 'otvaranje ne puni povijest');
+    await leads.update({ id: 5, industry: 'ugostiteljstvo', status: 'javljeno', by: 'user' });
+    assert.equal(seen[seen.length - 1].p.industry, 'ugostiteljstvo');
+    assert.equal(seen[seen.length - 1].p.status, 'javljeno');
+    assert.deepEqual(leads.WEB_FLOW, ['novo', 'javljeno', 'ponuda', 'kupac', 'ne']);
+  } finally { db.setTransport(null); Object.keys(process.env).forEach((k) => { if (!(k in saved)) delete process.env[k]; }); }
+});
+
+test('ured: kartica Leadovi (mapa branši, tijek, brojač), /admin preusmjerava na nju', () => {
+  const h = read('admin/office/index.html');
+  assert.match(h, /data-tab="leads"[\s\S]{0,400}id="leadBadge"/);
+  assert.match(h, /leads: viewLeadsTab/);
+  assert.match(h, /function bubbles\(onPick\)/);
+  assert.match(h, /akcija: 'leadovi_web'/);
+  assert.match(h, /akcija: 'savjetnik', dana: 30/);
+  assert.match(h, /lwSet\(r\.id, \{ vidjeno: true \}\)/);
+  assert.match(h, /S\.counts\.web_leads_new/);
+  assert.ok(!/innerHTML/.test(h.slice(h.indexOf('/* ---------- Leadovi: leadovi iz savjetnika (CRM)'), h.indexOf('function viewArchive() {'))), 'kartica Leadovi gradi DOM bez innerHTML-a');
+  const v = JSON.parse(read('vercel.json'));
+  assert.ok(v.redirects.some((r) => r.source === '/admin' && r.destination === '/admin/office/#leadovi'));
+  assert.match(read('api/admin/office.js'), /case 'leadovi_web'[\s\S]*case 'savjetnik'/);
+  assert.match(read('api/admin/_office/engine.js'), /'web_leads_new'/);
 });
