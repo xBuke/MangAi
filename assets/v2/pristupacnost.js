@@ -234,7 +234,7 @@
         if (!x.ok) throw new Error(x.j && x.j.poruka ? x.j.poruka : 'Provjera nije uspjela. Pokušajte ponovno.');
         postaviStatus('Provjera je gotova. ' + T.pregledano(T.obuhvat(x.j).pregledano) + '.');
         prikazi(x.j);
-        mjeri('skener_dovrsen', { ishod: T.ishod(x.j) });
+        mjeri('scanner_complete', { ishod: T.ishod(x.j) });
       })
       .catch(function (e) {
         var poruka = e && e.name === 'AbortError' ? 'Provjera traje predugo. Stranica je vjerojatno vrlo spora; pokušajte ponovno ili nam se javite za ručni pregled.'

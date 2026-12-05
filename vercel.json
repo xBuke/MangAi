@@ -195,6 +195,31 @@
       "source": "/ured/",
       "destination": "/admin/office/",
       "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/en/index.html",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/pristupacnost",
+      "destination": "/pristupacnost/",
+      "permanent": true
+    },
+    {
+      "source": "/izjava-o-pristupacnosti",
+      "destination": "/izjava-o-pristupacnosti/",
+      "permanent": true
     }
   ],
   "headers": [
