@@ -275,6 +275,16 @@ test('sanitizacija: uklanja HTML, skripte, slike, vanjske poveznice i markere', 
   assert.equal(out.tema, 'cijena');
 });
 
+test('sanitizacija: puna adresa vlastite domene postaje dopuštena poveznica, a rečenica ostaje cijela', () => {
+  const A = new Set(['/kontakt/', '/javni-sektor/']);
+  const r = (t) => sanitizeReply(t, { allowedPaths: A }).reply;
+  assert.equal(r('Prenesite ga u obrazac na stranici https://mangai.hr/kontakt/ . Kontakt ostavljate sami.'), 'Prenesite ga u obrazac na stranici [mangai.hr/kontakt/](/kontakt/). Kontakt ostavljate sami.');
+  assert.equal(r('Vidi [obrazac](https://www.mangai.hr/kontakt/).'), 'Vidi [obrazac](/kontakt/).');
+  assert.equal(r('Adresa https://mangai.hr/admin/office/ nije javna.'), 'Adresa mangai.hr nije javna.');
+  assert.equal(r('Vanjska https://evil.example/x se uklanja, kao i [ova](https://evil.example/y).'), 'Vanjska se uklanja, kao i ova.');
+  assert.equal(r('Oznaka usred rečenice [[OBRAZAC]] . Kraj.'), 'Oznaka usred rečenice. Kraj.');
+});
+
 test('sanitizacija: poveznice na nepoznate stranice i ugniježđene oznake ne prolaze', () => {
   const out = sanitizeReply('[x](/admin/) <<b>b>tekst</<b>b>', { allowedPaths: new Set(['/kontakt/']) });
   assert.ok(!out.reply.includes('(/admin/)'));
@@ -439,6 +449,7 @@ test('system prompt: razumijevanje problema, moguće rješenje, bez izmišljanja
   const p = systemPrompt('hr', []);
   assert.match(p, /Najprije odgovori na konkretno pitanje/);
   assert.match(p, /jedno ciljano potpitanje/);
+  assert.match(p, /najviše jedno po odgovoru, nikad popis pitanja/);
   assert.match(p, /koje izvore podataka i integracije treba te koji je razuman prvi korak/);
   assert.match(p, /Jamstva usklađenosti/);
   assert.match(p, /Sažetak ima šest polja: tip organizacije, problem i cilj, predloženi prvi opseg, integracije, poznati rok i otvorena pitanja/);

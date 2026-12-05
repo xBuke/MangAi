@@ -178,6 +178,8 @@ test('sažetak: poslužitelj generira šest polja, na engleskom traži engleski 
   assert.ok(buildSummaryRequest([user('x')], 'hr').system.includes('na hrvatskom'));
   assert.ok(!/javni naručitelj/.test(buildSummaryRequest([user('x')], 'hr', '').system));
   assert.match(buildSummaryRequest([user('x')], 'hr').system, /Ne predlaži rokove/);
+  assert.match(buildSummaryRequest([user('x')], 'hr', 'javni').system, /Samu oznaku ne spominji u sažetku/);
+  assert.match(buildSummaryRequest([user('x')], 'hr').system, /svaka stavka jedna kratka natuknica/);
   assert.ok(parseSummary(GOOD6).ok);
 });
 

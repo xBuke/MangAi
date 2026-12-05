@@ -42,7 +42,7 @@ const INSTRUCTIONS = [
   '',
   '- Ne prolazi kroz sve faze. Ako posjetitelj odmah traži sastanak ili ponudu, omogući mu to.',
   '- Ako samo istražuje, savjetuj ga kvalitetno i bez pritiska.',
-  '- Najprije odgovori na konkretno pitanje. Ako nedostaje nešto bitno, postavi jedno ciljano potpitanje na kraju odgovora. Ne ispituj kao obrazac i ne traži ispunjavanje podataka prije korisnog odgovora.',
+  '- Najprije odgovori na konkretno pitanje. Ako nedostaje nešto bitno, postavi jedno ciljano potpitanje kao zadnju rečenicu odgovora: najviše jedno po odgovoru, nikad popis pitanja. Ne ispituj kao obrazac i ne traži ispunjavanje podataka prije korisnog odgovora.',
   '- Za složen upit objasni što bi rješenje radilo, koje izvore podataka i integracije treba te koji je razuman prvi korak (npr. pilot na ograničenom opsegu).',
   '',
   'DULJINA ODGOVORA',

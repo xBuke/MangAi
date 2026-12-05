@@ -141,7 +141,8 @@ function createService(deps) {
     const seen = new Set();
     const sources = [];
     chunks.forEach((c) => {
-      if (!c.url || seen.has(c.url) || sources.length >= 3) return;
+      /* pravne stranice (privatnost, uvjeti) ne nude se kao izvor odgovora o rješenju */
+      if (!c.url || seen.has(c.url) || sources.length >= 3 || /^\/(en\/)?(privacy|terms|uvjeti)/.test(c.url)) return;
       seen.add(c.url);
       sources.push({ url: c.url, title: c.title });
     });
