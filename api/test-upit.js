@@ -20,13 +20,20 @@ async function readForm(req) {
   return out;
 }
 
+const POTVRDE = {
+  '/kontakt/?sent=true#contact': '/kontakt/?sent=true#contact',
+  '/?sent=true#contact': '/?sent=true#contact',
+  '/en/?sent=true#contact': '/en/?sent=true#contact'
+};
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
   if (process.env.VERCEL_ENV === 'production') { res.statusCode = 404; return res.end('Not found'); }
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('Method not allowed'); }
   const form = await readForm(req);
-  const next = typeof form._next === 'string' && /^\/[a-z0-9/_-]*\?sent=true(#[a-z-]+)?$/i.test(form._next) ? form._next : '/kontakt/?sent=true#contact';
+  /* Odredište potvrde bira se iz zatvorenog popisa lokalnih obrazaca (HR kontakt, HR početna, EN početna); sve ostalo ide na kontakt. */
+  const next = Object.prototype.hasOwnProperty.call(POTVRDE, form._next) ? POTVRDE[form._next] : POTVRDE['/kontakt/?sent=true#contact'];
   console.log('test-upit: primljena polja', Object.keys(form).filter((k) => k[0] !== '_').join(','));
   res.statusCode = 303;
   res.setHeader('Location', next);

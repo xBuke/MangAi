@@ -1004,7 +1004,7 @@
       /* povratak na obrazac bez novog prijenosa (npr. gumb Natrag): vrati sačuvane izmjene ako je obrazac prazan */
       var draft = readDraft();
       var field = form && form.querySelector('#description');
-      if (draft && draft.polja && field && !field.value && /sent=true/.test(window.location.search) === false) {
+      if (draft && draft.polja && field && !field.value && !form.hidden && /sent=true/.test(window.location.search) === false) {
         fillEnquiryForm({ text: String(draft.polja.description || ''), org: -1, izvor: draft.izvor === 'skener' ? 'skener' : 'savjetnik', kljuc: draft.kljuc, povratak: draft.povratak }, true);
       }
       return;

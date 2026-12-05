@@ -67,7 +67,19 @@
     } catch (e) { return null; }
   }
 
+  /* Izbor iz ovog posjeta kad ga preglednik ne može spremiti (privatni način rada). */
+  var memoryChoice = null;
+
+  /* Trenutačna privola: true (prihvaćeno), false (odbijeno ili povučeno), null (još nema odluke).
+     Čita se pri svakom slanju događaja, pa vrijedi i izbor promijenjen u drugoj kartici. */
+  function consentNow() {
+    var c = readChoice();
+    if (c) return c.analytics;
+    return memoryChoice;
+  }
+
   function saveChoice(analytics) {
+    memoryChoice = analytics;
     try {
       localStorage.setItem(KEY, JSON.stringify({ v: VERSION, analytics: analytics, ts: Date.now() }));
     } catch (e) { /* privatni način rada i sl. – izbor vrijedi do kraja posjeta */ }
@@ -117,7 +129,8 @@
 
   function applyChoice(analytics) {
     if (analytics) {
-      loadGA();
+      if (gaLoaded) gtag('consent', 'update', { analytics_storage: 'granted' }); // ponovno prihvaćanje nakon povlačenja
+      else loadGA();
       flushQueue(true);
     } else {
       flushQueue(false);
@@ -126,15 +139,20 @@
     }
   }
 
-  /* Događaji prije odluke o privoli čekaju u redu; šalju se samo ako posjetitelj pristane, inače se odbacuju. */
+  /* Slanje događaja. Privola se provjerava pri SVAKOM slanju, ne samo pri učitavanju:
+     - prihvaćeno: događaj se šalje;
+     - odbijeno ili povučeno: događaj se odbacuje (ne čeka, pa ga ni kasnije prihvaćanje ne šalje);
+     - još nema odluke: događaj čeka u redu i šalje se samo ako posjetitelj prihvati. */
   var queue = [];
   window.mangaiTrack = function (name, params) {
-    if (gaLoaded) gtag('event', name, params || {});
-    else if (queue.length < 20) queue.push([name, params || {}]);
+    var c = consentNow();
+    if (c === false) { queue = []; return; }
+    if (c === true && gaLoaded) { gtag('event', name, params || {}); return; }
+    if (queue.length < 20) queue.push([name, params || {}]);
   };
   function flushQueue(send) {
     var q = queue; queue = [];
-    if (send) q.forEach(function (e) { gtag('event', e[0], e[1]); });
+    if (send && consentNow() === true && gaLoaded) q.forEach(function (e) { gtag('event', e[0], e[1]); });
   }
 
   /* Oznaka mjesta na webu s kojeg je posjetitelj krenuo prema skeneru, savjetniku ili obrascu (bez osobnih podataka). */
@@ -253,6 +271,7 @@
     if (f && f.id === 'contact-form') {
       var src = upitIzvor();
       window.mangaiTrack('generate_lead', { form: location.pathname, izvor: src.izvor, mjesto: src.mjesto });
+      zabiljeziSlanje(src);
     }
   }, true);
 
@@ -263,19 +282,43 @@
     return { izvor: (o && o.izvor) || 'obrazac', mjesto: (o && o.mjesto) || getMjesto() };
   }
 
-  /* Potvrđeno slanje: FormSubmit vraća posjetitelja na ?sent=true. Nacrt i oznaka izvora tada se brišu. */
+  /* Pokrenuto slanje ovog obrasca u ovoj sesiji. Potvrda (?sent=true) vrijedi samo uz ovu oznaku, za isti obrazac,
+     u roku od pola sata i najviše jednom. Oznaka pamti i koji je nacrt poslan, pa se briše samo taj. */
+  var SLANJE_KEY = 'mangai_upit_slanje';
+  var SLANJE_MAX_MS = 30 * 60 * 1000;
+
+  function nacrtKljuc() {
+    try {
+      var d = JSON.parse(sessionStorage.getItem('mangai_upit_nacrt') || 'null');
+      return d && typeof d.kljuc === 'string' ? d.kljuc : null;
+    } catch (e) { return null; }
+  }
+
+  function zabiljeziSlanje(src) {
+    try {
+      sessionStorage.setItem(SLANJE_KEY, JSON.stringify({ form: location.pathname, t: Date.now(), izvor: src.izvor, mjesto: src.mjesto, nacrt: nacrtKljuc() }));
+    } catch (e) { /* bez pohrane potvrda se ne bilježi */ }
+  }
+
+  /* Potvrđeno slanje: FormSubmit vraća posjetitelja na ?sent=true (skripta stranice zatim makne ?sent iz adrese i
+     prikaže poruku o uspjehu). Bez prethodno pokrenutog slanja (stara ili podijeljena poveznica, osvježavanje)
+     ne bilježi se ništa i ništa se ne briše. */
   function potvrdiSlanje() {
-    /* Skripta stranice nakon povratka makne ?sent=true iz adrese i prikaže poruku o uspjehu; vrijedi oboje. */
     var ok = document.getElementById('contact-success');
     var f = document.getElementById('contact-form');
     var prikazano = !!(ok && !ok.hidden && f && f.hidden);
     if (!sentAtLoad && !prikazano) return;
-    var src = upitIzvor();
-    window.mangaiTrack('upit_poslan', { izvor: src.izvor, mjesto: src.mjesto, form: location.pathname });
+    var s = null;
+    try { s = JSON.parse(sessionStorage.getItem(SLANJE_KEY) || 'null'); } catch (e) { s = null; }
+    if (!s || s.form !== location.pathname || typeof s.t !== 'number' || Date.now() - s.t > SLANJE_MAX_MS || Date.now() < s.t) return;
+    try { sessionStorage.removeItem(SLANJE_KEY); } catch (e) { return; } // potvrda se obrađuje najviše jednom
+    window.mangaiTrack('upit_poslan', { izvor: String(s.izvor || 'obrazac').slice(0, 40), mjesto: String(s.mjesto || 'izravno').slice(0, 40), form: location.pathname });
     try {
-      sessionStorage.removeItem('mangai_upit_izvor');
-      sessionStorage.removeItem('mangai_upit_nacrt');
-      sessionStorage.removeItem('mangai_chat_sazetak');
+      /* briše se samo nacrt koji je poslan; nacrt nastao nakon toga ostaje */
+      if (nacrtKljuc() === (s.nacrt || null)) {
+        sessionStorage.removeItem('mangai_upit_nacrt');
+        sessionStorage.removeItem('mangai_upit_izvor');
+      }
     } catch (e) { /* ništa */ }
   }
 
@@ -286,6 +329,7 @@
     if (!f || !/formsubmit\.co/.test(f.getAttribute('action') || '')) return;
     f.setAttribute('action', '/api/test-upit');
     var next = f.querySelector('input[name="_next"]');
+    /* testno odredište samo bira odredište potvrde iz zatvorenog popisa; vrijednost služi kao ključ */
     if (next) next.value = next.value.replace(/^https:\/\/mangai\.hr/, '');
     var n = document.createElement('p');
     n.className = 'mangai-test-note full';
