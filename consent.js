@@ -18,6 +18,8 @@
  *   procurement_contact_click – klik na e-poštu „Poziv za dostavu ponude”
  *   upit_prijenos  – nalaz ili sažetak prenesen u obrazac (chat-widget.js)
  *   upit_poslan    – potvrđeno slanje: povratak s FormSubmita (?sent=true)
+ *   oblacic_prikaz, oblacic_klik – oblačić uz gumb savjetnika (chat-widget.js)
+ *   kartica_otvorena, lead_poslan – kartica za kontakt u savjetniku otvorena / poslana (s načinom javljanja, bez kontakta)
  * Svi nose samo oznaku mjesta na webu (mjesto) i vrstu koraka. Kontakt, tekst razgovora i adrese skeniranih
  * stranica ne šalju se; na stranici skenera iz adrese stranice uklanja se upit (?url=, ?id=).
  * Drugi skripti mogu slati događaje preko window.mangaiTrack(ime, parametri).

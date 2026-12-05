@@ -10,7 +10,7 @@ const db = require('./db');
 
 const STATUS = ['novo', 'spreman', 'poslano', 'odgovorio', 'proba', 'kupac', 'ne', 'ne_sada', 'odjava', 'preskoci'];
 const STATUS_HR = { novo: 'novo', spreman: 'spreman za mail', poslano: 'poslano', odgovorio: 'odgovorio', proba: 'proba', kupac: 'kupac', ne: 'ne', ne_sada: 'ne sada', odjava: 'odjava', preskoci: 'preskoči' };
-const CHANNEL = ['mail', 'pismo', 'telefon', 'obrazac', 'drugo'];
+const CHANNEL = ['mail', 'pismo', 'telefon', 'obrazac', 'chat', 'drugo']; // 'chat': lead iz savjetnika na mangai.hr (proizvod 'web', api/_savjetnik/lead.js)
 const SCORE = ['vruce', 'toplo', 'hladno'];
 const PRODUCT = /^[a-z0-9][a-z0-9-]{1,29}$/;
 const NAMES = ['leadovi_popis', 'lead_azuriraj', 'lead_dodaj'];
@@ -24,7 +24,7 @@ const NOT_READY = 'Tablica leadova još nije postavljena u bazi ureda (vlasnik t
 function definitions() {
   return [
     { name: 'leadovi_popis', description: 'Popis leadova iz tablice ureda, s brojem po statusu. Koristi filtre; odjednom stiže najviše 30 redaka (nastavak uz „od”). Lead s oznakom ODJAVLJEN ne smije dobiti nikakvu poruku.',
-      input_schema: { type: 'object', properties: { proizvod: { type: 'string', description: 'npr. spiso ili podrum' }, status: { type: 'string', enum: STATUS }, zemlja: { type: 'string', description: 'Dvoslovna oznaka, npr. HR ili SI' },
+      input_schema: { type: 'object', properties: { proizvod: { type: 'string', description: 'npr. spiso, podrum ili web (leadovi iz savjetnika na mangai.hr: kontakt, kada i kako se javiti, budžet i sažetak razgovora)' }, status: { type: 'string', enum: STATUS }, zemlja: { type: 'string', description: 'Dvoslovna oznaka, npr. HR ili SI' },
         zupanija: { type: 'string' }, trazi: { type: 'string', description: 'Dio naziva, mjesta ili e-adrese' }, broj: { type: 'integer', description: 'Najviše 30' }, od: { type: 'integer', description: 'Preskoči prvih N redaka' } }, required: ['proizvod'] } },
     { name: 'lead_azuriraj', description: 'Promijeni status ili bilješku jednog leada (po id-u iz popisa). Status „spreman” postavlja samo vlasnik; lead u statusu „odjava” se ne mijenja. U bilješku upiši što se dogodilo i izvor, kratko.',
       input_schema: { type: 'object', properties: { id: { type: 'integer' }, status: { type: 'string', enum: STATUS.filter((s) => s !== 'spreman') }, biljeska: { type: 'string', description: 'Najviše 500 znakova' } }, required: ['id'] } },
@@ -53,9 +53,11 @@ async function list(f) {
       'counts', (select coalesce(jsonb_object_agg(status, n), '{}'::jsonb) from (select status, count(*) n from leads where ($1->>'product' is null or product = $1->>'product') group by 1) c),
       'products', (select coalesce(jsonb_agg(product order by product), '[]'::jsonb) from (select distinct product from leads) d),
       'rows', (select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) from (
-        select f.id, f.product, f.name, f.country, f.region, f.place, f.email, f.channel, f.legal_form, f.status, f.score, f.source, f.note, f.sent_at, f.updated_at,
+        select f.id, f.product, f.name, f.country, f.region, f.place, f.email, f.channel, f.legal_form, f.status, f.score, f.source, f.note, f.sent_at, f.updated_at, f.created_at,
+               f.contact_name, f.phone, f.contact_how, f.contact_when, f.budget, f.page, f.consent_at, f.summary,
+               case when $1->>'product' = 'web' then f.conversation end as conversation,
                exists (select 1 from leads o where o.status = 'odjava' and o.email is not null and f.email is not null and lower(o.email) = lower(f.email)) as unsubscribed
-        from f order by f.id limit ($1->>'limit')::int offset ($1->>'offset')::int) x))`, p);
+        from f order by case when f.product = 'web' then -extract(epoch from f.created_at) else f.id end limit ($1->>'limit')::int offset ($1->>'offset')::int) x))`, p);
 }
 
 /** Promjena statusa ili bilješke. by = id agenta ili 'user'. */
@@ -105,7 +107,8 @@ async function add(a) {
 
 const line = (r) => '- id ' + r.id + ' | ' + (STATUS_HR[r.status] || r.status) + (r.unsubscribed && r.status !== 'odjava' ? ' | ODJAVLJEN (isti kontakt se odjavio drugdje)' : '') + (r.score ? ' | ' + r.score : '') + ' | ' + r.name
   + ' | ' + [r.country, r.region, r.place].filter(Boolean).join(', ') + ' | ' + (r.legal_form || 'pravni oblik nepoznat') + ' | ' + r.channel + (r.email ? ': ' + r.email : '')
-  + (r.sent_at ? ' | poslano ' + r.sent_at : '') + (r.note ? ' | bilješka: ' + r.note : '');
+  + (r.sent_at ? ' | poslano ' + r.sent_at : '') + (r.note ? ' | bilješka: ' + r.note : '')
+  + (r.product === 'web' ? ' | kontakt: ' + [r.contact_name, r.phone, r.contact_how, r.contact_when].filter(Boolean).join(', ') + (r.budget ? ' | budžet: ' + r.budget : '') : '');
 
 /** Poziv alata agenta. x = { agent }. Vraća { text, used? }. */
 async function call(name, input, x) {

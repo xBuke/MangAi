@@ -13,8 +13,8 @@ const KNOWLEDGE_RE = /\[\[ZNANJE:\s*([^\]]{5,400})\]\]/i;
 
 const SAFE_REPLY = {
   cijena: {
-    hr: 'Cijene i rokove ne mogu procijeniti u razgovoru jer ovise o opsegu, integracijama i sadržaju. MangAI nakon kratkog opisa projekta šalje pisanu ponudu. Ako želite, opišite što trebate pa pripremimo sažetak.',
-    en: 'I can\'t estimate prices or deadlines in this chat because they depend on scope, integrations and content. After a short project description, MangAI sends a written quote. If you like, describe what you need and I\'ll prepare a summary.'
+    hr: 'Konkretnu cijenu ne mogu dati u razgovoru jer ovisi o opsegu i integracijama, a opseg prilagodimo vašem budžetu, pa možemo krenuti i manjim prvim korakom. Točan iznos dobijete u pisanoj ponudi. Imate li okvirni budžet na umu?',
+    en: 'I can\'t give an exact price in the chat because it depends on scope and integrations, and we fit the scope to your budget, so we can start with a smaller first step. You get the exact amount in a written quote. Do you have a rough budget in mind?'
   },
   privatno: {
     hr: 'Na to ne mogu odgovoriti. Mogu pomoći oko pitanja o uslugama MangAI-ja i vašem projektu.',

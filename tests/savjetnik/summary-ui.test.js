@@ -132,7 +132,7 @@ test('sažetak: gumb, uputa i napomena o prijenosu (HR i EN)', () => {
 
 /* ---------- „Zatražite ponudu” ---------- */
 
-test('ponuda: razgovor s podacima o projektu vodi ravno u sažetak, bez njih u dva kratka pitanja', () => {
+test('ponuda: razgovor s podacima o projektu vodi ravno u karticu za kontakt, bez njih u dva kratka pitanja', () => {
   const { api } = loadWidget('/', 'hr');
   api.setHistory([]);
   assert.equal(api.hasProjectData(), false);
@@ -142,7 +142,7 @@ test('ponuda: razgovor s podacima o projektu vodi ravno u sažetak, bez njih u d
   assert.equal(api.hasProjectData(), true, 'broje se samo poruke posjetitelja');
   const w = read('chat-widget.js');
   const fn = w.slice(w.indexOf('function requestQuote()'), w.indexOf('/* ---------- Projektni sažetak'));
-  assert.match(fn, /if \(hasProjectData\(\)\) \{[^}]*openSummary\(\);/);
+  assert.match(fn, /if \(hasProjectData\(\)\) \{[^}]*openCard\(\);/);
   assert.match(fn, /startFlow\(GUIDED_FLOW\);/);
   assert.match(w, /\.mangai-chat-offer'\)\.addEventListener\('click', requestQuote\)/, '„Zatražite ponudu” u podnožju');
   const flow = JSON.parse(read('chat/knowledge.hr.json')).flows.savjetnik.steps;

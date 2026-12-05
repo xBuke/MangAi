@@ -89,7 +89,8 @@
             <p>Savjetnik na stranici je AI sustav, ne čovjek. Dok razgovarate s njim, bilježe se tekst vaših pitanja i odgovora savjetnika, stranica na kojoj ste pitali, vrijeme i nasumična oznaka razgovora. E-adrese, brojevi telefona i slični podaci koje upišete u pitanje zamjenjuju se oznakom prije spremanja. U sažetom obliku bilježe se i tema i faza razgovora, djelatnost i vrsta problema koje spomenete te potrošnja (broj tokena), radi kontrole troška i poboljšanja savjetnika.</p>
             <p>IP adresa se ne sprema. Radi ograničenja broja upita kratko se čuva samo njezin skraćeni sažetak (hash), najdulje dva dana.</p>
             <p>Zapisi razgovora čuvaju se 30 dana, a zatim se automatski brišu. Služe za poboljšanje savjetnika i stranice te za zaštitu od zlouporabe.</p>
-            <p>Savjetnik ne traži osobne podatke i nije ih potrebno upisivati u razgovor. Kontakt podaci šalju se MangAI-ju samo ako sami ispunite i pošaljete obrazac za upit. Sažetak upita koji pripremi savjetnik prenosi se u taj obrazac u vašem pregledniku; savjetnik ga ne šalje. Tekst razgovora obrađuje pružatelj AI modela (Anthropic) u svrhu izrade odgovora; ne prima vaše ime ni kontakt podatke osim ako ih sami upišete u razgovor.</p>
+            <p>Ako želite da vam se javim, savjetnik vas može pitati za ime i broj mobitela ili e-adresu te kada i kako vam odgovara. Iz razgovora zatim složi karticu za kontakt: sažetak upita i kontakt. Karticu pregledate i ispravite, a MangAI je prima tek kad označite privolu i sami je pošaljete. Tada se kontakt, sažetak i tekst razgovora spremaju u moju evidenciju upita i šalju mi se e-poštom, samo da bih vam se javio i pripremio ponudu (privola, čl. 6. st. 1. t. a) GDPR-a, i radnje na vaš zahtjev prije sklapanja ugovora, čl. 6. st. 1. t. b)). Privolu možete povući u bilo kojem trenutku porukom na marko@mangai.hr.</p>
+            <p>Umjesto kartice možete i dalje poslati obrazac za upit; sažetak koji pripremi savjetnik tada se prenosi u obrazac u vašem pregledniku. Tekst razgovora obrađuje pružatelj AI modela (Anthropic) u svrhu izrade odgovora i popunjavanja kartice; prima vaše ime i kontakt samo ako ih upišete u razgovor.</p>
 
             <h2>Kolačići i analitika</h2>
             <p>Za statistiku posjeta koristim Google Analytics 4. Učitava se i postavlja kolačiće <strong>samo ako to prihvatite</strong> u obavijesti o kolačićima; ako odbijete, ništa se ne učitava i ne šalje Googleu. Ne koristim kolačiće za oglašavanje, Google signale ni personalizaciju oglasa. Google Analytics 4 ne sprema IP adrese posjetitelja iz EU.</p>
@@ -109,8 +110,8 @@
             <ul>
                 <li><strong>Vercel Inc.</strong> – hosting stranice (poslužitelji mogu biti izvan EU; prijenos se temelji na Vercelovom ugovoru o obradi podataka sa standardnim ugovornim klauzulama EU).</li>
                 <li><strong>FormSubmit (formsubmit.co)</strong> – dostava poruka iz kontakt forme, savjetnika i zahtjeva za izvještaj o pristupačnosti na moju e-poštu.</li>
-                <li><strong>Anthropic</strong> – AI model (Claude) koji sastavlja odgovore savjetnika iz sadržaja ove stranice; prima tekst razgovora, ne vaše ime ni kontakt.</li>
-                <li><strong>Supabase</strong> – baza u EU u kojoj se čuvaju pitanja savjetniku, rezultati provjera pristupačnosti i zahtjevi za izvještaj.</li>
+                <li><strong>Anthropic</strong> – AI model (Claude) koji sastavlja odgovore savjetnika iz sadržaja ove stranice i popunjava karticu za kontakt; prima tekst razgovora, a ime i kontakt samo ako ih upišete u razgovor.</li>
+                <li><strong>Supabase</strong> – baza u EU u kojoj se čuvaju pitanja savjetniku, kartice za kontakt poslane iz savjetnika, rezultati provjera pristupačnosti i zahtjevi za izvještaj.</li>
                 <li><strong>Pružatelj usluge e-pošte</strong> za adrese na domeni mangai.hr.</li>
                 <li><strong>Google Ireland Limited (Google Analytics)</strong> – statistika posjeta, samo uz vaš pristanak. Google može podatke prenositi u SAD; prijenos se temelji na Okviru za privatnost podataka EU–SAD i standardnim ugovornim klauzulama EU.</li>
                 <li><strong>Google Fonts</strong> – samo na stranicama bloga, koje fontove učitavaju s Googleovih poslužitelja, zbog čega Google vidi vašu IP adresu.</li>
@@ -120,6 +121,7 @@
             <ul>
                 <li>Upite koji nisu doveli do suradnje: do dvije godine od zadnjeg kontakta, a zatim ih brišem.</li>
                 <li>Razgovore sa savjetnikom: 30 dana, a zatim se automatski brišu.</li>
+                <li>Kontakt, sažetak i razgovor poslane iz kartice savjetnika: najviše 12 mjeseci, a ako mi kažete da suradnja ne dolazi u obzir ili povučete privolu, brišu se najkasnije 30 dana nakon toga.</li>
                 <li>Rezultate provjera pristupačnosti: do dvije godine, radi usporedbe napretka stranice. Zahtjeve za izvještaj čuvam kao i ostale upite.</li>
                 <li>Ugovore, račune i povezanu dokumentaciju: koliko propisuju porezni i računovodstveni propisi.</li>
                 <li>Tehničke zapise poslužitelja: koliko ih čuva pružatelj hostinga, obično kratko.</li>

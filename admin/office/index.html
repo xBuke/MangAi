@@ -399,6 +399,14 @@ details>summary::-webkit-details-marker{display:none}
 .ls-t{font-size:15px;line-height:1.4;text-align:left}
 .ls-m{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
 .ls-m .lnk{padding:0;min-height:0;font-size:13px}
+.ls-web{margin-top:8px;font-size:13.5px}
+.ls-web .ls-m a{color:var(--text);font-weight:600}
+.ls-web dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:8px 0}
+.ls-web dt{color:var(--muted)}
+.ls-web dd{margin:0;white-space:pre-wrap}
+.ls-web details summary{cursor:pointer;color:var(--muted)}
+.ls-web .ls-msg{margin:6px 0;white-space:pre-wrap}
+.ls-web .ls-msg.u{font-weight:500}
 .ls-a{margin-left:auto;display:flex;gap:6px}
 .ls-a .btn.sm{min-height:36px;padding:0 11px;font-size:14px}
 .ls-new{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
@@ -1418,6 +1426,23 @@ async function leadSet(id, body, done) {
   try { await call(Object.assign({ akcija: 'lead', id }, body)); if (done) toast(done); } catch (e) { toast((e.data && e.data.error) || 'Nije spremljeno (' + e.message + ').', true); }
   await loadLeads();
 }
+/* Lead iz savjetnika na mangai.hr (proizvod web): kontakt, kako i kada se javiti, budžet, sažetak i razgovor. */
+const HOW_HR = { poziv: 'poziv', whatsapp: 'WhatsApp', mail: 'e-pošta' };
+function webLead(r) {
+  const s = r.summary || {};
+  const list = (v) => (Array.isArray(v) ? v.join('; ') : v || '');
+  const tel = r.phone ? el('a', { href: (r.contact_how === 'whatsapp' ? 'https://wa.me/' + r.phone.replace(/\D/g, '').replace(/^0/, '385') : 'tel:' + r.phone.replace(/[^\d+]/g, '')), text: r.phone }) : null;
+  const mail = r.email ? el('a', { href: 'mailto:' + r.email, text: r.email }) : null;
+  const facts = [['Kontakt', r.contact_name], ['Javiti se', [HOW_HR[r.contact_how] || r.contact_how, r.contact_when].filter(Boolean).join(', ')], ['Budžet', r.budget], ['Ocjena', r.score],
+    ['Problem i cilj', s.problem_i_cilj], ['Prvi opseg', s.prvi_opseg], ['Integracije', list(s.integracije)], ['Rok', s.poznati_rok], ['Otvorena pitanja', list(s.otvorena_pitanja)],
+    ['Stranica', r.page], ['Privola', r.consent_at ? new Date(r.consent_at).toLocaleString('hr-HR') : '']].filter((f) => f[1] && f[1] !== 'nije navedeno');
+  const conv = Array.isArray(r.conversation) ? r.conversation : [];
+  return el('div', { class: 'ls-web' },
+    el('div', { class: 'ls-m' }, tel, mail),
+    el('dl', {}, ...facts.map((f) => [el('dt', { text: f[0] }), el('dd', { text: String(f[1]) })])),
+    conv.length ? el('details', {}, el('summary', { text: 'Razgovor (' + conv.length + ' poruka)' }),
+      ...conv.map((m) => el('p', { class: 'ls-msg ' + (m.role === 'user' ? 'u' : 'a'), text: (m.role === 'user' ? 'Posjetitelj: ' : 'Savjetnik: ') + m.content }))) : null);
+}
 function viewLeads() {
   if (!ldBusy && Date.now() - ldAt > 20000) loadLeads();
   if (!LD) return [el('p', { class: ldErr ? 'err' : 'note', text: ldErr || 'Učitavam leadove…' }), ldErr ? el('button', { class: 'btn sm', type: 'button', text: 'Pokušaj ponovno', onclick: () => loadLeads() }) : null];
@@ -1441,6 +1466,7 @@ function viewLeads() {
       el('div', { class: 'ls-m' }, el('span', { class: 'pill ' + (LD_CLS[r.status] || 'mut'), text: lab(r.status) }), r.unsubscribed && r.status !== 'odjava' ? el('span', { class: 'pill bad', text: 'odjavljen drugdje' }) : null,
         el('span', { text: [r.product, r.country, r.region, r.place].filter(Boolean).join(' · ') }), r.legal_form ? el('span', { text: r.legal_form }) : null,
         r.email ? el('span', { text: r.channel + ': ' + r.email }) : el('span', { text: r.channel }), r.sent_at ? el('span', { text: 'poslano ' + r.sent_at }) : null),
+      r.product === 'web' ? webLead(r) : null,
       el('div', { class: 'ls-new' }, note, pick));
   };
   const more = ldF.od + LD.rows.length < LD.total;
@@ -1529,6 +1555,8 @@ async function fetchState() {
     if (news.length) { M = M.concat(news); lastId = M[M.length - 1].id; }
     S = d; $('login').hidden = true; $('app').hidden = false;
     if (fresh) {
+      /* /ured#leadovi-web: ravno na leadove iz savjetnika (poveznica iz /admin i iz obavijesti) */
+      if (location.hash === '#leadovi-web') { tab = 'archive'; archView = 'leadovi'; ldF.proizvod = 'web'; keep.set('lead-proizvod', 'web'); }
       const back = /^#veze=(.*)$/.exec(location.hash || '');
       if (back) { history.replaceState(null, '', location.pathname); openSec = 'veze'; tab = 'more'; const t = decodeURIComponent(back[1]); toast(t === 'spojeno' ? 'Račun je spojen.' : 'Spajanje nije uspjelo. ' + t.replace(/^greska:/, ''), t !== 'spojeno'); }
       setTab(tab, true); grow();

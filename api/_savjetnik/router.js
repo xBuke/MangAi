@@ -1,6 +1,6 @@
 /**
- * Routing po kompleksnosti: jednostavna pitanja i sažetak projekta → "economy",
- * složeno savjetovanje → "advanced". Bez dodatnog poziva modelu (pravila su deterministička).
+ * Routing: razgovor → "advanced" (Sonnet), sažetak i kartica za kontakt → "economy" (Haiku).
+ * Kad se približi budžet, service.callModel sam prebacuje na "economy". Bez dodatnog poziva modelu (pravila su deterministička).
  */
 
 const INTEGRATION = /(integrac|povezi|sinkroniz|erp|crm|api\b|sap\b|migrac|fiskaliz|e-ra[cč]un|banka|knjigovod|skladi[sš]t|vi[sš]e sustava|postoje[cć]i sustav|legacy|webhook|izvje[sš]ta|workflow|n8n)/i;
@@ -19,7 +19,8 @@ function route(input) {
   const last = users[users.length - 1] || '';
   const all = users.join(' ');
 
-  if (SIMPLE.test(last.trim()) && last.length < 80) return { tier: 'economy', reason: 'jednostavno' };
+  /* od 5. 12. 2026. svaki razgovor vodi napredni model (kvaliteta prodajnog razgovora); bodovanje ispod ostaje samo kao razlog u zapisu */
+  if (SIMPLE.test(last.trim()) && last.length < 80) return { tier: 'advanced', reason: 'jednostavno' };
 
   let score = 0;
   if (last.length > 350) score += 2;
@@ -30,9 +31,7 @@ function route(input) {
   if ((last.match(/\?/g) || []).length >= 2) score += 1;
   if (users.length >= 4 && last.length > 80) score += 1;
 
-  return score >= 3
-    ? { tier: 'advanced', reason: 'slozeno_savjetovanje' }
-    : { tier: 'economy', reason: 'jednostavno' };
+  return { tier: 'advanced', reason: score >= 3 ? 'slozeno_savjetovanje' : 'razgovor' };
 }
 
 module.exports = { route };

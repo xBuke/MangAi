@@ -102,10 +102,10 @@ test('sažetak: dobiva cijelu dopuštenu povijest, a ne samo zadnje poruke', asy
   assert.ok(sent.includes('Pripremi sažetak upita'));
 });
 
-test('sažetak: chat i dalje koristi limite razina (500 / 1200)', async () => {
+test('sažetak: chat i dalje koristi limit izlaza svoje razine (razgovor vodi napredni model)', async () => {
   const { service, provider } = makeService('Odgovor.\n[[TEMA:ostalo]]');
   await service.chat({ body: body([user('Koje usluge nudite?')]), ip: '21.0.0.3' });
-  assert.equal(provider.calls[0].maxTokens, MODELS.economy.maxOutputTokens);
+  assert.equal(provider.calls[0].maxTokens, MODELS.advanced.maxOutputTokens);
 });
 
 test('sažetak: razgovor na limitu i dalje može dobiti sažetak (dnevni budžet i rate limit vrijede)', () => withBudget({ conversationUsd: 0.0001 }, async () => {
@@ -274,15 +274,15 @@ test('widget: obično ograničenje učestalosti (429 rate_limited) i dalje daje 
   assert.ok(!shown.includes(w.api.strings.limitReached));
 });
 
-test('widget: nakon limita razgovora sažetak se traži iz cijele povijesti i prikazuje se u obrascu sa šest polja', async () => {
-  const w = loadWidget('/', 'hr', (url, b) => (b.event === 'sazetak' ? reply(200, { summary: JSON.parse(GOOD9) }) : reply(429, { error: 'conversation_budget' })));
+test('widget: nakon limita razgovora kartica za kontakt se traži iz cijele povijesti', async () => {
+  const w = loadWidget('/', 'hr', (url, b) => (b.event === 'kartica' ? reply(200, { kartica: JSON.parse(GOOD9) }) : reply(429, { error: 'conversation_budget' })));
   const hist = history(5, 3000);
   w.api.setHistory(hist.slice());
   await w.api.askQuestion('Pitanje na limitu');
   w.panel.querySelector('.mangai-chat-summary-bar').querySelector('.mangai-chat-summary-open').listeners.click[0]();
   await new Promise((resolve) => setImmediate(resolve));
-  const req = w.calls.find((c) => c.body.event === 'sazetak');
-  assert.ok(req, 'zatražen je sažetak');
+  const req = w.calls.find((c) => c.body.event === 'kartica');
+  assert.ok(req, 'zatražena je kartica');
   assert.ok(req.body.messages.some((m) => m.role === 'assistant' && m.content.length >= 3000), 'odgovori savjetnika idu cijeli');
 });
 
@@ -291,15 +291,13 @@ test('widget: nakon limita razgovora sažetak se traži iz cijele povijesti i pr
 test('tekstovi: podnaslov widgeta (HR i EN) opisuje AI savjetnika, a ne "odgovore sa stranice"', () => {
   const w = read('chat-widget.js');
   assert.ok(!/Answers from this website|Odgovori sa sadržaja ove stranice/.test(w));
-  [/tehničku provjeru/, /javnog sadržaja/, /cijen/].forEach((re) => assert.match(w.match(/subtitle: '([^']*)',\n    closeAria: 'Zatvori/)[1], re));
-  [/technical check/, /public content/, /prices/].forEach((re) => assert.match(w.match(/subtitle: '([^']*)',\n    closeAria: 'Close/)[1], re));
+  [/AI savjetnik/, /okvirne procjene/, /pisanoj ponudi/].forEach((re) => assert.match(w.match(/subtitle: '([^']*)',\n    nudge: 'Recite/)[1], re));
+  [/AI advisor/, /Rough estimates/, /written quote/].forEach((re) => assert.match(w.match(/subtitle: '([^']*)',\n    nudge: 'Tell/)[1], re));
 });
 
-test('upute: „ne znam” nije jedini odgovor, a zabrane i dopune ostaju', () => {
+test('upute: kad ne zna, kaže to i nudi provjeru; zabrane i privatnost ostaju', () => {
   const p = require('../../api/_savjetnik/prompt').systemPrompt('hr', []);
-  assert.match(p, /„Ne znam” nije jedini odgovor/);
-  assert.match(p, /Ako nešto ne znaš, reci to u jednoj rečenici/);
-  ['Cijene, iznose, rokove', 'Reference, imena klijenata', 'Osobne podatke ne traži', 'PRIVATNOST I ČUVANJE RAZGOVORA'].forEach((s) => assert.ok(p.includes(s), s));
-  assert.ok(read('api/_savjetnik/prompt.js').includes('DOPUNA'));
+  assert.match(p, /Ako nešto ne znaš, reci to u jednoj rečenici i ponudi da to Marko provjeri/);
+  ['Konkretne cijene, iznosi, popusti i datumi isporuke', 'Reference, imena klijenata', 'Ne tražiš OIB, IBAN', 'PRIVATNOST', 'najviše 12 mjeseci'].forEach((s) => assert.ok(p.includes(s), s));
 });
 
