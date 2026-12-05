@@ -220,7 +220,8 @@ function createService(deps) {
     const sessionKey = sessionKeyOf(v.sesija, ip);
     let saved;
     try {
-      saved = await lead.saveLead(checked.lead, { sessionKey: hashKey(sessionKey, salt).slice(0, 24), page: v.page, messages: v.messages, lang: v.lang }, deps.leadDb);
+      /* zadnja poruka je oznaka slanja kartice iz widgeta (validacija traži poruku posjetitelja na kraju), ne dio razgovora */
+      saved = await lead.saveLead(checked.lead, { sessionKey: hashKey(sessionKey, salt).slice(0, 24), page: v.page, messages: v.messages.slice(0, -1), lang: v.lang }, deps.leadDb);
     } catch (e) {
       await logRow({ vrsta: 'pitanje', sesija: v.sesija, jezik: v.lang, stranica: v.page, tema: 'kontakt', greska: 'lead_spremanje: ' + String((e && (e.code || e.message)) || e).slice(0, 80) });
       return reply(503, { error: 'unavailable' });

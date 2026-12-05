@@ -92,7 +92,7 @@ test('kartica: poslužitelj složi karticu iz razgovora (ekonomičan model), ni�
 
 test('lead: poslana kartica ide u office.leads (web, chat) i Marku stiže obavijest', async () => {
   const { s, db, notified, logs } = service();
-  const r = await s.submitLead({ body: body(convo, { event: 'lead', kartica: CARD, privola: true, page: '/usluge/ai-chatbot/' }), ip: '30.0.0.2' });
+  const r = await s.submitLead({ body: body(convo.concat({ role: 'assistant', content: 'Kartica je ispod.' }, user('Pošalji Marku')), { event: 'lead', kartica: CARD, privola: true, page: '/usluge/ai-chatbot/' }), ip: '30.0.0.2' });
   assert.equal(r.status, 200);
   assert.deepEqual(r.body, { ok: true, id: 41, obavijest: true });
   assert.equal(db.calls.length, 1);
@@ -105,7 +105,7 @@ test('lead: poslana kartica ide u office.leads (web, chat) i Marku stiže obavij
   assert.equal(params.contact_name, 'Ivana Horvat');
   assert.equal(params.contact_how, 'poziv');
   assert.equal(params.page, '/usluge/ai-chatbot/');
-  assert.equal(params.conversation.length, 3);
+  assert.equal(params.conversation.length, 4, 'oznaka slanja nije dio spremljenog razgovora');
   assert.ok(/^chat:[0-9a-f]{24}$/.test(params.ext_key), 'ključ razgovora je sažetak sesije, ne sama sesija');
   assert.ok(!sql.includes('Ivana'), 'podaci idu samo kroz parametre');
   assert.equal(notified.length, 1);
@@ -162,7 +162,7 @@ test('widget: kontakt iz odgovora otvara karticu, nema više skoka u obrazac; ob
   assert.match(ask, /if \(res\.data\.contact\) \{[\s\S]*?cardAfterReply = true;/);
   assert.match(ask, /setPending\(false\);\s*if \(cardAfterReply\) \{ cardAfterReply = false; openCard\(\); \}/, 'kartica se otvara tek kad zahtjev završi');
   assert.match(w, /event: 'kartica'/);
-  assert.match(w, /event: 'lead', messages: apiMessages\(\), kartica: kartica, privola: true/);
+  assert.match(w, /event: 'lead', messages: apiMessages\(\{ role: 'user', content: STRINGS\.cardSend \}\), kartica: kartica, privola: true/, 'zadnja poruka mora biti posjetiteljeva (validacija)');
   assert.match(w, /viaForm\.addEventListener\('click', function \(\) \{ transferSummary\(built\.summary\); \}\)/);
   assert.match(w, /if \(!c\.privola\.checked\) return \[STRINGS\.cardErrConsent/);
 });

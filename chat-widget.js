@@ -1106,7 +1106,7 @@
     fetch(CHAT_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: 'lead', messages: apiMessages(), kartica: kartica, privola: true, kontekst: kontekst, lang: isEn ? 'en' : 'hr', page: window.location.pathname, sesija: sesija })
+      body: JSON.stringify({ event: 'lead', messages: apiMessages({ role: 'user', content: STRINGS.cardSend }), kartica: kartica, privola: true, kontekst: kontekst, lang: isEn ? 'en' : 'hr', page: window.location.pathname, sesija: sesija })
     })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, data: data }; }); })
       .then(function (res) {
