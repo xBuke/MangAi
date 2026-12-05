@@ -162,7 +162,7 @@ test('mjerenje: događaji nose mjesto i vrstu koraka, bez adrese, kontakta i tek
   const skener = read('assets/v2/pristupacnost.js');
   const pozivi = skener.match(/mjeri\('[a-z_]+', \{[^}]*\}\)/g) || [];
   assert.ok(pozivi.length >= 6, 'ulaz, dovršetak, greška i tri odabira');
-  ['skener_ulaz', 'skener_dovrsen', 'skener_greska', 'skener_odabir'].forEach((ime) => assert.ok(pozivi.some((p) => p.includes("'" + ime + "'")), ime));
+  ['skener_ulaz', 'scanner_complete', 'skener_greska', 'skener_odabir'].forEach((ime) => assert.ok(pozivi.some((p) => p.includes("'" + ime + "'")), ime));
   pozivi.forEach((p) => assert.ok(!/url|domena|konacni|email|ime|naslov|input\.value/i.test(p.replace(/^mjeri\('[a-z_]+'/, '')), 'bez adrese i kontakta: ' + p));
   const widget = read('chat-widget.js');
   const prijenos = widget.match(/track\('upit_prijenos', \{[^}]*\}\)/);

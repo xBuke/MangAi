@@ -537,6 +537,8 @@
   function askQuestion(text) {
     clearQuickReplies();
     flowState = null;
+    /* prva poruka posjetitelja u razgovoru: početak rada sa savjetnikom (bez teksta poruke) */
+    if (!history.some(function (m) { return m.role === 'user'; })) track('advisor_start', { mjesto: currentPlace(), kontekst: kontekst || 'opcenito' });
     appendMessage(text, true);
     history.push({ role: 'user', content: text });
     history = history.slice(-MAX_HISTORY);
@@ -987,6 +989,7 @@
     closeSummary();
     summaryOffered = false;
     answers = [];
+    track('advisor_lead', { mjesto: currentPlace(), kontekst: kontekst || 'opcenito', skener: sken ? 1 : 0 });
     appendMessage(STRINGS.summaryTransferred, false);
     save();
     close();
