@@ -27,6 +27,7 @@ Svi agenti mogu raditi preko Anthropic API-ja; OpenAI nije preduvjet. Više → 
 | `api/admin/_office/context.js` | čitanje baze znanja s GitHuba uz keš |
 | `api/admin/_office/exec.js` | izvršni sloj: delegiranje razvojnog zadatka u izolirani sandbox, budžet, zapis sesije, zahtjev za PR |
 | `api/admin/_office/managed.js` | izvršni pružatelj Claude Managed Agents (zamjenjiv: isto sučelje za Claude Code, Codex ili Docker radnika) |
+| `api/admin/_office/leads.js` | tablica leadova: alati agenata i upiti za sučelje |
 | `api/admin/_office/db.js` | pristup bazi kroz jednu Supabase funkciju |
 | `scripts/sql/office.sql` | shema `office` i funkcije (idempotentno) |
 | `scripts/sql/office_tick.sql` | pozadinski otkucaj (pg_cron + pg_net), isključen dok se ne uključi u sučelju |
@@ -74,6 +75,18 @@ Agent ureda zadatak za sandbox piše sam i pritom ga sažima. Da se zahtjevi i g
 ### Provjera prema zahtjevu i dorada
 
 Kad `/execute` ima više koraka, orchestrator u završnom izvještaju prolazi vlasnikov zahtjev cjelinu po cjelinu i provjerava ga alatima, ne samo iz sažetaka kolega. Ako nešto bitno nije ispunjeno, a agenti to mogu napraviti, sam pokreće doradu (najviše četiri koraka) i nakon nje piše novi izvještaj. Dopušten je jedan krug dorade, uz `!vazno` dva. Ono što čeka vlasnikovu odluku, ključ ili trošak ne ide u doradu, nego u popis za vlasnika.
+
+## Leadovi
+
+Jedna tablica `office.leads` za sve proizvode (stupac `product`, npr. `spiso`, `podrum`). Vide je vlasnik (Arhiva → Leadovi: filtri, promjena statusa, bilješka) i agenti (alati `leadovi_popis`, `lead_azuriraj`, `lead_dodaj`).
+
+- **Statusi:** `novo` → `spreman` → `poslano` → `odgovorio` → `proba` → `kupac`; sporedno `ne`, `ne_sada`, `odjava`, `preskoci`.
+- **Što agent ne može:** postaviti `spreman` (to je vlasnikovo odobrenje prvog vala) ni mijenjati lead u statusu `odjava`. U popisu je lead označen `ODJAVLJEN` i kad se isti kontakt odjavio kod drugog proizvoda.
+- **Ništa ne izlazi van:** promjena statusa je unutarnji zapis. Pošta i dalje ide samo kroz `posta_nacrt` i odobrenje.
+- **Trag:** svaka promjena dopisuje se u `history` (tko, kada, iz kojeg u koji status).
+- **Uvoz:** nema sučelja; postojeće tablice uvoze se jednom SQL-om (`insert into office.leads …`), uz `ext_key` (npr. matični broj) da ponovljeni uvoz ne stvara duplikate.
+- **Isključivanje alata:** postavka `tools.leads = false`.
+- Dok dopuna baze nije pokrenuta, sučelje piše da tablica nije postavljena, a alati agentu vraćaju istu poruku umjesto greške.
 
 ## Trošak
 

@@ -2015,3 +2015,71 @@ test('sudac ne ocjenjuje poslove završene prije nego što je proradio: nema nak
   const old = (await rows('select turn_id from office.tasks order by id limit 1'))[0].turn_id;
   assert.equal((await quality({ akcija: 'ocijeni', turn_id: old })).body.score, 2);
 });
+
+
+test('leadovi: agent čita, dodaje i mijenja status; „spreman” i odjavljene smije samo vlasnik', async () => {
+  const leads = require(path.join(root, '_office', 'leads.js'));
+  admin('truncate office.leads restart identity');
+  const x = { available: { leads: true }, agent: 'intelligence' };
+  assert.ok(ext.definitions({ leads: true, accounts: [], repos: [] }, 'chat').some((d) => d.name === 'leadovi_popis'));
+  assert.ok(!ext.definitions({ leads: false, accounts: [], repos: [] }, 'chat').some((d) => d.name === 'leadovi_popis'));
+  assert.ok(ext.handles('lead_azuriraj'));
+  assert.match((await ext.call('leadovi_popis', { proizvod: 'spiso' }, { available: { leads: false }, agent: 'intelligence' })).text, /isključena/);
+
+  // dodavanje: izvor je obavezan agentu, duplikat po e-adresi se ne dodaje, neispravni podaci se odbijaju
+  assert.match((await ext.call('lead_dodaj', { proizvod: 'spiso', naziv: 'Odvjetničko društvo Primjer' }, x)).text, /izvor/i);
+  const a1 = await ext.call('lead_dodaj', { proizvod: 'spiso', naziv: 'Odvjetničko društvo Primjer d.o.o.', zupanija: 'Grad Zagreb', mjesto: 'Zagreb', email: 'Ured@Primjer.hr', pravni_oblik: 'odvjetničko društvo', izvor: 'https://primjer.hr/kontakt, 5. 12. 2026.' }, x);
+  assert.match(a1.text, /dodan \(id 1, status novo\)/);
+  assert.match((await ext.call('lead_dodaj', { proizvod: 'spiso', naziv: 'Isti ured', email: 'ured@primjer.hr', izvor: 'x' }, x)).text, /već postoji.*id 1/);
+  assert.match((await ext.call('lead_dodaj', { proizvod: 'Spiso!', naziv: 'A', izvor: 'x' }, x)).text, /Proizvod/);
+  assert.match((await ext.call('lead_dodaj', { proizvod: 'podrum', naziv: 'Vinarija', email: 'nije-adresa', izvor: 'x' }, x)).text, /E-adresa/);
+  assert.match((await ext.call('lead_dodaj', { proizvod: 'podrum', naziv: 'Klet Primer', zemlja: 'si', email: 'ured@primjer.hr', pravni_oblik: 'd.o.o.', izvor: 'https://primer.si, 5. 12. 2026.' }, x)).text, /id 2/);
+
+  // agent ne može odobriti val
+  assert.match((await ext.call('lead_azuriraj', { id: 1, status: 'spreman' }, x)).text, /samo vlasnik/);
+  assert.match((await ext.call('lead_azuriraj', { id: 1 }, x)).text, /status ili bilješku/);
+  assert.match((await ext.call('lead_azuriraj', { id: 99, status: 'ne' }, x)).text, /ne postoji/);
+  assert.match((await ext.call('lead_azuriraj', { id: 1, status: 'izmisljen' }, x)).text, /Nepoznat status/);
+
+  // vlasnik odobri, agent upiše slanje; datum slanja se postavlja sam
+  const api = async (body) => { const r = await quality(body); return { code: r.status, body: r.body }; };
+  assert.equal((await api({ akcija: 'lead', id: 1, status: 'spreman' })).code, 200);
+  const sent = await ext.call('lead_azuriraj', { id: 1, status: 'poslano', biljeska: 'Val 8. 12.' }, { available: { leads: true }, agent: 'commercial' });
+  assert.match(sent.text, /status poslano \(prije: spreman za mail\).*ništa nije poslano/);
+  const row = JSON.parse(admin("select to_jsonb(l) from office.leads l where id = 1"));
+  assert.equal(row.status, 'poslano'); assert.ok(row.sent_at); assert.equal(row.note, 'Val 8. 12.');
+  assert.deepEqual(row.history.map((h) => [h.by, h.to]), [['intelligence', 'novo'], ['user', 'spreman'], ['commercial', 'poslano']]);
+
+  // odjava: agent je upiše, nakon toga lead više ne može mijenjati; isti kontakt kod drugog proizvoda je označen
+  assert.match((await ext.call('lead_azuriraj', { id: 1, status: 'odjava', biljeska: 'Odgovor „odjava” 9. 12.' }, x)).text, /status odjava/);
+  assert.match((await ext.call('lead_azuriraj', { id: 1, status: 'novo' }, x)).text, /odjavio/);
+  const list = await ext.call('leadovi_popis', { proizvod: 'podrum', zemlja: 'SI' }, x);
+  assert.match(list.text, /PODATAK IZ TABLICE LEADOVA/);
+  assert.match(list.text, /id 2 \| novo \| ODJAVLJEN/);
+  assert.match(list.text, /po statusu: novo 1/);
+  assert.match((await ext.call('leadovi_popis', { proizvod: 'spiso', status: 'novo' }, x)).text, /Prikazano 0 od 0/);
+  assert.match((await ext.call('leadovi_popis', {}, x)).text, /Navedi proizvod/);
+
+  // sučelje: popis s brojem po statusu; vlasnik smije ispraviti i odjavu; neispravan zahtjev vraća 400
+  const ui = await api({ akcija: 'leadovi', proizvod: 'spiso' });
+  assert.equal(ui.code, 200); assert.equal(ui.body.ready, true); assert.equal(ui.body.total, 1); assert.deepEqual(ui.body.counts, { odjava: 1 });
+  assert.deepEqual(ui.body.products, ['podrum', 'spiso']);
+  assert.equal((await api({ akcija: 'leadovi', q: 'primer' })).body.rows[0].unsubscribed, true);
+  assert.equal((await api({ akcija: 'lead', id: 1, status: 'ne', biljeska: '' })).code, 200);
+  assert.equal(JSON.parse(admin("select to_jsonb(l) from office.leads l where id = 1")).note, null);
+  assert.equal((await api({ akcija: 'lead', id: 1, status: 'nesto' })).code, 400);
+
+  // paginacija alata
+  admin("insert into office.leads (product, name, email) select 'spiso', 'Društvo ' || g, 'd' || g || '@test.hr' from generate_series(1, 35) g");
+  const p1 = await ext.call('leadovi_popis', { proizvod: 'spiso', status: 'novo' }, x);
+  assert.match(p1.text, /Prikazano 30 od 35.*nastavak: od=30/);
+  assert.match((await ext.call('leadovi_popis', { proizvod: 'spiso', status: 'novo', od: 30 }, x)).text, /Prikazano 5 od 35 koji odgovaraju filtru:/);
+
+  // baza bez tablice: poruka umjesto greške, i u alatu i u sučelju
+  admin('alter table office.leads rename to leads_x');
+  try {
+    assert.match((await ext.call('leadovi_popis', { proizvod: 'spiso' }, x)).text, /još nije postavljena/);
+    assert.equal((await api({ akcija: 'leadovi' })).body.ready, false);
+  } finally { admin('alter table office.leads_x rename to leads'); }
+  assert.ok(leads.STATUS.includes('spreman'));
+});

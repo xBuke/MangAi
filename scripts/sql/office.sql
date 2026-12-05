@@ -261,6 +261,32 @@ create table if not exists office.lessons (
   updated_at timestamptz not null default now()
 );
 
+-- leadovi: jedna tablica za sve proizvode; vide je vlasnik (sučelje) i agenti (alati leadovi_popis, lead_azuriraj, lead_dodaj).
+-- ext_key je stabilan ključ iz izvora (npr. matični broj iz registra) za uvoz bez duplikata; history bilježi tko je što promijenio.
+create table if not exists office.leads (
+  id bigint generated always as identity primary key,
+  product text not null check (product ~ '^[a-z0-9][a-z0-9-]{1,29}$'),
+  ext_key text,
+  name text not null,
+  country text not null default 'HR' check (country ~ '^[A-Z]{2}$'),
+  region text,
+  place text,
+  email text,
+  channel text not null default 'mail' check (channel in ('mail', 'pismo', 'telefon', 'obrazac', 'drugo')),
+  legal_form text,
+  status text not null default 'novo' check (status in ('novo', 'spreman', 'poslano', 'odgovorio', 'proba', 'kupac', 'ne', 'ne_sada', 'odjava', 'preskoci')),
+  score text check (score in ('vruce', 'toplo', 'hladno')),
+  source text,
+  note text,
+  sent_at date,
+  history jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists leads_ext_key on office.leads (product, ext_key) where ext_key is not null;
+create index if not exists leads_pick on office.leads (product, status, id);
+create index if not exists leads_email on office.leads (lower(email)) where email is not null;
+
 -- ---------------------------------------------------------------- prava
 
 alter table office.private enable row level security;
@@ -277,9 +303,10 @@ alter table office.exec_sessions enable row level security;
 alter table office.trace enable row level security;
 alter table office.reviews enable row level security;
 alter table office.lessons enable row level security;
+alter table office.leads enable row level security;
 
 do $$ declare t text; begin
-  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule', 'exec_sessions', 'trace', 'reviews', 'lessons'] loop
+  foreach t in array array['settings', 'agents', 'models', 'tasks', 'calls', 'messages', 'approvals', 'context_cache', 'schedule', 'exec_sessions', 'trace', 'reviews', 'lessons', 'leads'] loop
     execute format('revoke all on office.%I from public', t);
     execute format('grant select, insert, update, delete on office.%I to office_app', t);
     execute format('drop policy if exists office_app_all on office.%I', t);

@@ -20,6 +20,7 @@ const mail = require('./_office/mail');
 const repo = require('./_office/repo');
 const ext = require('./_office/tools');
 const exec = require('./_office/exec');
+const leads = require('./_office/leads');
 
 const E = process.env;
 const MAX_MS = (Number(E.OFFICE_MAX_SECONDS) || 280) * 1000; // ispod maxDuration iz vercel.json
@@ -290,6 +291,18 @@ async function action(b, req) {
     case 'pouka': {
       // pouke: dodaj (tekst, agent), izmijeni, uključi ili isključi (enabled), obriši (obrisi)
       const r = await engine.quality.lesson(b);
+      return r.ok ? [200, r] : [400, { error: r.error }];
+    }
+    case 'leadovi': {
+      // tablica leadova za sučelje: filtri po proizvodu, statusu i tekstu; ready:false dok dopuna baze nije pokrenuta
+      try {
+        const r = await leads.list({ product: b.proizvod, status: b.status, q: b.q, limit: 60, offset: b.od });
+        return [200, Object.assign({ ready: true, statuses: leads.STATUS, labels: leads.STATUS_HR }, r)];
+      } catch (e) { if (leads.missing(e)) return [200, { ready: false }]; throw e; }
+    }
+    case 'lead': {
+      // vlasnikova promjena statusa ili bilješke (smije i „spreman” i ispravak odjave)
+      const r = await leads.update({ id: b.id, status: b.status, note: typeof b.biljeska === 'string' ? b.biljeska : undefined, by: 'user' });
       return r.ok ? [200, r] : [400, { error: r.error }];
     }
     case 'uskladi': {
