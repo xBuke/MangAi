@@ -219,9 +219,9 @@ function consentPage(opts) {
     setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }, hasAttribute(k) { return k in this.attrs; },
     addEventListener(t, fn) { this.listeners[t] = fn; }, appendChild(c) { this.children.push(c); c.parentNode = this; return c; }, insertBefore(c) { this.children.unshift(c); return c; },
     removeChild() {}, querySelector() { return null; }, closest() { return null; } }, extra || {});
-  const form = mk({ id: 'contact-form', hidden: !!opts.successShown });
+  const form = mk({ id: 'contact-form' });
   form.attrs.action = 'https://formsubmit.co/info@mangai.hr';
-  const success = mk({ id: 'contact-success', hidden: !opts.successShown });
+  const success = mk({ id: 'contact-success', hidden: true });
   let banner = null;
   const document = {
     readyState: 'complete', documentElement: { lang: 'hr' }, cookie: '', head: mk(), body: mk(),
@@ -236,15 +236,18 @@ function consentPage(opts) {
     }
   };
   const loc = { hostname: 'mangai.hr', pathname: opts.path || '/kontakt/', search: opts.search || '', origin: 'https://mangai.hr' };
+  loc.href = loc.origin + loc.pathname + loc.search + '#contact';
+  const replaced = [];
   const window = { dataLayer: [], location: loc };
   const ctx = { window, document, location: loc, localStorage: opts.localStorage || storage(), sessionStorage: opts.sessionStorage || storage(),
-    setTimeout: (fn) => fn(), requestAnimationFrame: (fn) => fn(), encodeURIComponent, Date, JSON, String, Object, Array, console };
+    setTimeout: (fn) => fn(), requestAnimationFrame: (fn) => fn(), encodeURIComponent, URL, history: { replaceState: (a, b, u) => replaced.push(u) }, Date, JSON, String, Object, Array, console };
   vm.createContext(ctx);
   vm.runInContext(read('consent.js'), ctx);
   const events = () => window.dataLayer.map((a) => Array.from(a)).filter((a) => a[0] === 'event').map((a) => a[1]);
   const consentUpdates = () => window.dataLayer.map((a) => Array.from(a)).filter((a) => a[0] === 'consent' && a[1] === 'update').map((a) => a[2].analytics_storage);
   return {
-    window, ctx, events, consentUpdates, form,
+    window, ctx, events, consentUpdates, form, success, replaced,
+    shown: () => form.hidden === true && success.hidden === false,
     accept() { banner.yes.listeners.click(); }, reject() { banner.no.listeners.click(); },
     reopen() { window.mangaiCookieSettings(); },
     track(name) { window.mangaiTrack(name, { mjesto: 'test' }); },
@@ -318,20 +321,25 @@ test('potvrda slanja: vrijedi samo uz prethodno pokrenuto slanje istog obrasca i
   assert.equal(oznaka.nacrt, 'skener:1');
   assert.deepEqual(Object.keys(oznaka).sort(), ['form', 'izvor', 'mjesto', 'nacrt', 't'], 'oznaka nema kontakt ni tekst upita');
   /* 2) povratak s potvrdom */
-  const potvrda = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true', successShown: true });
+  const potvrda = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true' });
   assert.deepEqual(potvrda.events(), ['upit_poslan']);
+  assert.ok(potvrda.shown(), 'potvrda je prikazana, obrazac skriven');
+  assert.deepEqual(potvrda.replaced, ['/kontakt/#contact'], '?sent=true se miče iz adrese');
   assert.equal(ss.getItem('mangai_upit_nacrt'), null, 'poslani nacrt je obrisan');
   assert.equal(ss.getItem('mangai_upit_slanje'), null);
   /* 3) osvježavanje potvrde: ništa se ne bilježi drugi put */
-  const osvjezeno = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true', successShown: true });
+  const osvjezeno = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true' });
   assert.deepEqual(osvjezeno.events(), []);
+  assert.ok(!osvjezeno.shown() && osvjezeno.form.hidden === false, 'drugi put ostaje obrazac');
 });
 
 test('potvrda slanja: stara poveznica ?sent=true ne bilježi slanje i ne dira novi nacrt', () => {
   const ls = prihvaceno();
   const ss = storage({ mangai_upit_nacrt: nacrt('skener:novi'), mangai_upit_izvor: JSON.stringify({ izvor: 'skener', mjesto: 'blog-opcina' }) });
-  const p = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true', successShown: true });
+  const p = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true' });
   assert.deepEqual(p.events(), []);
+  assert.ok(!p.shown() && p.form.hidden === false, 'obrazac ostaje vidljiv');
+  assert.deepEqual(p.replaced, ['/kontakt/#contact']);
   assert.equal(JSON.parse(ss.getItem('mangai_upit_nacrt')).kljuc, 'skener:novi');
   assert.ok(ss.getItem('mangai_upit_izvor'));
 });
@@ -340,17 +348,17 @@ test('potvrda slanja: nacrt nastao nakon pokrenutog slanja ostaje; drugi obrazac
   const ls = prihvaceno();
   /* poslan je nacrt A, u međuvremenu je nastao nacrt B */
   let ss = storage({ mangai_upit_nacrt: nacrt('skener:B'), mangai_upit_slanje: JSON.stringify({ form: '/kontakt/', t: Date.now() - 1000, izvor: 'skener', mjesto: 'm', nacrt: 'skener:A' }) });
-  let p = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true', successShown: true });
+  let p = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true' });
   assert.deepEqual(p.events(), ['upit_poslan']);
   assert.equal(JSON.parse(ss.getItem('mangai_upit_nacrt')).kljuc, 'skener:B', 'novi nacrt je sačuvan');
   /* slanje pokrenuto na početnoj ne potvrđuje se na /kontakt/ */
   ss = storage({ mangai_upit_slanje: JSON.stringify({ form: '/', t: Date.now(), izvor: 'obrazac', mjesto: 'm', nacrt: null }) });
-  p = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true', successShown: true });
+  p = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true' });
   assert.deepEqual(p.events(), []);
   assert.ok(ss.getItem('mangai_upit_slanje'), 'oznaka drugog obrasca ostaje za njegovu potvrdu');
   /* oznaka starija od pola sata */
   ss = storage({ mangai_upit_slanje: JSON.stringify({ form: '/kontakt/', t: Date.now() - 31 * 60 * 1000, izvor: 'obrazac', mjesto: 'm', nacrt: null }) });
-  p = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true', successShown: true });
+  p = consentPage({ localStorage: ls, sessionStorage: ss, search: '?sent=true' });
   assert.deepEqual(p.events(), []);
   /* bez ?sent=true i bez poruke o uspjehu oznaka se ne troši */
   ss = storage({ mangai_upit_slanje: JSON.stringify({ form: '/kontakt/', t: Date.now(), izvor: 'obrazac', mjesto: 'm', nacrt: null }) });
@@ -361,9 +369,29 @@ test('potvrda slanja: nacrt nastao nakon pokrenutog slanja ostaje; drugi obrazac
 
 test('potvrda slanja: bez privole se ne šalje, a poslani nacrt se svejedno briše', () => {
   const ss = storage({ mangai_upit_nacrt: nacrt('skener:1'), mangai_upit_slanje: JSON.stringify({ form: '/kontakt/', t: Date.now(), izvor: 'skener', mjesto: 'm', nacrt: 'skener:1' }) });
-  const p = consentPage({ localStorage: storage({ mangai_consent: JSON.stringify({ v: 1, analytics: false, ts: Date.now() }) }), sessionStorage: ss, search: '?sent=true', successShown: true });
+  const p = consentPage({ localStorage: storage({ mangai_consent: JSON.stringify({ v: 1, analytics: false, ts: Date.now() }) }), sessionStorage: ss, search: '?sent=true' });
   assert.deepEqual(p.events(), []);
+  assert.ok(p.shown(), 'potvrda se prikazuje i kad je analitička privola odbijena');
   assert.equal(ss.getItem('mangai_upit_nacrt'), null);
+});
+
+test('potvrda slanja: prikaz, događaj i brisanje nacrta dijele jednu provjeru; početne HR i EN rade isto', () => {
+  const consent = read('consent.js');
+  assert.equal((consent.match(/stvarniPovratak\(\)/g) || []).length, 2, 'provjera se definira i poziva jednom');
+  ['index.html', 'en/index.html', 'kontakt/index.html', 'scripts/pages-hr.js'].forEach((f) => {
+    const html = read(f);
+    assert.ok(!/searchParams\.get\('sent'\)/.test(html), f + ': stranica sama ne prikazuje potvrdu');
+    assert.ok(!/success\.hidden = false/.test(html), f);
+  });
+  for (const path of ['/', '/en/']) {
+    const ls = storage({ mangai_consent: JSON.stringify({ v: 1, analytics: false, ts: Date.now() }) });
+    const stara = consentPage({ localStorage: ls, sessionStorage: storage(), path, search: '?sent=true' });
+    assert.ok(!stara.shown(), path + ': stara poveznica ostavlja obrazac');
+    const ss = storage({ mangai_upit_slanje: JSON.stringify({ form: path, t: Date.now(), izvor: 'obrazac', mjesto: 'm', nacrt: null }) });
+    const valjano = consentPage({ localStorage: ls, sessionStorage: ss, path, search: '?sent=true' });
+    assert.ok(valjano.shown(), path + ': valjani povratak prikazuje potvrdu');
+    assert.ok(!consentPage({ localStorage: ls, sessionStorage: ss, path, search: '?sent=true' }).shown(), path + ': samo jednom');
+  }
 });
 
 test('testno odredište obrasca: na produkciji ne postoji, na previewu vraća na potvrdu bez slanja', async () => {

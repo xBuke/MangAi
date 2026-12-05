@@ -955,15 +955,8 @@ const kontakt = {
   scripts: `    <script>
         (function () {
             var form = document.getElementById('contact-form');
-            var success = document.getElementById('contact-success');
             var submitBtn = form && form.querySelector('button[type="submit"]');
-            var url = new URL(window.location.href);
-            if (url.searchParams.get('sent') === 'true' && form && success) {
-                form.hidden = true;
-                success.hidden = false;
-                url.searchParams.delete('sent');
-                history.replaceState({}, document.title, url.pathname + url.search + url.hash);
-            }
+            /* Potvrdu slanja (?sent=true) prikazuje consent.js, i to samo nakon stvarnog povratka sa slanja ovog obrasca. */
             if (form && submitBtn) {
                 form.addEventListener('submit', function () {
                     submitBtn.disabled = true;

@@ -300,18 +300,32 @@
     } catch (e) { /* bez pohrane potvrda se ne bilježi */ }
   }
 
-  /* Potvrđeno slanje: FormSubmit vraća posjetitelja na ?sent=true (skripta stranice zatim makne ?sent iz adrese i
-     prikaže poruku o uspjehu). Bez prethodno pokrenutog slanja (stara ili podijeljena poveznica, osvježavanje)
-     ne bilježi se ništa i ništa se ne briše. */
-  function potvrdiSlanje() {
-    var ok = document.getElementById('contact-success');
-    var f = document.getElementById('contact-form');
-    var prikazano = !!(ok && !ok.hidden && f && f.hidden);
-    if (!sentAtLoad && !prikazano) return;
+  /* Je li ovo stvarni povratak sa slanja ovog obrasca? Provjera troši oznaku pokrenutog slanja, pa za jedno slanje
+     vrijedi jednom. Vraća oznaku slanja ili null (stara ili podijeljena poveznica, osvježavanje, drugi obrazac, isteklo). */
+  function stvarniPovratak() {
     var s = null;
     try { s = JSON.parse(sessionStorage.getItem(SLANJE_KEY) || 'null'); } catch (e) { s = null; }
-    if (!s || s.form !== location.pathname || typeof s.t !== 'number' || Date.now() - s.t > SLANJE_MAX_MS || Date.now() < s.t) return;
-    try { sessionStorage.removeItem(SLANJE_KEY); } catch (e) { return; } // potvrda se obrađuje najviše jednom
+    if (!s || s.form !== location.pathname || typeof s.t !== 'number' || Date.now() - s.t > SLANJE_MAX_MS || Date.now() < s.t) return null;
+    try { sessionStorage.removeItem(SLANJE_KEY); } catch (e) { return null; }
+    return s;
+  }
+
+  /* Povratak na ?sent=true. Jedna provjera odlučuje o sve tri radnje: prikazu potvrde, događaju upit_poslan i brisanju
+     poslanog nacrta. Bez stvarnog povratka obrazac ostaje vidljiv, ništa se ne bilježi i ništa se ne briše.
+     Prikaz potvrde ne ovisi o analitičkoj privoli. Poziva se odmah pri učitavanju skripte (obrazac je već u dokumentu),
+     prije skripte savjetnika koja u vidljiv obrazac vraća sačuvani nacrt. */
+  function potvrdiSlanje() {
+    if (!sentAtLoad) return;
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete('sent');
+      history.replaceState({}, document.title, u.pathname + u.search + u.hash);
+    } catch (e) { /* adresa ostaje, potvrda svejedno vrijedi najviše jednom */ }
+    var s = stvarniPovratak();
+    if (!s) return;
+    var f = document.getElementById('contact-form');
+    var ok = document.getElementById('contact-success');
+    if (f && ok) { f.hidden = true; ok.hidden = false; }
     window.mangaiTrack('upit_poslan', { izvor: String(s.izvor || 'obrazac').slice(0, 40), mjesto: String(s.mjesto || 'izravno').slice(0, 40), form: location.pathname });
     try {
       /* briše se samo nacrt koji je poslan; nacrt nastao nakon toga ostaje */
@@ -341,7 +355,6 @@
   // ---------- start ----------
   function init() {
     testnoOdrediste();
-    potvrdiSlanje(); // prije odluke o privoli događaj čeka u redu
     if (!gaReady) return; // bez ID-a nema ni banera ni poveznice
     addFooterLink();
     var c = readChoice();
@@ -349,6 +362,7 @@
     else showBanner();
   }
 
+  potvrdiSlanje(); // prije odluke o privoli događaj čeka u redu; prikaz potvrde ne čeka ništa
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
