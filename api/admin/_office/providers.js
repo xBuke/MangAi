@@ -144,6 +144,9 @@ function anthropicBody(o, withEffort) {
   }
   if (o.tools && o.tools.length) body.tools = o.tools;
   if (withEffort && o.effort) body.output_config = { effort: o.effort };
+  // Petlja alata: automatska oznaka keša ide na zadnji blok razgovora i pomiče se sa svakim korakom, pa idući poziv
+  // dotadašnje korake čita iz keša umjesto da ih ponovno plaća u punoj cijeni. Uz oznaku na zajedničkom bloku to su dvije od četiri.
+  if (o.cacheThread) body.cache_control = { type: 'ephemeral' };
   return body;
 }
 
@@ -193,17 +196,26 @@ function anthropicResult(data, o, headers, started) {
   };
 }
 
+// Ako API odbije automatsku oznaku keša razgovora, ova instanca je više ne šalje (posao ne smije stati zbog uštede).
+let threadCacheOk = true;
+
 async function anthropicPost(o, stream) {
   const auth = await anthropicAuth(o);
-  const send = (withEffort) => fetch(A_API + '/v1/messages', {
+  const send = (withEffort, withCache) => fetch(A_API + '/v1/messages', {
     method: 'POST',
     headers: Object.assign({ 'content-type': 'application/json', 'anthropic-version': A_VERSION() }, auth),
-    body: JSON.stringify(Object.assign(anthropicBody(o, withEffort), stream ? { stream: true } : {})),
+    body: JSON.stringify(Object.assign(anthropicBody(Object.assign({}, o, { cacheThread: withCache }), withEffort), stream ? { stream: true } : {})),
     signal: AbortSignal.timeout(o.timeoutMs || 120000)
   });
-  let r = await send(true);
+  let cache = Boolean(o.cacheThread) && threadCacheOk;
+  let r = await send(true, cache);
+  if (r.status === 400 && cache) {
+    // zahtjev s 400 nije obrađen ni naplaćen: ako je razlog oznaka keša, ponovi bez nje
+    const d = await r.clone().json().catch(() => ({}));
+    if (/cache_control/i.test(String((d && d.error && d.error.message) || ''))) { threadCacheOk = false; cache = false; r = await send(true, false); }
+  }
   // model ili verzija API-ja koja ne prima output_config: ponovi bez te postavke (zahtjev s 400 nije obrađen ni naplaćen)
-  if (r.status === 400 && o.effort) r = await send(false);
+  if (r.status === 400 && o.effort) r = await send(false, cache);
   if (r.status === 401) cachedAccess = null;
   if (!r.ok) {
     const d = await r.json().catch(() => ({}));
@@ -403,4 +415,4 @@ function estimate(m, promptBytes, maxTokens) {
 
 const adapters = { anthropic, openai };
 
-module.exports = { adapters, ProviderError, cost, estimate, anthropicMode, anthropicRequest };
+module.exports = { adapters, ProviderError, cost, estimate, anthropicMode, anthropicRequest, _resetThreadCache: () => { threadCacheOk = true; } };

@@ -664,7 +664,7 @@ async function instruction(b, c, hist, fx) {
         parts.push('# Zadatak\nVlasnik je poslao poruku bez oznake agenta. Odluči tko je potreban. Ne uključuj agente bez stvarne potrebe; jednostavna pitanja, pozdrave i pitanja o stanju ureda riješi sam. Na pitanja o alatima, odobrenjima, izvršenjima i pull requestovima odgovaraj isključivo iz bloka „Stanje ureda” iznad, ne iz ranijih poruka; ono što traži stvarnu provjeru (kod, web, pošta) dodijeli agentu koji za to ima alat.'
           + '\nOdmjeri trud prema zadatku: (a) pozdrav, jednostavno pitanje ili stanje ureda: odgovori sam; (b) pitanje iz jednog područja: jedan agent; (c) odluka ili usporedba koja traži više pogleda: dva do tri agenta i objedinjeni odgovor; (d) veći zadatak od više cjelina, s koracima koji ovise jedan o drugome ili s izmjenom koda u više koraka: postavi "plan" na true i ostavi "agenti" prazno. Ured tada sam pokreće razradu plana, podjelu posla i završnu provjeru rezultata, kao kod naredbe /execute.' + (b.paused === true ? ' Ured je trenutačno pauziran, pa se plan ne može pokrenuti.' : '')
           + '\nSvaki „zadatak” je nalog koji agent mora razumjeti bez dodatnog konteksta: cilj (što i zašto), očekivani rezultat (oblik i opseg), čime se služiti (alati, dokumenti) i granice (što ne raditi i što ostaje kolegi). Dva agenta ne smiju dobiti isti posao.'
-          + '\nOdgovori ISKLJUČIVO JSON objektom, bez teksta izvan njega:\n{"odgovor": "tvoj potpuni odgovor vlasniku ako nitko drugi nije potreban, inače null", "plan": false, "agenti": [{"agent": "commercial", "zadatak": "precizan zadatak za tog agenta: cilj, očekivani rezultat, granice"}], "objedini": true, "obrazlozenje": "najviše petnaest riječi, vlasniku u drugom licu, npr. Treba ti pregled prodaje i tehnike."}\n„objedini” je true kad sudjeluje više agenata i vlasniku treba jedan zajednički rezultat. Dopušteni agenti: ' + AGENTS.slice(1).join(', ') + '. Najviše četiri.\n\n# Poruka vlasnika\n' + body);
+          + '\nOdgovori ISKLJUČIVO JSON objektom, bez teksta izvan njega:\n{"odgovor": "tvoj potpuni odgovor vlasniku ako nitko drugi nije potreban, inače null", "plan": false, "agenti": [{"agent": "commercial", "zadatak": "precizan zadatak za tog agenta: cilj, očekivani rezultat, granice"}], "objedini": true, "obrazlozenje": "najviše petnaest riječi, vlasniku u drugom licu, npr. Treba ti pregled prodaje i tehnike."}\n„objedini” je true samo kad sudjeluju dva ili više agenata i vlasniku treba jedan zajednički rezultat; jedan agent odgovara vlasniku izravno. Dopušteni agenti: ' + AGENTS.slice(1).join(', ') + '. Najviše četiri.\n\n# Poruka vlasnika\n' + body);
       }
       break;
     case 'plan':
@@ -829,9 +829,12 @@ async function run(c, env) {
         messages: [sys('Zadatak #' + t.id + ' (' + agent.name + ') zaustavljen prije poziva: ' + names[res.reason] + ' bi bio prekoračen (potrošeno ' + usd(res.used) + ', limit ' + res.limit + ' USD, poziv traži do ' + usd(reserve) + '). Povećaj limit pod Više → Budžet i ograničenja pa /retry ' + t.id + '.')] });
     }
 
+    // Razgovor koji raste kroz korake alata kešira se od drugog koraka (prvi i jedini poziv ne bi imao tko pročitati iz keša,
+    // a upis je skuplji od običnog ulaza). Izvještaj plana rezultat uvijek provjerava alatima, pa se kešira od prvog koraka.
+    const cacheThread = tools.length > 0 && (thread.length >= 3 || (t.kind === 'synthesis' && Boolean(st.plan)));
     let out;
     try {
-      out = await adapter.generate({ model: model.model, system, messages: thread, tools, maxTokens, effort: model.effort,
+      out = await adapter.generate({ model: model.model, system, messages: thread, tools, maxTokens, effort: model.effort, cacheThread,
         timeoutMs: Math.max(10000, Math.min(240000, left - 15000)), oidcToken: env.oidcToken });
     } catch (e) {
       await db.fn('settle', { call_id: res.call_id, status: e.uncertain ? 'uncertain' : 'failed', cost_usd: e.uncertain ? null : 0, error: short(e.code + ': ' + e.message, 300) });
@@ -983,7 +986,8 @@ async function finalize(x) {
         const chosen = picks.slice(0, Math.min(4, room));
         const follow = chosen.map((a) => task(b, { key: a.agent, agent: a.agent, kind: 'chat', title: a.zadatak, project: t.project,
           description: String(a.zadatak) + '\n\n(Izvorna poruka vlasnika: ' + t.description + ')', state: { origin: 'user', important: st.important } }));
-        if ((j.objedini || chosen.length > 1) && room > chosen.length) {
+        // Jedan agent odgovara vlasniku izravno i u cijelosti: objedinjavanje jednog priloga bio bi još jedan poziv koji ga samo prepričava.
+        if (chosen.length > 1 && room > chosen.length) {
           follow.forEach((f) => { f.state.brief = true; }); // slijedi objedinjeni odgovor: prilozi kolega neka budu kratki
           follow.push(task(b, { key: 'syn', agent: 'orchestrator', kind: 'synthesis', title: 'Objedinjeni odgovor: ' + t.description, description: t.description,
             project: t.project, priority: 2, deps: chosen.map((a) => a.agent), state: { origin: 'user', important: st.important } }));
