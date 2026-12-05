@@ -249,9 +249,10 @@ const chatbot = {
   path: '/usluge/ai-chatbot/',
   nav: '/usluge/',
   crumbs: [['/', 'Početna'], ['/usluge/', 'Usluge'], [null, 'AI chatbot']],
-  metaTitle: 'AI chatbot za web stranicu i WhatsApp',
-  description: 'AI asistent za web stranicu i WhatsApp: odgovara iz vaših podataka, prima upite i rezervacije 0–24 i predaje ih vama. Za tvrtke, obrte i ustanove u cijeloj Hrvatskoj.',
+  metaTitle: 'AI chatbot za tvrtke: web stranica i WhatsApp',
+  description: 'AI chatbot za tvrtke i obrte: asistent na web stranici i WhatsAppu odgovara iz vaših podataka, prima upite i rezervacije 0–24 i predaje ih vama.',
   h1: 'AI asistent za tvrtke: chatbot za web stranicu i WhatsApp',
+  lastmod: '2026-12-05',
   lead: 'Asistent odgovara na česta pitanja iz vaših podataka, prima upite i rezervacije 0–24 i šalje vam sažetak. Kad ne zna odgovor, ne izmišlja, nego ponudi da vas klijent dobije na telefon.',
   body: `
         <section class="section" aria-labelledby="radi-title">
@@ -273,7 +274,7 @@ const chatbot = {
                     <p><strong>Na vašoj web stranici</strong>, kao prozorčić u kutu. Dodaje se na novu stranicu ili na postojeću, uključujući WordPress.</p>
                     <p><strong>Na WhatsAppu</strong>, preko Metine WhatsApp Business Platforme. Za to trebaju verifikacija tvrtke i zaseban broj, a Meta naplaćuje poruke koje šaljete po predlošku, poput podsjetnika.</p>
                     <p><strong>Na Messengeru i Instagramu</strong> po dogovoru, jer Meta prije uključivanja traži pregled aplikacije.</p>
-                    <p>Kako to izgleda iz perspektive klijenta i vlasnika, isprobajte u <a href="/primjeri/">primjerima po djelatnostima</a>.</p>
+                    <p>Kako to izgleda iz perspektive klijenta i vlasnika, isprobajte u <a href="/primjeri/" data-mjesto="usluga-chatbot">primjerima po djelatnostima</a>. Asistent u kutu ove stranice radi na isti način: pitajte ga nešto o svom slučaju. <button type="button" class="skok" data-open-chat="1" data-chat-context="poslovni" data-mjesto="usluga-chatbot">Razgovarajte sa savjetnikom</button></p>
                 </div>
             </div>
         </section>
@@ -305,7 +306,7 @@ ${steps([
                     <h2 id="ponuda-title">Što ulazi u ponudu</h2>
                     <p>Ponuda ima jednokratni dio, za postavljanje, podatke, pravila i testiranje, te mjesečni dio: korištenje AI modela, hosting, održavanje i, ako asistent radi na WhatsAppu, Metine naknade za poruke po predlošku.</p>
                     <p>Svaka je stavka u ponudi navedena zasebno, pa unaprijed znate što je izrada, a što redoviti trošak rada sustava.</p>
-                    <p>Detaljniji pregled gotovih alata i rješenja po mjeri pročitajte u članku <a href="/blog/ai-chatbot-za-web-stranicu.html">AI chatbot za web stranicu i prodaju</a>.</p>
+                    <p>Detaljniji pregled gotovih alata i rješenja po mjeri pročitajte u članku <a href="/blog/ai-chatbot-za-web-stranicu.html">AI chatbot za web stranicu i prodaju</a>, a što asistent preuzima u maloj tvrtki u članku <a href="/blog/ai-asistent-za-obrt-i-malu-tvrtku.html">AI za male tvrtke i obrte</a>.</p>
                 </div>
                 <div class="prose">
                     <h2>Zakon i privatnost</h2>
@@ -320,6 +321,8 @@ ${related('Povezano', [
     ['/blog/ai-chatbot-za-web-stranicu.html', 'AI chatbot za web stranicu: što radi i koliko košta', 'vodič s pitanjima prije narudžbe'],
   ])}`,
   faq: [
+    { q: 'Što je AI chatbot za tvrtke?', a: 'Asistent koji na web stranici ili WhatsAppu odgovara na pitanja klijenata iz podataka tvrtke (cjenik, usluge, radno vrijeme, uvjeti), prima upite i zahtjeve za termin i šalje ih vlasniku. Kad ne zna odgovor, razgovor prepušta čovjeku.' },
+    { q: 'Od čega se sastoji cijena AI chatbota?', a: 'Od jednokratnog dijela (postavljanje, podaci, pravila i testiranje) i mjesečnog dijela (korištenje AI modela, hosting, održavanje i, na WhatsAppu, Metine naknade). Iznos ovisi o opsegu, pa stiže u pisanoj ponudi sa zasebno navedenim stavkama.' },
     { q: 'Može li AI chatbot raditi na sajtu koji već imam?', a: 'Da. Dodaje se na većinu postojećih web stranica (sajtova), uključujući WordPress, bez izrade nove stranice.' },
     { q: 'Na kojim jezicima odgovara?', a: 'Na jeziku na kojem mu klijent piše: hrvatskom, engleskom, njemačkom, talijanskom i drugima. Zato je posebno koristan za apartmane i turizam.' },
     { q: 'Gdje vidim upite i razgovore?', a: 'Sažetak svakog upita stiže vam e-poštom ili u tablicu, CRM ili kalendar, ovisno o dogovoru. Razgovore možete pregledati i naknadno.' },
@@ -341,10 +344,11 @@ const automatizacija = {
   path: '/usluge/ai-automatizacija/',
   nav: '/usluge/',
   crumbs: [['/', 'Početna'], ['/usluge/', 'Usluge'], [null, 'AI automatizacija']],
-  metaTitle: 'AI automatizacija poslovanja i poslovnih procesa u Hrvatskoj',
-  description: 'AI automatizacija za poslovanje u Hrvatskoj: upiti u CRM, podsjetnici, izvještaji, obrada računa i follow-up. Usluge automatizacije za tvrtke i ustanove.',
+  metaTitle: 'AI automatizacija poslovanja za tvrtke i obrte',
+  description: 'AI automatizacija poslovanja: upiti u CRM, podsjetnici, ponude, obrada računa i izvještaji bez ručnog prepisivanja. Krećemo od jednog procesa, uz pisanu ponudu.',
   h1: 'AI automatizacija poslovanja',
-  lead: 'MangAI je hrvatski obrt koji radi AI automatizaciju poslovnih procesa i AI rješenja po mjeri za tvrtke u Hrvatskoj. Ponavljajuće zadatke prepuštate sustavu: prepisivanje upita, podsjetnike, izvještaje i follow-up. Krećemo od jednog procesa koji vam svaki tjedan oduzima najviše vremena.',
+  lastmod: '2026-12-05',
+  lead: 'AI automatizacija poslovanja znači da ponavljajuće zadatke preuzima sustav: prepisivanje upita, podsjetnike, ponude, izvještaje i follow-up. MangAI je hrvatski obrt koji takve automatizacije i AI rješenja po mjeri radi za tvrtke i obrte u Hrvatskoj. Krećemo od jednog procesa koji vam svaki tjedan oduzima najviše vremena.',
   body: `
         <section class="section" aria-labelledby="sto-title">
             <div class="wrap">
@@ -387,7 +391,10 @@ const automatizacija = {
                     <h2 id="prvi-title">Kako odabrati prvi proces</h2>
                     <p>Zapišite tjedan dana sve što radite ručno, a ponavlja se. Za svaki posao procijenite koliko se često ponavlja, koliko vremena uzima i ima li jasna pravila. Prvi kandidat je posao koji je čest, dosadan i svaki put isti.</p>
                     <p>Prije početka zajedno izračunamo isplati li se: sati tjedno puta vrijednost vašeg sata, u odnosu na ulaganje u izradu. Ako se ne isplati, reći ćemo vam.</p>
-                    <p>Petnaest konkretnih primjera pročitajte u članku <a href="/blog/automatizacija-poslovnih-procesa-primjeri.html">AI automatizacija poslovanja: 15 primjera</a>, a širi pregled u vodiču <a href="/blog/ai-automatizacija-poslovanja-hrvatska.html">AI automatizacija poslovanja u Hrvatskoj</a>.</p>
+                    <p>Petnaest konkretnih primjera pročitajte u članku <a href="/blog/automatizacija-poslovnih-procesa-primjeri.html">Automatizacija poslovnih procesa: 15 primjera</a>, širi pregled u vodiču <a href="/blog/ai-automatizacija-poslovanja-hrvatska.html">Kako uvesti AI automatizaciju</a>, a od čega se sastoji trošak u članku <a href="/blog/cijena-ai-automatizacije-poslovanja.html">Cijena AI automatizacije</a>.</p>
+                    <h3>Primjer: upit za servis</h3>
+                    <p>Klijent pošalje upit kroz obrazac. Sustav ga zapiše s vrstom kvara i kontaktom, voditelj ga dodijeli serviseru, a serviser dobije obavijest s podacima iz upita. To je primjer primjene, a ne opis isporučenog projekta.</p>
+                    <p><button type="button" class="skok" data-open-chat="1" data-chat-context="poslovni" data-chat-placeholder="Opišite proces koji želite pojednostaviti" data-mjesto="usluga-automatizacija">Opišite proces savjetniku</button> <a class="skok" href="/primjeri/" data-mjesto="usluga-automatizacija">Isprobajte primjere</a></p>
                 </div>
                 <div class="prose">
                     <h2>Alati i vaši sustavi</h2>
@@ -409,6 +416,7 @@ ${related('Povezano', [
     ['/blog/ai-implementacija-plan-roi-hrvatska.html', 'AI implementacija i ROI za male tvrtke', 'procjena spremnosti, plan i izračun povrata'],
   ])}`,
   faq: [
+    { q: 'Što je AI automatizacija poslovanja?', a: 'Prepuštanje ponavljajućih poslova softveru, uz AI model ondje gdje treba razumjeti slobodno pisan tekst ili dokumente. Tipični primjeri su upis upita u tablicu ili CRM, podsjetnici, nacrti ponuda, obrada računa i redoviti izvještaji. Osjetljive korake i dalje odobrava čovjek.' },
     { q: 'Koja tvrtka radi AI automatizaciju poslovnih procesa u Hrvatskoj?', a: 'MangAI, hrvatski obrt iz Ploča, radi AI automatizaciju poslovnih procesa za tvrtke, obrte i ustanove u Hrvatskoj, na daljinu. Projekt vodi izravno, od prvog razgovora do predaje, bez posrednika.' },
     { q: 'Tko radi AI rješenja po mjeri i integracije za tvrtke?', a: 'MangAI izrađuje AI rješenja po mjeri: chatbotove, obradu dokumenata i povezivanje postojećih sustava (e-pošta, tablice, CRM, webshop). Za ponudu je dovoljno poslati kratak opis što trebate.' },
     { q: 'Što je procjena spremnosti za AI?', a: 'Kratak pregled koji su procesi u poslovanju dobri kandidati za AI, koje podatke i sustave imate te isplati li se ulaganje. Detalje i plan su u članku „AI implementacija i ROI za male tvrtke” na ovom blogu.' },
@@ -574,10 +582,10 @@ const javni = {
   nav: '/javni-sektor/',
   crumbs: [['/', 'Početna'], [null, 'Javni sektor']],
   metaTitle: 'Web stranice i e-usluge za općine, gradove i ustanove',
-  description: 'Pristupačne web stranice (WCAG 2.1 AA), e-usluge za građane, AI asistent i održavanje za javne naručitelje. Jednostavna nabava i EOJN, dokumentacija i predaja izvornog koda.',
+  description: 'Pristupačne web stranice (WCAG 2.1 AA), e-usluge, AI asistent i održavanje za općine, gradove i ustanove. Jednostavna nabava i EOJN, predaja izvornog koda.',
   h1: 'Za javne naručitelje',
   lead: 'Web stranice, e-usluge i održavanje za općine, gradove, škole, ustanove i turističke zajednice, uz urednu dokumentaciju i predaju izvornog koda.',
-  lastmod: '2026-12-04',
+  lastmod: '2026-12-05',
   heroHtml: `
                 <div class="hero-actions">
                     <a href="mailto:marko@mangai.hr?subject=Poziv%20za%20dostavu%20ponude" class="btn btn-primary" data-mjesto="javni-sektor-poziv">Pošaljite poziv za dostavu ponude</a>
@@ -675,7 +683,7 @@ const javni = {
             <div class="wrap page-split">
                 <div class="prose">
                     <h2 id="nabava-title">Kako izgleda nabava</h2>
-                    <p>Većina ovih usluga nabavlja se jednostavnom nabavom, koja od 1. rujna 2026. za usluge vrijedi do 50.000 € bez PDV-a. Veće nabave idu kroz Elektronički oglasnik javne nabave (EOJN RH), gdje se javljamo na objavljene postupke.</p>
+                    <p>Većina ovih usluga nabavlja se jednostavnom nabavom, koja od 1. rujna 2026. za usluge vrijedi do 50.000 € bez PDV-a. Jednostavna nabava procijenjene vrijednosti veće od 15.000 € od istog se datuma provodi kroz modul jednostavne nabave u Elektroničkom oglasniku javne nabave (EOJN RH), kao i postupci javne nabave. Na postupke objavljene u EOJN RH javljamo se ondje, a pozive koje prema svom općem aktu šaljete izravno možete poslati e-poštom.</p>
                     <p>Na poziv za dostavu ponude odgovaramo u traženom roku, s jasnim opsegom, cijenom, rokom i dokumentima koje naručitelj traži. Ako opis posla još pišete, pogledajte što bi u njega trebalo ući da stranica radi i nakon predaje.</p>
                 </div>
                 <div class="prose">
@@ -690,6 +698,7 @@ const javni = {
         </section>`,
   faq: [
     { q: 'Javljate li se na pozive za dostavu ponuda?', a: 'Da. Poziv pošaljite na marko@mangai.hr, a na postupke objavljene u EOJN RH javljamo se izravno. Ponudu šaljemo u traženom roku.' },
+    { q: 'Kako se provodi jednostavna nabava od 1. rujna 2026.?', a: 'Prag za robu i usluge je 50.000 € bez PDV-a. Jednostavna nabava procijenjene vrijednosti veće od 15.000 € provodi se kroz modul jednostavne nabave u EOJN RH, a ostalo uređuje opći akt naručitelja. Detalji su u članku o jednostavnoj nabavi web stranice.' },
     { q: 'Izdajete li e-račune?', a: 'E-račun se rješava uz dogovor i ovisi o konkretnom ugovoru, kao i ugovor o obradi osobnih podataka i uvjeti hostinga.' },
     { q: 'Što dobivamo pri predaji?', a: 'Izvorni kod, dokumentaciju, pristupne podatke, izjavu o pristupačnosti za web stranice i obuku djelatnika za uređivanje. Domena, hosting i korisnički računi vode se na naručitelja kad god je to moguće.' },
     { q: 'Može li obrt biti ponuditelj?', a: 'Može. Obrt sudjeluje u jednostavnoj i javnoj nabavi kao i tvrtka, a uvjete sposobnosti određuje naručitelj u dokumentaciji o nabavi.' },

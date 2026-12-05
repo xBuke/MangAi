@@ -12,7 +12,10 @@
  *   contact_click  – klik na telefon / e-poštu (method: phone | email)
  *   chat_open      – otvaranje savjetnika
  *   ulaz           – klik na označeni ulaz (data-mjesto): cilj skener | savjetnik | poziv | upit
- *   skener_ulaz, skener_dovrsen, skener_greska, skener_odabir – stranica skenera (assets/v2/pristupacnost.js)
+ *   skener_ulaz, scanner_complete, skener_greska, skener_odabir – stranica skenera (assets/v2/pristupacnost.js)
+ *   advisor_start  – prva poruka posjetitelja savjetniku; advisor_lead – sažetak prenesen u obrazac (chat-widget.js)
+ *   demo_open      – klik na primjer (/demo/…, /ogledno/…), s nazivom primjera
+ *   procurement_contact_click – klik na e-poštu „Poziv za dostavu ponude”
  *   upit_prijenos  – nalaz ili sažetak prenesen u obrazac (chat-widget.js)
  *   upit_poslan    – potvrđeno slanje: povratak s FormSubmita (?sent=true)
  * Svi nose samo oznaku mjesta na webu (mjesto) i vrstu koraka. Kontakt, tekst razgovora i adrese skeniranih
@@ -258,7 +261,15 @@
       setMjesto(m);
       window.mangaiTrack('ulaz', { mjesto: m, cilj: cilj });
     }
+    var demo = t.closest('a[href^="/demo/"], a[href^="/ogledno/"]');
+    if (demo) {
+      var seg = (demo.getAttribute('href') || '').split('/').filter(Boolean);
+      window.mangaiTrack('demo_open', { demo: String(seg[1] || seg[0] || '').slice(0, 40), mjesto: ulaz ? ulaz.getAttribute('data-mjesto') : location.pathname.slice(0, 40) });
+    }
     var a = t.closest('a[href^="tel:"], a[href^="mailto:"]');
+    if (a && /subject=Poziv/i.test(a.getAttribute('href'))) {
+      window.mangaiTrack('procurement_contact_click', { mjesto: ulaz ? ulaz.getAttribute('data-mjesto') : location.pathname.slice(0, 40) });
+    }
     if (a) {
       window.mangaiTrack('contact_click', { method: a.getAttribute('href').indexOf('tel:') === 0 ? 'phone' : 'email', mjesto: ulaz ? ulaz.getAttribute('data-mjesto') : 'ostalo' });
       return;

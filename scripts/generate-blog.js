@@ -669,6 +669,7 @@ function main() {
   const urls = [
     { loc: '/', lastmod: today, changefreq: 'weekly', priority: '1.0' },
     ...PAGES_HR.map((p) => ({ loc: p.path, lastmod: p.lastmod, changefreq: 'monthly', priority: p.path.split('/').filter(Boolean).length > 1 ? '0.8' : '0.9' })),
+    { loc: '/pristupacnost/', lastmod: today, changefreq: 'monthly', priority: '0.8' },
     { loc: '/blog/', lastmod: today, changefreq: 'weekly', priority: '0.8' },
     ...hr.map((p) => ({ loc: `/blog/${p.slug}.html`, lastmod: (p.updated || p.date || today).slice(0, 10), changefreq: 'monthly', priority: '0.7' })),
     { loc: '/en/', lastmod: today, changefreq: 'weekly', priority: '0.9' },
