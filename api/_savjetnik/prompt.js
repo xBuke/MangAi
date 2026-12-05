@@ -94,6 +94,8 @@ function formatRules(lang) {
   ].join('\n');
 }
 
+const { scanBlock } = require('./sken');
+
 /* Oznaka koju je posjetitelj odabrao u savjetniku (ili stranica s koje ga je otvorio). Nije potvrđena činjenica. */
 function contextRules(kontekst) {
   if (kontekst === 'javni') {
@@ -113,7 +115,7 @@ function contextRules(kontekst) {
   return '';
 }
 
-function systemPrompt(lang, chunks, kontekst) {
+function systemPrompt(lang, chunks, kontekst, sken) {
   const pages = PREPARED.hr.pages.concat(lang === 'en' ? PREPARED.en.pages : [])
     .map((p) => '- ' + p.title + ': ' + p.url).join('\n');
   const context = chunks.length
@@ -125,7 +127,7 @@ function systemPrompt(lang, chunks, kontekst) {
     '',
     formatRules(lang),
     '',
-  ].concat(contextRules(kontekst) ? [contextRules(kontekst), ''] : []).concat([
+  ].concat(contextRules(kontekst) ? [contextRules(kontekst), ''] : []).concat(sken ? [scanBlock(sken), ''] : []).concat([
     'POPIS STRANICA:',
     pages,
     '',

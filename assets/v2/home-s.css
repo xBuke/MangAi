@@ -137,3 +137,10 @@ button.btn { cursor: pointer; border: 0; }
 @media (max-width: 1100px) { .labs-s { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .labs-s { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .labs-s { grid-template-columns: 1fr; } }
+
+/* Primjer primjene u poslovnom bloku */
+.entry-primjer { border-top: 1px solid var(--line); padding-top: 14px; }
+.entry-primjer p { font-size: 13px; font-weight: 600; color: var(--accent-ink); margin-bottom: 8px; }
+.entry-primjer ol { list-style: none; padding: 0; margin: 0; counter-reset: korak; display: grid; gap: 6px; color: var(--ink-2); line-height: 1.4; font-size: .95rem; }
+.entry-primjer li { counter-increment: korak; position: relative; padding-left: 26px; }
+.entry-primjer li::before { content: counter(korak); position: absolute; left: 0; top: .1em; width: 18px; height: 18px; border-radius: 50%; background: var(--graphite); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; }

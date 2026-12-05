@@ -23,6 +23,7 @@ const { createSupabaseStore } = require('./_savjetnik/store');
 const { createLogger } = require('./_savjetnik/log');
 const { createAnalyticsWriter } = require('./_savjetnik/analytics-store');
 const { createService } = require('./_savjetnik/service');
+const { createScanLoader } = require('./_savjetnik/sken');
 const { pickContext } = require('./_savjetnik/search');
 const { systemPrompt } = require('./_savjetnik/prompt');
 
@@ -71,7 +72,8 @@ const logUpit = createLogger();
 const analytics = createAnalyticsWriter();
 const service = createService({
   provider, store, log: (row) => waitUntil(logUpit(row)),
-  analytics: (row) => waitUntil(analytics.event(row)), suggest: (row) => waitUntil(analytics.suggestion(row))
+  analytics: (row) => waitUntil(analytics.event(row)), suggest: (row) => waitUntil(analytics.suggestion(row)),
+  loadScan: createScanLoader()
 });
 
 module.exports = async function handler(req, res) {

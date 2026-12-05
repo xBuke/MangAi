@@ -98,15 +98,32 @@
 
         <section class="section" id="rezultat" aria-labelledby="rez-naslov" hidden>
             <div class="wrap">
+                <div class="rez-vrh">
+                    <h2 id="rez-naslov" tabindex="-1">Rezultat provjere</h2>
+                    <p class="rez-domena" id="rez-domena"></p>
+                    <p class="rez-obuhvat" id="rez-obuhvat"></p>
+                </div>
                 <div class="rez-head">
-                    <div class="rez-ocjena" id="rez-ocjena">
-                        <p class="rez-broj" id="rez-broj">0<small>/100</small></p>
-                        <p class="rez-razred" id="rez-razred"></p>
-                        <p class="rez-domena" id="rez-domena"></p>
-                    </div>
-                    <div class="rez-sazetak">
-                        <h2 id="rez-naslov" tabindex="-1">Rezultat</h2>
+                    <div class="rez-glavno">
+                        <p class="rez-stanje" id="rez-stanje"></p>
+                        <div class="rez-nalaz" id="rez-nalaz" hidden>
+                            <p class="rez-k">Najvažniji nalaz</p>
+                            <p class="rez-nalaz-naslov"><span class="tezina" id="rez-nalaz-tezina"></span><strong id="rez-nalaz-naslov"></strong></p>
+                            <p id="rez-nalaz-zasto"></p>
+                        </div>
                         <p id="rez-sazetak-tekst"></p>
+                        <p class="rez-korak"><strong>Sljedeći korak: </strong><span id="rez-korak"></span></p>
+                        <div class="rez-akcije">
+                            <a href="/kontakt/#contact-form" class="btn btn-primary" id="rez-ispravci">Trebam ispravke</a>
+                            <button type="button" class="btn btn-ghost" id="rez-objasni">Objasnite mi nalaz</button>
+                            <a href="#izvjestaj" class="rez-link" id="rez-puni">Želim puni izvještaj</a>
+                        </div>
+                    </div>
+                    <div class="rez-sporedno">
+                        <div class="rez-ocjena" id="rez-ocjena">
+                            <p class="rez-k">Ocjena automatske provjere</p>
+                            <p class="rez-broj" id="rez-broj">0<small>/100</small></p>
+                        </div>
                         <ul class="rez-brojke" aria-label="Broj vrsta problema po težini">
                             <li><b id="rez-kriticne">0</b><span>kritično</span></li>
                             <li><b id="rez-ozbiljne">0</b><span>ozbiljno</span></li>
@@ -114,10 +131,6 @@
                             <li><b id="rez-manje">0</b><span>manje</span></li>
                         </ul>
                         <p class="rez-izjava" id="rez-izjava"></p>
-                        <div class="rez-akcije">
-                            <a href="#izvjestaj" class="btn btn-primary">Želim puni izvještaj</a>
-                            <a href="/kontakt/" class="btn btn-ghost">Trebam ispravke</a>
-                        </div>
                     </div>
                 </div>
                 <p class="rez-stranice" id="rez-stranice"></p>
@@ -274,6 +287,7 @@
     <script src="/assets/js/lenis.min.js" defer></script>
     <script src="/assets/v2/v2.js" defer></script>
     <script src="/chat-widget.js" defer></script>
+    <script src="/assets/v2/pristupacnost-tekst.js" defer></script>
     <script src="/assets/v2/pristupacnost.js" defer></script>
 </body>
 </html>

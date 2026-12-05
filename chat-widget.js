@@ -32,6 +32,7 @@
   var contextSelect = null, govLine = null;
   var kontekstChosen = false;   // posjetitelj je na ovoj stranici sam odabrao kontekst (ulaz s kartice ili izbornik)  // savjetnik je predložio kontakt ili sažetak
   var summaryBusy = false;
+  var sken = null;             // kontekst skeniranja pristupačnosti: { id, povratak, opis } (postavlja stranica skenera)
   var summaryRun = 0;          // povećava se pri svakom otvaranju/zatvaranju pogleda, pa zakašnjeli odgovor ne oživi zatvoren pogled
 
   var CONTACT_SECTION_ID = 'contact';
@@ -105,6 +106,13 @@
     summaryTransferNote: 'The summary goes into the enquiry form. You enter your contact details there, and the enquiry is sent only when you send it.',
     summaryTransferred: 'The summary is in the enquiry form. Add your contact details and send it when ready.',
     summaryFormNote: 'Carried over from a conversation with the AI advisor on mangai.hr; reviewed by the sender.',
+    scanQuestion: 'Explain this accessibility check result: what it means for visitors, what to check first and what needs a manual review.',
+    scanFindings: 'Findings',
+    scanTransferred: 'The finding is in the enquiry form. Edit the description, add your contact details and send it when ready.',
+    draftRestored: 'Your edits are kept. Add your contact details and send it when ready.',
+    backToScan: 'Back to the result',
+    choose: 'Please choose',
+    notSelected: 'Not selected',
     summaryFields: ['Type of organisation', 'Problem and goal', 'Proposed first scope', 'Integrations', 'Known deadline', 'Open questions'],
     summaryHint: 'Check the details and correct anything that is wrong. Nothing is sent from here.',
     summaryPrivacyHref: '/privacy.html',
@@ -151,6 +159,13 @@
     summaryTransferNote: 'Sažetak se prenosi u obrazac za upit. Kontakt upisujete ondje, a upit se šalje tek kad ga sami pošaljete.',
     summaryTransferred: 'Sažetak je u obrascu za upit. Dodajte kontakt i pošaljite kad budete spremni.',
     summaryFormNote: 'Preneseno iz razgovora s AI savjetnikom na mangai.hr; pregledao pošiljatelj.',
+    scanQuestion: 'Objasnite mi nalaz provjere pristupačnosti: što znači za posjetitelje stranice, što prvo provjeriti i što traži ručni pregled?',
+    scanFindings: 'Nalazi',
+    scanTransferred: 'Nalaz je u obrascu za upit. Uredite opis, dodajte kontakt i pošaljite kad budete spremni.',
+    draftRestored: 'Vaše izmjene su sačuvane. Dodajte kontakt i pošaljite kad budete spremni.',
+    backToScan: 'Natrag na nalaz',
+    choose: 'Odaberite',
+    notSelected: 'Nije odabrano',
     summaryFields: ['Tip organizacije', 'Problem i cilj', 'Predloženi prvi opseg', 'Integracije', 'Poznati rok', 'Otvorena pitanja'],
     summaryHint: 'Provjerite podatke i ispravite što nije točno. Odavde se ništa ne šalje.',
     summaryPrivacyHref: '/privacy_hr.html',
@@ -290,6 +305,7 @@
         history: history.slice(-MAX_HISTORY),
         offered: summaryOffered,
         kontekst: kontekst,
+        sken: sken,
         transcript: transcript.slice(-40)
       }));
     } catch (e) { /* privatni način ili isključena pohrana */ }
@@ -303,6 +319,7 @@
       summaryOffered = data.offered === true;
       /* razgovor u tijeku nosi kontekst koji je posjetitelj odabrao, i kad prijeđe na drugu stranicu */
       if (!kontekstChosen && (data.kontekst === 'javni' || data.kontekst === 'poslovni' || data.kontekst === '')) setContext(data.kontekst);
+      if (!sken && data.sken && typeof data.sken === 'object') sken = data.sken;
       transcript = [];
       messagesEl.innerHTML = '';
       data.transcript.forEach(function (m) { appendMessage(m.text, m.isUser, m.html); });
@@ -531,7 +548,7 @@
     return fetch(CHAT_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: apiMessages(), lang: isEn ? 'en' : 'hr', page: window.location.pathname, sesija: sesija, kontekst: kontekst })
+      body: JSON.stringify({ messages: apiMessages(), lang: isEn ? 'en' : 'hr', page: window.location.pathname, sesija: sesija, kontekst: kontekst, sken: (sken && sken.id) || undefined })
     })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, data: data }; });
@@ -589,7 +606,7 @@
   /* Je li posjetitelj u razgovoru već opisao projekt vlastitim porukama? */
   function hasProjectData() {
     var chars = history.reduce(function (n, m) { return m.role === 'user' ? n + String(m.content).length : n; }, 0);
-    return chars >= QUOTE_MIN_CHARS;
+    return !!sken || chars >= QUOTE_MIN_CHARS;
   }
 
   /* Sažetak bez poziva modela: odgovori na dva kratka pitanja i vlastite poruke posjetitelja. Ostala polja dopunjuje posjetitelj. */
@@ -597,7 +614,7 @@
     var own = history.filter(function (m) { return m.role === 'user'; }).slice(-3).map(function (m) { return String(m.content).slice(0, 400); });
     return {
       tip_organizacije: answers[0] || '',
-      problem_i_cilj: [answers.slice(1).join(', ')].concat(own).filter(Boolean).join('\n'),
+      problem_i_cilj: [sken && sken.opis ? String(sken.opis).split('\n\nRezultat:')[0] : '', answers.slice(1).join(', ')].concat(sken ? [] : own).filter(Boolean).join('\n'),
       prvi_opseg: '',
       integracije: [],
       poznati_rok: '',
@@ -787,6 +804,7 @@
         event: 'sazetak',
         messages: apiMessages({ role: 'user', content: STRINGS.summaryBtn }),
         kontekst: kontekst,
+        sken: (sken && sken.id) || undefined,
         lang: isEn ? 'en' : 'hr',
         page: window.location.pathname,
         sesija: sesija
@@ -844,15 +862,83 @@
     return -1;
   }
 
-  function fillEnquiryForm(payload) {
+  var DRAFT_KEY = 'mangai_upit_nacrt';   // ručne izmjene obrasca nakon prijenosa (samo u ovoj sesiji preglednika)
+  var SOURCE_KEY = 'mangai_upit_izvor';  // odakle je upit prenesen; čita ga consent.js kad se slanje potvrdi
+  var DRAFT_FIELDS = ['name', 'email', 'phone', 'who', 'description', 'timeline'];
+
+  function readDraft() {
+    try { return JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  /* Povratak je dopušten samo na stranicu skenera na ovoj domeni. */
+  function safeBack(href) {
+    return typeof href === 'string' && /^\/pristupacnost\/(\?id=[0-9a-f-]{36})?#rezultat$/i.test(href) ? href : null;
+  }
+
+  function track(name, params) {
+    if (window.mangaiTrack) window.mangaiTrack(name, params || {});
+  }
+
+  /* Izbornik bez odabira: prazna prva stavka. Ako je obrazac nema, dodaje se samo za ovaj prijenos. */
+  function unselect(select, label) {
+    if (!select) return;
+    var empty = Array.prototype.filter.call(select.options, function (o) { return o.value === ''; })[0];
+    if (!empty) {
+      empty = document.createElement('option');
+      empty.value = '';
+      empty.textContent = label;
+      select.insertBefore(empty, select.firstChild);
+    }
+    select.value = '';
+  }
+
+  function watchDraft(form, meta) {
+    if (form.__mangaiDraft) { form.__mangaiDraft = meta; return; }
+    form.__mangaiDraft = meta;
+    var saveDraft = function () {
+      var polja = {};
+      DRAFT_FIELDS.forEach(function (id) { var el = form.querySelector('#' + id); if (el) polja[id] = el.value; });
+      var m = form.__mangaiDraft || {};
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ kljuc: m.kljuc || '', izvor: m.izvor || '', povratak: m.povratak || null, polja: polja })); } catch (e) { /* ništa */ }
+    };
+    form.addEventListener('input', saveDraft);
+    form.addEventListener('change', saveDraft);
+    saveDraft();
+  }
+
+  function fillEnquiryForm(payload, restored) {
     var form = document.getElementById('contact-form');
     var field = form && form.querySelector('#description, textarea[name="opis"]');
     if (!form || !field || !payload || typeof payload.text !== 'string') return false;
-    field.value = payload.text.slice(0, 4000);
+    var fromScan = payload.izvor === 'skener';
+    var back = safeBack(payload.povratak);
+    var who = form.querySelector('#who');
+    var timeline = form.querySelector('#timeline');
+    var draft = readDraft();
+    var keep = !!(draft && draft.polja && payload.kljuc && draft.kljuc === payload.kljuc);
+
+    if (keep) {
+      /* isti nalaz ili razgovor već je prenesen: ručne izmjene imaju prednost pred novim prijenosom */
+      DRAFT_FIELDS.forEach(function (id) {
+        var el = form.querySelector('#' + id);
+        if (!el || typeof draft.polja[id] !== 'string') return;
+        if (el.tagName === 'SELECT' && draft.polja[id] === '') unselect(el, STRINGS.choose);
+        else el.value = draft.polja[id];
+      });
+    } else {
+      field.value = payload.text.slice(0, 4000);
+      if (who && typeof payload.org === 'number' && payload.org >= 0 && payload.org < ORG_OPTIONS.length) {
+        var wanted = ORG_OPTIONS[payload.org].toLowerCase();
+        Array.prototype.forEach.call(who.options, function (o) { if (String(o.textContent).trim().toLowerCase() === wanted) who.value = o.value; });
+      } else if (who) {
+        unselect(who, STRINGS.choose); /* tip organizacije koji nije poznat ne pretpostavlja se: bira ga pošiljatelj */
+      }
+      /* rok koji posjetitelj nije naveo ostaje neodabran */
+      if (timeline) unselect(timeline, STRINGS.notSelected);
+    }
     /* preneseni opis treba biti vidljiv bez pomicanja unutar polja */
     try { field.rows = Math.max(Number(field.rows) || 5, Math.min(14, field.value.split('\n').length + 2)); } catch (e) { /* visina polja nije bitna za prijenos */ }
-    var who = form.querySelector('#who');
-    if (who && typeof payload.org === 'number' && payload.org >= 0 && payload.org < who.options.length) who.selectedIndex = payload.org;
+
     var note = form.querySelector('.mangai-transfer-note');
     if (!note) {
       note = document.createElement('p');
@@ -860,7 +946,20 @@
       note.setAttribute('role', 'status');
       form.insertBefore(note, form.firstChild);
     }
-    note.textContent = STRINGS.summaryTransferred;
+    note.textContent = keep ? STRINGS.draftRestored : (fromScan ? STRINGS.scanTransferred : STRINGS.summaryTransferred);
+    if (back) {
+      var link = document.createElement('a');
+      link.href = back;
+      link.className = 'mangai-transfer-back';
+      link.textContent = STRINGS.backToScan;
+      note.appendChild(document.createTextNode(' '));
+      note.appendChild(link);
+    }
+    var izvor = fromScan ? 'skener' : (back ? 'savjetnik_skener' : 'savjetnik');
+    try { sessionStorage.setItem(SOURCE_KEY, JSON.stringify({ izvor: izvor, mjesto: String(payload.mjesto || '').slice(0, 40) })); } catch (e) { /* ništa */ }
+    watchDraft(form, { kljuc: payload.kljuc || '', izvor: izvor, povratak: back });
+    if (!restored) track('upit_prijenos', { izvor: izvor, mjesto: String(payload.mjesto || 'izravno').slice(0, 40), sacuvane_izmjene: keep ? 1 : 0 });
+
     /* Pomak i fokus idu nakon što se ploča savjetnika zatvori i vrati fokus na gumb koji ju je otvorio. */
     var first = form.querySelector('#name, input[name="ime"]') || field;
     setTimeout(function () {
@@ -880,7 +979,11 @@
     var flow = knowledge && knowledge.flows && knowledge.flows[GUIDED_FLOW];
     var first = (flow && flow.steps && flow.steps[0] && flow.steps[0].options) || [];
     if (!same && org >= 0 && first[org] && String(first[org]).toLowerCase() === String(data.tip_organizacije || '').trim().toLowerCase()) same = true;
-    var payload = { text: summaryText(data, same), org: org, kontekst: kontekst };
+    var payload = { text: summaryText(data, same), org: org, kontekst: kontekst, izvor: 'savjetnik', kljuc: 'savjetnik:' + sesija + ':' + history.length, mjesto: currentPlace() };
+    if (sken) {
+      payload.povratak = sken.povratak || null;
+      if (sken.poveznica) payload.text += '\n' + (isEn ? 'Result: ' : 'Rezultat: ') + sken.poveznica;
+    }
     closeSummary();
     summaryOffered = false;
     answers = [];
@@ -896,10 +999,44 @@
   function receiveTransfer() {
     var raw = null;
     try { raw = sessionStorage.getItem(TRANSFER_KEY); } catch (e) { return; }
-    if (!raw) return;
+    var form = document.getElementById('contact-form');
+    if (!raw) {
+      /* povratak na obrazac bez novog prijenosa (npr. gumb Natrag): vrati sačuvane izmjene ako je obrazac prazan */
+      var draft = readDraft();
+      var field = form && form.querySelector('#description');
+      if (draft && draft.polja && field && !field.value && !form.hidden && /sent=true/.test(window.location.search) === false) {
+        fillEnquiryForm({ text: String(draft.polja.description || ''), org: -1, izvor: draft.izvor === 'skener' ? 'skener' : 'savjetnik', kljuc: draft.kljuc, povratak: draft.povratak }, true);
+      }
+      return;
+    }
     var payload = null;
     try { payload = JSON.parse(raw); } catch (e) { payload = null; }
     if (fillEnquiryForm(payload)) { try { sessionStorage.removeItem(TRANSFER_KEY); } catch (e) { /* ništa */ } }
+  }
+
+  function currentPlace() {
+    try { return sessionStorage.getItem('mangai_mjesto') || 'izravno'; } catch (e) { return 'izravno'; }
+  }
+
+  /* „Objasnite mi nalaz” na stranici skenera: razgovor dobiva kontekst tog skeniranja. Poslužitelj rezultat čita
+     sam, po oznaci; bez spremljenog rezultata nalazi (naši nazivi pravila) idu u samo pitanje. */
+  function explainScan(o) {
+    o = o || {};
+    show();
+    startChat(false);
+    loadKnowledge(function () {
+      sken = {
+        id: typeof o.id === 'string' && /^[0-9a-f-]{36}$/i.test(o.id) ? o.id : null,
+        povratak: safeBack(o.povratak),
+        poveznica: typeof o.poveznica === 'string' && /^https:\/\/mangai\.hr\/pristupacnost\/\?id=[0-9a-f-]{36}$/i.test(o.poveznica) ? o.poveznica : '',
+        opis: String(o.opis || '').slice(0, 1500)
+      };
+      var q = STRINGS.scanQuestion;
+      if (!sken.id && o.nalazi && o.nalazi.length) {
+        q += '\n' + String(o.obuhvat || '').slice(0, 200) + '\n' + STRINGS.scanFindings + ': ' + o.nalazi.map(function (x) { return String(x).slice(0, 120); }).join('; ');
+      }
+      if (!pending) askQuestion(q.slice(0, MAX_INPUT));
+    });
   }
 
   /* ---------- Vođeni tijek (ponuda) ---------- */
@@ -990,6 +1127,7 @@
       transcript = [];
       history = [];
       answers = [];
+      sken = null;
       summaryOffered = false;
       closeSummary();
       flowState = null;
@@ -1085,6 +1223,7 @@
     openFromLauncher: toggle,
     startFlow: startFlow,
     scrollToContact: scrollToContact,
+    explainScan: explainScan,
     ask: function (text) {
       show();
       startChat(false);
@@ -1113,6 +1252,9 @@
       transferSummary: transferSummary,
       appendSources: appendSources,
       setContext: function (v) { kontekst = v; },
+      setScan: function (v) { sken = v; },
+      explainScan: explainScan,
+      receiveTransfer: receiveTransfer,
       strings: STRINGS
     };
   }
@@ -1129,6 +1271,9 @@
         var question = opener.getAttribute('data-chat-question');
         if (question) { window.MangAIChat.ask(question); return; }
         open(opener.getAttribute('data-chat-flow') || null);
+        /* ulaz može predložiti što upisati (npr. iz članka): samo tekst u praznom polju, ništa se ne šalje */
+        var hint = opener.getAttribute('data-chat-placeholder');
+        if (hint && inputEl) inputEl.setAttribute('placeholder', hint.slice(0, 80));
         return;
       }
       if (e.target.closest('[data-chat-scroll-contact="1"]')) {

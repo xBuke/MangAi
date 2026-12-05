@@ -563,3 +563,9 @@ body.mangai-chat-open #mangai-chat-root .mangai-chat-launcher { display: none; }
 #mangai-chat-root .mangai-chat-sources a { color: #33423F; }
 .mangai-transfer-note { margin: 0 0 4px; padding: 10px 12px; background: #FFF4D2; border-radius: 6px; color: #1B2321; font-size: .95rem; }
 .mangai-transfer-note { grid-column: 1 / -1; }
+
+.mangai-transfer-back { font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* Na mobitelu gumb savjetnika ne smije prekrivati polje obrasca dok posjetitelj tipka (otvorena tipkovnica). */
+@media (max-width: 560px) {
+  body:has(#contact-form input:focus, #contact-form textarea:focus, #contact-form select:focus, #skener-url:focus) .mangai-chat-launcher { opacity: 0; pointer-events: none; }
+}

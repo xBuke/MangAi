@@ -185,8 +185,8 @@
                 <button type="button" class="btn btn-line" data-open-chat="1">Talk to the advisor</button>
               </div>
               <ul class="hero-s-paths" aria-label="Quick links">
-                <li><a href="/javni-sektor/">For public bodies</a><span>request for quotation, accessibility, code handover</span></li>
-                <li><a href="#business">For companies and trades</a><span>websites, apps and automation</span></li>
+                <li><a href="/javni-sektor/" data-mjesto="pocetna-hero-javni">For public bodies</a><span>request for quotation, accessibility, code handover</span></li>
+                <li><a href="#business" data-mjesto="pocetna-hero-tvrtke">For companies and trades</a><span>websites, apps and automation</span></li>
               </ul>
             </div>
             <aside class="demo-shot" aria-label="Excerpt from a demo">
@@ -226,10 +226,11 @@
               <p class="entry-k">For companies and trades</p>
               <h2>Web, apps and automation for everyday work</h2>
               <ul><li>Fast, clear sites built to order, adapted to phones and search engines.</li><li>Web apps and internal tools built around exactly how you work.</li><li>AI assistants that answer common questions from the data you provide and take enquiries.</li><li>Repetitive tasks are handed to the system. A person approves the sensitive steps.</li></ul>
+              <div class="entry-primjer"><p>Example use: a service request</p><ol><li>A customer sends a request through the form on the site.</li><li>The system records it with the type of fault and contact details.</li><li>A manager reviews it and assigns it to a technician.</li><li>The technician gets a notification with the request details.</li></ol></div>
               <div class="entry-actions">
                 <a class="btn" href="#contact">Send an enquiry <span class="arr" aria-hidden="true"><i></i><i></i></span></a>
                 <a class="more" href="/usluge/">All services <span class="arr" aria-hidden="true"><i></i><i></i></span></a>
-                <button type="button" class="linkish" data-open-chat="1" data-chat-context="poslovni">Ask the advisor</button>
+                <button type="button" class="linkish" data-open-chat="1" data-chat-context="poslovni" data-mjesto="pocetna-tvrtke">Ask the advisor</button>
               </div>
             </article>
           </div>
@@ -531,18 +532,11 @@
             });
         })();
 
-        // Kontakt forma: poruka o uspjehu nakon povratka s FormSubmita (?sent=true)
+        // Kontakt forma: stanje gumba pri slanju
         (function () {
             var form = document.getElementById('contact-form');
-            var success = document.getElementById('contact-success');
             var submitBtn = form && form.querySelector('button[type="submit"]');
-            var url = new URL(window.location.href);
-            if (url.searchParams.get('sent') === 'true' && form && success) {
-                form.hidden = true;
-                success.hidden = false;
-                url.searchParams.delete('sent');
-                history.replaceState({}, document.title, url.pathname + url.search + url.hash);
-            }
+            /* Potvrdu slanja (?sent=true) prikazuje consent.js, i to samo nakon stvarnog povratka sa slanja ovog obrasca. */
             if (form && submitBtn) {
                 form.addEventListener('submit', function () {
                     submitBtn.disabled = true;

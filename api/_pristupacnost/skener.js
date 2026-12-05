@@ -854,6 +854,7 @@ function slozi({ u, konacni, glavna, podstranice, neuspjele, izjava, napomene, t
       standard: 'WCAG 2.1 A i AA (axe-core ' + AXE_VERZIJA + ') i dodatne provjere',
       jezik_stranice: g.jezik,
       stranice: sve.map((s) => ({ url: s.konacni || s.url, staza: stazaStranice(s.konacni || s.url), naslov: kratko(s.podaci && s.podaci.naslov, 120), problema: s.obavezno.violations.length })),
+      obuhvat: { pregledano: sve.length, neuspjelo: (neuspjele || []).length },
       za_rucnu_provjeru: zaRucnoIds.length,
       za_rucnu_provjeru_pravila: zaRucnoIds.slice(0, 20),
       reflow: glavna.reflow ? { sirina: glavna.reflow.sirina, sadrzaj: glavna.reflow.sadrzaj } : null,
