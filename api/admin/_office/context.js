@@ -11,7 +11,10 @@ const db = require('./db');
 const { slice } = require('./repo');
 
 const E = process.env;
-const DEFAULTS = { repo: '', branch: 'main', core: [], max_doc_chars: 30000, index_ttl_s: 600, extensions: ['.md'] };
+// mode 'icm': sloj 0 i 1 (icm_core) za sve, a uz zadatak samo ugovor posla i odjeljci koje on traži (Interpretable Context Methodology).
+// mode 'legacy': stara jezgra (core) + svi dokumenti agenta + popis svih datoteka. Prebacuje se u office.settings, bez deploya.
+const DEFAULTS = { repo: '', branch: 'main', core: [], max_doc_chars: 30000, index_ttl_s: 600, extensions: ['.md'],
+  mode: 'legacy', icm_core: ['ured/CLAUDE.md', 'ured/CONTEXT.md'], icm_own_chars: 36000 };
 
 let memo = null; // { at, value } kratko pamćenje indeksa unutar jedne instance funkcije
 
@@ -144,11 +147,82 @@ async function index(force) {
   }
 }
 
-/** Jedan dokument iz baze znanja. Dopušteni su samo putovi s popisa (nema proizvoljnih adresa). */
+// ---- ICM: odjeljci, ugovori poslova ----
+// Isto pravilo traženja odjeljka ima provjera u bazi znanja (xBuke/marko, scripts/provjeri-ugovore.mjs).
+const norm = (s) => String(s).toLowerCase().replace(/[*`_]/g, '').replace(/^\d+[.)]\s*/, '').replace(/\s+/g, ' ').trim();
+
+/** Odjeljak: od naslova koji počinje traženim tekstom do sljedećeg naslova iste ili više razine; null ako ga nema. */
+function section(text, wanted) {
+  const lines = String(text || '').split('\n');
+  const w = norm(wanted);
+  if (!w) return null;
+  let start = -1, level = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^(#{1,6})\s+(.*)$/.exec(lines[i]);
+    if (m && norm(m[2]).startsWith(w)) { start = i; level = m[1].length; break; }
+  }
+  if (start < 0) return null;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    const m = /^(#{1,6})\s+/.exec(lines[i]);
+    if (m && m[1].length <= level) { end = i; break; }
+  }
+  return lines.slice(start, end).join('\n').trim();
+}
+
+const headings = (text) => String(text || '').split('\n').filter((l) => /^#{1,6}\s/.test(l)).map((l) => l.replace(/^#+\s+/, '').trim()).slice(0, 25);
+
+/** Redci tablice „## Ulazi” ugovora: [{ path, sections: [..] | null }]; redci bez puta do .md (alati, razgovor) se preskaču. */
+function inputs(text) {
+  const body = section(text, 'Ulazi');
+  if (!body) return [];
+  const out = [];
+  for (const line of body.split('\n')) {
+    if (!/^\|/.test(line) || /^\|\s*-/.test(line)) continue;
+    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    const paths = Array.from(String(cells[0] || '').matchAll(/`([^`]+\/[^`#]+\.md)(?:#([^`]+))?`/g));
+    if (!paths.length) continue;
+    const col = cells[1] || '';
+    const fromCol = /^cijela/i.test(col) ? null : col.split(';').map((x) => x.trim()).filter(Boolean);
+    for (const m of paths) out.push({ path: m[1], sections: m[2] ? [m[2]] : fromCol });
+  }
+  return out;
+}
+
+const POSAO = /^[a-z0-9-]{2,40}(\/[a-z0-9-]{2,40})?$/;
+/** posao:tjedni-plan → ured/poslovi/tjedni-plan/CONTEXT.md; posao:prodaja-spiso/02-kvalifikacija → ured/prodaja-spiso/02-kvalifikacija/CONTEXT.md */
+function contractPath(posao) {
+  const id = String(posao || '').trim();
+  if (!POSAO.test(id)) return null;
+  return id.includes('/') ? 'ured/' + id + '/CONTEXT.md' : 'ured/poslovi/' + id + '/CONTEXT.md';
+}
+
+/** „put#Odjeljak” → { path, sections } */
+function splitRef(ref) {
+  const s = String(ref || ''); const k = s.indexOf('#');
+  return k < 0 ? { path: s, sections: null } : { path: s.slice(0, k), sections: [s.slice(k + 1)] };
+}
+
+/** Jedan dokument iz baze znanja. Dopušteni su samo putovi s popisa (nema proizvoljnih adresa). Put smije imati „#Odjeljak”. */
 async function doc(path, ix, from) {
   const i = ix || await index();
+  const ref = splitRef(path);
+  if (ref.sections) {
+    const d = await doc(ref.path, i);
+    if (!d.ok) return d;
+    const full = d.content;
+    const s = section(full, ref.sections[0]);
+    if (!s) return { ok: false, error: 'U dokumentu ' + ref.path + ' nema odjeljka „' + ref.sections[0].slice(0, 80) + '”. Naslovi: ' + headings(full).join(' · ') };
+    return Object.assign({}, d, { path: ref.path + '#' + ref.sections[0], content: s });
+  }
   const f = i.files.find((x) => x.path === path);
-  if (!f) return { ok: false, error: 'Dokument nije na popisu baze znanja: ' + String(path).slice(0, 200) };
+  if (!f) {
+    // bez popisa svih datoteka u kontekstu agent griješi u putu: ponudi najbliže iz iste mape
+    const dir = String(path).split('/').slice(0, -1).join('/');
+    const near = i.files.filter((x) => dir && x.path.startsWith(dir + '/')).map((x) => x.path).slice(0, 15);
+    const top = near.length ? near : Array.from(new Set(i.files.map((x) => x.path.split('/')[0]))).slice(0, 25);
+    return { ok: false, error: 'Dokument nije na popisu baze znanja: ' + String(path).slice(0, 200) + '. ' + (near.length ? 'U toj mapi: ' : 'Mape: ') + top.join(', ') };
+  }
   const max = i.cfg.max_doc_chars;
   const cut = (t) => slice(t, from, null, max); // dokument veći od ograničenja stiže u dijelovima (nastavak: isti poziv uz „od”)
   try {
@@ -166,25 +240,71 @@ async function doc(path, ix, from) {
 
 /**
  * Kontekst za jedan zadatak: zajednička jezgra (ista za sve agente, pa se može keširati kod pružatelja),
- * dokumenti specifični za agenta i popis svega ostalog što agent može zatražiti.
+ * dokumenti specifični za zadatak i (samo u načinu legacy) popis svega ostalog što agent može zatražiti.
+ * opts: { posao, kind }. U načinu icm: posao → ugovor + odjeljci iz njegove tablice Ulaza; route → samo jezgra;
+ * bez posla → dokumenti agenta (context_paths, smiju imati „#Odjeljak”).
  */
-async function forAgent(agentPaths) {
+async function forAgent(agentPaths, opts) {
+  opts = opts || {};
   const i = await index();
-  const out = { status: i.status, commit: i.commit, repo: i.cfg.repo, docs: [], shared: '', own: '', listing: '', ix: i };
+  const mode = i.cfg.mode === 'icm' ? 'icm' : 'legacy';
+  const out = { status: i.status, commit: i.commit, repo: i.cfg.repo, docs: [], shared: '', own: '', listing: '', ix: i, mode, posao: null, missing: [] };
   if (!i.files.length) return out;
-  const load = async (paths) => {
-    const parts = [];
-    for (const p of paths) {
-      const d = await doc(p, i);
-      if (d.ok) { parts.push('### ' + p + '\n' + d.content); out.docs.push(p); }
+  const loaded = new Set();
+  const load = async (refs, budget) => {
+    const parts = []; let used = 0;
+    for (const r of refs) {
+      const key = r.path + (r.sections ? '#' + r.sections.join(';') : '');
+      if (loaded.has(key) || loaded.has(r.path)) continue;
+      const pieces = [];
+      if (r.sections) {
+        for (const sec of r.sections) {
+          const d = await doc(r.path + '#' + sec, i);
+          if (d.ok) pieces.push({ label: r.path + '#' + sec, text: d.content }); else out.missing.push(r.path + '#' + sec);
+        }
+      } else {
+        const d = await doc(r.path, i);
+        if (d.ok) pieces.push({ label: r.path, text: d.content }); else out.missing.push(r.path);
+      }
+      for (const p of pieces) {
+        if (budget && used + p.text.length > budget) { out.missing.push(p.label + ' (izostavljeno: preko ograničenja konteksta)'); continue; }
+        parts.push('### ' + p.label + '\n' + p.text); out.docs.push(p.label); used += p.text.length;
+      }
+      loaded.add(key);
     }
     return parts.join('\n\n');
   };
-  const core = (i.cfg.core || []).filter((p) => i.files.some((f) => f.path === p));
-  out.shared = await load(core);
-  out.own = await load((agentPaths || []).filter((p) => !core.includes(p)));
-  out.listing = i.files.map((f) => '- ' + f.path + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' kB)').join('\n');
+  const exists = (p) => i.files.some((f) => f.path === p);
+
+  if (mode === 'legacy') {
+    const core = (i.cfg.core || []).filter(exists);
+    out.shared = await load(core.map((p) => ({ path: p, sections: null })));
+    core.forEach((p) => loaded.add(p));
+    out.own = await load((agentPaths || []).map(splitRef).filter((r) => !core.includes(r.path)));
+    out.listing = i.files.map((f) => '- ' + f.path + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' kB)').join('\n');
+    return out;
+  }
+
+  const core = (i.cfg.icm_core || DEFAULTS.icm_core).filter(exists);
+  out.shared = await load(core.map((p) => ({ path: p, sections: null })));
+  core.forEach((p) => loaded.add(p));
+  if (opts.kind === 'route') return out; // usmjeravanje: dovoljni su sloj 0 i 1
+  const budget = Number(i.cfg.icm_own_chars) || DEFAULTS.icm_own_chars;
+  const cp = opts.posao ? contractPath(opts.posao) : null;
+  if (cp && exists(cp)) {
+    out.posao = opts.posao;
+    const c = await doc(cp, i);
+    if (c.ok) {
+      loaded.add(cp);
+      out.docs.push(cp);
+      const rest = await load(inputs(c.content).filter((r) => !core.includes(r.path)), budget);
+      out.own = '### Ugovor posla `posao:' + opts.posao + '` (' + cp + ')\n' + c.content + (rest ? '\n\n# Ulazi koje ugovor traži (učitao ured)\n' + rest : '');
+      return out;
+    }
+  }
+  if (opts.posao) out.missing.push('ugovor posla ' + opts.posao + (cp ? ' (' + cp + ')' : ' (neispravna oznaka)'));
+  out.own = await load((agentPaths || []).map(splitRef).filter((r) => !core.includes(r.path)), budget);
   return out;
 }
 
-module.exports = { configured, index, doc, forAgent, WHY, _reset: () => { memo = null; } };
+module.exports = { configured, index, doc, forAgent, section, inputs, contractPath, WHY, _reset: () => { memo = null; } };
