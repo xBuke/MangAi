@@ -1006,7 +1006,7 @@ function viewMore() {
         el('div', { class: 'acts' }, el('button', { class: 'btn sm', type: 'button', text: 'Spremi jutarnji pregled', onclick: () => post({ akcija: 'raspored', on: on.checked, vrijeme: at.value }, 'pozadina') })));
     })(),
     S.schedule.filter((x) => x.command !== '/jutro').length ? el('div', { style: 'margin-top:10px' }, ...S.schedule.filter((x) => x.command !== '/jutro').map((s) => el('div', { class: 'rowi' }, el('div', { class: 'k' }, el('div', { text: s.title }), el('div', { class: 'sub', text: s.enabled ? 'uključeno' : 'isključeno' })), el('div', { class: 'v', text: String(s.local_time).slice(0, 5) })))) : null,
-    el('p', { class: 'note', style: 'margin:10px 0 0', text: 'Ostali redci rasporeda su prijedlog i isključeni su.' }));
+    el('p', { class: 'note', style: 'margin:10px 0 0', text: 'Tjedni ritam (ponedjeljak plan, utorak konkurencija, srijeda tekst, petak analiza) postavlja se u razgovoru s Claudeom; ovdje vidiš što je zakazano i je li uključeno.' }));
 
   return [el('h2', { text: 'Više' }), sizes, links, rules, limits, agents, models, bg,
     el('p', { class: 'note', style: 'margin-top:16px', text: 'Na mobitelu: u izborniku preglednika odaberi „Dodaj na početni zaslon” pa se ured otvara kao aplikacija.' }),

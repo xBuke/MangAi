@@ -175,6 +175,8 @@ create table if not exists office.schedule (
   enabled boolean not null default false,
   last_run timestamptz
 );
+-- days: dani u tjednu kad se redak pokreće, ISO brojevi (1 = ponedjeljak … 7 = nedjelja), npr. '1,2,3,4,5'; null = svaki dan
+alter table office.schedule add column if not exists days text check (days is null or days ~ '^[1-7](,[1-7])*$');
 
 -- izvršne sesije: izolirano okruženje s terminalom i repozitorijem (trenutačno Claude Managed Agents) vezano uz jedan zadatak
 -- jedan zadatak = najviše jedna sesija (unique task_id): isti zadatak ne može pokrenuti dvije
