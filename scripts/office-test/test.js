@@ -2273,3 +2273,53 @@ test('pošta: odgovor u istoj niti ide na Zoho kao reply na izvornu poruku; neis
   await ext.execute(await vault.peek(/^EXECUTE:(.+)$/.exec(n.approval.level)[1]));
   assert.deepEqual([mock.sent[1].replyTo, mock.sent[1].action], [undefined, undefined]);
 });
+
+
+test('tjedni ritam: redak rasporeda po danima, bilješke ureda, tjedne brojke i poruka vlasniku samo na vlastitu adresu', async () => {
+  reset();
+  admin("truncate office.reports restart identity; truncate office.leads restart identity; delete from office.settings where key in ('outreach', 'notify', 'owner_mail')");
+  // raspored: redak za drugi dan u tjednu se ne pokreće, za današnji da
+  const dow = Number(admin("select extract(isodow from now() at time zone 'Europe/Zagreb')::int"));
+  const other = dow === 7 ? 1 : dow + 1;
+  admin('update office.schedule set enabled = false');
+  admin(`insert into office.schedule (local_time, title, command, enabled, days) values ('00:00', 'Krivi dan', '/status', true, '${other}'), ('00:00', 'Pravi dan', '/status', true, '${dow},${other}')`);
+  assert.equal(await engine.due(), 1);
+  assert.equal(admin("select string_agg(title, ',') from office.schedule where last_run is not null and title in ('Krivi dan', 'Pravi dan')"), 'Pravi dan');
+  assert.throws(() => admin("insert into office.schedule (local_time, title, command, days) values ('00:00', 'x', '/status', 'pon')"), /check/i);
+  admin("delete from office.schedule where title in ('Krivi dan', 'Pravi dan')");
+
+  // bilješke ritma: ured piše samo vlastite izvore i čita ih natrag
+  const x = { available: { reports: true }, agent: 'orchestrator' };
+  assert.match((await ext.call('izvjestaj_upisi', { izvor: 'spiso-val', naslov: 'Lažni', tekst: 'Ovo ne smije proći kao izvještaj zadatka.' }, x)).text, /Izvor mora biti jedan od/);
+  assert.match((await ext.call('izvjestaj_upisi', { izvor: 'ured-plan', naslov: 'Plan', tekst: 'kratko' }, x)).text, /barem 20/);
+  assert.match((await ext.call('izvjestaj_upisi', { izvor: 'ured-plan', naslov: 'Plan tjedna 7. 12.', tekst: 'Cilj: pet razgovora. Spiso: podsjetnik i tri poziva dnevno.' }, x)).text, /Spremljeno/);
+  assert.match((await ext.call('izvjestaji', { izvor: 'ured-plan' }, x)).text, /Cilj: pet razgovora/);
+
+  // tjedne brojke: poslano i razgovori ovog tjedna po proizvodu
+  admin(`insert into office.leads (product, name, email, channel, status, sent_at, history) values
+    ('spiso', 'A d.o.o.', 'a@a.hr', 'mail', 'odgovorio', current_date, jsonb_build_array(jsonb_build_object('at', now(), 'to', 'odgovorio'))),
+    ('spiso', 'B d.o.o.', 'b@b.hr', 'mail', 'poslano', current_date, '[]'),
+    ('spiso', 'C d.o.o.', 'c@c.hr', 'mail', 'novo', null, '[]'),
+    ('web', 'Chat lead', 'k@k.hr', 'chat', 'novo', null, '[]')`);
+  const nums = (await ext.call('tjedne_brojke', {}, x)).text;
+  assert.match(nums, /Ukupno razgovora ovaj tjedan: 1\./);
+  assert.match(nums, /- spiso: poslano 2 \(prošli tjedan 0\), razgovori 1 \(prošli 0\), iz chata 0, još čeka 1/);
+  assert.match(nums, /- web: poslano 0 .* iz chata 1/);
+
+  // poruka vlasniku: samo Orchestrator, samo na adresu spojenog računa, najviše tri dnevno
+  const def = (a) => ext.definitions(a, 'chat').some((d) => d.name === 'javi_vlasniku');
+  assert.ok(!def({ accounts: [], repos: [], owner_mail: true }));
+  assert.ok(def({ accounts: ['zoho'], repos: [], owner_mail: true }));
+  assert.match((await callback('state=' + encodeURIComponent(await connectZoho()) + '&code=k')).location, /spojeno/);
+  const o = { available: { accounts: ['zoho'], owner_mail: true }, agent: 'orchestrator' };
+  const msg = { naslov: 'Tjedan 7.–11. 12.', tekst: 'TL;DR: tri razgovora, plan je bio pet. Predlažemo drugi naslov za Zagreb.', prima: 'netko@drugi.hr' };
+  assert.match((await ext.call('javi_vlasniku', msg, Object.assign({}, o, { agent: 'marketing' }))).text, /samo Orchestrator/);
+  assert.equal(mock.sent.length, 0);
+  assert.match((await ext.call('javi_vlasniku', msg, o)).text, /Poslano vlasniku na marko@test\.hr/);
+  assert.deepEqual([mock.sent[0].toAddress, mock.sent[0].fromAddress, mock.sent[0].subject], ['marko@test.hr', 'marko@test.hr', 'Ured: Tjedan 7.–11. 12.']);
+  await ext.call('javi_vlasniku', msg, o); await ext.call('javi_vlasniku', msg, o);
+  assert.match((await ext.call('javi_vlasniku', msg, o)).text, /već poslane tri poruke/);
+  assert.equal(mock.sent.length, 3);
+  admin("update office.settings set value = jsonb_set(value, '{day}', '\"2000-01-01\"') where key = 'owner_mail'");
+  assert.match((await ext.call('javi_vlasniku', msg, o)).text, /Poslano vlasniku/);
+});

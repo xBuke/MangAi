@@ -36,7 +36,7 @@ const clip = (s, n) => { const t = String(s === null || s === undefined ? '' : s
 const TOOL_HR = { ucitaj_dokument: 'Čita dokument iz baze znanja', pitaj_agenta: 'Obraća se kolegi', zatrazi_odobrenje: 'Traži odobrenje', web_search: 'Pretražuje web', web_fetch: 'Čita web stranicu',
   posta_popis: 'Pregledava poštu', posta_procitaj: 'Čita poruku', posta_nacrt: 'Priprema nacrt poruke', repo_datoteke: 'Lista datoteke repozitorija', repo_procitaj: 'Čita kod',
   repo_pregled: 'Provjerava stanje gradnje', repo_prijedlog: 'Predlaže izmjenu (pull request)', pokreni_izvrsenje: 'Pokreće izvršenje u sandboxu',
-  leadovi_popis: 'Čita tablicu leadova', lead_azuriraj: 'Mijenja status leada', lead_dodaj: 'Dodaje lead', izvjestaji: 'Čita izvještaje zakazanih zadataka' };
+  leadovi_popis: 'Čita tablicu leadova', lead_azuriraj: 'Mijenja status leada', lead_dodaj: 'Dodaje lead', izvjestaji: 'Čita izvještaje zakazanih zadataka', izvjestaj_upisi: 'Sprema bilješku tjednog ritma', tjedne_brojke: 'Čita brojke tjedna', javi_vlasniku: 'Šalje sažetak vlasniku' };
 
 /** Ulaz alata u čitljivom obliku: bez sadržaja datoteka i tijela poruka (oni su u rezultatu, a trag ostaje kratak). */
 function inputText(input) {
@@ -437,6 +437,7 @@ async function due() {
   const rows = await db.q(`with d as (update schedule s set last_run = now() where s.enabled
       and coalesce((select value from settings where key = 'paused'), 'false'::jsonb) <> 'true'::jsonb
       and (now() at time zone s.tz)::time >= s.local_time
+      and (s.days is null or position(extract(isodow from now() at time zone s.tz)::text in s.days) > 0)
       and (s.last_run is null or (s.last_run at time zone s.tz)::date < (now() at time zone s.tz)::date)
       returning s.id, s.command, s.title) select coalesce(jsonb_agg(to_jsonb(d) order by d.id), '[]'::jsonb) from d`);
   for (const r of rows) {
