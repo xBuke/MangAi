@@ -248,7 +248,7 @@ async function forAgent(agentPaths, opts) {
   opts = opts || {};
   const i = await index();
   const mode = i.cfg.mode === 'icm' ? 'icm' : 'legacy';
-  const out = { status: i.status, commit: i.commit, repo: i.cfg.repo, docs: [], shared: '', own: '', listing: '', ix: i, mode, posao: null, missing: [] };
+  const out = { status: i.status, commit: i.commit, repo: i.cfg.repo, docs: [], shared: '', own: '', listing: '', ix: i, mode, posao: null, missing: [], history: true };
   if (!i.files.length) return out;
   const loaded = new Set();
   const load = async (refs, budget) => {
@@ -299,6 +299,8 @@ async function forAgent(agentPaths, opts) {
       out.docs.push(cp);
       const rest = await load(inputs(c.content).filter((r) => !core.includes(r.path)), budget);
       out.own = '### Ugovor posla `posao:' + opts.posao + '` (' + cp + ')\n' + c.content + (rest ? '\n\n# Ulazi koje ugovor traži (učitao ured)\n' + rest : '');
+      // povijest razgovora u uredu je sloj 4 kao i ostalo: ide samo ako je ugovor traži u tablici Ulaza
+      out.history = /razgovor u uredu/i.test(section(c.content, 'Ulazi') || '');
       return out;
     }
   }
