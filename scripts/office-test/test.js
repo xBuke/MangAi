@@ -2377,6 +2377,19 @@ test('ICM: ugovor posla i samo traženi odjeljci; usmjeravanje samo sa slojem 0 
     await drain();
     assert.doesNotMatch(lastUser(mock.calls[0].body), /Dosadašnji razgovor u uredu/);
 
+    // jutarnji pregled: posao sam po sebi; postupak dolazi iz ugovora, ne iz koda
+    mock.docs['ured/poslovi/jutarnji-pregled/CONTEXT.md'] = '# Posao: jutro\nUGOVOR-JUTRA\n\n## Ulazi\n\n| Izvor | Odjeljak | Zašto |\n|---|---|---|\n| `prodaja/PIPELINE.md` | Zatvoreno | x |\n\n## Postupak\n1. Lista.\n\n## Izlazi\n| a | b | c |\n|---|---|---|\n';
+    admin(`delete from office.settings where key = 'ctx_index'`); // nova datoteka u bazi znanja: indeks se osvježi
+    context._reset();
+    mock.calls = []; mock.model = () => text('TL;DR: jutro.');
+    await send('/jutro');
+    await drain();
+    const jm = mock.calls[0].body;
+    assert.match(sysText(jm), /UGOVOR-JUTRA/);
+    assert.match(sysText(jm), /ZATVORENO-NE-TREBA/);
+    assert.match(lastUser(jm), /Radi točno po ugovoru posla `posao:jutarnji-pregled`/);
+    assert.doesNotMatch(lastUser(jm), /Složi listu poziva: do pet kontakata/, 'stari postupak iz koda ne ide uz ugovor');
+
     // usmjeravanje (poruka bez oznake agenta): samo jezgra
     mock.calls = [];
     mock.model = (body) => (/Odluči tko je potreban/.test(lastUser(body)) ? text('{"agenti": [], "odgovor": "Sam ću."}') : text('ok'));
