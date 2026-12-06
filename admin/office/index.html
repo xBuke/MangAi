@@ -292,6 +292,20 @@ details>summary::-webkit-details-marker{display:none}
 #view>.col.wide{max-width:1120px}
 @media(max-width:899px){#tabs button[data-tab=cost]{display:none}}
 .mp-head{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.br-wrap{position:relative;margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel,transparent)}
+.br-wrap canvas{display:block;width:100%;height:min(64vh,620px);touch-action:none;cursor:grab}
+.br-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.br-bar input{flex:1 1 180px;min-height:42px}
+.br-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.br-chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:3px 10px;font-size:13px;min-height:30px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.br-chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.br-chip.off{opacity:.4}
+.br-info{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.br-info h3{margin:0 0 2px;font-size:17px}
+.br-info .path{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--muted);word-break:break-all}
+.br-info ul{list-style:none;margin:8px 0 0;padding:0}
+.br-info li{padding:5px 0;border-top:1px dashed var(--line);cursor:pointer}
+.br-doc{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5;max-height:52vh;overflow:auto;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .mp-head .seg{flex:1 1 150px;min-width:0;max-width:340px}
 .mp-head .seg.sm{flex:0 1 168px;margin-left:auto}
 .mp-head .seg.sm button{padding:0 6px}
@@ -1015,7 +1029,7 @@ function viewMore() {
 }
 
 /* ---------- karta ureda, graf posla, tok rada, arhiva ---------- */
-let mapMode = keep.get('karta') === 'posao' ? 'posao' : 'tim', mapSpan = keep.get('raspon') === 'week' ? 'week' : 'today';
+let mapMode = ['posao', 'mozak'].includes(keep.get('karta')) ? keep.get('karta') : 'tim', mapSpan = keep.get('raspon') === 'week' ? 'week' : 'today';
 let flowTurn = null, FLOW = null, flowAt = 0, flowBusy = false, flowErr = null, jgLeft = null;
 let DR = null; // otvoreni tok rada: { type: 'agent' | 'task', id, d, err, busy, at, open }
 let ARCH = null, archBusy = false, archErr = null, archAt = 0, archQ = '', archTimer = null;
@@ -1252,9 +1266,93 @@ function jobGraph(d, text, req) {
 }
 function viewMap() {
   const pick = mapMode === 'posao' ? jobPicker() : null;
-  const head = el('div', { class: 'mp-head' }, segm([['tim', 'Tim'], ['posao', 'Posao']], mapMode, (v) => { mapMode = v; keep.set('karta', v); renderView(true); }),
-    mapMode === 'tim' ? segm([['today', 'Danas'], ['week', '7 dana']], mapSpan, (v) => { mapSpan = v; keep.set('raspon', v); renderView(true); }, 'sm') : pick);
-  return [head].concat(mapMode === 'tim' ? teamMap() : jobView());
+  const head = el('div', { class: 'mp-head' }, segm([['tim', 'Tim'], ['posao', 'Posao'], ['mozak', 'Mozak']], mapMode, (v) => { mapMode = v; keep.set('karta', v); renderView(true); }),
+    mapMode === 'mozak' ? null : mapMode === 'tim' ? segm([['today', 'Danas'], ['week', '7 dana']], mapSpan, (v) => { mapSpan = v; keep.set('raspon', v); renderView(true); }, 'sm') : pick);
+  return [head].concat(mapMode === 'tim' ? teamMap() : mapMode === 'mozak' ? brainView() : jobView());
+}
+
+/* ---- Karta → Mozak: dokumenti baze znanja kao čvorovi, poveznice među njima kao linije ---- */
+const BR_COL = { 'Kontekst': '#3f6f8f', 'Osobno': '#8a6fa8', 'MangAI': '#b4532a', 'Projekti': '#3d8b6b', 'Financije': '#a8892e', 'Prodaja': '#c0564f', 'Infrastruktura': '#5b6f7a', 'Odluke': '#7d5a3c', 'Istraživanje': '#4f8f9c', 'Plan': '#6d8f3a', 'Predaja AI-ju': '#8f6f8a', 'Ured': '#d08a2e', 'Korijen': '#777' };
+let BRAIN = null, brBusy = false, brErr = null, brSel = null, brQ = '', brOff = new Set(), brDoc = null, brSim = null;
+async function loadBrain(force) {
+  if (brBusy) return;
+  brBusy = true; brErr = null;
+  try {
+    const r = await call({ akcija: 'mozak', osvjezi: force === true });
+    BRAIN = r; brSim = null; brSel = null; brDoc = null;
+    if (r.partial) setTimeout(() => { if (tab === 'map' && mapMode === 'mozak') loadBrain(); }, 1500); // ostatak dokumenata stiže u sljedećem pozivu
+  } catch (e) { brErr = (e && e.message) || 'greška'; }
+  brBusy = false;
+  if (tab === 'map' && mapMode === 'mozak') renderView(true);
+}
+async function openBrainDoc(path) {
+  brDoc = { path, text: 'Učitavam…' }; renderView(true);
+  try { const r = await call({ akcija: 'mozak', dokument: path }); brDoc = { path, text: r.content || '' }; } catch (e) { brDoc = { path, text: 'Dokument se ne može učitati.' }; }
+  if (tab === 'map' && mapMode === 'mozak') renderView(true);
+}
+function brainView() {
+  if (!BRAIN) { if (!brBusy && !brErr) loadBrain(); return [el('p', { class: 'note', style: 'margin-top:14px', text: brErr ? 'Karta mozga se ne može učitati (' + brErr + ').' : 'Slažem kartu drugog mozga… Prvi put traje nekoliko sekundi.' })]; }
+  const N = BRAIN.nodes || [], E = BRAIN.edges || [];
+  if (!N.length) return [el('p', { class: 'note', style: 'margin-top:14px', text: 'Baza znanja nije dostupna, pa nema što prikazati (Više → Veze).' })];
+  const groups = Array.from(new Set(N.map((n) => n.g)));
+  const adj = N.map(() => []); E.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+  if (!brSim || brSim.n !== N.length) {
+    const gi = Object.fromEntries(groups.map((g, i) => [g, i]));
+    const P = N.map((n) => { const a = gi[n.g] / groups.length * 6.283, r = 240 + Math.random() * 110; return { x: Math.cos(a) * r + (Math.random() - .5) * 80, y: Math.sin(a) * r + (Math.random() - .5) * 80, vx: 0, vy: 0, r: 5 + Math.sqrt(n.n || 0) * 2.3, ga: a }; });
+    const step = (heat) => {
+      for (let i = 0; i < P.length; i++) { const a = P[i]; for (let j = i + 1; j < P.length; j++) { const b = P[j]; let dx = a.x - b.x, dy = a.y - b.y; const d2 = dx * dx + dy * dy + .01; if (d2 < 90000) { const d = Math.sqrt(d2), f = 2600 / d2; dx /= d; dy /= d; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; } }
+        a.vx += (Math.cos(a.ga) * 220 - a.x) * .004; a.vy += (Math.sin(a.ga) * 220 - a.y) * .004; }
+      E.forEach(([i, j]) => { const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) + .01, f = (d - 90) * .012; a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f; });
+      P.forEach((n) => { n.vx *= .82; n.vy *= .82; n.x += n.vx * heat; n.y += n.vy * heat; });
+    };
+    let h = 1; for (let i = 0; i < 320; i++) { step(h); h *= .992; }
+    brSim = { n: N.length, P, view: { x: 0, y: 0, k: 1 } };
+  }
+  const P = brSim.P, view = brSim.view;
+  const cv = el('canvas', { 'aria-label': 'Karta drugog mozga: ' + N.length + ' dokumenata' });
+  const vis = (i) => !brOff.has(N[i].g), hit = (i) => !brQ || (N[i].t + ' ' + N[i].p).toLowerCase().includes(brQ);
+  let W = 0, H = 0;
+  const draw = () => {
+    const cx = cv.getContext('2d'), css = getComputedStyle(document.documentElement), ink = css.getPropertyValue('--text') || '#222', line = css.getPropertyValue('--line') || '#ccc', accent = css.getPropertyValue('--accent') || '#b4532a';
+    const b = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (!b.width) return;
+    W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, W, H);
+    cx.save(); cx.translate(W / 2 + view.x, H / 2 + view.y); cx.scale(view.k, view.k);
+    const near = brSel !== null ? new Set([brSel].concat(adj[brSel])) : null;
+    cx.lineWidth = 1 / view.k;
+    E.forEach(([i, j]) => { if (!vis(i) || !vis(j)) return; const on = near && (i === brSel || j === brSel); cx.strokeStyle = on ? accent : line; cx.globalAlpha = near && !on ? .3 : .9; cx.beginPath(); cx.moveTo(P[i].x, P[i].y); cx.lineTo(P[j].x, P[j].y); cx.stroke(); });
+    N.forEach((n, i) => { if (!vis(i)) return; const dim = (near && !near.has(i)) || !hit(i); cx.globalAlpha = dim ? .18 : 1; cx.fillStyle = BR_COL[n.g] || '#777'; cx.beginPath(); cx.arc(P[i].x, P[i].y, P[i].r, 0, 6.283); cx.fill(); if (i === brSel) { cx.strokeStyle = accent; cx.lineWidth = 2.5 / view.k; cx.stroke(); } });
+    cx.globalAlpha = 1; cx.fillStyle = ink; cx.textAlign = 'center'; cx.font = (12 / view.k) + 'px system-ui,sans-serif';
+    N.forEach((n, i) => { if (!vis(i)) return; const show = (near && near.has(i)) || (brQ && hit(i)) || (!near && !brQ && (n.n >= 9 || view.k > 1.5)); if (show) cx.fillText(n.t.length > 34 ? n.t.slice(0, 33) + '…' : n.t, P[i].x, P[i].y - P[i].r - 4 / view.k); });
+    cx.restore();
+  };
+  const at = (ev) => { const b = cv.getBoundingClientRect(), x = (ev.clientX - b.left - W / 2 - view.x) / view.k, y = (ev.clientY - b.top - H / 2 - view.y) / view.k; let best = null, bd = 1e9; N.forEach((n, i) => { if (!vis(i)) return; const dd = Math.hypot(P[i].x - x, P[i].y - y); if (dd < P[i].r + 8 / view.k && dd < bd) { bd = dd; best = i; } }); return best; };
+  let pan = null, moved = false;
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); pan = { x: e.clientX - view.x, y: e.clientY - view.y }; moved = false; });
+  cv.addEventListener('pointermove', (e) => { if (!pan) return; if (Math.abs(e.clientX - pan.x - view.x) + Math.abs(e.clientY - pan.y - view.y) > 4) moved = true; view.x = e.clientX - pan.x; view.y = e.clientY - pan.y; draw(); });
+  cv.addEventListener('pointerup', (e) => { pan = null; if (!moved) { brSel = at(e); brDoc = null; renderView(true); } });
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); view.k = Math.min(4, Math.max(.35, view.k * (e.deltaY < 0 ? 1.12 : .89))); draw(); }, { passive: false });
+  setTimeout(draw, 0);
+  const search = el('input', { type: 'search', placeholder: 'Traži dokument…', value: brQ, 'aria-label': 'Traži dokument', oninput: () => { brQ = search.value.trim().toLowerCase(); draw(); } });
+  const zoom = (f) => () => { view.k = Math.min(4, Math.max(.35, view.k * f)); draw(); };
+  const bar = el('div', { class: 'br-bar' }, search, el('button', { class: 'ghost', type: 'button', text: '−', 'aria-label': 'Umanji', onclick: zoom(.8) }), el('button', { class: 'ghost', type: 'button', text: '+', 'aria-label': 'Uvećaj', onclick: zoom(1.25) }),
+    el('button', { class: 'ghost', type: 'button', text: 'Osvježi', onclick: () => { BRAIN = null; loadBrain(true); renderView(true); } }));
+  const chips = el('div', { class: 'br-chips' }, ...groups.map((g) => { const b = el('button', { class: 'br-chip' + (brOff.has(g) ? ' off' : ''), type: 'button', onclick: () => { if (brOff.has(g)) brOff.delete(g); else brOff.add(g); b.classList.toggle('off'); draw(); } }, el('i', { style: 'background:' + (BR_COL[g] || '#777') }), g + ' ' + N.filter((n) => n.g === g).length); return b; }));
+  const pickRow = (j) => el('li', { text: N[j].t, onclick: () => { brSel = j; brDoc = null; view.x = -P[j].x * view.k; view.y = -P[j].y * view.k; renderView(true); } });
+  let info;
+  if (brSel === null) {
+    const lone = N.map((n, i) => i).filter((i) => !N[i].n);
+    info = el('div', { class: 'br-info' }, el('h3', { text: 'Drugi mozak: ' + few(N.length, 'dokument', 'dokumenta', 'dokumenata') + ', ' + E.length + ' veza' }),
+      el('p', { class: 'note', style: 'margin:4px 0 0', text: 'Svaki krug je dokument u bazi znanja ' + (BRAIN.repo || '') + ', linija je poveznica među dokumentima. Veći krug ima više veza. Dodirni krug za detalje i čitanje.' + (BRAIN.partial ? ' Učitano ' + N.length + ' od ' + BRAIN.total + '; ostatak stiže.' : '') }),
+      el('ul', {}, ...N.map((n, i) => i).sort((a, b) => N[b].n - N[a].n).slice(0, 6).map(pickRow)),
+      lone.length ? el('p', { class: 'note', style: 'margin:10px 0 0', text: 'Bez ijedne veze: ' + lone.map((i) => N[i].p).join(', ') }) : null);
+  } else {
+    const n = N[brSel];
+    info = el('div', { class: 'br-info' }, el('h3', { text: n.t }), el('div', { class: 'path', text: n.p }),
+      el('p', { class: 'note', style: 'margin:6px 0 0', text: n.g + ' · ' + n.k + ' tis. znakova' + (n.d ? ' · stanje ' + n.d : '') + ' · ' + few(adj[brSel].length, 'veza', 'veze', 'veza') }),
+      el('button', { class: 'ghost', type: 'button', style: 'margin-top:8px', text: brDoc && brDoc.path === n.p ? 'Zatvori tekst' : 'Pročitaj dokument', onclick: () => { if (brDoc && brDoc.path === n.p) { brDoc = null; renderView(true); } else openBrainDoc(n.p); } }),
+      brDoc && brDoc.path === n.p ? el('div', { class: 'br-doc', text: brDoc.text }) : el('ul', {}, ...adj[brSel].map(pickRow)));
+  }
+  return [bar, chips, el('div', { class: 'br-wrap' }, cv), info];
 }
 
 /* ----- tok rada: što je agent dobio, kako je radio, što je vratio ----- */

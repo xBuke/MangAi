@@ -273,6 +273,12 @@ async function action(b, req) {
       }
       return [400, { error: 'bad_request' }];
     }
+    case 'mozak': {
+      // karta drugog mozga (dokumenti baze znanja i veze među njima) ili jedan dokument za čitanje
+      const brain = require('./_office/brain');
+      if (typeof b.dokument === 'string') { const d = await brain.read(b.dokument); return d.ok ? [200, d] : [d.error === 'bad_path' ? 400 : 404, { error: d.error }]; }
+      return [200, await brain.map(b.osvjezi === true)];
+    }
     case 'arhiva': {
       // popis poslova (od najnovijeg) za arhivu: pretraga po tekstu, starije stranice preko „before”
       return [200, await engine.archive({ q: typeof b.q === 'string' ? b.q : '', before: typeof b.before === 'string' ? b.before : null, limit: b.limit })];

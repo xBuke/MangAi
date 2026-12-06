@@ -2417,3 +2417,28 @@ test('ICM: ugovor posla i samo traženi odjeljci; usmjeravanje samo sa slojem 0 
     mock.docs = before;
   }
 });
+
+
+test('mozak u uredu: karta dokumenata i veza se računa jednom po commitu; dokument se čita samo iz baze znanja', async () => {
+  reset();
+  const brain = require(path.join(root, '_office', 'brain.js'));
+  assert.equal(brain.resolve('05-sales/leads/README.md', '../OUTREACH.md'), '05-sales/OUTREACH.md');
+  assert.equal(brain.resolve('A.md', '../../x.md'), null);
+  assert.deepEqual(brain.links('ured/CONTEXT.md', 'Vidi [pravila](../05-sales/OUTREACH.md#Stalna) i `00-master-context/KEY_FACTS.md#Cijene`, ne `nema/toga.md` ni [vani](https://x.hr/a.md).', new Set(['05-sales/OUTREACH.md', '00-master-context/KEY_FACTS.md'])).sort(), ['00-master-context/KEY_FACTS.md', '05-sales/OUTREACH.md']);
+  const paths = Object.keys(mock.docs).filter((p) => p.endsWith('.md'));
+  const m = (await quality({ akcija: 'mozak' })).body;
+  assert.equal(m.status, 'ready'); assert.equal(m.nodes.length, paths.length); assert.equal(m.partial, false);
+  assert.ok(m.nodes.every((n) => n.p && n.t && n.g && typeof n.n === 'number'));
+  assert.ok(m.edges.every(([a, b]) => a !== b && m.nodes[a] && m.nodes[b]));
+  assert.equal(m.nodes.reduce((s, n) => s + n.n, 0), m.edges.length * 2);
+  // drugi poziv ne čita GitHub ponovno (isti commit)
+  const before = mock.calls.length;
+  const again = (await quality({ akcija: 'mozak' })).body;
+  assert.equal(again.made, m.made);
+  assert.ok(mock.calls.slice(before).every((u) => !String(u.url || u).includes('/contents/')));
+  // čitanje jednog dokumenta; put izvan baze znanja i neispravan put se odbijaju
+  const one = await quality({ akcija: 'mozak', dokument: paths[0] });
+  assert.equal(one.status, 200); assert.ok(one.body.content.length > 0);
+  assert.equal((await quality({ akcija: 'mozak', dokument: '../tajna.md' })).status, 400);
+  assert.equal((await quality({ akcija: 'mozak', dokument: 'nema/takvog.md' })).status, 404);
+});
