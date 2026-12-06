@@ -2370,6 +2370,13 @@ test('ICM: ugovor posla i samo traženi odjeljci; usmjeravanje samo sa slojem 0 
     assert.equal(d.ok, false); assert.match(d.error, /Naslovi: Pipeline · Otvoreno · Detalj · Zatvoreno/);
     assert.match((await context.doc('prodaja/KRIVO.md')).error, /U toj mapi: prodaja\/PIPELINE\.md/);
 
+    // povijest razgovora: bez oznake posla ide, uz ugovor samo ako je ugovor traži („razgovor u uredu” u Ulazima)
+    assert.match(lastUser(mock.calls[0].body), /Dosadašnji razgovor u uredu/);
+    mock.calls = []; mock.model = () => text('ok');
+    await send('@orchestrator posao:tjedni-plan još jednom');
+    await drain();
+    assert.doesNotMatch(lastUser(mock.calls[0].body), /Dosadašnji razgovor u uredu/);
+
     // usmjeravanje (poruka bez oznake agenta): samo jezgra
     mock.calls = [];
     mock.model = (body) => (/Odluči tko je potreban/.test(lastUser(body)) ? text('{"agenti": [], "odgovor": "Sam ću."}') : text('ok'));

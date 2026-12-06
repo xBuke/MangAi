@@ -836,7 +836,7 @@ async function run(c, env) {
     const lean = ['opinion', 'review', 'answer'].includes(t.kind);
     // pamćenje ureda: pouke iz ranijih poslova i sažeci zadnjih poslova (prazno ako ga nema ili je isključeno)
     const mem = await quality.memory(b, agent.id, t.turn_id).catch(() => '');
-    thread = [{ role: 'user', content: await instruction(b, c, await history(b, t), [lean ? '' : await facts(b), mem].filter(Boolean).join('\n\n')) }];
+    thread = [{ role: 'user', content: await instruction(b, c, context.history === false ? '' : await history(b, t), [lean ? '' : await facts(b), mem].filter(Boolean).join('\n\n')) }];
     tr.add('start', 'Primio zadatak', t.description || t.title, { kind: t.kind, from: st.from || null, origin: st.origin || null, relation: st.relation || null, model: model.model,
       deps: (c.deps || []).map((d) => ({ id: d.id, agent: d.agent_id, title: short(d.title, 120) })), docs: context.docs.slice(0, 20), memory: Boolean(mem) });
   } else if (st.pending) {
