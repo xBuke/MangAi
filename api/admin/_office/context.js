@@ -309,4 +309,14 @@ async function forAgent(agentPaths, opts) {
   return out;
 }
 
-module.exports = { configured, index, doc, forAgent, section, inputs, contractPath, WHY, _reset: () => { memo = null; } };
+/** Dan zadnjeg commita koji je mijenjao datoteku (po zagrebačkom vremenu), za kartu mozga; '' ako ga GitHub ne zna. Samo čitanje. */
+async function lastChange(path, i) {
+  const r = await gh('/repos/' + i.cfg.repo + '/commits?path=' + encodeURIComponent(path) + '&sha=' + encodeURIComponent(i.commit) + '&per_page=1');
+  const list = await r.json();
+  const c = Array.isArray(list) && list[0] && list[0].commit;
+  const d = c && ((c.committer && c.committer.date) || (c.author && c.author.date));
+  const t = d ? new Date(d) : null;
+  return t && !Number.isNaN(t.getTime()) ? t.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zagreb' }) : '';
+}
+
+module.exports = { configured, index, doc, forAgent, section, inputs, contractPath, lastChange, WHY, _reset: () => { memo = null; } };

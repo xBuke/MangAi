@@ -292,28 +292,136 @@ details>summary::-webkit-details-marker{display:none}
 #view>.col.wide{max-width:1120px}
 @media(max-width:899px){#tabs button[data-tab=cost]{display:none}}
 .mp-head{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
-.br-root{max-width:520px}
-.br-tree{margin:0 0 0 16px;padding:14px 0 0 22px;border-left:2px solid var(--line);display:grid;gap:10px}
-.br-tree>.br-g{position:relative}
-.br-tree>.br-g::before{content:"";position:absolute;left:-22px;top:26px;width:20px;border-top:2px solid var(--line)}
-.br-g .nd{max-width:640px}
-.br-g .nd.open{border-color:var(--c)}
-.br-docs{margin:6px 0 4px 16px;padding-left:16px;border-left:2px solid var(--line);display:grid;gap:2px;max-width:624px}
-.br-row{display:flex;gap:8px;align-items:baseline;justify-content:space-between;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:7px 8px;color:var(--text);font-size:15px;min-height:38px;cursor:pointer}
-.br-row:hover,.br-row.sel{background:var(--raised)}
-.br-row small{color:var(--muted);font:12.5px/1.2 var(--mono);flex:none}
-.br-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Karta → Mozak: karta odozgo prema dolje (poslovi → mape), ploča s brojkama, ladica za tok posla i čitanje dokumenta */
 .br-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.br-bar input{flex:1 1 180px;min-height:42px}
-.br-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.br-chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:4px 10px;font-size:13px;min-height:30px;display:inline-flex;gap:6px;align-items:center;cursor:pointer;max-width:100%}
-.br-chip i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.br-info{margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
-.br-info h3{margin:0 0 2px;font-size:17px}
-.br-info .path{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--muted);word-break:break-all}
-.br-info ul{list-style:none;margin:8px 0 0;padding:0}
-.br-info li{padding:5px 0;border-top:1px dashed var(--line);cursor:pointer}
-.br-doc{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5;max-height:52vh;overflow:auto;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.br-bar input{flex:1 1 180px;min-height:44px}
+.br-bar .seg{flex:0 0 auto;margin:0;min-width:170px}
+.br-bar .seg button,.br-sheet .seg button{min-height:44px}
+.br-res{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}
+.br-res .note{margin:2px 0 4px}
+.br-av{width:22px;height:22px;border-radius:6px;font-size:17px}
+.br-d{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--br-dot,#55635F);flex:none;transition:transform .16s ease-out,opacity .16s ease-out}
+.br-d.s1{width:9px;height:9px;border-radius:2px}
+.br-d.s3{width:16px;height:16px;border-radius:4px}
+.br-d.read{background:var(--act)}
+.br-d.orph{background:transparent;border:1.5px dashed var(--muted)}
+.br-d.stale{background:repeating-linear-gradient(45deg,var(--warn) 0 2px,transparent 2px 4px);border:1px solid var(--warn)}
+.br{--br-dot:#55635F}
+@media(prefers-color-scheme:light){.br,.br-sheet{--br-dot:#B4BFBA}}
+.br-map{position:relative}
+.br-map .wires path{stroke:var(--act);stroke-width:1.8;transition:stroke-dashoffset .28s ease-out}
+.br-map .wires circle{fill:var(--act)}
+.br-map .wires{z-index:3}
+.br-flags{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:8px}
+.br-flag{display:flex;flex-direction:column;gap:3px;text-align:left;min-height:52px;padding:6px 8px;border:1px solid var(--line);background:var(--surface);border-radius:10px}
+.br-flag .n{display:flex;gap:6px;align-items:center;font:600 16px/1 var(--mono)}
+.br-flag .l{font-size:11.5px;line-height:1.2;color:var(--muted)}
+.br-flag[aria-pressed=true]{border-color:var(--act);background:var(--raised)}
+.br-trunk{width:2px;height:16px;background:var(--line);margin:0 0 0 27px}
+.br-band>h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.br-band>h3 small{font:12.5px/1.3 var(--mono);text-transform:none;letter-spacing:0}
+.br-agents{display:grid;gap:8px}
+.br-arow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+.br-who{display:flex;align-items:center;gap:8px;padding-top:7px;font:13px/1.2 var(--mono);color:var(--muted)}
+.br-jobs{display:flex;gap:6px;flex-wrap:wrap}
+.br-job{flex:1 1 128px;min-height:48px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:5px 10px;transition:opacity .16s ease-out}
+.br-job b{font-size:14.5px;font-weight:600;line-height:1.2}
+.br-job small{font:11.5px/1.3 var(--mono);color:var(--muted)}
+.br-job[aria-pressed=true]{outline:2px solid var(--act);outline-offset:1px;background:var(--raised)}
+.br-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.br-tile{grid-column:span var(--s);display:flex;flex-direction:column;justify-content:space-between;gap:7px;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:12px;padding:8px 8px 9px 9px;min-height:44px;transition:border-color .16s ease-out}
+.br-tile .th{font-size:13px;font-weight:650;line-height:1.15;letter-spacing:-.01em}
+.br-tile .ds{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.br-tile .ds em{font:12px/1 var(--mono);font-style:normal;color:var(--muted);margin-left:auto;padding-left:2px}
+.br-tile.hit{border-color:var(--act)}
+.br-map.sel .br-d:not(.on){opacity:.3}
+.br-map.sel .br-job:not([aria-pressed=true]){opacity:.5}
+.br-d.on{transform:scale(1.2);box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--text)}
+.br-legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:12px 0 0;align-items:center}
+.br-legend span{display:inline-flex;gap:6px;align-items:center}
+.br-selbar{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;background:var(--raised);border:1px solid var(--act);border-radius:14px;padding:9px 10px 9px 12px;margin-bottom:10px}
+.br-selbar p{margin:0;flex:1 1 180px;min-width:0;font-size:14px;line-height:1.35}
+.br-selbar p b{font-size:15.5px}
+.br-selbar p small{display:block;font:12px/1.4 var(--mono);color:var(--muted)}
+.br-selbar .acts{display:flex;gap:6px;margin-left:auto}
+.br-selbar .btn{min-height:44px;padding:0 12px;border-radius:10px;font-size:14.5px;flex:none}
+.br-foot{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.br-foot .note{margin:0;flex:1 1 200px;font-family:var(--mono);font-size:12.5px}
+.br-foot .btn{min-height:44px}
+.br-selbar:focus{outline:0}
+@media(max-width:899px){.br-map.sel .br-jobsband,.br-map.sel .br-jobsband+.br-trunk{display:none}
+  .br-who span:not(.av){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(min-width:900px){.br-agents{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.br-arow{grid-template-columns:minmax(0,1fr)}.br-who{padding:0}
+  .br-jobs{flex-direction:column}.br-job{flex:none}.br-tiles{grid-template-columns:repeat(12,minmax(0,1fr))}.br-tile{grid-column:span var(--sw)}}
+/* ploča */
+.br-grid{display:grid;gap:12px}
+.br-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.br-stat{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:84px}
+.br-stat .n{font:600 28px/1.1 var(--mono);font-variant-numeric:tabular-nums;display:flex;gap:8px;align-items:center}
+.br-stat .l{font-size:13.5px;line-height:1.3;color:var(--muted)}
+.br-stat.warn .n{color:var(--warn)}
+.br-stat.ok .n{color:var(--ok)}
+.br-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.br-card h3{margin:0;font-size:16px;font-weight:650}
+.br-card .cap{font-size:13.5px;color:var(--muted);line-height:1.4;margin:2px 0 8px}
+.br-barrow{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:44px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:4px}
+.br-barrow:hover{background:var(--raised)}
+.br-barrow .lb{display:flex;gap:7px;align-items:center;min-width:0;font-size:14px;line-height:1.2}
+.br-barrow .lb span{min-width:0;overflow-wrap:anywhere}
+.br-barrow .lb small{font:11.5px/1.2 var(--mono);color:var(--muted);margin-left:8px;white-space:nowrap}
+.br-barrow .bl{display:flex;gap:8px;align-items:center}
+.br-barrow .tr{height:8px;display:block;flex:1;min-width:0}
+.br-barrow .tr i{display:block;height:100%;min-width:2px;background:var(--act);border-radius:0 4px 4px 0}
+.br-barrow .v{font:600 13px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.br-cols{display:flex;gap:10px;align-items:flex-end;height:150px;padding-top:18px;border-bottom:1px solid var(--line)}
+.br-cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.br-cols i{display:block;width:100%;max-width:64px;background:var(--act);border-radius:4px 4px 0 0;min-height:2px}
+.br-cols b{font:600 13px/1 var(--mono)}
+.br-colx{display:flex;gap:10px;font:12.5px/1.3 var(--mono);color:var(--muted);text-align:center;margin-top:6px}
+.br-colx span{flex:1}
+@media(min-width:900px){.br-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.br-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.br-grid .full{grid-column:1/-1}}
+/* ladica: mapa, dokument, popis, tok posla */
+.br-sheet{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end;align-items:flex-end}
+@media(min-width:900px){.br-sheet{align-items:stretch}}
+.br-sheet .nd-t b{overflow-wrap:anywhere}
+.br-sheet .nd-t small{white-space:normal;overflow-wrap:anywhere;font-family:var(--mono);font-size:12.5px}
+.br-sheet .nd-t:focus{outline:0}
+.br-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.br-pills .pill{display:inline-flex;gap:6px;align-items:center}
+.br-pills .pill.warn{color:var(--warn)}
+.br-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.br-facts div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px;line-height:1.3}
+.br-facts span{display:block;font-size:12.5px;color:var(--muted)}
+.br-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px dashed var(--line);padding:6px 2px;min-height:48px}
+.br-row b{display:block;font-size:15px;font-weight:550;line-height:1.25;overflow-wrap:anywhere}
+.br-row small{display:block;font-size:12.5px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.br-row .m{font:12px/1.3 var(--mono);color:var(--muted);white-space:nowrap;text-align:right}
+.br-row .g{width:16px;display:grid;place-items:center}
+.br-flow{display:grid}
+.br-flow .br-trunk{height:18px}
+.br-box{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.br-box.dash{border-style:dashed;background:none}
+.br-box>h4{margin:0 0 6px!important;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.br-box>h4 small{font:12.5px/1.3 var(--mono);text-transform:none;letter-spacing:0}
+.br-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:start;width:100%;text-align:left;background:none;border:0;border-top:1px dashed var(--line);padding:9px 2px;min-height:48px}
+.br-in:first-of-type{border-top:0}
+.br-in b{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.br-in .k{font:12.5px/1.6 var(--mono);color:var(--muted);white-space:nowrap}
+.br-in .why{grid-column:2/-1;font-size:13.5px;color:var(--muted);line-height:1.35}
+.br-in .secs{grid-column:2/-1;display:flex;gap:4px;flex-wrap:wrap}
+.br-tag{font:12px/1.3 var(--mono);background:var(--raised);border-radius:6px;padding:2px 7px}
+.br-tag.bad{color:var(--bad)}
+.br-doc{font-size:16px;line-height:1.6;margin-top:6px}
+.br-doc h2{font-size:21px;line-height:1.25;margin:0 0 .5em;font-weight:680}
+.br-doc h3{font-size:17.5px;line-height:1.3;margin:1.3em 0 .4em;font-weight:660}
+.br-doc h5{font-size:15.5px;margin:1.1em 0 .3em;font-weight:650}
+.br-doc .tw{overflow-x:auto;margin:0 0 .8em}
+.br-doc table{border-collapse:collapse;font-size:14px;min-width:100%}
+.br-doc th,.br-doc td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.br-doc th{background:var(--surface);font-weight:600}
+.br-a{display:inline;background:none;border:0;padding:0;color:var(--act);text-decoration:underline;text-underline-offset:2px;font:inherit;text-align:left;overflow-wrap:anywhere}
+.br-a.mono{font:.9em var(--mono)}
+@media(prefers-reduced-motion:reduce){.br *,.br-sheet *{transition:none!important}}
 .mp-head .seg{flex:1 1 150px;min-width:0;max-width:340px}
 .mp-head .seg.sm{flex:0 1 168px;margin-left:auto}
 .mp-head .seg.sm button{padding:0 6px}
@@ -1279,86 +1387,327 @@ function viewMap() {
   return [head].concat(mapMode === 'tim' ? teamMap() : mapMode === 'mozak' ? brainView() : jobView());
 }
 
-/* ---- Karta → Mozak: dokumenti baze znanja kao čvorovi, poveznice među njima kao linije ---- */
-const BR_COL = { 'Kontekst': '#3f6f8f', 'Osobno': '#8a6fa8', 'MangAI': '#b4532a', 'Projekti': '#3d8b6b', 'Financije': '#a8892e', 'Prodaja': '#c0564f', 'Infrastruktura': '#5b6f7a', 'Odluke': '#7d5a3c', 'Istraživanje': '#4f8f9c', 'Plan': '#6d8f3a', 'Predaja AI-ju': '#8f6f8a', 'Ured': '#d08a2e', 'Korijen': '#777' };
-let BRAIN = null, brBusy = false, brErr = null, brSel = null, brQ = '', brOff = new Set(), brDoc = null, brSim = null;
+/* ---- Karta → Mozak: što ured zna, što koji posao čita, što visi nepovezano ili stari ---- */
+const BR_COL = { 'Kontekst': '#3f6f8f', 'Osobno': '#8a6fa8', 'MangAI': '#b4532a', 'Projekti': '#3d8b6b', 'Financije': '#a8892e', 'Prodaja': '#c0564f', 'Infrastruktura': '#5b6f7a', 'Odluke': '#7d5a3c', 'Istraživanje': '#4f8f9c', 'Plan': '#6d8f3a', 'Predaja AI-ju': '#8f6f8a', 'Ured': '#d08a2e', 'Korijen': '#777777' };
+const BR_ABOUT = { 'Ured': 'upute agentima: poslovi, metode i faze prodaje', 'Projekti': 'aktivni, pauzirani, arhiva, ogledni primjeri', 'Prodaja': 'pravila slanja, pipeline, leadovi', 'Kontekst': 'tko smo, trenutno stanje, ključne činjenice', 'Korijen': 'ulazne datoteke repozitorija',
+  'Plan': 'prioriteti, blokade, tjedni zapisi', 'MangAI': 'brend, usluge i cijene', 'Infrastruktura': 'repozitoriji, automatizacije, alati', 'Predaja AI-ju': 'upute za AI koji preuzima rad', 'Osobno': 'vlasnik i njegova ograničenja', 'Odluke': 'dnevnik odluka i odbačene ideje',
+  'Financije': 'modeli prihoda i troškovi', 'Istraživanje': 'tržište i konkurencija' };
+const BR_ORDER = ['Ured', 'Projekti', 'Prodaja', 'Kontekst', 'Korijen', 'Plan', 'MangAI', 'Infrastruktura', 'Predaja AI-ju', 'Osobno', 'Odluke', 'Financije', 'Istraživanje'];
+const BR_SUB = { active: 'aktivni', paused: 'pauzirani', archived: 'arhiva', concepts: 'ideje i parkirano', 'ogledni-primjeri': 'ogledni primjeri', 'reference-stranice': 'reference', poslovi: 'ugovori poslova', 'prodaja-spiso': 'faze prodaje Spisa', metode: 'metode', leads: 'leadovi', tjedni: 'tjedni zapisi' };
+const BR_LIVE = ['Kontekst', 'Prodaja', 'Plan', 'Ured'], BR_STALE = 30; // žive mape i prag starosti u danima (odluka 6. 12. 2026.)
+let BRAIN = null, brBusy = false, brErr = null, brX = null, brRoot = null, brRef = null, brSel = null, brQ = '', brTab = keep.get('mozak') === 'ploca' ? 'ploca' : 'karta', brStack = [], brOpener = null, brText = new Map();
+const brReduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const brNum = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
+const brDate = (iso) => { const p = String(iso).split('-').map(Number); return p[2] + '. ' + p[1] + '. ' + p[0] + '.'; };
+const brIso = (d) => { const m = /(\d+)\. (\d+)\. (\d+)/.exec(d || ''); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
+const brClean = (t) => String(t).replace(/\s+—\s+PROJECT$/, '');
+// slovo u kvadratiću: tamno ili bijelo, prema svjetlini podloge (kontrast u obje teme)
+const brInk = (hex) => { if (/^#[0-9a-f]{3}$/i.test(hex)) hex = '#' + hex.slice(1).replace(/./g, '$&$&'); if (!/^#[0-9a-f]{6}$/i.test(hex)) return '#0F1D1B'; const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.3 ? '#0F1D1B' : '#FFFFFF'; };
+const brAv = (letter, c, big) => el('span', { class: 'av' + (big ? '' : ' br-av'), style: '--c:' + c + ';color:' + brInk(c), 'aria-hidden': 'true', text: letter });
+const brGAv = (g) => brAv(g.charAt(0).toUpperCase(), BR_COL[g] || '#777777');
+const brWho = (id) => { const a = agent(id); return { name: a ? a.name : id || 'bez agenta', role: (a && a.role) || '', c: color(a) }; };
+const brAAv = (id, big) => { const w = brWho(id); return brAv(w.name.charAt(0).toUpperCase(), w.c, big); };
+const brWhen = (j) => { let w = String(j.when || '').split(/,| \(| iz | ili /)[0].trim(); if (w.length > 24) w = w.slice(0, 24).replace(/\s+\S*$/, '') + '…'; return w; };
+const brDot = (cls) => el('i', { class: cls, 'aria-hidden': 'true' });
+function brResolve(from, link) {
+  const out = link.startsWith('/') ? [] : from.split('/').slice(0, -1);
+  for (const part of link.replace(/^\//, '').split('/')) { if (!part || part === '.') continue; if (part === '..') { if (!out.length) return null; out.pop(); } else out.push(part); }
+  return out.join('/');
+}
+
+/** Sve što se iz karte izvodi jednom: tko na koga upućuje, tko što čita, što je staro ili visi. */
+function brDerive(r) {
+  const N = r.nodes || [], L = r.links || r.edges || [], J = (r.jobs || []).filter((j) => N[j.i]).map((j, x) => Object.assign({}, j, { x }));
+  const inn = N.map(() => []), out = N.map(() => []), readers = N.map(() => []), core = new Set(r.core || []);
+  L.forEach(([a, b]) => { out[a].push(b); inn[b].push(a); });
+  J.forEach((j) => {
+    j.name = j.id.replace(/^.*\//, '').replace(/-/g, ' '); j.docs = (j.ins || []).filter((q) => q.i >= 0 && N[q.i]);
+    j.docs.forEach((q) => { if (!readers[q.i].includes(j)) readers[q.i].push(j); });
+    j.load = N[j.i].k + j.docs.reduce((s, q) => s + (q.c || 0), 0) / 1000;
+  });
+  const order = (S ? S.agents.map((a) => a.id) : []), whoList = Array.from(new Set(J.map((j) => j.who))).sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b)));
+  const today = new Date().toLocaleDateString('sv-SE');
+  const X = { N, L, J, inn, out, readers, core, whoList, today, at: new Map(N.map((n, i) => [n.p, i])), jobOf: new Map(J.map((j) => [j.i, j])), jord: whoList.flatMap((w) => J.filter((j) => j.who === w)), hasDates: N.some((n) => n.m) };
+  X.age = (i) => (N[i].m ? Math.round((Date.parse(today) - Date.parse(N[i].m)) / 864e5) : null);
+  X.living = (i) => BR_LIVE.includes(N[i].g) || N[i].p.startsWith('03-projects/active/');
+  X.stale = (i) => X.living(i) && X.age(i) !== null && X.age(i) > BR_STALE;
+  X.orph = (i) => !inn[i].length && !readers[i].length && !core.has(i) && !X.jobOf.has(i);
+  X.lag = (i) => Boolean(N[i].d && N[i].m && brIso(N[i].d) < N[i].m);
+  X.ids = (f) => N.map((n, i) => i).filter(f);
+  X.dot = (i, plain) => 'br-d' + (plain ? '' : N[i].k < 2 ? ' s1' : N[i].k >= 8 ? ' s3' : '') + (X.stale(i) ? ' stale' : X.orph(i) ? ' orph' : readers[i].length ? ' read' : '');
+  X.words = (i) => [X.stale(i) ? 'staro, ' + X.age(i) + ' dana' : '', X.orph(i) ? 'nitko ne upućuje' : '', readers[i].length ? 'čita ' + few(readers[i].length, 'posao', 'posla', 'poslova') : ''].filter(Boolean).join(' · ');
+  X.flags = [
+    { k: 'orph', short: 'nitko ne upućuje', long: 'Dokumenti na koje nitko ne upućuje i koje ne čita nijedan posao', ids: X.ids(X.orph), cls: 'br-d orph', tone: 'warn' },
+    { k: 'lag', short: 'datum stanja kasni', long: 'U tekstu piše starije „Stanje” od zadnje izmjene u gitu', ids: X.ids(X.lag), cls: '', tone: 'warn', board: true },
+    { k: 'stale', short: 'starije od ' + BR_STALE + ' dana', long: 'Dokumenti u živim mapama koji nisu mijenjani više od ' + BR_STALE + ' dana', ids: X.ids(X.stale), cls: 'br-d stale', tone: 'warn', na: !X.hasDates },
+    { k: 'read', short: 'čitaju poslovi', long: 'Dokumenti koje čita barem jedan posao', ids: X.ids((i) => readers[i].length > 0), cls: 'br-d read', tone: '' }];
+  return X;
+}
 async function loadBrain(force) {
   if (brBusy) return;
   brBusy = true; brErr = null;
   try {
     const r = await call({ akcija: 'mozak', osvjezi: force === true });
-    BRAIN = r; brSim = null; brSel = null; brDoc = null;
-    if (r.partial) setTimeout(() => { if (tab === 'map' && mapMode === 'mozak') loadBrain(); }, 1500); // ostatak dokumenata stiže u sljedećem pozivu
+    BRAIN = r; brX = brDerive(r); brRoot = null; brSel = null; brText = new Map();
+    if (r.partial) setTimeout(() => { if (tab === 'map' && mapMode === 'mozak') loadBrain(); }, 1500); // ostatak dokumenata i datuma stiže u sljedećem pozivu
   } catch (e) { brErr = (e && e.message) || 'greška'; }
   brBusy = false;
   if (tab === 'map' && mapMode === 'mozak') renderView(true);
 }
-async function openBrainDoc(path) {
-  brDoc = { path, text: 'Učitavam…' }; renderView(true);
-  try { const r = await call({ akcija: 'mozak', dokument: path }); brDoc = { path, text: r.content || '' }; } catch (e) { brDoc = { path, text: 'Dokument se ne može učitati.' }; }
-  if (tab === 'map' && mapMode === 'mozak') renderView(true);
-}
-function brGroup(n) {
-  // Projekti su najveća mapa: dijele se po podmapama da se ne slije sve u jednu hrpu
-  if (n.p.startsWith('03-projects/')) { const k = n.p.split('/')[1]; return ({ active: 'Projekti: aktivni', paused: 'Projekti: pauzirani', archived: 'Projekti: arhiva', concepts: 'Ideje i parkirano', 'ogledni-primjeri': 'Ogledni primjeri', 'reference-stranice': 'Reference' })[k] || 'Projekti'; }
-  return n.g;
-}
-// redoslijed i opis skupina: prvo ono što agenti i vlasnik najčešće trebaju
-const BR_GROUPS = [['Ured', 'upute agentima: poslovi, metode i faze prodaje'], ['Kontekst', 'tko smo, trenutno stanje, ključne činjenice'], ['Prodaja', 'pravila slanja, pipeline, leadovi i liste'],
-  ['Projekti: aktivni', 'ono na čemu se sada radi'], ['Plan', 'prioriteti, blokade i tjedni zapisi iz ureda'], ['Odluke', 'dnevnik odluka i odbačene ideje'], ['MangAI', 'brend, usluge i cijene'],
-  ['Infrastruktura', 'repozitoriji, automatizacije i alati'], ['Financije', 'modeli prihoda i troškovi'], ['Istraživanje', 'tržište i konkurencija'], ['Ideje i parkirano', 'ideje koje čekaju prvi posao'],
-  ['Projekti', 'popis svih projekata'], ['Projekti: pauzirani', 'stavljeno sa strane'], ['Projekti: arhiva', 'završeno ili napušteno'], ['Ogledni primjeri', 'demo projekti rađeni za naručitelje'], ['Reference', 'stvarne stranice klijenata'],
-  ['Osobno', 'vlasnik i njegova ograničenja'], ['Predaja AI-ju', 'upute za AI koji preuzima rad'], ['Korijen', 'ulazne datoteke repozitorija']];
-const BR_COL2 = Object.assign({ 'Projekti: aktivni': '#3d8b6b', 'Projekti: pauzirani': '#7fa58f', 'Projekti: arhiva': '#8c9a92', 'Ideje i parkirano': '#b58a3a', 'Ogledni primjeri': '#6f9aa8', 'Reference': '#9a7fb0', 'Projekti': '#3d8b6b' }, BR_COL);
-let brOpen = new Set();
 function brainView() {
-  if (!BRAIN) { if (!brBusy && !brErr) loadBrain(); return [el('p', { class: 'note', style: 'margin-top:14px', text: brErr ? 'Karta mozga se ne može učitati (' + brErr + ').' : 'Slažem kartu drugog mozga… Prvi put traje nekoliko sekundi.' })]; }
-  const N = BRAIN.nodes || [], E = BRAIN.edges || [];
-  if (!N.length) return [el('p', { class: 'note', style: 'margin-top:14px', text: 'Baza znanja nije dostupna, pa nema što prikazati (Više → Veze).' })];
-  const G = N.map(brGroup), adj = N.map(() => []);
-  E.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
-  const known = BR_GROUPS.map((x) => x[0]), names = known.filter((g) => G.includes(g)).concat(Array.from(new Set(G)).filter((g) => !known.includes(g)));
-  const about = Object.fromEntries(BR_GROUPS), q = brQ;
-  const hit = (i) => !q || (N[i].t + ' ' + N[i].p).toLowerCase().includes(q);
-  const go = (j) => { brSel = j; brDoc = null; brOpen.add(G[j]); renderView(true); setTimeout(() => { const n = document.querySelector('.br-row.sel'); if (n) n.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 30); };
-  const short = (t) => String(t).split(' — ')[0].trim();
-  const search = el('input', { type: 'search', placeholder: 'Traži dokument…', value: brQ, 'aria-label': 'Traži dokument', oninput: () => { brQ = search.value.trim().toLowerCase(); clearTimeout(search._t); search._t = setTimeout(() => { renderView(true); const f = document.querySelector('.br-bar input'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }, 250); } });
-  const bar = el('div', { class: 'br-bar' }, search,
-    el('button', { class: 'btn sm', type: 'button', text: brOpen.size ? 'Zatvori sve' : 'Otvori sve', onclick: () => { if (brOpen.size) brOpen.clear(); else names.forEach((g) => brOpen.add(g)); brSel = null; brDoc = null; renderView(true); } }),
-    el('button', { class: 'btn sm', type: 'button', text: 'Osvježi', onclick: () => { BRAIN = null; loadBrain(true); renderView(true); } }));
-  const root = el('div', { class: 'nd br-root', style: '--c:var(--mango)' }, el('span', { class: 'av', style: '--c:var(--mango)', text: 'M', 'aria-hidden': 'true' }),
-    el('span', { class: 'nd-t' }, el('b', { text: 'Drugi mozak' }), el('small', { text: 'zajedničko pamćenje, svi agenti čitaju odavde' })),
-    el('span', { class: 'nd-m', text: (BRAIN.repo || '') + ' · ' + few(N.length, 'dokument', 'dokumenta', 'dokumenata') + ' · ' + E.length + ' veza' + (BRAIN.commit ? ' · ' + String(BRAIN.commit).slice(0, 7) : '') + (BRAIN.partial ? ' · učitano ' + N.length + ' od ' + BRAIN.total : '') }));
-  const detail = (i) => {
-    const n = N[i], by = {};
-    adj[i].forEach((j) => { (by[G[j]] = by[G[j]] || []).push(j); });
-    const reading = brDoc && brDoc.path === n.p;
-    return el('div', { class: 'br-info' }, el('div', { class: 'path', text: n.p }),
-      el('p', { class: 'note', style: 'margin:4px 0 0', text: n.k + ' tis. znakova' + (n.d ? ' · stanje ' + n.d : '') + ' · ' + (adj[i].length ? 'povezan s ' + few(adj[i].length, 'dokumentom', 'dokumenta', 'dokumenata') : 'na njega ništa ne upućuje') }),
-      adj[i].length && !reading ? el('div', { class: 'br-links' }, ...Object.keys(by).sort((a, b) => names.indexOf(a) - names.indexOf(b)).flatMap((g) => by[g].sort((a, b) => N[b].n - N[a].n).map((j) =>
-        el('button', { class: 'br-chip', type: 'button', title: N[j].p, onclick: () => go(j) }, el('i', { style: 'background:' + (BR_COL2[g] || '#777') }), short(N[j].t))))) : null,
-      el('button', { class: 'btn sm', type: 'button', style: 'margin-top:10px', text: reading ? 'Zatvori tekst' : 'Pročitaj dokument', onclick: () => { if (reading) { brDoc = null; renderView(true); } else openBrainDoc(n.p); } }),
-      reading ? el('div', { class: 'br-doc', text: brDoc.text }) : null);
-  };
-  const tree = el('div', { class: 'br-tree' }, ...names.map((g) => {
-    const ids = N.map((n, i) => i).filter((i) => G[i] === g).sort((a, b) => (N[b].n || 0) - (N[a].n || 0) || N[a].t.localeCompare(N[b].t));
-    const shown = ids.filter(hit);
-    if (q && !shown.length) return null;
-    const open = q ? true : brOpen.has(g), out = new Set();
-    ids.forEach((i) => adj[i].forEach((j) => { if (G[j] !== g) out.add(G[j]); }));
-    const dates = ids.map((i) => N[i].d).filter(Boolean), c = BR_COL2[g] || '#777';
-    const newest = dates.map((d) => { const m = /(\d+)\. (\d+)\. (\d+)/.exec(d); return m ? [Number(m[3]) * 10000 + Number(m[2]) * 100 + Number(m[1]), d] : [0, d]; }).sort((a, b) => b[0] - a[0])[0];
-    const card = el('button', { class: 'nd' + (open ? ' open' : ''), type: 'button', style: '--c:' + c, 'aria-expanded': String(open), onclick: () => { if (brOpen.has(g)) brOpen.delete(g); else brOpen.add(g); if (brSel !== null && G[brSel] === g) { brSel = null; brDoc = null; } renderView(true); } },
-      el('span', { class: 'av', style: '--c:' + c, text: g.replace('Projekti: ', '').charAt(0).toUpperCase(), 'aria-hidden': 'true' }),
-      el('span', { class: 'nd-t' }, el('b', { text: g }), el('small', { text: about[g] || '' })),
-      el('span', { class: 'nd-m', text: few(ids.length, 'dokument', 'dokumenta', 'dokumenata') + (out.size ? ' · vezan uz ' + few(out.size, 'mapu', 'mape', 'mapa') : '') + (newest ? ' · stanje ' + newest[1] : '') }));
-    const rows = open ? el('div', { class: 'br-docs' }, ...shown.flatMap((i) => [
-      el('button', { class: 'br-row' + (i === brSel ? ' sel' : ''), type: 'button', onclick: () => { brSel = brSel === i ? null : i; brDoc = null; renderView(true); } }, el('span', { text: N[i].t }), el('small', { text: N[i].n ? few(N[i].n, 'veza', 'veze', 'veza') : 'bez veza' })),
-      i === brSel ? detail(i) : null])) : null;
-    return el('div', { class: 'br-g' }, card, rows);
-  }));
-  return [bar, root, tree, el('p', { class: 'note legend', text: q ? 'Prikazani su samo dokumenti koji odgovaraju pretrazi.' : 'Dodirni mapu da vidiš njezine dokumente; najpovezaniji su na vrhu. Dodirni dokument da vidiš s čim je povezan i da ga pročitaš.' })];
+  if (!BRAIN) { if (!brBusy && !brErr) loadBrain(); return [el('p', { class: 'note', style: 'margin-top:14px', text: brErr ? 'Karta mozga se ne može učitati (' + brErr + ').' : 'Slažem kartu drugog mozga… Prvi put traje nekoliko sekundi.' }), brErr ? el('button', { class: 'btn sm', type: 'button', text: 'Pokušaj ponovno', onclick: () => { brErr = null; renderView(true); } }) : null]; }
+  if (!brX.N.length) return [el('p', { class: 'note', style: 'margin-top:14px', text: 'Baza znanja nije dostupna, pa nema što prikazati (Više → Veze).' })];
+  if (!brRoot) brRoot = brBuild();
+  // prikaz se gradi jednom i ostaje isti čvor: osvježavanje ureda ga samo vraća na mjesto, pa odabir, pomak i fokus preživljavaju
+  const f = brRoot.contains(document.activeElement) ? document.activeElement : null;
+  requestAnimationFrame(() => { if (f && f.isConnected && document.activeElement !== f) f.focus({ preventScroll: true }); brPaintSel(); });
+  return [brRoot];
 }
+function brShow(v) {
+  brTab = v === 'ploca' ? 'ploca' : 'karta'; keep.set('mozak', brTab);
+  brRef.karta.hidden = brTab !== 'karta'; brRef.ploca.hidden = brTab !== 'ploca';
+  brRef.tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === brTab)));
+  const p = brTab === 'karta' ? brRef.karta : brRef.ploca;
+  if (!brReduce() && p.animate) p.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+  if (brTab === 'karta') requestAnimationFrame(brPaintSel);
+}
+function brBuild() {
+  const X = brX, N = X.N;
+  const search = el('input', { type: 'search', placeholder: 'Traži dokument…', 'aria-label': 'Traži dokument po naslovu ili putu', value: brQ, oninput: () => { clearTimeout(search._t); search._t = setTimeout(() => { brQ = search.value.trim().toLowerCase(); brFind(); }, 140); } });
+  const tabs = el('div', { class: 'seg', role: 'group', 'aria-label': 'Prikaz mozga' }, ...[['karta', 'Karta'], ['ploca', 'Ploča']].map(([v, l]) => el('button', { type: 'button', 'data-v': v, 'aria-pressed': String(brTab === v), text: l, onclick: () => brShow(v) })));
+  const res = el('div', { class: 'br-res', hidden: true }), karta = el('div', { hidden: brTab !== 'karta' }), ploca = el('div', { hidden: brTab !== 'ploca' });
+  brRef = { tabs, res, karta, ploca };
+  karta.append(brMap()); ploca.append(brBoard());
+  const foot = el('div', { class: 'br-foot' }, el('p', { class: 'note', text: (BRAIN.repo || '') + (BRAIN.commit ? ' · ' + String(BRAIN.commit).slice(0, 7) : '') + (BRAIN.made ? ' · izračunato ' + when(BRAIN.made) : '') + (BRAIN.partial ? ' · učitano ' + N.length + ' od ' + BRAIN.total : '') }),
+    el('button', { class: 'btn sm', type: 'button', text: 'Osvježi', onclick: () => { BRAIN = null; brRoot = null; loadBrain(true); renderView(true); } }));
+  const root = el('div', { class: 'br' }, el('div', { class: 'br-bar' }, search, tabs), res, karta, ploca, foot);
+  if (brQ) setTimeout(brFind, 0);
+  return root;
+}
+function brHead() {
+  const X = brX, kSum = X.N.reduce((s, n) => s + n.k, 0);
+  return el('div', { class: 'nd', style: '--c:var(--mango)' }, el('span', { class: 'av', style: '--c:var(--mango)', text: 'M', 'aria-hidden': 'true' }),
+    el('span', { class: 'nd-t' }, el('b', { text: 'Drugi mozak' }), el('small', { text: 'zajedničko pamćenje, svi agenti čitaju odavde' })),
+    el('span', { class: 'nd-m', text: few(X.N.length, 'dokument', 'dokumenta', 'dokumenata') + ' · ' + brNum(kSum) + ' tis. znakova · ' + few(X.L.length, 'veza', 'veze', 'veza') + ' · ' + few(X.J.length, 'posao', 'posla', 'poslova') }));
+}
+
+/* karta: mozak → poslovi po agentu → znanje po mapama; kvadratić je jedan dokument */
+function brMap() {
+  const X = brX, N = X.N, J = X.J;
+  const flags = el('div', { class: 'br-flags' }, ...X.flags.filter((f) => !f.board).map((f) => el('button', { class: 'br-flag', type: 'button', 'data-f': f.k, 'aria-pressed': 'false', onclick: () => brSelect(brSel && brSel.type === 'flag' && brSel.f === f ? null : { type: 'flag', f }) },
+    el('span', { class: 'n' }, brDot(f.cls), f.na ? '—' : String(f.ids.length)), el('span', { class: 'l', text: f.na ? 'datum izmjene nije dostupan' : f.short }))));
+  const agents = el('div', { class: 'br-agents' }, ...X.whoList.map((w) => el('div', { class: 'br-arow' }, el('div', { class: 'br-who' }, brAAv(w, true), el('span', { text: brWho(w).name })),
+    el('div', { class: 'br-jobs' }, ...J.filter((j) => j.who === w).map((j) => el('button', { class: 'br-job', type: 'button', 'data-j': j.x, style: '--c:' + brWho(w).c, 'aria-pressed': 'false', 'aria-label': brWho(w).name + ', posao ' + j.name + ', ' + j.when + '. Pokaži što čita.',
+      onclick: () => brSelect(brSel && brSel.type === 'job' && brSel.j === j ? null : { type: 'job', j }) }, el('b', { text: j.name }), el('small', { text: brWhen(j) })))))));
+  const groups = BR_ORDER.filter((g) => N.some((n) => n.g === g)).concat(Array.from(new Set(N.map((n) => n.g))).filter((g) => !BR_ORDER.includes(g)));
+  const tiles = el('div', { class: 'br-tiles' }, ...groups.map((g) => {
+    const mine = X.ids((i) => N[i].g === g).sort((a, b) => (X.readers[b].length - X.readers[a].length) || (X.inn[b].length - X.inn[a].length));
+    const big = mine.length >= 20, mid = mine.length >= 10, r = mine.filter((i) => X.readers[i].length).length, o = mine.filter(X.orph).length, st = mine.filter(X.stale).length;
+    return el('button', { class: 'br-tile', type: 'button', 'data-g': g, style: '--c:' + (BR_COL[g] || '#777777') + ';--s:' + (big ? 6 : mid ? 4 : 2) + ';--sw:' + (big ? 6 : mid ? 4 : 2),
+      'aria-label': g + ': ' + few(mine.length, 'dokument', 'dokumenta', 'dokumenata') + (r ? ', poslovi čitaju ' + r : '') + (o ? ', na ' + o + ' nitko ne upućuje' : '') + (st ? ', starih ' + st : '') + '. Otvori popis.', onclick: () => brOpen({ type: 'folder', g }) },
+      el('span', { class: 'th', text: g }), el('span', { class: 'ds', 'aria-hidden': 'true' }, ...mine.map((i) => el('i', { class: X.dot(i), 'data-i': i, title: brClean(N[i].t) })), el('em', { text: String(mine.length) })));
+  }));
+  const legend = el('div', { class: 'br-legend' }, el('span', {}, brDot('br-d read'), 'čita ga posao'), el('span', {}, brDot('br-d'), 'ostalo znanje'), el('span', {}, brDot('br-d orph'), 'nitko ne upućuje'), el('span', {}, brDot('br-d stale'), 'starije od ' + BR_STALE + ' dana'),
+    el('span', {}, brDot('br-d s1'), brDot('br-d'), brDot('br-d s3'), 'veličina: do 2, do 8, preko 8 tis. znakova'));
+  const svg = sv('svg', { class: 'wires', 'aria-hidden': 'true' }), bar = el('div', { class: 'br-selbar', role: 'status', tabIndex: -1, hidden: true });
+  const map = el('div', { class: 'br-map' }, svg, brHead(), flags, el('div', { class: 'br-trunk' }),
+    J.length ? el('div', { class: 'br-band br-jobsband' }, el('h3', {}, 'Poslovi', el('small', { text: few(J.length, 'ugovor', 'ugovora', 'ugovora') + ', po agentu' })), agents)
+      : el('p', { class: 'note', text: 'U bazi znanja nema ugovora poslova (ured/poslovi/…/CONTEXT.md), pa se ne vidi što koji posao čita.' }),
+    el('div', { class: 'br-trunk' }), bar, el('div', { class: 'br-band' }, el('h3', {}, 'Znanje', el('small', { text: few(groups.length, 'mapa', 'mape', 'mapa') + ', kvadratić je dokument' })), tiles), legend);
+  Object.assign(brRef, { map, svg, bar });
+  return map;
+}
+function brSelect(s) {
+  const prev = brSel; brSel = s; brPaintSel(true);
+  // odabir sklapa ili zamjenjuje ono što je bilo pod prstom: fokus ide na traku odabira, a nakon poništavanja natrag na posao ili oznaku
+  const a = document.activeElement;
+  if (!brRef.map.isConnected || (a && a !== document.body && a.offsetParent !== null)) return;
+  const t = s && s.type !== 'find' ? brRef.bar : prev && prev.type === 'job' ? brRef.map.querySelector('.br-job[data-j="' + prev.j.x + '"]') : prev && prev.type === 'flag' ? brRef.map.querySelector('.br-flag[data-f="' + prev.f.k + '"]') : null;
+  if (t) t.focus({ preventScroll: true });
+}
+function brPaintSel(draw) {
+  if (!brRef || !brRef.map || !brRef.map.isConnected || brRef.karta.hidden) return;
+  const X = brX, map = brRef.map, bar = brRef.bar, svg = brRef.svg, s = brSel;
+  const on = new Set(s ? (s.type === 'job' ? s.j.docs.map((q) => q.i) : s.type === 'flag' ? s.f.ids : s.ids) : []);
+  map.classList.toggle('sel', Boolean(s));
+  map.querySelectorAll('.br-job').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(s && s.type === 'job' && String(s.j.x) === b.dataset.j))));
+  map.querySelectorAll('.br-flag').forEach((b) => b.setAttribute('aria-pressed', String(Boolean(s && s.type === 'flag' && s.f.k === b.dataset.f))));
+  map.querySelectorAll('.br-d[data-i]').forEach((d) => d.classList.toggle('on', on.has(Number(d.dataset.i))));
+  map.querySelectorAll('.br-tile').forEach((t) => t.classList.toggle('hit', Boolean(t.querySelector('.br-d.on'))));
+  svg.replaceChildren();
+  bar.hidden = !s || s.type === 'find';
+  if (bar.hidden) bar.replaceChildren();
+  else if (draw || !bar.childElementCount) {
+    const held = bar.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null; // strelica ostaje pod prstom dok listaš poslove
+    const x = el('button', { class: 'btn', type: 'button', 'aria-label': 'Poništi odabir', text: '×', onclick: () => brSelect(null) });
+    if (s.type === 'job') {
+      const j = s.j, step = (d) => brSelect({ type: 'job', j: X.jord[(X.jord.indexOf(j) + d + X.jord.length) % X.jord.length] });
+      bar.replaceChildren(brAAv(j.who, true), el('p', {}, el('b', { text: j.name }), el('small', { text: j.when }), 'čita ' + few(j.docs.length, 'dokument', 'dokumenta', 'dokumenata') + ', ' + brNum(j.load) + ' tis. znakova' + ((j.tools || []).length ? ', ' + few(j.tools.length, 'alat', 'alata', 'alata') : '')),
+        el('span', { class: 'acts' }, el('button', { class: 'btn', type: 'button', 'aria-label': 'Prethodni posao', text: '‹', onclick: () => step(-1) }), el('button', { class: 'btn', type: 'button', 'aria-label': 'Sljedeći posao', text: '›', onclick: () => step(1) }),
+          el('button', { class: 'btn pri', type: 'button', text: 'Tok', onclick: () => brOpen({ type: 'job', j }) }), x));
+    } else bar.replaceChildren(el('p', {}, el('b', { text: String(s.f.ids.length) }), ' · ' + s.f.long), el('span', { class: 'acts' }, el('button', { class: 'btn pri', type: 'button', text: 'Popis', onclick: () => brOpen({ type: 'list', title: s.f.long, ids: s.f.ids }) }), x));
+    const again = held && Array.from(bar.querySelectorAll('button')).find((b) => b.getAttribute('aria-label') === held);
+    if (again) again.focus({ preventScroll: true });
+  }
+  if (!s || s.type !== 'job') return;
+  // linije idu od posla do svake mape koju čita; dokumenti unutar mape zasvijetle
+  const R = map.getBoundingClientRect(), jb = bar.getBoundingClientRect(), x1 = jb.left + jb.width / 2 - R.left, y1 = jb.bottom - R.top, anim = draw && !brReduce();
+  map.querySelectorAll('.br-tile.hit').forEach((t) => {
+    const xs = Array.from(t.querySelectorAll('.br-d.on')).map((d) => { const b = d.getBoundingClientRect(); return b.left + b.width / 2 - R.left; });
+    const tb = t.getBoundingClientRect(), x2 = Math.min(tb.right - R.left - 14, Math.max(tb.left - R.left + 14, xs.reduce((u, v) => u + v, 0) / xs.length)), y2 = tb.top - R.top, k = Math.max(18, (y2 - y1) * 0.5);
+    const p = sv('path', { d: 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 + k) + ' ' + x2 + ',' + (y2 - k) + ' ' + x2 + ',' + y2 }); svg.append(p, sv('circle', { cx: x2, cy: y2, r: 3.5 }));
+    if (anim) { const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.getBoundingClientRect(); p.style.strokeDashoffset = 0; }
+  });
+  svg.append(sv('circle', { cx: x1, cy: y1, r: 3.5 }));
+}
+function brFind() {
+  const X = brX, box = brRef.res, q = brQ;
+  if (!q) { box.hidden = true; box.replaceChildren(); if (brSel && brSel.type === 'find') brSelect(null); return; }
+  const hit = X.ids((i) => (X.N[i].t + ' ' + X.N[i].p).toLowerCase().includes(q));
+  box.hidden = false;
+  box.replaceChildren(el('p', { class: 'note', role: 'status', text: hit.length ? few(hit.length, 'dokument odgovara', 'dokumenta odgovaraju', 'dokumenata odgovara') + ' pretrazi' + (hit.length > 30 ? '; prikazano prvih 30' : '') + '.' : 'Nijedan dokument ne odgovara pretrazi.' }),
+    ...hit.slice(0, 30).map((i) => brRow(i, X.N[i].p)));
+  brSelect({ type: 'find', ids: hit });
+}
+
+/* ploča: što traži pažnju i gdje je težina */
+function brBars(rows, unit) {
+  const max = Math.max(1, ...rows.map((r) => r.v));
+  return el('div', {}, ...rows.map((r) => el('button', { class: 'br-barrow', type: 'button', onclick: r.go, title: r.label + ': ' + brNum(r.v) + ' ' + unit, 'aria-label': r.label + ', ' + brNum(r.v) + ' ' + unit },
+    el('span', { class: 'lb' }, r.av || null, el('span', {}, r.label, r.sub ? el('small', { text: r.sub }) : null)),
+    el('span', { class: 'bl' }, el('span', { class: 'tr' }, el('i', { style: 'width:' + Math.max(1, r.v / max * 100) + '%' })), el('span', { class: 'v', text: brNum(r.v) })))));
+}
+function brBoard() {
+  const X = brX, N = X.N, J = X.J, core = Array.from(X.core).reduce((s, i) => s + N[i].k, 0);
+  const card = (title, cap, body, full) => el('div', { class: 'br-card' + (full ? ' full' : '') }, el('h3', { text: title }), el('p', { class: 'cap', text: cap }), body);
+  const stat = (f) => el('button', { class: 'br-stat ' + (f.na ? '' : f.ids.length && f.tone ? 'warn' : f.tone ? 'ok' : ''), type: 'button', onclick: () => brOpen({ type: 'list', title: f.long, ids: f.ids }) },
+    el('span', { class: 'n' }, f.cls ? brDot(f.cls) : el('span', { 'aria-hidden': 'true', text: '◷' }), f.na ? '—' : String(f.ids.length)), el('span', { class: 'l', text: f.na ? 'datum izmjene nije dostupan' : f.short }));
+  const top = (score, n) => X.ids(() => true).map((i) => [score(i), i]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, n);
+  const docRow = (x) => ({ label: brClean(N[x[1]].t), sub: N[x[1]].g, av: brGAv(N[x[1]].g), v: x[0], go: () => brOpen({ type: 'doc', i: x[1] }) });
+  const byDay = {}; N.forEach((n) => { if (n.m) byDay[n.m] = (byDay[n.m] || 0) + 1; });
+  const days = Object.keys(byDay).sort().slice(-14), dayMax = Math.max(1, ...days.map((k) => byDay[k]));
+  const groups = Array.from(new Set(N.map((n) => n.g)));
+  return el('div', {}, el('div', { style: 'margin-bottom:12px' }, brHead()), el('div', { class: 'br-grid' },
+    el('div', { class: 'full br-band' }, el('h3', {}, 'Traži pažnju'), el('div', { class: 'br-stats' }, ...X.flags.map(stat))),
+    J.length ? card('Koliko koji posao učitava', 'Ugovor i odjeljci iz tablice Ulaza, u tisućama znakova.' + (core ? ' Uz to svaki posao dobije jezgru od ' + brNum(core) + ' tis. znakova.' : ''),
+      brBars(J.slice().sort((a, b) => b.load - a.load).map((j) => ({ label: j.name, sub: few(j.docs.length, 'dokument', 'dokumenta', 'dokumenata'), av: brAAv(j.who), v: j.load, go: () => brOpen({ type: 'job', j }) })), 'tis. znakova')) : null,
+    J.length ? card('Što poslovi najviše čitaju', 'Dokumenti po broju poslova koji ih imaju u tablici Ulaza. To je znanje koje ured stvarno koristi.', brBars(top((i) => X.readers[i].length, 6).map(docRow), 'poslova')) : null,
+    card('Središta', 'Dokumenti na koje upućuje najviše drugih. Kazala koja samo nabrajaju ovdje ne iskaču.', brBars(top((i) => X.inn[i].length, 6).map(docRow), 'ulaznih veza')),
+    card('Kazala', 'Dokumenti koji upućuju na najviše drugih. Dobri su kao ulaz, ali nisu znanje.', brBars(top((i) => X.out[i].length, 6).map(docRow), 'izlaznih veza')),
+    card('Mape po veličini', 'Broj dokumenata po mapi; uz ime ukupna duljina.', brBars(groups.map((g) => { const m = X.ids((i) => N[i].g === g); return { label: g, sub: brNum(m.reduce((s, i) => s + N[i].k, 0)) + ' tis. znakova', av: brGAv(g), v: m.length, go: () => brOpen({ type: 'folder', g }) }; }).sort((a, b) => b.v - a.v), 'dokumenata')),
+    days.length ? card('Zadnja izmjena po danima', 'Koliko je dokumenata zadnji put mijenjano kojeg dana (iz gita)' + (Object.keys(byDay).length > 14 ? '; zadnjih 14 dana s izmjenama.' : '.'),
+      el('div', {}, el('div', { class: 'br-cols', role: 'img', 'aria-label': days.map((k) => brDate(k) + ' ' + byDay[k]).join(', ') }, ...days.map((k) => el('div', {}, el('b', { text: String(byDay[k]) }), el('i', { style: 'height:' + (byDay[k] / dayMax * 100) + '%', title: brDate(k) + ': ' + byDay[k] })))),
+        days.length <= 7 ? el('div', { class: 'br-colx' }, ...days.map((k) => el('span', { text: brDate(k).replace(/ \d{4}\.$/, '') }))) : el('div', { class: 'br-colx' }, el('span', { style: 'text-align:left', text: brDate(days[0]) }), el('span', { style: 'text-align:right', text: brDate(days[days.length - 1]) })))) : null));
+}
+
+/* ladica: popis mape, dokument (tekst i veze), tok posla; „natrag” vraća korak po korak */
+function brRow(i, meta) {
+  const X = brX, n = X.N[i];
+  return el('button', { class: 'br-row', type: 'button', onclick: () => brOpen({ type: 'doc', i }) }, el('span', { class: 'g' }, brDot(X.dot(i, true))), el('span', {}, el('b', { text: brClean(n.t) }), el('small', { text: meta || n.g })),
+    el('span', { class: 'm', text: X.inn[i].length + ' ul. · ' + X.out[i].length + ' izl.' }));
+}
+function brFlow(j) {
+  const X = brX, N = X.N, w = brWho(j.who), jt = N[j.i].t.replace(/^(Posao|Faza \d+):\s*/, '');
+  const inRow = (q) => el('button', { class: 'br-in', type: 'button', onclick: () => brOpen({ type: 'doc', i: q.i }) }, brGAv(N[q.i].g), el('b', { text: brClean(N[q.i].t) }), el('span', { class: 'k', text: brNum((q.c || 0) / 1000) + ' tis.' }),
+    el('span', { class: 'secs' }, ...(q.s || ['cijeli dokument']).map((s) => el('span', { class: 'br-tag' + ((q.x || []).includes(s) ? ' bad' : ''), text: s + ((q.x || []).includes(s) ? ' (odjeljak ne postoji)' : '') }))), q.w ? el('span', { class: 'why', text: q.w }) : null);
+  const lost = (j.ins || []).filter((q) => !(q.i >= 0)), extra = (j.tools || []).length + (j.talk ? 1 : 0);
+  return el('div', { class: 'br-flow' },
+    el('div', { class: 'nd', style: '--c:' + w.c }, brAAv(j.who, true), el('span', { class: 'nd-t' }, el('b', { text: w.name }), el('small', { text: w.role }))), el('div', { class: 'br-trunk' }),
+    el('button', { class: 'nd', type: 'button', style: '--c:' + w.c, onclick: () => brOpen({ type: 'doc', i: j.i }) }, el('span', { class: 'av', style: '--c:var(--raised);color:var(--text)', 'aria-hidden': 'true', text: (/\/(\d\d)-/.exec(j.id) || [])[1] || 'P' }),
+      el('span', { class: 'nd-t' }, el('b', { text: jt.charAt(0).toUpperCase() + jt.slice(1) }), el('small', { style: 'white-space:normal', text: j.when })), el('span', { class: 'nd-m', text: 'ugovor ' + N[j.i].p + ' · ' + brNum(N[j.i].k) + ' tis. znakova' })), el('div', { class: 'br-trunk' }),
+    X.core.size ? el('div', { class: 'br-box dash' }, el('h4', {}, 'Uvijek dobije', el('small', { text: 'jezgra, ista za sve poslove' })), ...Array.from(X.core).map((i) => el('button', { class: 'br-in', type: 'button', onclick: () => brOpen({ type: 'doc', i }) }, brGAv(N[i].g), el('b', { text: brClean(N[i].t) }), el('span', { class: 'k', text: brNum(N[i].k) + ' tis.' })))) : null,
+    X.core.size ? el('div', { class: 'br-trunk' }) : null,
+    el('div', { class: 'br-box' }, el('h4', {}, 'Čita iz mozga', el('small', { text: few(j.docs.length, 'dokument', 'dokumenta', 'dokumenata') + ', ' + brNum(j.docs.reduce((s, q) => s + (q.c || 0), 0) / 1000) + ' tis. znakova' })), ...j.docs.map(inRow),
+      ...lost.map((q) => el('p', { class: 'err', style: 'margin:8px 0 0', text: 'Ugovor traži ' + q.p + ', a tog dokumenta nema u bazi znanja.' })), j.docs.length || lost.length ? null : el('p', { class: 'note', style: 'margin:0', text: 'Ugovor ne traži nijedan dokument.' })),
+    extra ? el('div', { class: 'br-trunk' }) : null,
+    extra ? el('div', { class: 'br-box' }, el('h4', {}, 'Radi alatima i ostalim', el('small', { text: String(extra) })), el('div', { class: 'br-pills' }, ...(j.tools || []).map((t) => el('span', { class: 'br-tag', text: t })), j.talk ? el('span', { class: 'br-tag', text: 'razgovor u uredu' }) : null)) : null);
+}
+/** Tekst dokumenta: složen kao i odgovori agenata, s razinama naslova; put ili poveznica na drugi dokument vodi na njega unutar Mozga. */
+function brRich(text, from) {
+  const X = brX;
+  const src = String(text).replace(/\[([^\]\n]+)\]\(([^)\s#]+\.md)(#[^)\s]*)?\)/g, (all, label, href, hash) => {
+    if (/^[a-z]+:/i.test(href)) return all;
+    let p = null; try { p = brResolve(from, decodeURIComponent(href)); } catch (e) { p = null; }
+    return p && X.at.has(p) ? '`' + label.replace(/`/g, '') + '⁣' + p + (hash || '') + '`' : all;
+  });
+  const box = rich(src), lv = []; let fence = false;
+  box.classList.add('br-doc');
+  src.split('\n').forEach((l) => { const t = l.trim(); if (/^```/.test(t)) fence = !fence; else if (!fence) { const m = /^(#{1,6})\s+/.exec(t); if (m) lv.push(m[1].length); } });
+  Array.from(box.children).filter((c) => c.tagName === 'H4').forEach((h, k) => { const n = el(lv[k] === 1 ? 'h2' : lv[k] === 2 ? 'h3' : 'h5'); n.append(...h.childNodes); h.replaceWith(n); });
+  box.querySelectorAll('.tw').forEach((t) => { t.tabIndex = 0; t.setAttribute('role', 'group'); t.setAttribute('aria-label', 'Tablica, pomiče se vodoravno'); }); // široka tablica se mora moći pomaknuti i tipkovnicom
+  box.querySelectorAll('code').forEach((c) => {
+    if (c.closest('pre')) return;
+    const raw = c.textContent, k = raw.indexOf('⁣'), ref = k < 0 ? raw : raw.slice(k + 1), label = k < 0 ? null : raw.slice(0, k), p = ref.split('#')[0].replace(/^\.?\//, '');
+    if (X.at.has(p) && p !== from) c.replaceWith(el('button', { class: 'br-a' + (label ? '' : ' mono'), type: 'button', text: label || ref, title: brClean(X.N[X.at.get(p)].t), onclick: () => brOpen({ type: 'doc', i: X.at.get(p) }) }));
+    else if (k >= 0) c.replaceWith(label);
+  });
+  return box;
+}
+function brDocText(i, box) {
+  const p = brX.N[i].p, show = () => box.replaceChildren(brRich(brText.get(p), p));
+  if (brText.has(p)) return show();
+  box.replaceChildren(el('p', { class: 'note', text: 'Učitavam tekst…' }));
+  call({ akcija: 'mozak', dokument: p }).then((r) => { brText.set(p, r.content || ''); if (box.isConnected) show(); })
+    .catch(() => { if (box.isConnected) box.replaceChildren(el('p', { class: 'err', text: 'Dokument se ne može učitati.' }), el('button', { class: 'btn sm', type: 'button', text: 'Pokušaj ponovno', onclick: () => brDocText(i, box) })); });
+}
+function brView(v) {
+  const X = brX, N = X.N;
+  if (v.type === 'job') return { title: v.j.name, sub: 'tok posla, odozgo prema dolje', body: [brFlow(v.j)] };
+  if (v.type === 'list') return { title: few(v.ids.length, 'dokument', 'dokumenta', 'dokumenata'), sub: v.title, body: v.ids.length ? v.ids.map((i) => brRow(i, N[i].g + (X.words(i) ? ' · ' + X.words(i) : ''))) : [el('p', { class: 'note', text: 'Nijedan.' })] };
+  if (v.type === 'folder') {
+    const mine = X.ids((i) => N[i].g === v.g), sub = new Map(), rank = (i) => (X.stale(i) || X.orph(i) ? 1000 : 0) + X.readers[i].length * 50 + X.inn[i].length;
+    mine.forEach((i) => { const s = N[i].p.split('/'), k = s.length > 2 ? (BR_SUB[s[1]] || s[1]) : ''; if (!sub.has(k)) sub.set(k, []); sub.get(k).push(i); });
+    const body = [el('p', { class: 'note', text: (BR_ABOUT[v.g] ? BR_ABOUT[v.g].charAt(0).toUpperCase() + BR_ABOUT[v.g].slice(1) + '. ' : '') + 'Na vrhu je ono što traži pažnju, zatim ono što poslovi čitaju.' })];
+    Array.from(sub.keys()).sort().forEach((k) => { if (k) body.push(el('h4', { text: k })); sub.get(k).sort((a, b) => rank(b) - rank(a)).forEach((i) => body.push(brRow(i, X.words(i) || brNum(N[i].k) + ' tis. znakova'))); });
+    return { title: v.g, sub: few(mine.length, 'dokument', 'dokumenta', 'dokumenata') + ' · ' + brNum(mine.reduce((s, i) => s + N[i].k, 0)) + ' tis. znakova', body };
+  }
+  const i = v.i, n = N[i], job = X.jobOf.get(i), rel = X.readers[i].length + X.inn[i].length + X.out[i].length, age = X.age(i);
+  const pills = el('div', { class: 'br-pills' }, brGAv(n.g), el('span', { class: 'pill', text: n.g }),
+    X.stale(i) ? el('span', { class: 'pill warn' }, brDot('br-d stale'), 'staro: ' + age + ' dana bez izmjene') : null, X.orph(i) ? el('span', { class: 'pill warn' }, brDot('br-d orph'), 'nitko ne upućuje na njega') : null,
+    X.lag(i) ? el('span', { class: 'pill warn', text: '◷ datum stanja kasni za izmjenom' }) : null, X.readers[i].length ? el('span', { class: 'pill' }, brDot('br-d read'), 'čita ga ' + few(X.readers[i].length, 'posao', 'posla', 'poslova')) : null);
+  const facts = el('div', { class: 'br-facts' }, el('div', {}, el('span', { text: 'Veličina' }), brNum(n.k) + ' tis. znakova'), el('div', {}, el('span', { text: 'Zadnja izmjena (git)' }), n.m ? brDate(n.m) + (age > 0 ? ' · prije ' + few(age, 'dan', 'dana', 'dana') : age === 0 ? ' · danas' : '') : 'nije dostupno'),
+    el('div', {}, el('span', { text: 'Stanje upisano u tekstu' }), n.d ? n.d + '.' : 'nije upisano'), el('div', {}, el('span', { text: 'Veze' }), X.inn[i].length + ' ulaznih · ' + X.out[i].length + ' izlaznih'));
+  const text = el('div', {}), links = el('div', { hidden: true });
+  if (job) links.append(el('h4', { text: 'Ovo je ugovor posla' }), el('button', { class: 'br-row', type: 'button', onclick: () => brOpen({ type: 'job', j: job }) }, brAAv(job.who), el('span', {}, el('b', { text: job.name }), el('small', { text: job.when })), el('span', { class: 'm', text: 'tok ›' })));
+  if (X.readers[i].length) links.append(el('h4', { text: 'Čitaju ga poslovi (' + X.readers[i].length + ')' }), ...X.readers[i].map((j) => { const q = j.docs.find((x) => x.i === i);
+    return el('button', { class: 'br-row', type: 'button', onclick: () => brOpen({ type: 'job', j }) }, brAAv(j.who), el('span', {}, el('b', { text: j.name }), el('small', { text: q.s ? q.s.join('; ') : 'cijeli dokument' })), el('span', { class: 'm', text: brNum((q.c || 0) / 1000) + ' tis.' })); }));
+  if (X.inn[i].length) links.append(el('h4', { text: 'Na njega upućuju (' + X.inn[i].length + ')' }), ...X.inn[i].map((x) => brRow(x)));
+  if (X.out[i].length) links.append(el('h4', { text: 'Upućuje na (' + X.out[i].length + ')' }), ...X.out[i].map((x) => brRow(x)));
+  if (!rel && !job) links.append(el('p', { class: 'note', style: 'margin-top:12px', text: 'Nitko ne upućuje na ovaj dokument, on ne upućuje ni na koga i ne čita ga nijedan posao.' }));
+  const pick = (t) => { text.hidden = t !== 'tekst'; links.hidden = t === 'tekst'; seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === t))); v.tab = t; };
+  const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Dio dokumenta', style: 'max-width:340px' }, ...[['tekst', 'Tekst'], ['veze', 'Veze (' + (rel + (job ? 1 : 0)) + ')']].map(([k, l]) => el('button', { type: 'button', 'data-v': k, 'aria-pressed': 'false', text: l, onclick: () => pick(k) })));
+  pick(v.tab || 'tekst'); brDocText(i, text);
+  return { title: brClean(n.t), sub: n.p, body: [pills, facts, seg, text, links] };
+}
+function brSheet() {
+  let s = $('brSheet'); if (s) return s;
+  s = el('div', { id: 'brSheet', class: 'br-sheet', hidden: true }, el('button', { class: 'dw-bg', type: 'button', 'aria-label': 'Zatvori', onclick: brClose }),
+    el('div', { class: 'dw', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'brShT' }, el('div', { class: 'dw-top' }, el('button', { class: 'dw-x', id: 'brShB', type: 'button', 'aria-label': 'Natrag', text: '‹', onclick: () => { if (brStack.length > 1) { brStack.pop(); brPaintSheet(-1); } } }),
+      el('div', { class: 'nd-t', id: 'brShT', tabIndex: -1 }), el('button', { class: 'dw-x', type: 'button', 'aria-label': 'Zatvori', text: '×', onclick: brClose })), el('div', { class: 'dw-body', id: 'brShBody' })));
+  document.body.append(s);
+  s.addEventListener('keydown', (e) => { // fokus ostaje u ladici dok je otvorena
+    if (e.key !== 'Tab') return;
+    const f = Array.from(s.querySelectorAll('.dw button, .dw [tabindex]')).filter((n) => n.offsetParent !== null && !n.disabled); if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+  return s;
+}
+function brPaintSheet(dir) {
+  const v = brView(brStack[brStack.length - 1]), t = $('brShT'), b = $('brShBody');
+  t.replaceChildren(el('b', { text: v.title }), el('small', { text: v.sub }));
+  b.replaceChildren(...v.body.filter(Boolean)); b.scrollTop = 0;
+  $('brShB').hidden = brStack.length < 2;
+  if (dir && !brReduce() && b.animate) b.animate([{ opacity: 0.3, transform: 'translateX(' + (dir < 0 ? -14 : 14) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'ease-out' });
+  t.focus({ preventScroll: true });
+}
+function brOpen(v) {
+  const s = brSheet(), was = s.hidden;
+  if (was) { brOpener = document.activeElement; brStack.length = 0; }
+  brStack.push(v); s.hidden = false; brPaintSheet(was ? 0 : 1);
+}
+function brClose() { const s = $('brSheet'); if (s) s.hidden = true; brStack.length = 0; if (brOpener && brOpener.isConnected) brOpener.focus({ preventScroll: true }); brOpener = null; }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && brStack.length) brClose(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => brPaintSel());
 
 /* ----- tok rada: što je agent dobio, kako je radio, što je vratio ----- */
 function openDrawer(type, id) { DR = { type, id, d: null, err: null, busy: false, at: 0, open: null }; paintDrawer(); loadDrawer(); }

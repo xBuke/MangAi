@@ -104,6 +104,7 @@ globalThis.fetch = async (url, opts) => {
   }
   if (u.startsWith('https://api.github.com/')) {
     mock.github++;
+    if (mock.ghLog) mock.ghLog.push(u); // popis adresa, kad test želi znati što se točno pitalo
     if (opts && opts.method && opts.method !== 'GET') {
       const body = JSON.parse(opts.body);
       mock.gh.push({ method: opts.method, path: u.slice(22), body });
@@ -130,7 +131,13 @@ globalThis.fetch = async (url, opts) => {
     if (u.endsWith('/user')) return mock.githubUser ? json(200, { login: mock.githubUser.login }, mock.githubUser.scopes === undefined ? {} : { 'x-oauth-scopes': mock.githubUser.scopes }) : json(401, {});
     if (u.includes('/user/repos')) return mock.githubUser ? json(200, mock.githubUser.repos || []) : json(401, {});
     if (mock.githubStatus) return json(mock.githubStatus, { message: 'Not Found' });
-    if (u.includes('/commits/')) return new Response('c0ffee1234567890', { status: 200 });
+    // datum zadnje izmjene jedne datoteke (karta mozga): mock.history = { put: ISO datum }, mock.historyFail glumi GitHub koji odbija
+    if (/\/commits\?path=/.test(u)) {
+      if (mock.historyFail) return json(403, {});
+      const hp = decodeURIComponent((/[?&]path=([^&]+)/.exec(u) || [])[1] || '');
+      return json(200, [{ sha: 'h1', commit: { committer: { date: (mock.history && mock.history[hp]) || '2026-12-01T10:00:00Z' } } }]);
+    }
+    if (u.includes('/commits/')) return new Response(mock.head || 'c0ffee1234567890', { status: 200 }); // mock.head: novi commit baze znanja
     if (u.includes('/git/trees/')) return json(200, { tree: Object.keys(mock.docs).map((p) => ({ path: p, type: 'blob', size: mock.docs[p].length, sha: 'sha-' + p })).concat([{ path: 'slika.png', type: 'blob', size: 5, sha: 'x' }]) });
     const m = /\/contents\/(.+)\?ref=/.exec(u);
     if (m && mock.docs[decodeURIComponent(m[1])]) return new Response(mock.docs[decodeURIComponent(m[1])], { status: 200 });
@@ -2441,4 +2448,60 @@ test('mozak u uredu: karta dokumenata i veza se računa jednom po commitu; dokum
   assert.equal(one.status, 200); assert.ok(one.body.content.length > 0);
   assert.equal((await quality({ akcija: 'mozak', dokument: '../tajna.md' })).status, 400);
   assert.equal((await quality({ akcija: 'mozak', dokument: 'nema/takvog.md' })).status, 404);
+});
+
+test('mozak u uredu: veze imaju smjer, ugovor posla daje ulaze s odjeljcima, a dan zadnje izmjene dolazi iz gita', async () => {
+  reset();
+  const brain = require(path.join(root, '_office', 'brain.js'));
+  const before = mock.docs;
+  const ugovor = ['# Posao: petak', '', 'Tko: orchestrator. Kada: petak 14:00, ili na zahtjev. Radiš sam.', '', '## Ulazi', '', '| Izvor | Odjeljak | Zašto |', '|---|---|---|',
+    '| alat `tjedne_brojke` | ovaj tjedan | brojke prije mišljenja |', '| `prodaja/PLAN.md` | Kanal 1; Nema toga | put kupca |', '| `prodaja/PRAVILA.md` | cijela | pravila slanja |',
+    '| `prodaja/NEMA.md` | cijela | ne postoji |', '| razgovor u uredu | zadnje poruke | kontekst |', '', '## Provjera', '', 'Ne krši `prodaja/OSTALO.md`.'].join('\n');
+  mock.docs = { 'ured/CLAUDE.md': '# Ured\nVidi `ured/CONTEXT.md`.', 'ured/CONTEXT.md': '# Kamo\n| `petak` | `ured/poslovi/petak/CONTEXT.md` |', 'ured/poslovi/petak/CONTEXT.md': ugovor,
+    'ured/prodaja/CONTEXT.md': '# Pregled toka\nNije ugovor.', 'prodaja/PLAN.md': '# Plan\n\nStanje 3. 12. 2026.\n\n## Kanal 1\nMail.\n\n## Kanal 2\nPoziv.', 'prodaja/PRAVILA.md': '# Pravila\nBez cijena.', 'prodaja/OSTALO.md': '# Ostalo\nVidi [plan](PLAN.md).' };
+  mock.history = { 'prodaja/PLAN.md': '2026-11-01T09:00:00Z', 'prodaja/PRAVILA.md': '2026-11-30T23:30:00Z' };
+  mock.ghLog = [];
+  try {
+    // ugovor se prepoznaje po putu; pregled toka (ured/<tok>/CONTEXT.md) i obični dokumenti nisu ugovori
+    assert.equal(brain.contract('ured/prodaja/CONTEXT.md', '# x'), null);
+    assert.equal(brain.contract('prodaja/PLAN.md', ugovor), null);
+    assert.equal(brain.contract('ured/prodaja-spiso/03-poruka/CONTEXT.md', ugovor).id, 'prodaja-spiso/03-poruka');
+    const m = (await quality({ akcija: 'mozak', osvjezi: true })).body;
+    const at = (p) => m.nodes.findIndex((n) => n.p === p);
+    assert.equal(m.v, 2); assert.equal(m.partial, false); assert.equal(m.dates, undefined, 'interno pamćenje datuma ne ide u odgovor');
+    // smjer: ugovor upućuje na plan, plan ne upućuje ni na koga; neusmjerene veze ostaju kakve su bile
+    const has = (a, b) => m.links.some(([x, y]) => x === at(a) && y === at(b));
+    assert.ok(has('ured/poslovi/petak/CONTEXT.md', 'prodaja/PLAN.md')); assert.ok(has('prodaja/OSTALO.md', 'prodaja/PLAN.md')); assert.ok(has('ured/CLAUDE.md', 'ured/CONTEXT.md'));
+    assert.ok(!m.links.some(([x]) => x === at('prodaja/PLAN.md')));
+    assert.ok(m.links.every(([a, b]) => a !== b && m.nodes[a] && m.nodes[b]));
+    assert.equal(m.nodes.reduce((s, n) => s + n.n, 0), m.edges.length * 2);
+    // posao: tko, kada, alati, razgovor i ulazi (odjeljci, razlog, učitani znakovi, odjeljak kojeg nema, dokument kojeg nema)
+    assert.equal(m.jobs.length, 1);
+    const j = m.jobs[0];
+    assert.equal(j.id, 'petak'); assert.equal(j.i, at('ured/poslovi/petak/CONTEXT.md')); assert.equal(j.who, 'orchestrator'); assert.equal(j.when, 'petak 14:00, ili na zahtjev');
+    assert.deepEqual(j.tools, ['tjedne_brojke']); assert.equal(j.talk, true);
+    assert.deepEqual(j.ins.map((r) => r.i), [at('prodaja/PLAN.md'), at('prodaja/PRAVILA.md'), -1]);
+    assert.deepEqual(j.ins[0].s, ['Kanal 1', 'Nema toga']); assert.deepEqual(j.ins[0].x, ['Nema toga']); assert.equal(j.ins[0].w, 'put kupca'); assert.equal(j.ins[0].c, '## Kanal 1\nMail.'.length);
+    assert.equal(j.ins[1].s, null); assert.equal(j.ins[1].c, mock.docs['prodaja/PRAVILA.md'].length); assert.equal(j.ins[1].x, undefined);
+    assert.equal(j.ins[2].p, 'prodaja/NEMA.md');
+    assert.deepEqual(m.core, [at('ured/CLAUDE.md'), at('ured/CONTEXT.md')]);
+    // dan zadnje izmjene po zagrebačkom vremenu (23:30 UTC je već sutra)
+    assert.equal(m.nodes[at('prodaja/PLAN.md')].m, '2026-11-01'); assert.equal(m.nodes[at('prodaja/PRAVILA.md')].m, '2026-12-01'); assert.equal(m.nodes[at('prodaja/OSTALO.md')].m, '2026-12-01');
+    // isti commit: ni dokumenti ni datumi se ne dohvaćaju ponovno
+    assert.equal(mock.ghLog.filter((u) => u.includes('/commits?path=')).length, m.nodes.length);
+    let from = mock.ghLog.length;
+    assert.equal((await quality({ akcija: 'mozak' })).body.made, m.made);
+    assert.ok(mock.ghLog.slice(from).every((u) => !/\/contents\/|\/commits\?path=/.test(u)));
+    // ponovni izračun pita GitHub samo za datoteke kojima se sha promijenio
+    mock.docs['prodaja/NOVO.md'] = '# Novo\nVidi `prodaja/PLAN.md`.'; mock.head = 'c0ffee0000000002';
+    from = mock.ghLog.length;
+    const m2 = (await quality({ akcija: 'mozak', osvjezi: true })).body;
+    assert.deepEqual(mock.ghLog.slice(from).filter((u) => u.includes('/commits?path=')).map((u) => decodeURIComponent((/path=([^&]+)/.exec(u) || [])[1])), ['prodaja/NOVO.md']);
+    assert.equal(m2.nodes.find((n) => n.p === 'prodaja/PLAN.md').m, '2026-11-01');
+    // GitHub odbije datume: karta i dalje stiže, bez datuma i bez beskonačnog „učitavam ostatak”
+    mock.docs['prodaja/JOS.md'] = '# Još'; mock.head = 'c0ffee0000000003';
+    mock.historyFail = true;
+    const m3 = (await quality({ akcija: 'mozak', osvjezi: true })).body;
+    assert.equal(m3.partial, false); assert.equal(m3.nodes.find((n) => n.p === 'prodaja/JOS.md').m, ''); assert.equal(m3.nodes.find((n) => n.p === 'prodaja/PLAN.md').m, '2026-11-01');
+  } finally { mock.docs = before; delete mock.history; delete mock.historyFail; delete mock.ghLog; delete mock.head; }
 });
