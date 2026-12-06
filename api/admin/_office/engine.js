@@ -12,6 +12,7 @@
 const crypto = require('node:crypto');
 const db = require('./db');
 const ctx = require('./context');
+const POSAO_RE = /(?:^|\s)posao:([a-z0-9-]{2,40}(?:\/[a-z0-9-]{2,40})?)/;
 const ext = require('./tools');
 const vault = require('./vault');
 const exec = require('./exec');
@@ -553,15 +554,17 @@ function ownBlock(agent, c, b, kind) {
     if (cap) state = '\n\n# Stvarno stanje tvojih alata (izvodi ured; ako se opis uloge iznad s ovim kosi, vrijedi ovo)\nImaš: ' + (on.map((x) => forAgent(x.name + (x.detail ? ' (' + x.detail + ')' : ''))).join('; ') || 'ništa osim razgovora')
       + '.\nNemaš: ' + (off.map((x) => forAgent(x.name + (x.detail ? ' (' + x.detail + ')' : ''))).join('; ') || '—') + '. Sve što nije navedeno pod „Imaš” ne postoji: EOJN, Search Console, analitika, oglasni računi, plaćanja, produkcijski deploy.';
   }
-  return '# Tvoja uloga: ' + agent.name + ' (' + agent.id + ')\n' + agent.system_prompt + state + (c.own ? '\n\n# Dokumenti tvog područja\n' + c.own : '');
+  const own = c.own ? (c.posao ? '\n\n# Tvoj posao u ovom zadatku (ICM, sloj 2–4)\nRadi po ugovoru ispod. Ulaze koje traži ured je već učitao; ostalo dohvaćaš alatom ucitaj_dokument samo ako ti stvarno treba.\n\n' + c.own : '\n\n# Dokumenti tvog područja\n' + c.own) : '';
+  const gaps = c.missing && c.missing.length ? '\n\n# Nije učitano (ne postoji ili je preveliko)\n- ' + c.missing.slice(0, 8).join('\n- ') + '\nAko ti to treba, reci to u odgovoru; ne nagađaj sadržaj.' : '';
+  return '# Tvoja uloga: ' + agent.name + ' (' + agent.id + ')\n' + agent.system_prompt + state + own + gaps;
 }
 
 function toolsFor(b, t, agent, c, st, turnTasks) {
   if (!adapters[agent.provider].supportsTools || ['route', 'plan'].includes(t.kind)) return [];
   const L = b.limits; const tools = [];
   if (c.ix && c.ix.files.length && (st.docs_loaded || 0) < 6) {
-    tools.push({ name: 'ucitaj_dokument', description: 'Učitaj jedan dokument iz baze znanja po točnom putu s popisa. Koristi samo kad ti dokument stvarno treba za zadatak. Velik dokument stiže u dijelovima („[retci A–B od N; nastavak: od=…]”); sljedeći dio dobiješ istim pozivom uz taj „od”.',
-      input_schema: { type: 'object', properties: { put: { type: 'string', description: 'Točan put s popisa dokumenata' }, od: { type: 'integer', description: 'Prvi redak (samo za nastavak čitanja velikog dokumenta)' } }, required: ['put'] } });
+    tools.push({ name: 'ucitaj_dokument', description: 'Učitaj jedan dokument iz baze znanja po točnom putu (iz ured/CONTEXT.md, ugovora posla ili popisa). Koristi samo kad ti dokument stvarno treba za zadatak, i po mogućnosti samo odjeljak: „put#Naslov odjeljka”. Velik dokument stiže u dijelovima („[retci A–B od N; nastavak: od=…]”); sljedeći dio dobiješ istim pozivom uz taj „od”.',
+      input_schema: { type: 'object', properties: { put: { type: 'string', description: 'Točan put, npr. 05-sales/OUTREACH.md ili 05-sales/OUTREACH.md#Stalna pravila' }, od: { type: 'integer', description: 'Prvi redak (samo za nastavak čitanja velikog dokumenta)' } }, required: ['put'] } });
   }
   const others = b.agents.filter((a) => a.enabled && a.id !== agent.id).map((a) => a.id);
   // popis kolega je isti za sve agente (obraćanje samome sebi se odbija pri izvršavanju): tako je početak zahtjeva
@@ -740,6 +743,10 @@ async function instruction(b, c, hist, fx) {
       parts.push('# Zadatak' + (st.from ? ' (dodijelio ' + who(b, st.from) + ')' : ' (dio plana)') + '\n' + body + (c.deps.length ? '\n\n# Rezultati koraka o kojima ovisiš\n' + depsText(b, c.deps, t.agent_id) : ''));
       break;
     case 'daily':
+      if (st.morning && st.icm && st.posao === 'jutarnji-pregled') {
+        parts.push('# Zadatak: jutarnji pregled\nNitko te nije pitao: radiš samostalno i pripremaš vlasniku jutro. Radi točno po ugovoru posla `posao:jutarnji-pregled` u sistemskom dijelu (ulazi, postupak, izlazi, provjera).' + (body ? '\nNapomena vlasnika: ' + body : '') + '\n\n# Stanje ureda\n' + await statusText());
+        break;
+      }
       if (st.morning) {
         parts.push('# Zadatak: jutarnji pregled\nNitko te nije pitao: radiš samostalno i pripremaš vlasniku jutro. Redom:\n1. Ako imaš alat posta_popis, pregledaj nepročitane poruke na svakom spojenom računu; posta_procitaj koristi samo za poruke koje traže reakciju (upit, odgovor klijenta, rok, račun).\n2. Ako imaš alat izvjestaji, pročitaj zadnje izvještaje zakazanih zadataka i izdvoji što traži vlasnikovu reakciju (odgovor naručitelja, rok, zainteresiran lead).\n3. Iz baze znanja izdvoji rokove u sljedećih sedam dana i otvorene ponude bez odgovora.\n4. Za poruku koja traži odgovor pripremi nacrt alatom posta_nacrt. Ništa se ne šalje bez vlasnikova odobrenja; cijene i obveze koje nisu u bazi znanja ne nudiš.\n5. Složi listu poziva: do pet kontakata koje vrijedi danas nazvati, poredanih po blizini naplaćenoj fakturi. Kandidati su leadovi sa statusom „odgovorio” ili „proba” (alat leadovi_popis), naručitelji iz izvještaja i pošte koji su tražili ponudu ili se njihov odgovor čeka dulje od tjedan dana, te otvorene ponude iz baze znanja. Za svakog napiši tko je, javni broj telefona (iz bilješke leada ili sa službene stranice; ako ga ne nađeš, napiši „broj nije nađen”) i tri rečenice: zašto baš sad, što reći, što tražiti. Ne izmišljaj brojeve, imena ni razloge; preskoči odjavljene i isključena područja. Ako nema kandidata s razlogom, napiši to u jednoj rečenici.\n6. Završi izvještajem do 350 riječi: „TL;DR:”, što je stiglo, što čeka odobrenje, lista poziva, tri prijedloga za danas poredana po blizini naplaćenoj fakturi.\nAko pošta nije spojena, reci to u jednoj rečenici i odradi ostalo.' + (body ? '\nNapomena vlasnika: ' + body : '') + '\n\n# Stanje ureda\n' + await statusText());
         break;
@@ -811,7 +818,14 @@ async function run(c, env) {
   // izvršenje u sandboxu: kratki prolazi kroz red (pokreni, provjeri, preuzmi) umjesto jednog dugog poziva modela
   if (t.kind === 'exec') return exec.run({ c, env, b, agent, model, done, sys });
 
-  const context = await ctx.forAgent(agent.context_paths);
+  // ICM: oznaka posla (posao:tjedni-plan, posao:prodaja-spiso/02-kvalifikacija) iz opisa zadatka; jutarnji pregled je posao sam po sebi
+  if (!st.posao) {
+    const m = POSAO_RE.exec(String(t.description || '') + ' ' + String(t.title || ''));
+    st.posao = m ? m[1] : (t.kind === 'daily' && st.morning ? 'jutarnji-pregled' : null);
+  }
+  const context = await ctx.forAgent(agent.context_paths, { posao: st.posao, kind: t.kind });
+  st.icm = context.mode === 'icm' && Boolean(context.posao);
+  t.state = Object.assign({}, t.state, { posao: st.posao, icm: st.icm }); // instruction() čita stanje zadatka
   const system = [{ text: sharedBlock(b, context), cache: true }, { text: ownBlock(agent, context, b, t.kind) }];
   const docs = new Set(context.docs.concat(st.docs || []));
   const turnTasks = await db.q("select to_jsonb(count(*)) from tasks where turn_id = ($1->>'t')::uuid", { t: t.turn_id });
@@ -868,7 +882,7 @@ async function run(c, env) {
     const maxTokens = maxTokensFor(agent, t.kind) * (st.boost ? 2 : 1);
     const reserve = estimate(model, bytes(system) + bytes(thread) + bytes(tools), maxTokens);
     const res = await db.fn('reserve', { agent: agent.id, task_id: t.id, project: t.project, provider: agent.provider, model: model.model,
-      reserve_usd: reserve, context: { repo: context.repo, commit: context.commit, status: context.status, docs: Array.from(docs), tools: tools.map((x) => x.name) } });
+      reserve_usd: reserve, context: { repo: context.repo, commit: context.commit, status: context.status, mode: context.mode, posao: context.posao || null, docs: Array.from(docs), missing: context.missing, tools: tools.map((x) => x.name) } });
     if (!res.ok) {
       tr.add('error', 'Zaustavljeno prije poziva: budžet', 'Razlog: ' + res.reason + ' · potrošeno ' + usd(res.used) + ' · limit ' + res.limit, { reason: res.reason });
       const names = { task: 'limit po zadatku', agent: 'mjesečni limit agenta', daily: 'dnevni budžet', monthly: 'mjesečni budžet', invalid: 'neispravna procjena' };

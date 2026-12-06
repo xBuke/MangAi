@@ -2323,3 +2323,77 @@ test('tjedni ritam: redak rasporeda po danima, bilješke ureda, tjedne brojke i 
   admin("update office.settings set value = jsonb_set(value, '{day}', '\"2000-01-01\"') where key = 'owner_mail'");
   assert.match((await ext.call('javi_vlasniku', msg, o)).text, /Poslano vlasniku/);
 });
+
+test('ICM: ugovor posla i samo traženi odjeljci; usmjeravanje samo sa slojem 0 i 1; prekidač natrag na staro', async () => {
+  reset();
+  const before = mock.docs;
+  mock.docs = Object.assign({}, before, {
+    'ured/CLAUDE.md': '# Ured\nSLOJ-NULA identitet.',
+    'ured/CONTEXT.md': '# Kamo\nSLOJ-JEDAN tablica poslova.',
+    'ured/poslovi/tjedni-plan/CONTEXT.md': '# Posao: plan tjedna\nUGOVOR-PLANA\n\n## Ulazi\n\n| Izvor | Odjeljak | Zašto |\n|---|---|---|\n| `prodaja/PIPELINE.md` | Otvoreno | ponude |\n| `prodaja/NEMA.md` | cijela | ne postoji |\n| alat `tjedne_brojke` | prošli tjedan | broj |\n\n## Postupak\n1. Plan.\n\n## Izlazi\n| Što | Gdje | Oblik |\n|---|---|---|\n| plan | izvještaj | kratko |\n',
+    'prodaja/PIPELINE.md': '# Pipeline\n\n## Otvoreno\nOTVORENE-PONUDE tri.\n\n### Detalj\nDETALJ-UNUTRA.\n\n## Zatvoreno\nZATVORENO-NE-TREBA.\n'
+  });
+  admin(`update office.settings set value = value || '{"mode": "icm"}'::jsonb where key = 'context'`);
+  context._reset();
+  try {
+    mock.model = () => text('TL;DR: plan.');
+    mock.calls = [];
+    await send('@orchestrator posao:tjedni-plan složi plan tjedna');
+    await drain();
+    const sys = sysText(mock.calls[0].body);
+    assert.match(sys, /SLOJ-NULA/);
+    assert.match(sys, /SLOJ-JEDAN/);
+    assert.match(sys, /UGOVOR-PLANA/);
+    assert.match(sys, /### prodaja\/PIPELINE\.md#Otvoreno\n## Otvoreno\nOTVORENE-PONUDE/);
+    assert.match(sys, /DETALJ-UNUTRA/, 'pododjeljak ide s odjeljkom');
+    assert.doesNotMatch(sys, /ZATVORENO-NE-TREBA/, 'ostatak dokumenta se ne učitava');
+    assert.doesNotMatch(sys, /prihod 0 EUR/, 'stara jezgra se ne učitava');
+    assert.doesNotMatch(sys, /Ostali dokumenti baze znanja/, 'nema popisa svih datoteka');
+    assert.match(sys, /Nije učitano[\s\S]*prodaja\/NEMA\.md/);
+    const call = (await rows("select context from office.calls order by created_at limit 1"))[0].context;
+    assert.equal(call.mode, 'icm');
+    assert.equal(call.posao, 'tjedni-plan');
+
+    // bez oznake posla: samo sloj 0 i 1 i dokumenti agenta; odjeljak se čita alatom
+    let n = 0; mock.calls = [];
+    mock.model = () => (++n === 1 ? tool('ucitaj_dokument', { put: 'prodaja/PIPELINE.md#Zatvoreno' }, 'tu_doc') : text('gotovo'));
+    await send('@commercial što je zatvoreno?');
+    await drain();
+    const s2 = sysText(mock.calls[0].body);
+    assert.match(s2, /SLOJ-NULA/);
+    assert.doesNotMatch(s2, /UGOVOR-PLANA/);
+    const res = JSON.stringify(mock.calls[1].body.messages.slice(-1));
+    assert.match(res, /ZATVORENO-NE-TREBA/);
+    assert.doesNotMatch(res, /OTVORENE-PONUDE/);
+    // nepostojeći odjeljak i put: jasan razlog s naslovima ili mapama
+    const d = await context.doc('prodaja/PIPELINE.md#Nema takvog');
+    assert.equal(d.ok, false); assert.match(d.error, /Naslovi: Pipeline · Otvoreno · Detalj · Zatvoreno/);
+    assert.match((await context.doc('prodaja/KRIVO.md')).error, /U toj mapi: prodaja\/PIPELINE\.md/);
+
+    // usmjeravanje (poruka bez oznake agenta): samo jezgra
+    mock.calls = [];
+    mock.model = (body) => (/Odluči tko je potreban/.test(lastUser(body)) ? text('{"agenti": [], "odgovor": "Sam ću."}') : text('ok'));
+    await send('bok');
+    await drain();
+    const route = mock.calls.find((c) => /Odluči tko je potreban/.test(lastUser(c.body)));
+    if (route) { assert.match(sysText(route.body), /SLOJ-JEDAN/); assert.doesNotMatch(sysText(route.body), /Dokumenti tvog područja|Tvoj posao u ovom zadatku/); }
+
+    // prekidač: legacy vraća staru jezgru i popis
+    admin(`update office.settings set value = value || '{"mode": "legacy"}'::jsonb where key = 'context'`);
+    context._reset();
+    mock.calls = []; mock.model = () => text('ok');
+    await send('@orchestrator posao:tjedni-plan opet');
+    await drain();
+    const s3 = sysText(mock.calls[0].body);
+    assert.match(s3, /prihod 0 EUR/);
+    assert.match(s3, /Ostali dokumenti baze znanja/);
+    assert.doesNotMatch(s3, /UGOVOR-PLANA/);
+
+    // ugovor provjerava isto pravilo kao skripta u bazi znanja
+    assert.equal(context.contractPath('prodaja-spiso/02-kvalifikacija'), 'ured/prodaja-spiso/02-kvalifikacija/CONTEXT.md');
+    assert.equal(context.contractPath('../tajno'), null);
+    assert.deepEqual(context.inputs(mock.docs['ured/poslovi/tjedni-plan/CONTEXT.md']).map((x) => x.path), ['prodaja/PIPELINE.md', 'prodaja/NEMA.md']);
+  } finally {
+    mock.docs = before;
+  }
+});
